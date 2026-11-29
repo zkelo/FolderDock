@@ -1,0 +1,193 @@
+Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient, UIAutomationTypes, WindowsBase
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public static class DesktopProbe
+{
+    private delegate bool EnumProc(IntPtr hwnd, IntPtr data);
+
+    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc callback, IntPtr data);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
+    [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll", SetLastError=true)] public static extern bool GetWindowRect(IntPtr hwnd, out Rect rect);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int id);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, StringBuilder text, int length);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(Point point, uint flags);
+    [DllImport("shcore.dll")] private static extern int GetScaleFactorForMonitor(IntPtr monitor, out int factor);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Point { public int X, Y; }
+
+    public static int MonitorScale(int x, int y)
+    {
+        int factor;
+        IntPtr monitor = MonitorFromPoint(new Point { X = x, Y = y }, 0);
+        return monitor != IntPtr.Zero && GetScaleFactorForMonitor(monitor, out factor) == 0 ? factor : 0;
+    }
+
+    public static int Owner(IntPtr hwnd)
+    {
+        int id;
+        GetWindowThreadProcessId(hwnd, out id);
+        return id;
+    }
+
+    public static IntPtr VisibleAppWindow(int processId)
+    {
+        IntPtr found = IntPtr.Zero;
+        IntPtr largest = IntPtr.Zero;
+        long largestArea = 0;
+        EnumWindows(delegate(IntPtr hwnd, IntPtr unused) {
+            if (!IsWindowVisible(hwnd) || Owner(hwnd) != processId) return true;
+            var name = new StringBuilder(128);
+            GetClassName(hwnd, name, name.Capacity);
+            if (name.ToString() != "WinUIDesktopWin32WindowClass")
+            {
+                Rect bounds;
+                if (GetWindowRect(hwnd, out bounds))
+                {
+                    long area = (long)(bounds.Right - bounds.Left) * (bounds.Bottom - bounds.Top);
+                    if (area > largestArea) { largest = hwnd; largestArea = area; }
+                }
+                return true;
+            }
+            found = hwnd;
+            return false;
+        }, IntPtr.Zero);
+        return found != IntPtr.Zero ? found : largest;
+    }
+}
+'@
+
+function Wait-VisualCondition([string] $Description, [scriptblock] $Condition, [int] $TimeoutSeconds = 12) {
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    $lastError = ''
+    do {
+        try {
+            $value = & $Condition
+            if ($value) { return $value }
+        } catch {
+            $lastError = $_.Exception.Message
+        }
+        Start-Sleep -Milliseconds 150
+    } while ($timer.Elapsed.TotalSeconds -lt $TimeoutSeconds)
+    throw "Timed out waiting for $Description. $lastError"
+}
+
+function Get-PopupElement {
+    if (-not $script:AppProcess -or $script:AppProcess.HasExited) { throw 'FolderDock is not running.' }
+    $windowHandle = [DesktopProbe]::VisibleAppWindow($script:AppProcess.Id)
+    if ($windowHandle -eq [IntPtr]::Zero) { throw 'No visible FolderDock window.' }
+    [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
+}
+
+function Get-VisualForegroundElement {
+    [Windows.Automation.AutomationElement]::FromHandle([DesktopProbe]::GetForegroundWindow())
+}
+
+function Find-VisualElement {
+    [CmdletBinding(DefaultParameterSetName='Id')]
+    param(
+        [Parameter(Position=0, Mandatory)] $Root,
+        [Parameter(ParameterSetName='Id', Mandatory)] [string] $Id,
+        [Parameter(ParameterSetName='Name', Mandatory)] [string] $Name
+    )
+    $property = [Windows.Automation.AutomationElement]::AutomationIdProperty
+    $value = $Id
+    if ($PSCmdlet.ParameterSetName -eq 'Name') {
+        $property = [Windows.Automation.AutomationElement]::NameProperty
+        $value = $Name
+    }
+    $filter = [Windows.Automation.PropertyCondition]::new($property, $value)
+    foreach ($item in $Root.FindAll([Windows.Automation.TreeScope]::Descendants, $filter)) {
+        if (!$item.Current.IsOffscreen -and !$item.Current.BoundingRectangle.IsEmpty) { return $item }
+    }
+}
+
+function Click-VisualPoint([int] $X, [int] $Y, [switch] $Right) {
+    if (![DesktopProbe]::SetCursorPos($X, $Y)) { throw 'Could not move the cursor on the interactive desktop.' }
+    $down = 2
+    $up = 4
+    if ($Right) { $down = 8; $up = 16 }
+    [DesktopProbe]::mouse_event($down, 0, 0, 0, [UIntPtr]::Zero)
+    [DesktopProbe]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
+}
+
+function Click-VisualElement($Element) {
+    if (!$Element) { throw 'Cannot click a missing element.' }
+    $rect = $Element.Current.BoundingRectangle
+    if ($rect.IsEmpty -or $Element.Current.IsOffscreen) { throw 'Cannot click an off-screen element.' }
+    Click-VisualPoint ($rect.X + $rect.Width / 2) ($rect.Y + $rect.Height / 2)
+}
+
+function Send-VisualKeys([string] $Keys) {
+    [Windows.Forms.SendKeys]::SendWait($Keys)
+}
+
+function Stop-VisualApp {
+    if ($script:AppProcess) {
+        if (!$script:AppProcess.HasExited) {
+            $script:AppProcess.Kill()
+            if (!$script:AppProcess.WaitForExit(5000)) { throw 'FolderDock did not stop.' }
+        }
+        $script:AppProcess.Dispose()
+        $script:AppProcess = $null
+    }
+}
+
+function Start-VisualApp([string] $Folder) {
+    Stop-VisualApp
+    $launchPath = $AppPath
+    if ($Folder) {
+        $launchPath = Join-Path $script:WorkPath 'Open sample folder.lnk'
+        $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($launchPath)
+        $shortcut.TargetPath = $AppPath
+        $shortcut.Arguments = '--folder "' + $Folder + '"'
+        $shortcut.WorkingDirectory = Split-Path $AppPath
+        $shortcut.Save()
+    }
+    Start-Process -FilePath $launchPath | Out-Null
+    $script:AppProcess = Wait-VisualCondition 'FolderDock process' {
+        Get-Process -Name FolderDock -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $AppPath } | Select-Object -First 1
+    }
+    Wait-VisualCondition 'visible FolderDock window' { Get-PopupElement } 25
+}
+
+function Open-VisualPopup([string] $Folder = $script:FixturePath, $Display = [Windows.Forms.Screen]::PrimaryScreen) {
+    $area = $Display.WorkingArea
+    if (![DesktopProbe]::SetCursorPos(($area.Left + $area.Width / 2), ($area.Bottom - 4))) {
+        throw 'Cannot position the cursor on the target display.'
+    }
+    Start-VisualApp -Folder $Folder
+}
+
+function Open-VisualManager { Start-VisualApp }
+
+function Click-OutsidePopup {
+    $root = Get-PopupElement
+    $null = Wait-VisualCondition 'the popup to have focus before clicking outside' {
+        [DesktopProbe]::Owner([DesktopProbe]::GetForegroundWindow()) -eq $script:AppProcess.Id
+    }
+    $rect = $root.Current.BoundingRectangle
+    $screen = [Windows.Forms.Screen]::FromHandle([IntPtr]$root.Current.NativeWindowHandle).WorkingArea
+    foreach ($x in @($screen.Left + 8; $screen.Right - 8)) {
+        foreach ($y in @($screen.Top + 8; $screen.Bottom - 8)) {
+            if (!$rect.Contains([double]$x, [double]$y)) {
+                Click-VisualPoint $x $y
+                $null = Wait-VisualCondition 'a window outside FolderDock to receive focus' {
+                    $foreground = [DesktopProbe]::GetForegroundWindow()
+                    $foreground -ne [IntPtr]::Zero -and [DesktopProbe]::Owner($foreground) -ne $script:AppProcess.Id
+                }
+                return
+            }
+        }
+    }
+    throw 'No visible desktop area outside the popup.'
+}

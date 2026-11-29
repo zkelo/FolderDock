@@ -1,0 +1,323 @@
+# Dot-sourced by the interactive visual test harness.
+function Initialize-ShellGesture {
+    if ('VisualShellGesture' -as [type]) { return }
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Threading;
+
+public static class VisualShellGesture
+{
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Point { public int X, Y; }
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
+    [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
+    [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, uint flags);
+    [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+    [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+    static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+    public static IntPtr RootAt(int x, int y)
+    {
+        return GetAncestor(WindowFromPoint(new Point { X = x, Y = y }), 2);
+    }
+    public static IntPtr ActiveMenu(uint pid)
+    {
+        IntPtr window = IntPtr.Zero;
+        while ((window = FindWindowEx(IntPtr.Zero, window, "#32768", null)) != IntPtr.Zero)
+        {
+            uint owner; GetWindowThreadProcessId(window, out owner);
+            if (owner == pid && IsWindowVisible(window)) return window;
+        }
+        return IntPtr.Zero;
+    }
+    public static void Move(int x, int y)
+    {
+        if (!SetCursorPos(x, y)) throw new InvalidOperationException("Cannot move the pointer on the test desktop.");
+    }
+    public static void Sweep(int x, int y, int endX, int endY)
+    {
+        const int steps = 24;
+        for (int i = 1; i <= steps; i++)
+        {
+            Move(x + (endX - x) * i / steps, y + (endY - y) * i / steps);
+            Thread.Sleep(22);
+        }
+    }
+    public static void Press(bool primary, bool down)
+    {
+        bool left = primary != (GetSystemMetrics(23) != 0);
+        uint flags = left ? (down ? 2u : 4u) : (down ? 8u : 16u);
+        mouse_event(flags, 0, 0, 0, UIntPtr.Zero);
+    }
+    public static void Key(byte key, bool down)
+    {
+        keybd_event(key, 0, down ? 0u : 2u, UIntPtr.Zero);
+    }
+}
+'@
+}
+
+function Get-ShellElementCenter($Element) {
+    $rect = $Element.Current.BoundingRectangle
+    if ($rect.IsEmpty -or $rect.Width -le 0 -or $rect.Height -le 0) { throw "The expected item has no visible bounds." }
+    return [Windows.Point]::new([Math]::Floor($rect.Left + $rect.Width/2), [Math]::Floor($rect.Top + $rect.Height/2))
+}
+
+function New-ShellTestFolder([string]$Name) {
+    $path = Join-Path $script:FixturePath ("{0}-{1}" -f $Name, [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    return [IO.Directory]::CreateDirectory($path).FullName
+}
+
+function Get-ShellFixtureItem($Popup, [string]$Name) {
+    return Wait-VisualCondition "Waiting for $Name in the folder popup" { Find-VisualElement $Popup -Name $Name }
+}
+
+function Open-TestExplorer([string]$Folder) {
+    $shell = New-Object -ComObject Shell.Application
+    $previousHandles = @($shell.Windows() | ForEach-Object { $_.HWND })
+    Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList ('/n,"{0}"' -f $Folder)
+    $window = Wait-VisualCondition "A separate Explorer window must open at $Folder" {
+        foreach ($candidate in $shell.Windows()) {
+            if ($candidate.HWND -notin $previousHandles -and $candidate.Document.Folder.Self.Path -eq $Folder) {
+                return $candidate
+            }
+        }
+    }
+    [void][VisualShellGesture]::ShowWindowAsync([IntPtr]$window.HWND, 3)
+    return $window
+}
+
+function Get-ShellDestinationPoint($Window, [string]$ExpectedFolder) {
+    if ($Window.Document.Folder.Self.Path -ne $ExpectedFolder) { throw 'Explorer left the disposable destination.' }
+    $handle = [IntPtr]$Window.HWND
+    $root = [Windows.Automation.AutomationElement]::FromHandle($handle)
+    $view = Find-VisualElement $root -Id 'ItemsView'
+    foreach ($className in @('UIItemsView', 'SysListView32', 'SHELLDLL_DefView')) {
+        if ($view -and !$view.Current.IsOffscreen) { break }
+        $condition = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::ClassNameProperty, $className)
+        $view = $root.FindFirst([Windows.Automation.TreeScope]::Descendants, $condition)
+    }
+    if (!$view -or $view.Current.IsOffscreen) { return }
+    $rect = $view.Current.BoundingRectangle
+    if ($rect.Width -lt 20 -or $rect.Height -lt 20) { return }
+    foreach ($vertical in @(0.66, 0.35, 0.85, 0.2)) {
+        foreach ($horizontal in @(0.65, 0.25, 0.85)) {
+            $x = [int]($rect.Left + $horizontal * $rect.Width)
+            $y = [int]($rect.Top + $vertical * $rect.Height)
+            if ([VisualShellGesture]::RootAt($x, $y) -eq $handle) { return [Windows.Point]::new($x, $y) }
+        }
+    }
+}
+
+function Select-ShellGroup($Popup, $First, $Last) {
+    $view = Find-VisualElement $Popup -Id 'ItemsGrid'
+    if (!$view) { $view = Find-VisualElement $Popup -Id 'ItemsList' }
+    if (!$view) { throw 'The popup grid or list is missing.' }
+    $firstPoint = Get-ShellElementCenter $First
+    $lastPoint = Get-ShellElementCenter $Last
+    # The popup reserves a three-DIP left margin between ItemsHost and its view for the marquee.
+    $sx = [int][Math]::Floor($view.Current.BoundingRectangle.Left) - 1
+    $sy = [int][Math]::Min($firstPoint.Y, $lastPoint.Y) - 3
+    if ([VisualShellGesture]::RootAt($sx, $sy) -ne [IntPtr]$Popup.Current.NativeWindowHandle) {
+        throw 'The selection margin is outside the popup.'
+    }
+    [VisualShellGesture]::Move($sx, $sy)
+    [VisualShellGesture]::Press($true, $true)
+    try {
+        [VisualShellGesture]::Sweep($sx, $sy, [int][Math]::Max($firstPoint.X, $lastPoint.X) + 3,
+            [int][Math]::Max($firstPoint.Y, $lastPoint.Y) + 3)
+        Save-VisualFrame 'Selection rectangle across two source items'
+    } finally { [VisualShellGesture]::Press($true, $false) }
+}
+
+function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operation) {
+    $keys = switch ($Operation) {
+        'move' { 0x10 }
+        'link' { 0x11; 0x10 }
+        default { 0x11 }
+    }
+    $held = $false
+    try {
+        [VisualShellGesture]::Move($From.X, $From.Y)
+        [VisualShellGesture]::Press($true, $true)
+        $held = $true
+        [VisualShellGesture]::Sweep($From.X, $From.Y, $From.X + 16, $From.Y)
+        foreach ($key in $keys) { [VisualShellGesture]::Key($key, $true) }
+        [VisualShellGesture]::Sweep($From.X + 16, $From.Y, $To.X, $To.Y)
+        Start-Sleep -Milliseconds 250
+        Save-VisualFrame "Pointer over Explorer during $Operation"
+        if ($Operation -eq 'cancel') {
+            [VisualShellGesture]::Key(0x1b, $true)
+            [VisualShellGesture]::Key(0x1b, $false)
+            Start-Sleep -Milliseconds 150
+        }
+        if ($Window.Document.Folder.Self.Path -ne $Folder -or
+            [VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
+            throw 'The disposable Explorer drop surface became unavailable.'
+        }
+        [VisualShellGesture]::Press($true, $false)
+        $held = $false
+    } finally {
+        if ($held) {
+            [VisualShellGesture]::Key(0x1b, $true)
+            [VisualShellGesture]::Key(0x1b, $false)
+            [VisualShellGesture]::Press($true, $false)
+        }
+        foreach ($key in $keys) { [VisualShellGesture]::Key($key, $false) }
+    }
+}
+
+function Test-ShellTransfer([string]$Operation) {
+    $source = New-ShellTestFolder "Source-$Operation"
+    $destination = New-ShellTestFolder "Target-$Operation"
+    $name = 'FolderDock sample.txt'
+    $fixture = Join-Path $source $name
+    [IO.File]::WriteAllText($fixture, [Guid]::NewGuid().ToString())
+    $displayName = $name
+    $expectedNames = @($name)
+    $original = $fixture
+    switch ($Operation) {
+        'group-copy' {
+            $expectedNames += 'Group second.txt'
+            [IO.File]::WriteAllText((Join-Path $source $expectedNames[1]), [Guid]::NewGuid().ToString())
+        }
+        'folder-copy' {
+            $displayName = 'Nested folder'
+            $directory = [IO.Directory]::CreateDirectory((Join-Path $source $displayName))
+            [IO.File]::Move($fixture, (Join-Path $directory.FullName $name))
+            $expectedNames = @(Join-Path $displayName $name)
+        }
+        'shortcut-copy' {
+            $displayName = 'Test shortcut.lnk'
+            $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $source $displayName))
+            $shortcut.TargetPath = $fixture
+            $shortcut.Save()
+            $expectedNames = @($displayName)
+        }
+        'search-copy' {
+            $nested = [IO.Directory]::CreateDirectory((Join-Path $source 'Nested'))
+            $original = Join-Path $nested.FullName $name
+            [IO.File]::Move($fixture, $original)
+        }
+    }
+    $hashes = @{}
+    foreach ($entry in $expectedNames) {
+        $sourcePath = if ($Operation -eq 'search-copy') { $original } else { Join-Path $source $entry }
+        $hashes[$entry] = (Get-FileHash -LiteralPath $sourcePath).Hash
+    }
+    $sessionId = (Get-Process -Id $PID).SessionId
+    if (!(Get-Process -Name explorer -ErrorAction SilentlyContinue | Where-Object SessionId -eq $sessionId)) {
+        Skip-VisualScenario 'Explorer is not running in this Windows desktop.'
+        return
+    }
+    $explorer = Open-TestExplorer $destination
+    try {
+        $popup = Open-VisualPopup -Folder $source
+        if ($Operation -eq 'move' -and !(Find-VisualElement $popup -Id 'ItemsList')) {
+            Click-VisualElement (Find-VisualElement $popup -Id 'ViewToggle')
+            $null = Wait-VisualCondition 'Switching the source to list view' { Find-VisualElement $popup -Id 'ItemsList' }
+        }
+        if ($Operation -eq 'search-copy') {
+            Send-VisualKeys '^f'
+            Send-VisualKeys 'FolderDock sample'
+        }
+        if ($Operation -in @('group-copy', 'move')) { Click-VisualElement (Find-VisualElement $popup -Id 'PinToggle') }
+        $first = Get-ShellFixtureItem $popup $displayName
+        $start = Get-ShellElementCenter $first
+        if ([VisualShellGesture]::RootAt($start.X,$start.Y) -ne [IntPtr]$popup.Current.NativeWindowHandle) {
+            throw 'The drag source is not exposed on the popup.'
+        }
+        if ($Operation -eq 'group-copy') {
+            $last = Get-ShellFixtureItem $popup $expectedNames[1]
+            Select-ShellGroup $popup $first $last
+        }
+        $target = Wait-VisualCondition 'Finding an exposed point in the empty Explorer folder' {
+            Get-ShellDestinationPoint $explorer $destination
+        }
+        Save-VisualFrame 'Popup source and empty Explorer destination'
+        Invoke-ShellDrag $start $target $explorer $destination $Operation
+        switch ($Operation) {
+            'cancel' {
+                # A successful repeat of the same gesture is the positive control for cancellation.
+                Start-Sleep -Milliseconds 750
+                if (@(Get-ChildItem -LiteralPath $destination -Force).Count -ne 0) { throw 'Esc allowed a drop.' }
+                if ((Get-FileHash -LiteralPath $fixture).Hash -ne $hashes[$name]) { throw 'Esc changed the source.' }
+                Save-VisualFrame 'Esc left the destination empty'
+                $popup = Open-VisualPopup -Folder $source
+                $start = Get-ShellElementCenter (Get-ShellFixtureItem $popup $displayName)
+                $target = Wait-VisualCondition 'Locating Explorer for the control copy' { Get-ShellDestinationPoint $explorer $destination }
+                Invoke-ShellDrag $start $target $explorer $destination 'copy'
+            }
+            'link' {
+                $link = Wait-VisualCondition 'Waiting for the shortcut in Explorer' {
+                    Get-ChildItem -LiteralPath $destination -Filter '*.lnk' | Select-Object -First 1
+                }
+                $targetPath = (New-Object -ComObject WScript.Shell).CreateShortcut($link.FullName).TargetPath
+                if ($targetPath -ne $fixture) { throw "Shortcut points to $targetPath." }
+                if ((Get-FileHash -LiteralPath $fixture).Hash -ne $hashes[$name]) { throw 'Creating a shortcut changed the source.' }
+                Save-VisualFrame 'Explorer contains the shortcut to the original file'
+                return
+            }
+        }
+        foreach ($entry in $expectedNames) {
+            $targetPath = Join-Path $destination $entry
+            $null = Wait-VisualCondition "Verifying the transferred bytes of $entry" {
+                [IO.File]::Exists($targetPath) -and (Get-FileHash -LiteralPath $targetPath).Hash -eq $hashes[$entry]
+            }
+            if ($Operation -eq 'move') {
+                $null = Wait-VisualCondition 'Waiting for source removal and popup refresh after a move' {
+                    ![IO.File]::Exists($fixture) -and !(Find-VisualElement $popup -Name $displayName)
+                }
+            } else {
+                $sourcePath = if ($Operation -eq 'search-copy') { $original } else { Join-Path $source $entry }
+                if ((Get-FileHash -LiteralPath $sourcePath).Hash -ne $hashes[$entry]) {
+                    throw "Copy failed to preserve the source bytes of $entry."
+                }
+            }
+        }
+        Save-VisualFrame 'Verified transfer in Explorer'
+    } finally {
+        if ($explorer.Document.Folder.Self.Path -eq $destination) { $explorer.Quit() }
+    }
+}
+
+function Invoke-ShellInteractions {
+    Initialize-ShellGesture
+    Invoke-VisualScenario 'shell-context-menu' {
+        $source = New-ShellTestFolder 'Shell-menu'
+        $name = 'Context menu example.txt'
+        $path = Join-Path $source $name
+        [IO.File]::WriteAllText($path, 'Context menu test')
+        $popup = Open-VisualPopup -Folder $source
+        $point = Get-ShellElementCenter (Get-ShellFixtureItem $popup $name)
+        $processId = $popup.Current.ProcessId
+        if ([VisualShellGesture]::RootAt($point.X,$point.Y) -ne [IntPtr]$popup.Current.NativeWindowHandle) {
+            throw 'The fixture item is obscured.'
+        }
+        [VisualShellGesture]::Move($point.X, $point.Y)
+        [VisualShellGesture]::Press($false, $true)
+        [VisualShellGesture]::Press($false, $false)
+        $menu = Wait-VisualCondition 'Waiting for the native Windows context menu owned by FolderDock' {
+            $hwnd = [VisualShellGesture]::ActiveMenu($processId)
+            if ($hwnd -ne [IntPtr]::Zero) { return $hwnd }
+        }
+        try {
+            Save-VisualFrame 'Native Explorer context menu for the test file'
+        } finally {
+            if ([VisualShellGesture]::ActiveMenu($processId) -eq $menu) { Send-VisualKeys '{ESC}' }
+        }
+        $null = Wait-VisualCondition 'The context menu closed and the test item remains available' {
+            [VisualShellGesture]::ActiveMenu($processId) -eq [IntPtr]::Zero -and (Find-VisualElement (Get-PopupElement) -Name $name)
+        }
+        if ([IO.File]::ReadAllText($path) -ne 'Context menu test') { throw 'Dismissing the menu changed the file.' }
+    }
+    foreach ($operation in @('copy', 'move', 'link', 'cancel', 'group-copy', 'folder-copy', 'shortcut-copy', 'search-copy')) {
+        Invoke-VisualScenario "explorer-drag-$operation" { Test-ShellTransfer $operation }
+    }
+}
