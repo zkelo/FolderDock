@@ -1,0 +1,22 @@
+name: Test results
+description: Render screenshots and details from completed test runs
+runs:
+  using: composite
+  steps:
+    - name: Render test cases
+      shell: pwsh
+      run: |
+        python "$env:GITHUB_WORKSPACE/scripts/visual/test_results.py" "$env:RUNNER_TEMP/test-results" "$env:RUNNER_TEMP/test-results-$env:RUNNER_OS.html"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      id: results
+      with:
+        path: ${{ runner.temp }}/test-results-${{ runner.os }}.html
+        archive: false
+        retention-days: 3
+        if-no-files-found: error
+    - name: Link test results
+      shell: pwsh
+      env:
+        RESULTS_URL: ${{ steps.results.outputs.artifact-url }}
+      run: |
+        "[View individual test results and screenshots ($env:RUNNER_OS)]($env:RESULTS_URL)" >> $env:GITHUB_STEP_SUMMARY

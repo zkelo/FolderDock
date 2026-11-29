@@ -27,8 +27,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ inputs.pull_request }}
-          BASE_SHA: 8a32d0b97853658a52ae117e84a6a4579a2dd644
-          MERGE_SHA: 182ae17fd37ebcbadfe191d4acb36f2bc6170974
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          MERGE_SHA: ${{ github.sha }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
