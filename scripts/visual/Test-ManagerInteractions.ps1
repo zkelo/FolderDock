@@ -60,6 +60,36 @@ function Write-ShellControls($Window) {
     }
 }
 
+function Initialize-PickerInterop {
+    if ('VisualFolderPicker' -as [type]) { return }
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class VisualFolderPicker {
+    [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr dialog, int id);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode, EntryPoint="SendMessageW")]
+    private static extern IntPtr SetText(IntPtr control, uint message, IntPtr size, string text);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode, EntryPoint="SendMessageW")]
+    private static extern IntPtr ReadText(IntPtr control, uint message, int size, StringBuilder text);
+    [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr control, uint message, IntPtr wParam, IntPtr lParam);
+    public static string GetFolder(IntPtr edit) {
+        var text = new StringBuilder(32768);
+        ReadText(edit, 0x000D, text.Capacity, text);
+        return text.ToString();
+    }
+    public static void SetFolder(IntPtr edit, string folder) {
+        if (SetText(edit, 0x000C, IntPtr.Zero, folder) == IntPtr.Zero)
+            throw new InvalidOperationException("The folder-name field rejected the path.");
+    }
+    public static void Confirm(IntPtr button) {
+        if (!PostMessage(button, 0x00F5, IntPtr.Zero, IntPtr.Zero))
+            throw new InvalidOperationException("Could not click Select Folder.");
+    }
+}
+'@
+}
+
 function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     $add = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $Window }
     Click-VisualElement $add
@@ -83,20 +113,42 @@ function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     }
     Save-VisualFrame 'Windows folder picker'
     Write-ShellControls $picker
+    Initialize-PickerInterop
+    $dialogHandle = [IntPtr]$picker.Current.NativeWindowHandle
+    $edit = [VisualFolderPicker]::GetDlgItem($dialogHandle, 1152)
+    $button = [VisualFolderPicker]::GetDlgItem($dialogHandle, 1)
+    if ($edit -eq [IntPtr]::Zero) {
+        $edit = [IntPtr](Find-VisualElement $picker -Id '1152').Current.NativeWindowHandle
+    }
+    if ($button -eq [IntPtr]::Zero) {
+        $button = [IntPtr](Find-VisualElement $picker -Id '1').Current.NativeWindowHandle
+    }
+    if ($edit -eq [IntPtr]::Zero -or $button -eq [IntPtr]::Zero) { throw 'Missing native folder picker controls.' }
+
     $itemName = [IO.Path]::GetFileName($FolderPath)
     $item = Find-VisualElement $picker -Name $itemName
-    if ($item) {
-        Click-VisualElement $item
-    } else {
-        # Native file dialogs sometimes expose edt1 as a Pane with no ValuePattern.
-        $folderName = Wait-VisualCondition 'Folder text field (edt1)' { Find-VisualElement $picker -Id '1152' }
-        Click-VisualElement $folderName
-        [Windows.Forms.Clipboard]::SetText($FolderPath)
-        Send-VisualKeys '^a'
-        Send-VisualKeys '^v'
+    $pattern = $null
+    if ($item -and $item.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) {
+        $pattern.Select()
     }
+    if ([VisualFolderPicker]::GetFolder($edit) -notin @($itemName, $FolderPath)) {
+        [VisualFolderPicker]::SetFolder($edit, $FolderPath)
+    }
+    $selectedName = [VisualFolderPicker]::GetFolder($edit)
+    if ($selectedName -notin @($itemName, $FolderPath)) { throw "Picker has an unexpected selection: $selectedName" }
     Save-VisualFrame 'Selected test folder in the picker'
-    Click-VisualElement (Find-VisualElement $picker -Id '1')
+    [VisualFolderPicker]::Confirm($button)
+    $outcome = Wait-VisualCondition 'picker dismissal or navigation into the selected folder' {
+        if (-not [DesktopProbe]::IsWindowVisible($dialogHandle)) { return 'closed' }
+        $address = Find-VisualElement $picker -Id '1001'
+        if ($address -and $address.Current.Name.EndsWith($itemName, [StringComparison]::OrdinalIgnoreCase)) { return 'navigated' }
+    }
+    if ($outcome -eq 'navigated') {
+        Save-VisualFrame 'Picker navigated into the requested folder'
+        [VisualFolderPicker]::SetFolder($edit, '')
+        [VisualFolderPicker]::Confirm($button)
+        $null = Wait-VisualCondition 'final folder picker dismissal' { -not [DesktopProbe]::IsWindowVisible($dialogHandle) }
+    }
 }
 
 function Test-ExplorerSelection([string]$ShortcutPath) {

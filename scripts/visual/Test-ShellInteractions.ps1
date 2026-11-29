@@ -368,13 +368,29 @@ function Invoke-ShellInteractions {
         $path = Join-Path $source $name
         [IO.File]::WriteAllText($path, 'Context menu test')
         $popup = Open-VisualPopup -Folder $source
-        $point = Get-ShellElementCenter (Get-ShellFixtureItem $popup $name)
+        $point = Wait-VisualCondition 'the fixture item to settle under the pointer' {
+            $item = Find-VisualElement $popup -Name $name
+            if (!$item) { return }
+            $point = Get-ShellElementCenter $item
+            [VisualShellGesture]::Move($point.X, $point.Y)
+            Start-Sleep -Milliseconds 160
+            $hit = [Windows.Automation.AutomationElement]::FromPoint($point)
+            $walker = [Windows.Automation.TreeWalker]::ControlViewWalker
+            while ($hit -and $hit.Current.ProcessId -eq $popup.Current.ProcessId) {
+                if ($hit.Current.Name -eq $name) { return $point }
+                if ($hit.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem -and (Find-VisualElement $hit -Name $name)) {
+                    return $point
+                }
+                $hit = $walker.GetParent($hit)
+            }
+        }
         $processId = $popup.Current.ProcessId
         if ([VisualShellGesture]::RootAt($point.X,$point.Y) -ne [IntPtr]$popup.Current.NativeWindowHandle) {
             throw 'The fixture item is obscured.'
         }
         [VisualShellGesture]::Move($point.X, $point.Y)
         [VisualShellGesture]::Press($false, $true)
+        Start-Sleep -Milliseconds 90
         [VisualShellGesture]::Press($false, $false)
         $menu = Wait-VisualCondition 'Waiting for the native Windows context menu owned by FolderDock' {
             $hwnd = [VisualShellGesture]::ActiveMenu($processId)
