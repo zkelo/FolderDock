@@ -13,13 +13,20 @@ public static class VisualShellGesture
     [StructLayout(LayoutKind.Sequential)]
     struct MouseInput { public int X, Y; public uint Data, Flags, Time; public UIntPtr Extra; }
     [StructLayout(LayoutKind.Sequential)]
-    struct Input { public uint Kind; public MouseInput Mouse; }
+    struct KeyboardInput { public ushort VirtualKey, ScanCode; public uint Flags, Time; public UIntPtr Extra; }
+    [StructLayout(LayoutKind.Explicit)]
+    struct InputData {
+        [FieldOffset(0)] public MouseInput Mouse;
+        [FieldOffset(0)] public KeyboardInput Keyboard;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Input { public uint Kind; public InputData Data; }
     [DllImport("user32.dll", SetLastError=true)]
     static extern uint SendInput(uint count, Input[] inputs, int size);
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
     static void SendMouse(int x, int y, uint flags)
     {
-        var packet = new Input { Mouse = new MouseInput { X = x, Y = y, Flags = flags } };
+        var packet = new Input { Data = new InputData { Mouse = new MouseInput { X = x, Y = y, Flags = flags } } };
         if (SendInput(1, new[] { packet }, Marshal.SizeOf(typeof(Input))) != 1)
             throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot deliver mouse input.");
     }
@@ -27,7 +34,8 @@ public static class VisualShellGesture
     {
         return GetAsyncKeyState(GetSystemMetrics(23) != 0 ? 2 : 1) < 0;
     }
-    [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+    [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint mapType);
+    public static bool KeyDown(int key) { return GetAsyncKeyState(key) < 0; }
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, uint flags);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr window, System.Text.StringBuilder value, int size);
@@ -85,7 +93,13 @@ public static class VisualShellGesture
     }
     public static void Key(byte key, bool down)
     {
-        keybd_event(key, 0, down ? 0u : 2u, UIntPtr.Zero);
+        // Use physical scan codes for the left modifiers, as a hardware keyboard does.
+        ushort scan = (ushort)MapVirtualKey(key, 0);
+        if (scan == 0) throw new ArgumentOutOfRangeException("key");
+        var data = new KeyboardInput { ScanCode = scan, Flags = down ? 8u : 10u };
+        var packet = new Input { Kind = 1, Data = new InputData { Keyboard = data } };
+        if (SendInput(1, new[] { packet }, Marshal.SizeOf(typeof(Input))) != 1)
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot deliver keyboard input.");
     }
 }
 '@
@@ -166,15 +180,20 @@ function Select-ShellGroup($Popup, $First, $Last) {
 }
 
 function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operation) {
-    $keys = switch ($Operation) {
-        'move' { 0x10 }
-        'link' { 0x11; 0x10 }
-        default { 0x11 }
-    }
+    $keys = @(switch ($Operation) {
+        'move' { 0xa0 }
+        'link' { 0xa2; 0xa0 }
+        default { 0xa2 }
+    })
     $held = $false
     try {
         [VisualShellGesture]::Move($From.X, $From.Y)
         Start-Sleep -Milliseconds 120
+        foreach ($key in $keys) { [VisualShellGesture]::Key($key, $true) }
+        $null = Wait-VisualCondition 'The drag modifiers are down before pressing the mouse' {
+            foreach ($key in $keys) { if (![VisualShellGesture]::KeyDown($key)) { return $false } }
+            return $true
+        } 2
         [VisualShellGesture]::Press($true, $true)
         $held = $true
         $null = Wait-VisualCondition 'The primary mouse button is held before dragging' {
@@ -183,7 +202,6 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
         Start-Sleep -Milliseconds 120
         [VisualShellGesture]::Sweep($From.X, $From.Y, $From.X + 20, $From.Y)
         Start-Sleep -Milliseconds 200
-        foreach ($key in $keys) { [VisualShellGesture]::Key($key, $true) }
         [VisualShellGesture]::Sweep($From.X + 20, $From.Y, $To.X, $To.Y)
         Start-Sleep -Milliseconds 250
         Save-VisualFrame "Pointer over Explorer during $Operation"
@@ -195,8 +213,19 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
         } elseif ([VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
             throw "Explorer drop surface obscured by $([VisualShellGesture]::ClassAt($To.X, $To.Y)) at $To."
         }
+        foreach ($key in $keys) {
+            if (![VisualShellGesture]::KeyDown($key)) { throw "Modifier $key was released before the drop." }
+        }
+        Write-Host ("Drop modifiers: Ctrl={0}, Shift={1}" -f [VisualShellGesture]::KeyDown(0x11), [VisualShellGesture]::KeyDown(0x10))
         [VisualShellGesture]::Press($true, $false)
         $held = $false
+        if ($Operation -ne 'cancel') {
+            # Input and the Shell drop callback run asynchronously. Keep the keys held
+            # until Explorer has committed an operation, then verify its exact effect.
+            $null = Wait-VisualCondition 'Explorer to create the dropped item' {
+                @(Get-ChildItem -LiteralPath $Folder -Force).Count -gt 0
+            }
+        }
     } finally {
         if ($held) {
             [VisualShellGesture]::Key(0x1b, $true)
@@ -253,6 +282,14 @@ function Test-ShellTransfer([string]$Operation) {
     $explorer = Open-TestExplorer $destination
     try {
         $popup = Open-VisualPopup -Folder $source
+        if ($env:FOLDERDOCK_STANDARD_DESKTOP -eq 'true') {
+            $receiver = Get-Process -Id ([DesktopProbe]::Owner([IntPtr]$explorer.HWND))
+            $sourceLevel = [DesktopProbe]::IntegrityLevel($script:AppProcess.Handle)
+            $targetLevel = [DesktopProbe]::IntegrityLevel($receiver.Handle)
+            if ($sourceLevel -ne 8192 -or $targetLevel -ne 8192 -or $receiver.SessionId -ne $script:AppProcess.SessionId) {
+                throw "This scenario needs two medium-integrity processes on one desktop. Source RID $sourceLevel / session $($script:AppProcess.SessionId), Explorer RID $targetLevel / session $($receiver.SessionId)."
+            }
+        }
         # Explorer can still be activating as the new popup is created. Start only
         # after FolderDock owns foreground and its filesystem entry has appeared.
         $null = Wait-VisualCondition 'The fixture folder popup owns the foreground' {

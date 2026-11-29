@@ -50,6 +50,16 @@ function Test-ManagerPreference([string]$Id, [string]$Caption) {
     }
 }
 
+function Write-ShellControls($Window) {
+    $all = $Window.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+        [System.Windows.Automation.Condition]::TrueCondition)
+    Write-Host ('Shell window: {0} [{1}]' -f $Window.Current.Name, $Window.Current.ClassName)
+    foreach ($control in $all | Select-Object -First 110) {
+        $state = $control.Current
+        Write-Host ('  {0} | {1} | {2} | {3}' -f $state.ControlType.ProgrammaticName, $state.AutomationId, $state.ClassName, $state.Name)
+    }
+}
+
 function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     $add = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $Window }
     Click-VisualElement $add
@@ -72,20 +82,28 @@ function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
         Skip-VisualScenario 'Windows denied folder selection to the elevated app. Use a standard-user desktop for the successful selection scenario.'
     }
     Save-VisualFrame 'Windows folder picker'
-    # Navigate the same way in each Windows Shell layout without relying on localized field IDs.
-    Send-VisualKeys '%d'
-    $address = Wait-VisualCondition 'address bar in the folder picker' {
+    Write-ShellControls $picker
+    # Use the Shell's folder-name entry, independent of the specific address bar implementation.
+    Send-VisualKeys '%n'
+    $editType = [System.Windows.Automation.ControlType]::Edit
+    $edit = Wait-VisualCondition 'editable folder or file name' {
         $focused = [System.Windows.Automation.AutomationElement]::FocusedElement
-        if ($focused -and $focused.Current.ProcessId -eq $picker.Current.ProcessId -and
-            $focused.Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit) { $focused }
+        if ($focused.Current.ControlType -eq $editType -and
+            $focused.Current.Name -notmatch 'Search|Поиск|Пошук|address|адрес') { return $focused }
+        $condition = [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::ControlTypeProperty, $editType)
+        foreach ($field in $picker.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)) {
+            if (!$field.Current.IsOffscreen -and $field.Current.Name -match 'folder|file name|папк|имя файла') { return $field }
+        }
     }
-    $parentFolder = Split-Path -LiteralPath $FolderPath
-    $value = $address.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
-    $value.SetValue($parentFolder)
-    Send-VisualKeys '{ENTER}'
-    $leaf = [IO.Path]::GetFileName($FolderPath)
-    $target = Wait-VisualCondition "folder picker item $leaf" { Find-VisualElement $picker -Name $leaf }
-    Click-VisualElement $target
+    $edit.SetFocus()
+    [Windows.Forms.Clipboard]::SetText($FolderPath)
+    Send-VisualKeys '^a'
+    Send-VisualKeys '^v'
+    $null = Wait-VisualCondition 'exact folder path in picker' {
+        $value = $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+        $value.Current.Value -eq $FolderPath
+    }
     Save-VisualFrame 'Selected test folder in the picker'
     Click-VisualElement (Find-VisualElement $picker -Id '1')
 }
@@ -195,23 +213,25 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
                     if ($button) { return $button }
                 }
             }
-            $itemName = [IO.Path]::GetFileNameWithoutExtension($shortcutPath)
             $fileName = [IO.Path]::GetFileName($shortcutPath)
             Click-VisualElement $reveal
             $explorerWindow = Wait-VisualCondition 'Explorer window for the revealed shortcut' {
                 $candidate = Get-VisualForegroundElement
                 if ($candidate.Current.ClassName -in @('CabinetWClass', 'ExploreWClass')) { $candidate }
             } -TimeoutSeconds 25
-            $isSelected = [System.Windows.Automation.PropertyCondition]::new(
-                [System.Windows.Automation.SelectionItemPattern]::IsSelectedProperty, $true)
-            $null = Wait-VisualCondition "Explorer selection $itemName" {
-                $items = $explorerWindow.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isSelected)
-                foreach ($item in $items) {
-                    if ($item.Current.Name -in @($itemName, $fileName)) { return $true }
-                    if ((Find-VisualElement $item -Name $itemName) -or (Find-VisualElement $item -Name $fileName)) {
-                        return $true
-                    }
+            Write-ShellControls $explorerWindow
+            # Explorer exposes selected filesystem items through CF_HDROP even if UIA wraps their display names.
+            [Windows.Forms.Clipboard]::Clear()
+            $null = Wait-VisualCondition "Explorer copied the selected shortcut $fileName" {
+                if (([Windows.Forms.Clipboard]::GetFileDropList()) -contains $shortcutPath) { return $true }
+                if ((Get-VisualForegroundElement).Current.NativeWindowHandle -eq $explorerWindow.Current.NativeWindowHandle) {
+                    Send-VisualKeys '^c'
                 }
+                $actual = [Windows.Forms.Clipboard]::GetFileDropList()
+                if ($actual.Count -gt 0 -and $actual -notcontains $shortcutPath) {
+                    throw ('Actual selected paths: ' + ($actual -join ', '))
+                }
+                $actual -contains $shortcutPath
             } -TimeoutSeconds 20
             Save-VisualFrame 'Explorer selection'
         }
