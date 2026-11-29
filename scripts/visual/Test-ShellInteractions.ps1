@@ -368,20 +368,16 @@ function Invoke-ShellInteractions {
         $path = Join-Path $source $name
         [IO.File]::WriteAllText($path, 'Context menu test')
         $popup = Open-VisualPopup -Folder $source
-        $point = Wait-VisualCondition 'the fixture item to settle under the pointer' {
+        $point = Wait-VisualCondition 'the fixture row to finish layout' {
             $item = Find-VisualElement $popup -Name $name
             if (!$item) { return }
-            $point = Get-ShellElementCenter $item
-            [VisualShellGesture]::Move($point.X, $point.Y)
-            Start-Sleep -Milliseconds 160
-            $hit = [Windows.Automation.AutomationElement]::FromPoint($point)
-            $walker = [Windows.Automation.TreeWalker]::ControlViewWalker
-            while ($hit -and $hit.Current.ProcessId -eq $popup.Current.ProcessId) {
-                if ($hit.Current.Name -eq $name) { return $point }
-                if ($hit.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem -and (Find-VisualElement $hit -Name $name)) {
-                    return $point
-                }
-                $hit = $walker.GetParent($hit)
+            $position = Get-ShellElementCenter $item
+            [VisualShellGesture]::Move($position.X, $position.Y)
+            Start-Sleep -Milliseconds 250
+            $item = Find-VisualElement $popup -Name $name
+            if ($item -and (Get-ShellElementCenter $item) -eq $position -and
+                [VisualShellGesture]::RootAt($position.X, $position.Y) -eq [IntPtr]$popup.Current.NativeWindowHandle) {
+                return $position
             }
         }
         $processId = $popup.Current.ProcessId

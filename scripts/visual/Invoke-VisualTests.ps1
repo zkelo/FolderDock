@@ -133,6 +133,11 @@ try {
         Invoke-VisualScenario 'outside-click-dismisses-popup' {
             $popup = Open-VisualPopup
             $null = Wait-VisualCondition 'visible folder contents' { Find-VisualElement $popup -Name 'Alpha.txt' }
+            $null = Wait-VisualCondition 'the popup to own the foreground' {
+                [DesktopProbe]::Owner([DesktopProbe]::GetForegroundWindow()) -eq $script:AppProcess.Id
+            }
+            # PopupSession intentionally ignores deactivation for 300 ms immediately after showing.
+            Start-Sleep -Milliseconds 350
             Save-VisualFrame 'Folder visible before clicking outside'
             Click-OutsidePopup
             $null = Wait-VisualCondition 'the unpinned popup to disappear' {
