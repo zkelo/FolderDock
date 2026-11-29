@@ -29,7 +29,8 @@ function Set-FolderTestView {
 
     $button = Wait-FolderControl $Popup -Id 'ViewToggle'
     if (-not (Find-VisibleFolderControl $Popup -Id $Id)) {
-        Click-VisualElement $button
+        $invoke = $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern)
+        $invoke.Invoke()
     }
     Wait-FolderControl $Popup -Id $Id
 }

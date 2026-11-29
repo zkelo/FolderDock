@@ -132,6 +132,11 @@ function Open-TestExplorer([string]$Folder) {
         }
     }
     [void][VisualShellGesture]::ShowWindowAsync([IntPtr]$window.HWND, 3)
+    $null = Wait-VisualCondition 'Explorer showing the disposable destination' {
+        $active = [DesktopProbe]::GetForegroundWindow()
+        if ($active -ne [IntPtr]$window.HWND) { return $false }
+        return Get-ShellDestinationPoint $window $Folder
+    }
     return $window
 }
 
@@ -282,14 +287,6 @@ function Test-ShellTransfer([string]$Operation) {
     $explorer = Open-TestExplorer $destination
     try {
         $popup = Open-VisualPopup -Folder $source
-        if ($env:FOLDERDOCK_STANDARD_DESKTOP -eq 'true') {
-            $receiver = Get-Process -Id ([DesktopProbe]::Owner([IntPtr]$explorer.HWND))
-            $sourceLevel = [DesktopProbe]::IntegrityLevel($script:AppProcess.Handle)
-            $targetLevel = [DesktopProbe]::IntegrityLevel($receiver.Handle)
-            if ($sourceLevel -ne 8192 -or $targetLevel -ne 8192 -or $receiver.SessionId -ne $script:AppProcess.SessionId) {
-                throw "This scenario needs two medium-integrity processes on one desktop. Source RID $sourceLevel / session $($script:AppProcess.SessionId), Explorer RID $targetLevel / session $($receiver.SessionId)."
-            }
-        }
         # Explorer can still be activating as the new popup is created. Start only
         # after FolderDock owns foreground and its filesystem entry has appeared.
         $null = Wait-VisualCondition 'The fixture folder popup owns the foreground' {

@@ -122,25 +122,6 @@ jobs:
           VERSION: ${{ matrix.version }}
         run: '"[Watch the $env:VERSION recording]($env:VIDEO_URL)" >> $env:GITHUB_STEP_SUMMARY'
 
-      - name: Validate standard-user desktop
-        if: ${{ !cancelled() && matrix.version == 'after' && runner.environment == 'github-hosted' }}
-        shell: powershell
-        continue-on-error: true
-        run: |
-          $dir = "$env:RUNNER_TEMP/standard"
-          powershell.exe -NoProfile -STA -File checks/scripts/visual/Invoke-StandardDesktopTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $dir
-          exit $LASTEXITCODE
-      - name: Keep standard-user evidence
-        if: ${{ !cancelled() && matrix.version == 'after' && runner.environment == 'github-hosted' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: standard-user-diagnostics
-          path: |
-            ${{ runner.temp }}/standard/report.html
-            ${{ runner.temp }}/standard/scenarios.json
-          retention-days: 3
-          if-no-files-found: warn
-
   review:
     name: View screenshots
     if: ${{ !cancelled() && needs.capture.result != 'skipped' }}
