@@ -6,8 +6,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from defusedxml.ElementTree import parse
 
 STYLE = """body{font:16px system-ui,sans-serif;color:#192331;background:white;margin:2rem}
 table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:left;vertical-align:top;
@@ -30,7 +31,7 @@ def browser():
 
 
 def read_cases(trx):
-    root = ET.parse(trx).getroot()
+    root = parse(trx, forbid_dtd=True).getroot()
     cases = []
     for node in root.findall(".//{*}UnitTestResult"):
         error = node.find("./{*}Output/{*}ErrorInfo/{*}Message")

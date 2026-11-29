@@ -3,6 +3,9 @@ description: Render screenshots and details from completed test runs
 runs:
   using: composite
   steps:
+    - name: Install test report dependency
+      shell: pwsh
+      run: python -m pip install --require-hashes -r "$env:GITHUB_WORKSPACE/scripts/visual/requirements.txt"
     - name: Render test cases
       shell: pwsh
       run: |
