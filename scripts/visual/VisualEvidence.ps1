@@ -24,6 +24,24 @@ function Save-VisualFrame([string] $Caption) {
     } finally { $bitmap.Dispose() }
 }
 
+function Write-VisualFailureContext {
+    try {
+        $window = Get-VisualForegroundElement
+        if (!$window) { return }
+        Write-Host "Foreground window: $($window.Current.ClassName), $($window.Current.Name)"
+        $elements = $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+        $visible = 0
+        foreach ($element in $elements) {
+            $current = $element.Current
+            if ($current.IsOffscreen -or (!$current.AutomationId -and !$current.Name)) { continue }
+            $name = ($current.Name -replace '[\r\n]+', ' ')
+            if ($name.Length -gt 100) { $name = $name.Substring(0, 100) }
+            Write-Host "  UI $($current.ControlType.ProgrammaticName) id='$($current.AutomationId)' name='$name'"
+            if (++$visible -ge 60) { break }
+        }
+    } catch { Write-Verbose "Window inspection unavailable: $($_.Exception.Message)" }
+}
+
 function Skip-VisualScenario([string] $Reason) {
     throw [OperationCanceledException]::new($Reason)
 }
@@ -49,6 +67,7 @@ function Invoke-VisualScenario([ValidatePattern('^[a-z0-9-]+$')] [string] $Name,
         $script:Scenario.Status = 'Failed'
         if ($_.Exception -is [OperationCanceledException]) { $script:Scenario.Status = 'Skipped' }
         $script:Scenario.Detail = $_.Exception.Message
+        if ($script:Scenario.Status -eq 'Failed' -and !$SetupFailure) { Write-VisualFailureContext }
         try { Save-VisualFrame $script:Scenario.Status }
         catch { $script:Scenario.Detail += " (Desktop capture failed: $($_.Exception.Message))" }
     } finally {
