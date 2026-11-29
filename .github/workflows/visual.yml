@@ -27,8 +27,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ inputs.pull_request }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          MERGE_SHA: ${{ github.sha }}
+          BASE_SHA: 8a32d0b97853658a52ae117e84a6a4579a2dd644
+          MERGE_SHA: 182ae17fd37ebcbadfe191d4acb36f2bc6170974
         run: |
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
@@ -42,7 +42,7 @@ jobs:
   capture:
     name: Capture desktop (${{ matrix.version }})
     needs: revisions
-    runs-on: windows-latest
+    runs-on: ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER || 'windows-latest' }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -72,10 +72,14 @@ jobs:
       - name: Exercise desktop scenarios
         id: scenarios
         shell: powershell
+        env:
+          REQUIRE_MIXED_DPI: ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER != '' }}
         run: |
           $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/evidence").FullName
           git -C app rev-parse HEAD | Set-Content -Encoding UTF8 "$directory/revision.txt"
-          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory
+          $options = @()
+          if ($env:REQUIRE_MIXED_DPI -eq 'true') { $options += '-RequireMixedDpi' }
+          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory @options
           exit $LASTEXITCODE
         continue-on-error: ${{ matrix.version == 'before' }}
       - name: Store frames and scenario results

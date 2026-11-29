@@ -21,6 +21,7 @@ function Start-VisualRecording {
     $startInfo.CreateNoWindow = $true
     $startInfo.RedirectStandardInput = $true
 
+    $encoderProcess = $null
     try {
         $encoderProcess = [Diagnostics.Process]::Start($startInfo)
         $timer = [Diagnostics.Stopwatch]::StartNew()
@@ -31,7 +32,12 @@ function Start-VisualRecording {
     }
     catch {
         Write-Warning "Could not start the desktop recording. $($_.Exception.Message)"
-        if ($encoderProcess) { $encoderProcess.Dispose() }
+        if ($encoderProcess) {
+            try {
+                if (!$encoderProcess.HasExited) { $encoderProcess.Kill() }
+            } finally { $encoderProcess.Dispose() }
+        }
+        if (Test-Path -LiteralPath $staging) { Remove-Item -LiteralPath $staging -ErrorAction SilentlyContinue }
     }
 }
 

@@ -53,6 +53,10 @@ def main():
             revision = (root / label / "revision.txt")
             marker = revision.read_text(encoding="utf-8-sig").strip() if revision.exists() else "unavailable"
             out.write(f"<p>{label.title()}: <code>{html.escape(marker)}</code></p>")
+            topology = root / label / "displays.json"
+            if topology.is_file():
+                for display in json.loads(topology.read_text(encoding="utf-8-sig")):
+                    out.write(f"<div>{html.escape(display)}</div>")
         for name in names:
             status = [runs[label].get(name, {}).get("Status", "Missing") for label in labels]
             expanded = " open" if "Failed" in status or "Missing" in status else ""

@@ -72,20 +72,21 @@ function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
         Skip-VisualScenario 'Windows denied folder selection to the elevated app. Use a standard-user desktop for the successful selection scenario.'
     }
     Save-VisualFrame 'Windows folder picker'
-    # The common item dialog exposes its file/folder name through the editable combo box.
-    $hostElement = Find-VisualElement $picker -Id '1148'
-    if (-not $hostElement) { $hostElement = Find-VisualElement $picker -Id 'FileNameControlHost' }
-    if (-not $hostElement) { throw 'The folder picker did not expose its folder-name field.' }
-    $pattern = $null
-    if (-not $hostElement.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$pattern)) {
-        $editCondition = [System.Windows.Automation.PropertyCondition]::new(
-            [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-            [System.Windows.Automation.ControlType]::Edit)
-        $edit = $hostElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $editCondition)
-        if (-not $edit) { throw 'The folder picker did not expose an editable folder name.' }
-        $pattern = $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    # Navigate the same way in each Windows Shell layout without relying on localized field IDs.
+    Send-VisualKeys '%d'
+    $address = Wait-VisualCondition 'address bar in the folder picker' {
+        $focused = [System.Windows.Automation.AutomationElement]::FocusedElement
+        if ($focused -and $focused.Current.ProcessId -eq $picker.Current.ProcessId -and
+            $focused.Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit) { $focused }
     }
-    $pattern.SetValue($FolderPath)
+    $parentFolder = Split-Path -LiteralPath $FolderPath
+    $value = $address.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    $value.SetValue($parentFolder)
+    Send-VisualKeys '{ENTER}'
+    $leaf = [IO.Path]::GetFileName($FolderPath)
+    $target = Wait-VisualCondition "folder picker item $leaf" { Find-VisualElement $picker -Name $leaf }
+    Click-VisualElement $target
+    Save-VisualFrame 'Selected test folder in the picker'
     Click-VisualElement (Find-VisualElement $picker -Id '1')
 }
 
@@ -194,18 +195,25 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
                     if ($button) { return $button }
                 }
             }
-            $explorer = New-Object -ComObject Shell.Application
-            $existing = @($explorer.Windows() | ForEach-Object { $_.HWND })
+            $itemName = [IO.Path]::GetFileNameWithoutExtension($shortcutPath)
+            $fileName = [IO.Path]::GetFileName($shortcutPath)
             Click-VisualElement $reveal
-            $revealed = Wait-VisualCondition 'Explorer selected the shortcut' {
-                foreach ($browser in $explorer.Windows()) {
-                    if ($browser.FullName -notlike '*\explorer.exe') { continue }
-                    $selected = @($browser.Document.SelectedItems() | ForEach-Object { $_.Path })
-                    if ($selected -contains $shortcutPath) { return $browser }
+            $explorerWindow = Wait-VisualCondition 'Explorer window for the revealed shortcut' {
+                $candidate = Get-VisualForegroundElement
+                if ($candidate.Current.ClassName -in @('CabinetWClass', 'ExploreWClass')) { $candidate }
+            } -TimeoutSeconds 25
+            $isSelected = [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.SelectionItemPattern]::IsSelectedProperty, $true)
+            $null = Wait-VisualCondition "Explorer selection $itemName" {
+                $items = $explorerWindow.FindAll([System.Windows.Automation.TreeScope]::Descendants, $isSelected)
+                foreach ($item in $items) {
+                    if ($item.Current.Name -in @($itemName, $fileName)) { return $true }
+                    if ((Find-VisualElement $item -Name $itemName) -or (Find-VisualElement $item -Name $fileName)) {
+                        return $true
+                    }
                 }
-            }
-            try { Save-VisualFrame 'Explorer selection' }
-            finally { if ($existing -notcontains $revealed.HWND) { $revealed.Quit() } }
+            } -TimeoutSeconds 20
+            Save-VisualFrame 'Explorer selection'
         }
 
         Invoke-VisualScenario -Name 'filter-a-missing-shortcut-target' -Action {

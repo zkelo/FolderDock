@@ -81,5 +81,6 @@ function Write-VisualReport {
         }
         $writer.WriteLine('</html>')
     } finally { $writer.Dispose() }
+    ConvertTo-Json -InputObject @($script:Topology) | Set-Content -LiteralPath (Join-Path $OutputPath 'displays.json') -Encoding UTF8
     ConvertTo-Json -InputObject $script:Results.ToArray() -Depth 5 | Set-Content -LiteralPath (Join-Path $OutputPath 'scenarios.json') -Encoding UTF8
 }

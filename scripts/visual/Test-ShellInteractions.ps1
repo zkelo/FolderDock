@@ -10,11 +10,33 @@ public static class VisualShellGesture
 {
     [StructLayout(LayoutKind.Sequential)]
     public struct Point { public int X, Y; }
-    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
-    [DllImport("user32.dll")] static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
+    [StructLayout(LayoutKind.Sequential)]
+    struct MouseInput { public int X, Y; public uint Data, Flags, Time; public UIntPtr Extra; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Input { public uint Kind; public MouseInput Mouse; }
+    [DllImport("user32.dll", SetLastError=true)]
+    static extern uint SendInput(uint count, Input[] inputs, int size);
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+    static void SendMouse(int x, int y, uint flags)
+    {
+        var packet = new Input { Mouse = new MouseInput { X = x, Y = y, Flags = flags } };
+        if (SendInput(1, new[] { packet }, Marshal.SizeOf(typeof(Input))) != 1)
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot deliver mouse input.");
+    }
+    public static bool PrimaryDown()
+    {
+        return GetAsyncKeyState(GetSystemMetrics(23) != 0 ? 2 : 1) < 0;
+    }
     [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Point point);
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, uint flags);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr window, System.Text.StringBuilder value, int size);
+    public static string ClassAt(int x, int y)
+    {
+        var name = new System.Text.StringBuilder(256);
+        GetClassName(WindowFromPoint(new Point { X = x, Y = y }), name, name.Capacity);
+        return name.ToString();
+    }
     [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
     [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)]
@@ -37,7 +59,14 @@ public static class VisualShellGesture
     }
     public static void Move(int x, int y)
     {
-        if (!SetCursorPos(x, y)) throw new InvalidOperationException("Cannot move the pointer on the test desktop.");
+        int left = GetSystemMetrics(76), top = GetSystemMetrics(77);
+        int width = GetSystemMetrics(78), height = GetSystemMetrics(79);
+        if (x < left || y < top || x >= left + width || y >= top + height)
+            throw new ArgumentOutOfRangeException("point", "The target is outside the virtual desktop.");
+        // Send real motion events; just warping the cursor need not deliver WinUI PointerMoved.
+        int absoluteX = (int)(((long)(x - left) * 65536 + 32768) / width);
+        int absoluteY = (int)(((long)(y - top) * 65536 + 32768) / height);
+        SendMouse(Math.Min(65535, absoluteX), Math.Min(65535, absoluteY), 0xC001);
     }
     public static void Sweep(int x, int y, int endX, int endY)
     {
@@ -52,7 +81,7 @@ public static class VisualShellGesture
     {
         bool left = primary != (GetSystemMetrics(23) != 0);
         uint flags = left ? (down ? 2u : 4u) : (down ? 8u : 16u);
-        mouse_event(flags, 0, 0, 0, UIntPtr.Zero);
+        SendMouse(0, 0, flags);
     }
     public static void Key(byte key, bool down)
     {
@@ -145,21 +174,26 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
     $held = $false
     try {
         [VisualShellGesture]::Move($From.X, $From.Y)
+        Start-Sleep -Milliseconds 120
         [VisualShellGesture]::Press($true, $true)
         $held = $true
-        [VisualShellGesture]::Sweep($From.X, $From.Y, $From.X + 16, $From.Y)
+        $null = Wait-VisualCondition 'The primary mouse button is held before dragging' {
+            [VisualShellGesture]::PrimaryDown()
+        } 2
+        Start-Sleep -Milliseconds 120
+        [VisualShellGesture]::Sweep($From.X, $From.Y, $From.X + 20, $From.Y)
+        Start-Sleep -Milliseconds 200
         foreach ($key in $keys) { [VisualShellGesture]::Key($key, $true) }
-        [VisualShellGesture]::Sweep($From.X + 16, $From.Y, $To.X, $To.Y)
+        [VisualShellGesture]::Sweep($From.X + 20, $From.Y, $To.X, $To.Y)
         Start-Sleep -Milliseconds 250
         Save-VisualFrame "Pointer over Explorer during $Operation"
+        if ($Window.Document.Folder.Self.Path -ne $Folder) { throw 'The Explorer folder changed.' }
         if ($Operation -eq 'cancel') {
             [VisualShellGesture]::Key(0x1b, $true)
             [VisualShellGesture]::Key(0x1b, $false)
             Start-Sleep -Milliseconds 150
-        }
-        if ($Window.Document.Folder.Self.Path -ne $Folder -or
-            [VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
-            throw 'The disposable Explorer drop surface became unavailable.'
+        } elseif ([VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
+            throw "Explorer drop surface obscured by $([VisualShellGesture]::ClassAt($To.X, $To.Y)) at $To."
         }
         [VisualShellGesture]::Press($true, $false)
         $held = $false
@@ -219,10 +253,13 @@ function Test-ShellTransfer([string]$Operation) {
     $explorer = Open-TestExplorer $destination
     try {
         $popup = Open-VisualPopup -Folder $source
-        if ($Operation -eq 'move' -and !(Find-VisualElement $popup -Id 'ItemsList')) {
-            Click-VisualElement (Find-VisualElement $popup -Id 'ViewToggle')
-            $null = Wait-VisualCondition 'Switching the source to list view' { Find-VisualElement $popup -Id 'ItemsList' }
+        # Explorer can still be activating as the new popup is created. Start only
+        # after FolderDock owns foreground and its filesystem entry has appeared.
+        $null = Wait-VisualCondition 'The fixture folder popup owns the foreground' {
+            [DesktopProbe]::Owner([DesktopProbe]::GetForegroundWindow()) -eq $popup.Current.ProcessId
         }
+        $null = Get-ShellFixtureItem $popup $(if ($Operation -eq 'search-copy') { 'Nested' } else { $displayName })
+        if ($Operation -eq 'move') { $null = Set-FolderTestView $popup 'ItemsList' }
         if ($Operation -eq 'search-copy') {
             Send-VisualKeys '^f'
             Send-VisualKeys 'FolderDock sample'
@@ -240,6 +277,8 @@ function Test-ShellTransfer([string]$Operation) {
         $target = Wait-VisualCondition 'Finding an exposed point in the empty Explorer folder' {
             Get-ShellDestinationPoint $explorer $destination
         }
+        Write-Host ("Shell transfer {0}: popup {1} at {2}; Explorer {3} at {4} ({5})" -f $Operation,
+            $popup.Current.NativeWindowHandle, $start, $explorer.HWND, $target, [VisualShellGesture]::ClassAt($target.X, $target.Y))
         Save-VisualFrame 'Popup source and empty Explorer destination'
         Invoke-ShellDrag $start $target $explorer $destination $Operation
         switch ($Operation) {

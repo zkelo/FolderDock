@@ -32,6 +32,32 @@ public static class DesktopProbe
         return monitor != IntPtr.Zero && GetScaleFactorForMonitor(monitor, out factor) == 0 ? factor : 0;
     }
 
+    [DllImport("advapi32.dll")] private static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+    [DllImport("advapi32.dll", SetLastError=true)] private static extern bool GetTokenInformation(IntPtr token, int kind, IntPtr data, int length, out int size);
+    [DllImport("advapi32.dll")] private static extern IntPtr GetSidSubAuthorityCount(IntPtr sid);
+    [DllImport("advapi32.dll")] private static extern IntPtr GetSidSubAuthority(IntPtr sid, uint index);
+    [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr handle);
+
+    // A drag between differently elevated applications can behave differently from a normal desktop.
+    public static int IntegrityLevel(IntPtr process)
+    {
+        IntPtr token;
+        if (!OpenProcessToken(process, 0x0008, out token)) return -1; // TOKEN_QUERY
+        try {
+            int size;
+            const int tokenIntegrityLevel = 25;
+            GetTokenInformation(token, tokenIntegrityLevel, IntPtr.Zero, 0, out size);
+            if (size <= 0) return -1;
+            var data = Marshal.AllocHGlobal(size);
+            try {
+                if (!GetTokenInformation(token, tokenIntegrityLevel, data, size, out size)) return -1;
+                var sid = Marshal.ReadIntPtr(data);
+                byte count = Marshal.ReadByte(GetSidSubAuthorityCount(sid));
+                return count == 0 ? -1 : Marshal.ReadInt32(GetSidSubAuthority(sid, (uint)(count - 1)));
+            } finally { Marshal.FreeHGlobal(data); }
+        } finally { CloseHandle(token); }
+    }
+
     public static int Owner(IntPtr hwnd)
     {
         int id;
@@ -156,6 +182,19 @@ function Start-VisualApp([string] $Folder) {
     Start-Process -FilePath $launchPath | Out-Null
     $script:AppProcess = Wait-VisualCondition 'FolderDock process' {
         Get-Process -Name FolderDock -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $AppPath } | Select-Object -First 1
+    }
+    if (!$script:LoggedDesktopContext) {
+        $runnerProcess = [Diagnostics.Process]::GetCurrentProcess()
+        $explorer = Get-Process -Name explorer -ErrorAction SilentlyContinue |
+            Where-Object { $_.SessionId -eq $runnerProcess.SessionId } | Select-Object -First 1
+        foreach ($process in @($runnerProcess, $script:AppProcess, $explorer)) {
+            if (!$process) { continue }
+            try {
+                $integrity = [DesktopProbe]::IntegrityLevel($process.Handle)
+                Write-Host ("Desktop context: {0}, session {1}, integrity RID {2} (8192=medium, 12288=high)." -f $process.ProcessName, $process.SessionId, $integrity)
+            } catch { Write-Warning "Could not read integrity for $($process.ProcessName): $($_.Exception.Message)" }
+        }
+        $script:LoggedDesktopContext = $true
     }
     Wait-VisualCondition 'visible FolderDock window' { Get-PopupElement } 25
 }
