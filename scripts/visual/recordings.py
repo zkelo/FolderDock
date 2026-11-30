@@ -1,0 +1,119 @@
+"""Assemble the desktop recordings, title cards and review timeline for one revision."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import textwrap
+from decimal import Decimal
+from pathlib import Path
+
+from scenario_titles import scenario_title
+
+CARD_MS = 2000
+FPS = 10
+OUTCOMES = {
+    "Passed": ("Пройдена", "98E6B9"),
+    "Failed": ("Ошибка", "FFA39E"),
+    "Skipped": ("Пропущена", "FAD48A"),
+}
+
+
+def probe(path, entries):
+    command = ["ffprobe", "-v", "error", "-select_streams", "v:0",
+               "-show_entries", entries, "-of", "json", str(path)]
+    return json.loads(subprocess.check_output(command))
+
+
+def ffmpeg(work, *args):
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", *args],
+                   cwd=work, check=True)
+
+
+def draw_line(file, size, color, center):
+    return (f"drawtext=fontfile=card.ttf:textfile={file}:expansion=none:fontsize={size}:"
+            f"fontcolor=0x{color}:line_spacing={size // 6}:x=(w-text_w)/2:y=h*{center}-text_h/2")
+
+
+def card(work, file, size, index, total, title, status=None, missing=False):
+    width, height = size
+    headline = max(12, min(height // 11, width // 14))
+    max_chars = max(12, int(width * 0.86 / (headline * 0.78)))
+    (work / "heading.txt").write_text(textwrap.fill(title, width=max_chars), encoding="utf-8")
+    (work / "counter.txt").write_text(f"FolderDock   ·   {index} / {total}", encoding="utf-8")
+    filters = [draw_line("counter.txt", max(12, headline // 2), "AFBBD0", 0.16),
+               draw_line("heading.txt", headline, "F3F6FC", 0.46)]
+    if status:
+        label, color = OUTCOMES[status]
+        (work / "result.txt").write_text(label, encoding="utf-8")
+        filters.append(draw_line("result.txt", headline, color, 0.77))
+        if missing:
+            (work / "missing.txt").write_text("Видеозапись действий недоступна", encoding="utf-8")
+            filters.append(draw_line("missing.txt", max(12, headline // 2), "AFBBD0", 0.91))
+    ffmpeg(work, "-f", "lavfi", "-i", f"color=c=0x182333:s={width}x{height}:r={FPS}",
+           "-vf", ",".join(filters), "-frames:v", str(CARD_MS * FPS // 1000),
+           "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25",
+           "-pix_fmt", "yuv420p", "-g", "20", file)
+
+
+def clip_info(folder, slug):
+    if not re.fullmatch(r"[a-z0-9-]+", slug):
+        raise ValueError(f"Invalid scenario identifier: {slug!r}")
+    clip = folder / f"{slug}.mp4"
+    if not clip.is_file() or not clip.stat().st_size:
+        return None
+    data = probe(clip, "stream=width,height:format=duration")
+    stream = data["streams"][0]
+    return (stream["width"], stream["height"]), round(Decimal(data["format"]["duration"]) * 1000)
+
+
+def assemble(folder):
+    results = json.loads((folder / "scenarios.json").read_text(encoding="utf-8-sig"))
+    if not results:
+        return
+    clips = {row["Name"]: clip_info(folder, row["Name"]) for row in results}
+    default_size = next((info[0] for info in clips.values() if info), (1280, 720))
+    with tempfile.TemporaryDirectory(dir=folder) as directory:
+        work = Path(directory)
+        shutil.copyfile(Path(os.environ["WINDIR"]) / "Fonts" / "segoeui.ttf", work / "card.ttf")
+        segments = []
+        chapters = [";FFMETADATA1"]
+        timeline = {}
+        end = 0
+        for index, row in enumerate(results, 1):
+            name = row["Name"]
+            title = scenario_title(name)
+            clip = clips[name]
+            size, duration = clip or (default_size, 0)
+            intro, outro = f"{index}-title.mp4", f"{index}-result.mp4"
+            card(work, intro, size, index, len(results), title)
+            card(work, outro, size, index, len(results), title, row["Status"], missing=clip is None)
+            segments.append(f"file '{intro}'")
+            if clip:
+                segments.append(f"file '../{name}.mp4'")
+            segments.append(f"file '{outro}'")
+            start = end
+            end += CARD_MS * 2 + duration
+            timeline[name] = start
+            chapters.extend(("[CHAPTER]", "TIMEBASE=1/1000", f"START={start}", f"END={end}", f"title={title}"))
+
+        (work / "clips.txt").write_text("\n".join(segments) + "\n", encoding="utf-8")
+        (work / "chapters.txt").write_text("\n".join(chapters) + "\n", encoding="utf-8")
+        video = work / "recordings.mp4"
+        ffmpeg(work, "-f", "concat", "-safe", "0", "-i", "clips.txt", "-f", "ffmetadata", "-i", "chapters.txt",
+               "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1", "-c", "copy", "-movflags", "+faststart", video.name)
+        data = probe(video, "chapter=start_time,end_time:stream=duration")
+        starts = [round(Decimal(ch["start_time"]) * 1000) for ch in data["chapters"]]
+        duration = Decimal(data["streams"][0]["duration"]) * 1000
+        if starts != list(timeline.values()) or abs(duration - end) > 1000 / FPS:
+            raise ValueError("The encoded video and scenario timestamps disagree.")
+        timing = work / "timeline.json"
+        timing.write_text(json.dumps(timeline, indent=2), encoding="utf-8")
+        video.replace(folder / video.name)
+        timing.replace(folder / timing.name)
+
+
+if __name__ == "__main__":
+    assemble(Path(sys.argv[1]).resolve())

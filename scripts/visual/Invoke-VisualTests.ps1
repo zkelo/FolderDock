@@ -168,9 +168,9 @@ try {
         Invoke-VisualScenario 'cleanup' { throw $cleanupError } -SetupFailure
     } finally {
         Write-VisualReport
-        if (Get-Command Join-VisualRecordings -CommandType Function -ErrorAction Ignore) {
-            $clips = @($script:Results | ForEach-Object { Join-Path $OutputPath ($_.Name + '.mp4') } | Where-Object { [IO.File]::Exists($_) })
-            if ($clips.Count -gt 0) { Join-VisualRecordings -Paths $clips -OutputPath (Join-Path $OutputPath 'recordings.mp4') }
+        if (Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue) {
+            & python "$PSScriptRoot/recordings.py" $OutputPath
+            if ($LASTEXITCODE -ne 0) { throw 'Could not assemble the scenario recordings and timeline.' }
         }
     }
 }

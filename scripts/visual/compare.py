@@ -6,6 +6,8 @@ import os
 import sys
 from pathlib import Path
 
+from scenario_titles import scenario_title
+
 
 def read_run(folder):
     manifest = folder / "scenarios.json"
@@ -13,6 +15,24 @@ def read_run(folder):
         return {}
     results = json.loads(manifest.read_text(encoding="utf-8-sig"))
     return {result["Name"]: result for result in results}
+
+
+def read_timeline(folder):
+    timeline = folder / "timeline.json"
+    if not timeline.is_file():
+        return {}
+    return json.loads(timeline.read_text(encoding="utf-8-sig"))
+
+
+def video_time(timeline, name):
+    milliseconds = timeline.get(name)
+    if not isinstance(milliseconds, int) or milliseconds < 0:
+        return "—"
+    total_seconds, fraction = divmod(milliseconds, 1000)
+    hours, remainder = divmod(total_seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    stamp = f"{hours}:{minutes:02}:{seconds:02}" if hours else f"{minutes:02}:{seconds:02}"
+    return stamp + (f".{fraction:03}".rstrip("0") if fraction else "")
 
 
 def render_result(out, folder, result):
@@ -38,6 +58,7 @@ def main():
     root, destination = map(Path, sys.argv[1:3])
     labels = ("before", "after")
     runs = {label: read_run(root / label) for label in labels}
+    timelines = {label: read_timeline(root / label) for label in labels}
     names = dict.fromkeys(name for label in reversed(labels) for name in runs[label])
     with destination.open("w", encoding="utf-8") as out:
         out.write('<!doctype html><html lang="en"><meta charset="utf-8">'
@@ -60,10 +81,11 @@ def main():
         for name in names:
             status = [runs[label].get(name, {}).get("Status", "Missing") for label in labels]
             expanded = " open" if "Failed" in status or "Missing" in status else ""
-            out.write(f"<details{expanded}><summary><b>{html.escape(name)}</b> "
-                      f"({html.escape(' → '.join(status))})</summary><section>")
+            out.write(f"<details{expanded}><summary><b>{html.escape(scenario_title(name))}</b> "
+                      f"({html.escape(' → '.join(status))})</summary><small><code>{html.escape(name)}</code></small><section>")
             for label in labels:
-                out.write(f"<article><h3>{label.title()}</h3>")
+                start = video_time(timelines[label], name)
+                out.write(f"<article><h3>{label.title()}</h3><p>Video start: <code>{start}</code></p>")
                 render_result(out, root / label, runs[label].get(name))
                 out.write("</article>")
             out.write("</section></details>")
@@ -73,10 +95,13 @@ def main():
     summary = os.getenv("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as out:
-            out.write("| Scenario | Before | After |\n| --- | --- | --- |\n")
+            out.write("| Scenario | Before | Video start (before) | After | Video start (after) |\n"
+                      "| --- | --- | --- | --- | --- |\n")
             for name in names:
                 states = [runs[label].get(name, {}).get("Status", "Missing") for label in labels]
-                out.write(f"| {html.escape(name)} | {states[0]} | {states[1]} |\n")
+                starts = [video_time(timelines[label], name) for label in labels]
+                title = html.escape(scenario_title(name)).replace("|", "&#124;")
+                out.write(f"| {title} | {states[0]} | {starts[0]} | {states[1]} | {starts[1]} |\n")
     if any(not runs[label] for label in labels):
         sys.exit("Missing scenario manifest for a revision")
 
