@@ -61,6 +61,9 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '8.0.x'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
       - name: Publish the x64 application
         shell: pwsh
         run: dotnet publish app/FolderDock.csproj -c Release -r win-x64 -p:Platform=x64 --output "$env:RUNNER_TEMP/app"
