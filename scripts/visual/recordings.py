@@ -34,17 +34,24 @@ def ffmpeg(work, *args):
 
 def draw_line(file, size, color, center):
     return (f"drawtext=fontfile=card.ttf:textfile={file}:expansion=none:fontsize={size}:"
-            f"fontcolor=0x{color}:line_spacing={size // 6}:x=(w-text_w)/2:y=h*{center}-text_h/2")
+            f"fontcolor=0x{color}:x=(w-text_w)/2:y=h*{center:.5f}-text_h/2")
 
 
 def card(work, file, size, index, total, title, status=None, missing=False):
     width, height = size
-    headline = max(12, min(height // 11, width // 14))
+    headline = max(12, min(height // 13, width // 17))
     max_chars = max(12, int(width * 0.86 / (headline * 0.78)))
-    (work / "heading.txt").write_text(textwrap.fill(title, width=max_chars), encoding="utf-8")
+    lines = textwrap.wrap(title, width=max_chars)
+    # Give each line an explicit baseline region across FFmpeg builds on Windows.
+    spacing = min(headline * 1.3 / height, 0.44 / len(lines))
+    title_size = min(headline, max(1, int(height * spacing / 1.25)))
     (work / "counter.txt").write_text(f"FolderDock   ·   {index} / {total}", encoding="utf-8")
-    filters = [draw_line("counter.txt", max(12, headline // 2), "AFBBD0", 0.16),
-               draw_line("heading.txt", headline, "F3F6FC", 0.46)]
+    filters = [draw_line("counter.txt", max(12, headline // 2), "AFBBD0", 0.14)]
+    for number, line in enumerate(lines):
+        filename = f"heading-{number}.txt"
+        (work / filename).write_text(line, encoding="utf-8")
+        center = 0.46 + (number - (len(lines) - 1) / 2) * spacing
+        filters.append(draw_line(filename, title_size, "F3F6FC", center))
     if status:
         label, color = OUTCOMES[status]
         (work / "result.txt").write_text(label, encoding="utf-8")
