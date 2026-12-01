@@ -72,13 +72,19 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
         run: ./checks/scripts/visual/Install-VisualRecorder.ps1
+      - name: Prepare a second monitor on the hosted desktop
+        if: ${{ runner.environment == 'github-hosted' }}
+        shell: powershell
+        timeout-minutes: 3
+        continue-on-error: true
+        run: ./checks/scripts/visual/Install-SecondMonitor.ps1
       - name: Exercise desktop scenarios
         id: scenarios
         shell: powershell
         run: |
           $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/evidence").FullName
           git -C app rev-parse HEAD | Set-Content -Encoding UTF8 "$directory/revision.txt"
-          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory
+          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory -RequireTwoMonitors
           exit $LASTEXITCODE
         continue-on-error: ${{ matrix.version == 'before' }}
       - name: Store frames and scenario results

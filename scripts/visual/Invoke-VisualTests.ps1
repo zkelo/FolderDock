@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory)] [string] $AppPath,
     [Parameter(Mandatory)] [string] $OutputPath,
-    [switch] $PlacementOnly
+    [switch] $PlacementOnly,
+    [switch] $RequireTwoMonitors
 )
 
 $ErrorActionPreference = 'Stop'
@@ -74,13 +75,25 @@ function Test-PopupPlacement($Display) {
 
 function Invoke-PlacementChecks {
     $primary = [Windows.Forms.Screen]::PrimaryScreen
-    Invoke-VisualScenario 'primary-popup-placement' { Test-PopupPlacement $primary }
-
     $others = @([Windows.Forms.Screen]::AllScreens | Where-Object { !$_.Primary })
-    $index = 0
-    foreach ($display in $others) {
-        $index++
-        Invoke-VisualScenario "secondary-popup-placement-$index" { Test-PopupPlacement $display }
+    if (!$others.Count) {
+        Invoke-VisualScenario 'primary-popup-placement' { Test-PopupPlacement $primary }
+    }
+
+    Invoke-VisualScenario 'dual-monitor-popup-placement' {
+        if (!$others.Count) {
+            $reason = 'The placement test needs two active monitors in extended mode.'
+            if ($RequireTwoMonitors) { throw $reason }
+            Skip-VisualScenario $reason
+        }
+
+        foreach ($display in $others) {
+            if ($primary.Bounds.IntersectsWith($display.Bounds)) {
+                throw "Expected separate desktop areas for $($primary.DeviceName) and $($display.DeviceName)."
+            }
+            Test-PopupPlacement $display
+        }
+        Test-PopupPlacement $primary
     }
 }
 
