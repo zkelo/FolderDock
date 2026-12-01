@@ -1,3 +1,23 @@
+# Draw the monitor outlines in capture coordinates before scaling the recording.
+function Get-DesktopVideoFilter {
+    $filters = [Collections.Generic.List[string]]::new()
+    $screens = [Windows.Forms.Screen]::AllScreens
+    if ($screens.Count -gt 1) {
+        $desktop = [Windows.Forms.SystemInformation]::VirtualScreen
+        foreach ($screen in $screens) {
+            $bounds = $screen.Bounds
+            $left = $bounds.Left - $desktop.Left
+            $top = $bounds.Top - $desktop.Top
+            $box = "x=${left}:y=${top}:w=$($bounds.Width):h=$($bounds.Height)"
+            $filters.Add("drawbox=${box}:color=black:t=3")
+            $filters.Add("drawbox=${box}:color=white:t=1")
+        }
+    }
+    $filters.Add("scale=w=-2:h='max(2,trunc(min(ih,1080)/2)*2)':flags=lanczos")
+    $filters.Add('setsar=1')
+    return $filters -join ','
+}
+
 # Record the complete virtual desktop on the disposable visual-test machine.
 function Start-VisualRecording {
     param([Parameter(Mandatory)][string]$OutputPath)
@@ -12,8 +32,8 @@ function Start-VisualRecording {
     $startInfo.Arguments = @(
         '-hide_banner -loglevel error -nostats -abort_on empty_output'
         '-f gdigrab -framerate 10 -draw_mouse 1 -probesize 32 -i desktop'
-        '-an -vf "scale=w=-2:h=''max(2,trunc(min(ih,900)/2)*2)'',setsar=1"'
-        '-c:v libx264 -preset ultrafast -crf 25 -maxrate 450k -bufsize 900k'
+        ('-an -vf "' + (Get-DesktopVideoFilter) + '"')
+        '-c:v libx264 -preset veryfast -crf 19 -maxrate 5M -bufsize 10M'
         '-pix_fmt yuv420p -g 20 -t 120 -movflags +faststart'
         ('"' + $staging + '"')
     ) -join ' '
