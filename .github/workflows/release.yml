@@ -8,20 +8,57 @@ permissions:
   contents: write
   actions: read # SignPath-коннектор читает артефакты и метаданные workflow run
 
-concurrency:
-  group: release
-  cancel-in-progress: false
-
-env:
-  TFM: net8.0-windows10.0.19041.0
-  # Подпись включается автоматически, когда заданы секреты SignPath.
-  # До одобрения заявки в SignPath Foundation шаги подписи просто пропускаются.
-  SIGNPATH_ORG: ${{ secrets.SIGNPATH_ORG_ID }}
-
 jobs:
+  changes:
+    name: Check release inputs
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Compare release inputs before and after the push
+        id: diff
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          base=$BEFORE
+          if [[ "$base" =~ ^0+$ ]]; then
+            base=$(git hash-object -w -t tree --stdin </dev/null)
+          elif ! git cat-file -e "$base^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$base"
+          fi
+
+          inputs=$(git diff --name-only --no-renames "$base" "$AFTER" -- \
+            '*.cs' '*.xaml' '*.csproj' '*.resx' '*.resw' '*.props' '*.targets' \
+            'app.manifest' 'Assets/' 'Strings/' 'installer/' 'LICENSE' \
+            'global.json' ':(icase)NuGet.Config' 'packages.lock.json' '*/packages.lock.json' \
+            ':(exclude)tests/' ':(exclude)scripts/' ':(exclude).github/' ':(exclude)docs/' \
+            ':(exclude,glob)**/*.md')
+          if [[ -n "$inputs" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
     name: Build & Release (Windows)
+    needs: changes
+    if: needs.changes.outputs.changed == 'true'
+    concurrency:
+      group: release
+      cancel-in-progress: false
     runs-on: windows-latest
+    env:
+      TFM: net8.0-windows10.0.19041.0
+      # Sign when the SignPath organization is configured.
+      SIGNPATH_ORG: ${{ secrets.SIGNPATH_ORG_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

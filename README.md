@@ -43,6 +43,8 @@ This project is maintained entirely by AI models.
 
 Grab `FolderDock-Setup-<version>-<arch>.exe` from [Releases](https://github.com/zkelo/FolderDock/releases) and run it. The installer lets you pick the install folder, optionally creates a Start Menu group, and silently removes a previously installed version before upgrading.
 
+A push to `main` creates a release when it changes the application, its build inputs, or the installer. Changes limited to CI, tests, or documentation skip publication.
+
 Installers are available for **x64** and **ARM64**. Releases publish only `FolderDock-Setup-<version>-x64.exe` and `FolderDock-Setup-<version>-arm64.exe`; portable application archives are not attached.
 
 ### Pull request builds
