@@ -5,16 +5,13 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
-  actions: read # SignPath-коннектор читает артефакты и метаданные workflow run
+  contents: read
 
 jobs:
   changes:
     name: Check release inputs
     if: ${{ !github.event.deleted }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     outputs:
       changed: ${{ steps.diff.outputs.changed }}
     steps:
@@ -35,12 +32,13 @@ jobs:
             git fetch --no-tags --depth=1 origin "$base"
           fi
 
+          # The PNG logo is used only in the READMEs. The installer uses the ICO.
           inputs=$(git diff --name-only --no-renames "$base" "$AFTER" -- \
             '*.cs' '*.xaml' '*.csproj' '*.resx' '*.resw' '*.props' '*.targets' \
             'app.manifest' 'Assets/' 'Strings/' 'installer/' 'LICENSE' \
             'global.json' ':(icase)NuGet.Config' 'packages.lock.json' '*/packages.lock.json' \
             ':(exclude)tests/' ':(exclude)scripts/' ':(exclude).github/' ':(exclude)docs/' \
-            ':(exclude,glob)**/*.md')
+            ':(exclude,glob)**/*.md' ':(exclude)Assets/FolderDock.png')
           if [[ -n "$inputs" ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
@@ -55,6 +53,9 @@ jobs:
       group: release
       cancel-in-progress: false
     runs-on: windows-latest
+    permissions:
+      contents: write # Create the tag and release.
+      actions: read # Let SignPath read the build artifacts.
     env:
       TFM: net8.0-windows10.0.19041.0
       # Sign when the SignPath organization is configured.
