@@ -70,6 +70,8 @@ function Test-PopupPlacement($Display) {
     $bounds = [Drawing.Rectangle]::FromLTRB($rect.Left, $rect.Top, $rect.Right, $rect.Bottom)
     $message = "Popup $bounds, target $($Display.DeviceName) work area $($Display.WorkingArea)"
     Save-VisualFrame $message
+    # Leave the observed desktop visible in the recording before the result card.
+    Start-Sleep -Seconds 1
     if ($bounds.Width -le 0 -or $bounds.Height -le 0 -or !$Display.WorkingArea.Contains($bounds)) { throw $message }
 }
 
@@ -77,32 +79,25 @@ function Invoke-PlacementChecks {
     $primary = [Windows.Forms.Screen]::PrimaryScreen
     $others = @([Windows.Forms.Screen]::AllScreens | Where-Object { !$_.Primary })
     if (!$others.Count) {
-        Invoke-VisualScenario 'primary-popup-placement' { Test-PopupPlacement $primary }
-    }
-
-    Invoke-VisualScenario 'dual-monitor-popup-placement' {
-        if (!$others.Count) {
+        Invoke-VisualScenario 'secondary-popup-placement' {
             $reason = 'The placement test needs two active monitors in extended mode.'
             if ($RequireTwoMonitors) { throw $reason }
             Skip-VisualScenario $reason
         }
-
-        $failures = [Collections.Generic.List[string]]::new()
-        foreach ($display in ($others + @($primary))) {
-            try {
-                if (!$display.Primary -and $primary.Bounds.IntersectsWith($display.Bounds)) {
-                    throw "Expected separate desktop areas for $($primary.DeviceName) and $($display.DeviceName)."
-                }
-                Test-PopupPlacement $display
-                Write-Host "Popup placement passed on $($display.DeviceName)."
-            } catch {
-                $detail = "Popup placement failed on $($display.DeviceName): $($_.Exception.Message)"
-                Write-Host $detail
-                $failures.Add($detail)
-            }
-        }
-        if ($failures.Count) { throw ($failures -join [Environment]::NewLine) }
     }
+
+    $index = 0
+    foreach ($display in $others) {
+        $index++
+        $name = if ($others.Count -eq 1) { 'secondary-popup-placement' } else { "secondary-popup-placement-$index" }
+        Invoke-VisualScenario $name {
+            if ($primary.Bounds.IntersectsWith($display.Bounds)) {
+                throw "Expected separate desktop areas for $($primary.DeviceName) and $($display.DeviceName)."
+            }
+            Test-PopupPlacement $display
+        }
+    }
+    Invoke-VisualScenario 'primary-popup-placement' { Test-PopupPlacement $primary }
 }
 
 try {
