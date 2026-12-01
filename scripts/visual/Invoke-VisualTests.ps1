@@ -87,13 +87,21 @@ function Invoke-PlacementChecks {
             Skip-VisualScenario $reason
         }
 
-        foreach ($display in $others) {
-            if ($primary.Bounds.IntersectsWith($display.Bounds)) {
-                throw "Expected separate desktop areas for $($primary.DeviceName) and $($display.DeviceName)."
+        $failures = [Collections.Generic.List[string]]::new()
+        foreach ($display in ($others + @($primary))) {
+            try {
+                if (!$display.Primary -and $primary.Bounds.IntersectsWith($display.Bounds)) {
+                    throw "Expected separate desktop areas for $($primary.DeviceName) and $($display.DeviceName)."
+                }
+                Test-PopupPlacement $display
+                Write-Host "Popup placement passed on $($display.DeviceName)."
+            } catch {
+                $detail = "Popup placement failed on $($display.DeviceName): $($_.Exception.Message)"
+                Write-Host $detail
+                $failures.Add($detail)
             }
-            Test-PopupPlacement $display
         }
-        Test-PopupPlacement $primary
+        if ($failures.Count) { throw ($failures -join [Environment]::NewLine) }
     }
 }
 
