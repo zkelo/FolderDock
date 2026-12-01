@@ -3,7 +3,6 @@ import re
 
 TITLES = {
     "primary-popup-placement": "Open a folder on the primary monitor",
-    "mixed-dpi-secondary-display": "Check for a second monitor with different scaling",
     "outside-click-dismisses-popup": "Click outside to close the popup",
     "grid-list": "Switch between grid and list views",
     "folder-navigation": "Open a subfolder and go back",
@@ -31,7 +30,6 @@ TITLES = {
     "folder-picker-elevated": "Add a folder while running as administrator",
     "create-folder-shortcut": "Create a folder shortcut",
     "shortcut-context-menu": "Open a shortcut's context menu",
-    "reveal-shortcut-in-explorer": "Show a shortcut in File Explorer",
     "filter-a-missing-shortcut-target": "Hide a shortcut when its folder is deleted",
     "test-environment": "Set up the test desktop",
     "cleanup": "Clean up after the test",

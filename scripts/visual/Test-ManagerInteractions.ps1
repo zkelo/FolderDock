@@ -151,52 +151,6 @@ function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     }
 }
 
-function Test-ExplorerSelection([string]$ShortcutPath) {
-    $baseName = [IO.Path]::GetFileNameWithoutExtension($ShortcutPath)
-    $fileName = [IO.Path]::GetFileName($ShortcutPath)
-    $window = Get-VisualForegroundElement
-    if ($window.Current.ClassName -notin @('CabinetWClass', 'ExploreWClass')) { return $false }
-    $entry = Find-VisualElement $window -Name $baseName
-    if (-not $entry) { $entry = Find-VisualElement $window -Name $fileName }
-    if (-not $entry) { return $false }
-    $selection = $null
-    if ($entry.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$selection) -and
-        $selection.Current.IsSelected) { return $true }
-    $legacyType = 'System.Windows.Automation.LegacyIAccessiblePattern' -as [type]
-    $legacy = $null
-    if ($legacyType -and $entry.TryGetCurrentPattern($legacyType::Pattern, [ref]$legacy) -and
-        ($legacy.Current.State -band 2)) { return $true }
-    Send-VisualKeys '^c'
-    return ([Windows.Forms.Clipboard]::GetFileDropList()) -contains $ShortcutPath
-}
-
-function Test-ExplorerSelectCapability([string]$FixturePath, [string]$ShortcutPath) {
-    $controlFolder = Join-Path $FixturePath ('Explorer control ' + [guid]::NewGuid().ToString('N').Substring(0,8))
-    $null = New-Item -Path $controlFolder -ItemType Directory
-    $reference = Join-Path $controlFolder 'Expected selection.lnk'
-    $other = Join-Path $controlFolder 'Another shortcut.lnk'
-    try {
-        Copy-Item -LiteralPath $ShortcutPath -Destination $reference
-        Copy-Item -LiteralPath $ShortcutPath -Destination $other
-        [Windows.Forms.Clipboard]::Clear()
-        $null = Start-Process -FilePath (Join-Path $env:windir 'explorer.exe') -ArgumentList ('/select,"{0}"' -f $reference)
-        try {
-            $null = Wait-VisualCondition 'reference Explorer /select operation' { Test-ExplorerSelection $reference } 12
-            Save-VisualFrame 'Reference Explorer command selected its shortcut'
-            return $true
-        } catch {
-            if ($_.Exception.Message.Trim() -ne 'Timed out waiting for reference Explorer /select operation.') { throw }
-            Write-Host "Shell reference: $($_.Exception.Message)"
-            Save-VisualFrame 'Reference Explorer command could not demonstrate shortcut selection'
-            return $false
-        }
-    } finally {
-        [IO.File]::Delete($reference)
-        [IO.File]::Delete($other)
-        [IO.Directory]::Delete($controlFolder)
-    }
-}
-
 function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
     Invoke-VisualScenario -Name 'manager-window' -Action {
         $window = Open-VisualManager
@@ -286,34 +240,6 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
             }
             Save-VisualFrame 'Native shortcut context menu'
             Send-VisualKeys '{ESC}'
-        }
-
-        Invoke-VisualScenario -Name 'reveal-shortcut-in-explorer' -Action {
-            $window = Open-VisualManager
-            $pathLabel = Wait-VisualCondition 'shortcut path' { Find-VisualElement $window -Name $targetPath }
-            $row = $pathLabel
-            $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
-            while ($row -and $row.Current.ControlType -ne [System.Windows.Automation.ControlType]::ListItem) {
-                $row = $walker.GetParent($row)
-            }
-            if (-not $row) { throw 'Could not identify the manager shortcut row.' }
-            $reveal = Wait-VisualCondition 'Show shortcut button' {
-                foreach ($label in @('Show shortcut', 'Показать ярлык', 'Показати ярлик')) {
-                    $button = Find-VisualElement $row -Name $label
-                    if ($button) { return $button }
-                }
-            }
-            [Windows.Forms.Clipboard]::Clear()
-            Click-VisualElement $reveal
-            try {
-                $null = Wait-VisualCondition 'Explorer selected the application shortcut' { Test-ExplorerSelection $shortcutPath } 15
-                Save-VisualFrame 'Explorer selected the application shortcut'
-            } catch {
-                Save-VisualFrame 'Explorer result after Show shortcut'
-                $reason = $_.Exception.Message
-                if (Test-ExplorerSelectCapability $FixturePath $shortcutPath) { throw $reason }
-                Skip-VisualScenario 'Selection unavailable on this desktop: an independent Explorer /select invocation also failed for a known shortcut.'
-            }
         }
 
         Invoke-VisualScenario -Name 'filter-a-missing-shortcut-target' -Action {

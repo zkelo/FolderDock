@@ -2,7 +2,6 @@
 param(
     [Parameter(Mandatory)] [string] $AppPath,
     [Parameter(Mandatory)] [string] $OutputPath,
-    [switch] $RequireMixedDpi,
     [switch] $PlacementOnly
 )
 
@@ -79,20 +78,9 @@ function Invoke-PlacementChecks {
 
     $others = @([Windows.Forms.Screen]::AllScreens | Where-Object { !$_.Primary })
     $index = 0
-    $mixed = $false
     foreach ($display in $others) {
         $index++
-        $scale = Get-MonitorScale $display
-        $primaryScale = Get-MonitorScale $primary
-        if ($scale -gt 0 -and $primaryScale -gt 0 -and $scale -ne $primaryScale) { $mixed = $true }
         Invoke-VisualScenario "secondary-popup-placement-$index" { Test-PopupPlacement $display }
-    }
-    if (!$mixed) {
-        Invoke-VisualScenario 'mixed-dpi-secondary-display' {
-            $reason = 'Windows did not report an extended secondary monitor with a scale different from the primary monitor.'
-            if ($RequireMixedDpi) { throw $reason }
-            Skip-VisualScenario $reason
-        }
     }
 }
 

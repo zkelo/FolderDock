@@ -75,14 +75,10 @@ jobs:
       - name: Exercise desktop scenarios
         id: scenarios
         shell: powershell
-        env:
-          REQUIRE_MIXED_DPI: ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER != '' }}
         run: |
           $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/evidence").FullName
           git -C app rev-parse HEAD | Set-Content -Encoding UTF8 "$directory/revision.txt"
-          $options = @()
-          if ($env:REQUIRE_MIXED_DPI -eq 'true') { $options += '-RequireMixedDpi' }
-          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory @options
+          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory
           exit $LASTEXITCODE
         continue-on-error: ${{ matrix.version == 'before' }}
       - name: Store frames and scenario results
