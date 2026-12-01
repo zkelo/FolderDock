@@ -14,10 +14,10 @@ from scenario_titles import scenario_title
 
 CARD_MS = 2000
 FPS = 10
-OUTCOMES = {
-    "Passed": ("Пройдена", "98E6B9"),
-    "Failed": ("Ошибка", "FFA39E"),
-    "Skipped": ("Пропущена", "FAD48A"),
+OUTCOME_COLORS = {
+    "Passed": "98E6B9",
+    "Failed": "FFA39E",
+    "Skipped": "FAD48A",
 }
 
 
@@ -53,11 +53,11 @@ def card(work, file, size, index, total, title, status=None, missing=False):
         center = 0.46 + (number - (len(lines) - 1) / 2) * spacing
         filters.append(draw_line(filename, title_size, "F3F6FC", center))
     if status:
-        label, color = OUTCOMES[status]
-        (work / "result.txt").write_text(label, encoding="utf-8")
+        color = OUTCOME_COLORS[status]
+        (work / "result.txt").write_text(status, encoding="utf-8")
         filters.append(draw_line("result.txt", headline, color, 0.77))
         if missing:
-            (work / "missing.txt").write_text("Видеозапись действий недоступна", encoding="utf-8")
+            (work / "missing.txt").write_text("Screen recording unavailable", encoding="utf-8")
             filters.append(draw_line("missing.txt", max(12, headline // 2), "AFBBD0", 0.91))
     ffmpeg(work, "-f", "lavfi", "-i", f"color=c=0x182333:s={width}x{height}:r={FPS}",
            "-vf", ",".join(filters), "-frames:v", str(CARD_MS * FPS // 1000),
