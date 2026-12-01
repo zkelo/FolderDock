@@ -8,7 +8,7 @@ Add-Type -AssemblyName System.Windows.Forms
 $screens = [System.Windows.Forms.Screen]::AllScreens
 $primary = [System.Windows.Forms.Screen]::PrimaryScreen
 foreach ($screen in $screens) {
-    Write-Host "$($screen.DeviceName) $($screen.Bounds) primary=$($screen.Primary)"
+    [Console]::WriteLine("$($screen.DeviceName) $($screen.Bounds) primary=$($screen.Primary)")
 }
 foreach ($screen in $screens) {
     if (!$screen.Primary -and $screen.Bounds.Width -gt 0 -and $screen.Bounds.Height -gt 0 -and
@@ -20,17 +20,8 @@ $probeCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($scr
 
 function Invoke-DisplayCommand {
     param([string]$File, [string[]]$Arguments)
-    $process = Start-Process -FilePath $File -ArgumentList $Arguments -PassThru -NoNewWindow
-    try {
-        if (!$process.WaitForExit(30000)) {
-            $process.Kill()
-            throw "$File timed out."
-        }
-        return $process.ExitCode
-    }
-    finally {
-        $process.Dispose()
-    }
+    & $File @Arguments | Out-Host
+    return $LASTEXITCODE
 }
 
 function Test-ExtendedDesktop {
