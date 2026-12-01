@@ -19,9 +19,15 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - name: Test application rules and dependency boundaries
-        run: dotnet test tests/FolderDock.Core.Tests/FolderDock.Core.Tests.csproj --configuration Release
+        id: core
+        run: dotnet test tests/FolderDock.Core.Tests/FolderDock.Core.Tests.csproj --configuration Release --logger trx --results-directory "${{ runner.temp }}/test-results/Core"
       - name: Test infrastructure adapters
-        run: dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Tests.csproj --configuration Release
+        if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
+        run: dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Tests.csproj --configuration Release --logger trx --results-directory "${{ runner.temp }}/test-results/Infrastructure"
+
+      - name: Show individual test results
+        if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
+        uses: ./.github/actions/test-report
 
   windows-build:
     name: Windows ${{ matrix.platform }} build
@@ -44,15 +50,19 @@ jobs:
           dotnet publish FolderDock.csproj -c Release
           -r ${{ matrix.runtime }} -p:Platform=${{ matrix.platform }}
           --output "${{ runner.temp }}/FolderDock-${{ matrix.runtime }}"
+      - name: Test Windows application rules
+        if: matrix.platform == 'x64'
+        id: core
+        run: dotnet test tests/FolderDock.Core.Tests/FolderDock.Core.Tests.csproj -c Release --logger trx --results-directory "${{ runner.temp }}/test-results/Core"
       - name: Test Windows filesystem behavior
-        if: matrix.platform == 'x64'
-        run: |
-          dotnet test tests/FolderDock.Core.Tests/FolderDock.Core.Tests.csproj -c Release
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Tests.csproj -c Release
+        if: ${{ !cancelled() && steps.core.outcome != 'skipped' && matrix.platform == 'x64' }}
+        run: dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Tests.csproj -c Release --logger trx --results-directory "${{ runner.temp }}/test-results/Infrastructure"
       - name: Test native Windows Shell file formats
-        if: matrix.platform == 'x64'
-        run: dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Release
+        if: ${{ !cancelled() && steps.core.outcome != 'skipped' && matrix.platform == 'x64' }}
+        run: dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Release --logger trx --results-directory "${{ runner.temp }}/test-results/Shell"
+      - name: Show individual test results
+        if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
+        uses: ./.github/actions/test-report
       - name: Validate installer
         shell: pwsh
         run: >

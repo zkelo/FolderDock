@@ -43,6 +43,8 @@ This project is maintained entirely by AI models.
 
 Grab `FolderDock-Setup-<version>-<arch>.exe` from [Releases](https://github.com/zkelo/FolderDock/releases) and run it. The installer lets you pick the install folder, optionally creates a Start Menu group, and silently removes a previously installed version before upgrading.
 
+A push to `main` creates a release when it changes the application, its build inputs, or the installer. Changes limited to CI, tests, or documentation skip publication.
+
 Installers are available for **x64** and **ARM64**. Releases publish only `FolderDock-Setup-<version>-x64.exe` and `FolderDock-Setup-<version>-arm64.exe`; portable application archives are not attached.
 
 ### Pull request builds
@@ -52,6 +54,12 @@ Each successful PR build provides **x64** and **ARM64** installers and portable 
 These are unsigned test builds. Extract the downloaded ZIP, then run the setup executable or `FolderDock.exe` from the complete portable folder. The installer replaces an existing FolderDock installation; portable copies share the app's settings and running instance. Test-build downloads are published only for PR events.
 
 Closing a PR from a branch in this repository triggers cleanup of its builds. A push to `main` also cleans up builds for closed PRs, including merged forks. A sweep scheduled every 15 minutes catches fork PRs closed without merging and any builds uploaded after closure. Cleanup checks the current PR state and applies only to the build archives named above.
+
+### Visual PR checks
+
+Open **Checks → Visual checks → View screenshots** in a pull request and follow the gallery link in the run summary. Expand a scenario to compare the base revision with the proposed change. The gallery includes full-desktop frames from successful and failed actions. The capture job links to its MP4 when available. Each scenario opens with a two-second title and ends with the recorded outcome. The run summary and gallery list its start time separately for each video. Sign in to GitHub to view the reports during their three-day retention period. **Tests and build** links to the individual test results for Windows and Linux.
+
+New desktop scenarios use `Invoke-VisualScenario` to capture the initial and final states and the point of failure. Use `Save-VisualFrame` at significant intermediate states. The report lists unavailable configurations as skipped. Popup placement is checked on each connected monitor. On a disposable Windows test desktop, run `powershell.exe -NoProfile -STA -File scripts/visual/Invoke-VisualTests.ps1 -AppPath <published-FolderDock.exe> -OutputPath <empty-evidence-directory>`. The test interacts with Explorer and records the entire desktop. For local MP4 recording, make Python 3, `ffmpeg` and `ffprobe` available on `PATH`. To run only placement scenarios, add `-PlacementOnly`. To use a dedicated test desktop for PRs, set `FOLDERDOCK_MIXED_DPI_RUNNER` to its Windows runner label.
 
 ## Building (on Windows)
 

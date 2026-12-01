@@ -1,0 +1,43 @@
+"""Readable video and report titles for the desktop checks."""
+import re
+
+TITLES = {
+    "primary-popup-placement": "Open a folder on the primary monitor",
+    "outside-click-dismisses-popup": "Click outside to close the popup",
+    "grid-list": "Switch between grid and list views",
+    "folder-navigation": "Open a subfolder and go back",
+    "recursive-search": "Search a folder and its subfolders",
+    "sort-order": "Sort by name or date modified",
+    "pinned-popup": "Keep a pinned popup open after clicking outside",
+    "live-folder-refresh": "Refresh the file list when files change",
+    "close-button-and-escape": "Close the popup with the Close button or Esc",
+    "adaptive-search-header": "Check the search box layout in each view",
+    "sort-by-date-added": "Sort by date added",
+    "open-current-folder-in-explorer": "Open the current folder in File Explorer",
+    "shell-context-menu": "Open a file's context menu",
+    "explorer-drag-copy": "Drag a file into File Explorer to copy it",
+    "explorer-drag-move": "Drag a file into File Explorer to move it",
+    "explorer-drag-link": "Drag a file to create a shortcut",
+    "explorer-drag-cancel": "Press Esc to cancel a drag",
+    "explorer-drag-group-copy": "Select and copy multiple files",
+    "explorer-drag-folder-copy": "Copy a folder and its contents",
+    "explorer-drag-shortcut-copy": "Copy a shortcut file",
+    "explorer-drag-search-copy": "Copy a file from search results",
+    "manager-window": "Open the FolderDock manager",
+    "automatic-update-preference": "Turn automatic update checks on or off",
+    "sign-in-startup-preference": "Change whether FolderDock starts at sign-in",
+    "manual-update-check": "Check for updates manually",
+    "folder-picker-elevated": "Add a folder while running as administrator",
+    "create-folder-shortcut": "Create a folder shortcut",
+    "shortcut-context-menu": "Open a shortcut's context menu",
+    "filter-a-missing-shortcut-target": "Hide a shortcut when its folder is deleted",
+    "test-environment": "Set up the test desktop",
+    "cleanup": "Clean up after the test",
+}
+
+
+def scenario_title(slug):
+    secondary = re.fullmatch(r"secondary-popup-placement-(\d+)", slug)
+    if secondary:
+        return f"Open a folder on secondary monitor {secondary[1]}"
+    return TITLES.get(slug, slug.replace("-", " ").capitalize())
