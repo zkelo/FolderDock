@@ -19,21 +19,7 @@ internal static class InternetShortcutIcon
             string? shortcut = GetLocalFile(shortcutPath);
             if (shortcut is null || !IsLocalZone(shortcut)) return null;
 
-            string? location = ReadSetting(shortcut, "IconFile", 32768);
-            if (string.IsNullOrEmpty(location)) return null;
-            string? resource = GetLocalFile(Environment.ExpandEnvironmentVariables(location));
-            if (resource is null) return null;
-
-            string? indexText = ReadSetting(shortcut, "IconIndex", 32);
-            int index = 0;
-            if (indexText is null || (indexText.Length > 0 &&
-                !int.TryParse(indexText, NumberStyles.Integer, CultureInfo.InvariantCulture, out index)))
-                return null;
-
-            // Extract the selected icon resource without launching the shortcut or its target.
-            int result = SHDefExtractIconW(resource, index, 0, out var icon, IntPtr.Zero, (uint)size);
-            try { return result == 0 && icon != IntPtr.Zero ? ShellIcon.CopyIcon(icon) : null; }
-            finally { if (icon != IntPtr.Zero) DestroyIcon(icon); }
+            return ReadConfiguredIcon(shortcut, size);
         }
         catch (Exception exception) when (exception is COMException or IOException or
             UnauthorizedAccessException or ArgumentException)
@@ -41,6 +27,32 @@ internal static class InternetShortcutIcon
             Debug.WriteLine($"FolderDock: Internet shortcut icon unavailable: {exception.Message}");
             return null;
         }
+    }
+
+    private static ShellIcon? ReadConfiguredIcon(string shortcut, int size)
+    {
+        string? location = ReadSetting(shortcut, "IconFile", 32768);
+        if (string.IsNullOrEmpty(location)) return null;
+
+        string? resource = GetLocalFile(Environment.ExpandEnvironmentVariables(location));
+        if (resource is null) return null;
+
+        string? indexText = ReadSetting(shortcut, "IconIndex", 32);
+        if (indexText is null) return null;
+        int index = 0;
+        if (indexText.Length > 0 &&
+            !int.TryParse(indexText, NumberStyles.Integer, CultureInfo.InvariantCulture, out index))
+            return null;
+
+        return ExtractIcon(resource, index, size);
+    }
+
+    private static ShellIcon? ExtractIcon(string resource, int index, int size)
+    {
+        // Extract the selected icon resource without launching the shortcut or its target.
+        int result = SHDefExtractIconW(resource, index, 0, out var icon, IntPtr.Zero, (uint)size);
+        try { return result == 0 && icon != IntPtr.Zero ? ShellIcon.CopyIcon(icon) : null; }
+        finally { if (icon != IntPtr.Zero) DestroyIcon(icon); }
     }
 
     private static string? ReadSetting(string path, string key, int capacity)

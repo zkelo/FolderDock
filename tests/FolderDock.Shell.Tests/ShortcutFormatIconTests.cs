@@ -163,8 +163,11 @@ public sealed class ShortcutFormatIconTests : IDisposable
 
         var icon = Assert.IsType<ShellIcon>(InternetShortcutIcon.TryRead(path, 64));
         Assert.Contains(Enumerable.Range(0, icon.Width * icon.Height), pixel =>
-            icon.Pixels[pixel * 4] == 161 && icon.Pixels[pixel * 4 + 1] == 17 &&
-            icon.Pixels[pixel * 4 + 2] == 232 && icon.Pixels[pixel * 4 + 3] == 255);
+        {
+            int offset = pixel * 4;
+            return icon.Pixels[offset] == 161 && icon.Pixels[offset + 1] == 17 &&
+                icon.Pixels[offset + 2] == 232 && icon.Pixels[offset + 3] == 255;
+        });
     }
 
     [Fact]
