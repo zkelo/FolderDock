@@ -14,8 +14,7 @@ public sealed class PopupChrome
     public IntPtr Hwnd { get; }
     public AppWindow AppWindow { get; }
 
-    private sealed record Anchor(Point Click, Rectangle Monitor, Rectangle WorkArea, TaskbarLayout Taskbar);
-    private Anchor? _anchor;
+    private PopupAnchor? _anchor;
 
     public PopupChrome(Window window)
     {
@@ -34,7 +33,10 @@ public sealed class PopupChrome
     public void Show()
     {
         AppWindow.Show();
-        Native.SetForegroundWindow(Hwnd);
+        LogState("AppWindow.Show returned");
+        var foregroundSet = Native.SetForegroundWindow(Hwnd);
+        if (PopupDiagnostics.IsEnabled)
+            LogState("SetForegroundWindow returned", $"success={foregroundSet}");
     }
 
     public void Hide() => AppWindow.Hide();
@@ -50,24 +52,35 @@ public sealed class PopupChrome
         return new Point(cursor.X, cursor.Y);
     }
 
-    private static Anchor ReadAnchor(Point click, Anchor? previous = null)
+    private PopupAnchor ReadAnchor(Point click, PopupAnchor? previous = null)
     {
-        var display = DisplayArea.GetFromPoint(new Windows.Graphics.PointInt32(click.X, click.Y),
-            DisplayAreaFallback.Nearest);
-        var outer = display.OuterBounds;
-        var work = display.WorkArea;
-        var monitor = new Rectangle(outer.X, outer.Y, outer.Width, outer.Height);
-        // WorkArea is relative to this monitor. AppWindow uses desktop coordinates.
-        var workArea = new Rectangle(outer.X + work.X, outer.Y + work.Y, work.Width, work.Height);
-        // Keep the captured taskbar still while auto-hide animates. Refresh the
-        // snapshot if a display is disconnected, resized or its work area changes.
-        if (previous is not null && previous.Monitor == monitor && previous.WorkArea == workArea)
-            return previous;
-
-        return new Anchor(click, monitor, workArea, WindowsTaskbar.Locate(monitor, workArea));
+        var nativeBounds = WindowsTaskbar.ReadMonitor(click);
+        var anchor = PopupAnchor.Read(click, nativeBounds, ReadDisplayBounds, WindowsTaskbar.Locate, previous);
+        if (PopupDiagnostics.IsEnabled && !ReferenceEquals(anchor, previous))
+        {
+            var display = nativeBounds is null
+                ? (OuterBounds: anchor.Monitor, WorkArea: anchor.ReportedWorkArea)
+                : ReadDisplayBounds(click);
+            var source = nativeBounds is null ? "DisplayArea" : "GetMonitorInfo";
+            LogState("Anchor", $"click={click} OuterBounds={display.OuterBounds} " +
+                $"WorkArea={display.WorkArea} monitorSource={source} " +
+                $"desktopOuterBounds={anchor.Monitor} desktopWorkArea={anchor.WorkArea} " +
+                $"taskbarEdge={anchor.Taskbar.Edge} taskbarWorkArea={anchor.Taskbar.WorkArea}");
+        }
+        return anchor;
     }
 
-    private Anchor CurrentAnchor() => _anchor = ReadAnchor(_anchor?.Click ?? CursorPoint(), _anchor);
+    private static (Rectangle OuterBounds, Rectangle WorkArea) ReadDisplayBounds(Point point)
+    {
+        var display = DisplayArea.GetFromPoint(new Windows.Graphics.PointInt32(point.X, point.Y),
+            DisplayAreaFallback.Nearest);
+        return (ToRectangle(display.OuterBounds), ToRectangle(display.WorkArea));
+    }
+
+    private static Rectangle ToRectangle(Windows.Graphics.RectInt32 bounds) =>
+        new(bounds.X, bounds.Y, bounds.Width, bounds.Height);
+
+    private PopupAnchor CurrentAnchor() => _anchor = ReadAnchor(_anchor?.Click ?? CursorPoint(), _anchor);
 
     public void FitToTaskbar(int layoutWidth, Func<int, int> measureHeight)
     {
@@ -77,11 +90,13 @@ public sealed class PopupChrome
         // Moving a window to another display can change both the DPI and the
         // bounds suggested by Windows. Remeasure the header at the new width.
         var targetDpi = Native.GetDpiForWindow(Hwnd);
+        if (PopupDiagnostics.IsEnabled)
+            LogState("FitToTaskbar after move", $"beforeDpi={dpi} afterDpi={targetDpi}");
         if (targetDpi != dpi)
             Arrange(anchor, targetDpi, layoutWidth, measureHeight);
     }
 
-    private void Arrange(Anchor anchor, uint dpi, int width, Func<int, int> measureHeight)
+    private void Arrange(PopupAnchor anchor, uint dpi, int width, Func<int, int> measureHeight)
     {
         var taskbar = anchor.Taskbar;
         var available = PopupPlacement.MaximumSize(taskbar.WorkArea, taskbar.Edge);
@@ -89,8 +104,24 @@ public sealed class PopupChrome
         var availableWidth = Math.Min(width, Math.Max(1, (int)Math.Floor(available.Width / scale)));
         var height = measureHeight(availableWidth);
         var requested = new Size((int)(width * scale), (int)(height * scale));
-        var bounds = PopupPlacement.Calculate(taskbar.WorkArea, taskbar.Edge, anchor.Click, requested);
+        var bounds = anchor.CalculateBounds(requested);
+        if (PopupDiagnostics.IsEnabled)
+            LogState("MoveAndResize target", $"layoutDpi={dpi} bounds={bounds}");
         MoveAndResize(bounds);
+        LogState("MoveAndResize completed");
+    }
+
+    internal void LogState(string stage, string details = "")
+    {
+        if (!PopupDiagnostics.IsEnabled) return;
+
+        Native.GetCursorPos(out var cursor);
+        var position = AppWindow.Position;
+        var size = AppWindow.Size;
+        PopupDiagnostics.Write(Hwnd, stage,
+            $"cursor=({cursor.X},{cursor.Y}) foreground=0x{Native.GetForegroundWindow():X} " +
+            $"dpi={Native.GetDpiForWindow(Hwnd)} visible={IsVisible} " +
+            $"position=({position.X},{position.Y}) size=({size.Width},{size.Height}) {details}");
     }
 
     private void MoveAndResize(Rectangle bounds)
