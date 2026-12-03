@@ -121,28 +121,94 @@ function Wait-FolderHeaderLayout($Popup, [bool]$Inline) {
     }
 }
 
-function Test-ShortcutIconPixels($View) {
-    # The shortcut is the only item in this view. Its .ico fixture contains opaque pink (#E811A1).
-    $bounds = $View.Current.BoundingRectangle
-    $bitmap = [Drawing.Bitmap]::new([int]$bounds.Width, [int]$bounds.Height)
+function Get-FolderIconBounds($View, [string]$Name, [string]$ViewName) {
+    $label = Wait-FolderControl $View -Name $Name
+    if ($label.Current.ControlType -ne [Windows.Automation.ControlType]::Text) {
+        $imageType = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Image)
+        $image = $label.FindFirst([Windows.Automation.TreeScope]::Descendants, $imageType)
+        if ($image -and !$image.Current.BoundingRectangle.IsEmpty) {
+            $bounds = $image.Current.BoundingRectangle
+            return [Drawing.Rectangle]::new($bounds.Left, $bounds.Top, $bounds.Width, $bounds.Height)
+        }
+        $textType = [Windows.Automation.PropertyCondition]::new(
+            [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Text)
+        $label = $label.FindFirst([Windows.Automation.TreeScope]::Descendants, $textType)
+    }
+    if (!$label) { throw "Could not locate the icon or label for $Name." }
+
+    # Unnamed images may be omitted from UI Automation. Use the template's spacing from the label.
+    $bounds = $label.Current.BoundingRectangle
+    $scale = [DesktopProbe]::MonitorScale([int]$bounds.Left, [int]$bounds.Top) / 100.0
+    if ($ViewName -eq 'Grid') {
+        $size = 48 * $scale
+        $left = $bounds.Left + ($bounds.Width - $size) / 2
+        $top = $bounds.Top - 4 * $scale - $size
+    } else {
+        $size = 20 * $scale
+        $left = $bounds.Left - 10 * $scale - $size
+        $top = $bounds.Top + ($bounds.Height - $size) / 2
+    }
+    [Drawing.Rectangle]::new([int]$left, [int]$top, [int]$size, [int]$size)
+}
+
+function Get-IconSample([Drawing.Rectangle]$Bounds) {
+    $bitmap = [Drawing.Bitmap]::new($Bounds.Width, $Bounds.Height)
     try {
         $graphics = [Drawing.Graphics]::FromImage($bitmap)
-        try {
-            $graphics.CopyFromScreen([int]$bounds.Left, [int]$bounds.Top, 0, 0, $bitmap.Size)
-        } finally { $graphics.Dispose() }
+        try { $graphics.CopyFromScreen($Bounds.Location, [Drawing.Point]::Empty, $Bounds.Size) }
+        finally { $graphics.Dispose() }
+        [Drawing.Bitmap]::new($bitmap, 16, 16)
+    } finally { $bitmap.Dispose() }
+}
 
-        $matchingSamples = 0
-        for ($y = 0; $y -lt $bitmap.Height; $y += 2) {
-            for ($x = 0; $x -lt $bitmap.Width; $x += 2) {
-                $color = $bitmap.GetPixel($x, $y)
-                if ([Math]::Abs($color.R - 232) -le 8 -and [Math]::Abs($color.G - 17) -le 8 -and
-                    [Math]::Abs($color.B - 161) -le 8) {
-                    if (++$matchingSamples -ge 8) { return $true }
+function Test-CustomIconPixels($Bounds) {
+    $sample = Get-IconSample $Bounds
+    try {
+        $pink = 0
+        for ($y = 0; $y -lt 16; $y++) {
+            for ($x = 0; $x -lt 16; $x++) {
+                $color = $sample.GetPixel($x, $y)
+                if ([Math]::Abs($color.R - 232) -le 12 -and [Math]::Abs($color.G - 17) -le 12 -and
+                    [Math]::Abs($color.B - 161) -le 12) { $pink++ }
+            }
+        }
+        return $pink -ge 8
+    } finally { $sample.Dispose() }
+}
+
+function Test-ColoredIconPixel([Drawing.Color]$Color) {
+    $brightest = [Math]::Max($Color.R, [Math]::Max($Color.G, $Color.B))
+    $darkest = [Math]::Min($Color.R, [Math]::Min($Color.G, $Color.B))
+    return $brightest - $darkest -ge 38
+}
+
+function Test-DefaultIconPixels($TargetBounds, $ShortcutBounds) {
+    $target = Get-IconSample $TargetBounds
+    $shortcut = Get-IconSample $ShortcutBounds
+    try {
+        $colored = 0
+        $matching = 0
+        # Compare colored details on both icons. Skip the lower-left shortcut arrow and the background.
+        for ($y = 1; $y -lt 15; $y++) {
+            for ($x = 1; $x -lt 15; $x++) {
+                if ($x -lt 8 -and $y -ge 8) { continue }
+                $color = $target.GetPixel($x, $y)
+                if (!(Test-ColoredIconPixel $color)) { continue }
+                $colored++
+                # Shell icon rasters can shift by a pixel after scaling to the view's size.
+                :nearby for ($dy = -1; $dy -le 1; $dy++) {
+                    for ($dx = -1; $dx -le 1; $dx++) {
+                        $other = $shortcut.GetPixel(($x + $dx), ($y + $dy))
+                        $distance = [Math]::Abs($other.R - $color.R) + [Math]::Abs($other.G - $color.G) +
+                            [Math]::Abs($other.B - $color.B)
+                        if ($distance -le 85 -and (Test-ColoredIconPixel $other)) { $matching++; break nearby }
+                    }
                 }
             }
         }
-        return $false
-    } finally { $bitmap.Dispose() }
+        return $colored -ge 6 -and $matching -ge 0.6 * $colored
+    } finally { $target.Dispose(); $shortcut.Dispose() }
 }
 
 function Invoke-FolderInteractions {
@@ -168,19 +234,30 @@ function Invoke-FolderInteractions {
     foreach ($viewName in 'Grid', 'List') {
         Invoke-VisualScenario "shortcut-icon-$($viewName.ToLowerInvariant())" {
             $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Shortcut icons')).FullName
-            $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $folder 'Notepad.lnk'))
-            $shortcut.TargetPath = Join-Path ([Environment]::SystemDirectory) 'notepad.exe'
-            $iconPath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'fixtures/shortcut-icon.ico')).Path
-            $shortcut.IconLocation = "$iconPath,0"
+            $target = Join-Path $folder 'Notepad.exe'
+            [IO.File]::Copy((Join-Path ([Environment]::SystemDirectory) 'notepad.exe'), $target, $true)
+            $shell = New-Object -ComObject WScript.Shell
+            $shortcut = $shell.CreateShortcut((Join-Path $folder 'Notepad.lnk'))
+            $shortcut.TargetPath = $target
             $shortcut.Save()
+            $custom = $shell.CreateShortcut((Join-Path $folder 'Custom.lnk'))
+            $custom.TargetPath = $target
+            $iconPath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'fixtures/shortcut-icon.ico')).Path
+            $custom.IconLocation = "$iconPath,0"
+            $custom.Save()
 
             $popup = Open-VisualPopup -Folder $folder
             $view = Set-FolderTestView $popup "Items$viewName"
-            $null = Wait-FolderControl $view -Name 'Notepad.lnk'
-            $null = Wait-VisualCondition "the custom Notepad shortcut icon in the $viewName view" {
-                Test-ShortcutIconPixels $view
+            $targetBounds = Get-FolderIconBounds $view 'Notepad.exe' $viewName
+            $shortcutBounds = Get-FolderIconBounds $view 'Notepad.lnk' $viewName
+            $customBounds = Get-FolderIconBounds $view 'Custom.lnk' $viewName
+            $null = Wait-VisualCondition "the executable and its default shortcut to show the Notepad icon in $viewName view" {
+                Test-DefaultIconPixels $targetBounds $shortcutBounds
             }
-            Save-VisualFrame "Notepad shortcut with its custom icon in the $viewName view"
+            $null = Wait-VisualCondition "the custom shortcut to show its pink icon in $viewName view" {
+                Test-CustomIconPixels $customBounds
+            }
+            Save-VisualFrame "Notepad executable, default shortcut and custom shortcut in $viewName view"
         }
     }
 

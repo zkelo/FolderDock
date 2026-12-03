@@ -21,7 +21,8 @@ public sealed class ShortcutFormatIconTests : IDisposable
         if (directory) Directory.CreateDirectory(target);
         else File.WriteAllText(target, "Notes");
 
-        var shortcut = _folder.CreateShortcut("Ярлык.LNK", target: target);
+        var shortcut = Path.Combine(_folder.Root, "Ярлык.LNK");
+        File.Move(_folder.CreateShortcut("Shortcut.lnk", target: target), shortcut);
 
         ShellIconTestFolder.ReadVisibleIcon(shortcut);
     }
@@ -120,6 +121,7 @@ public sealed class ShortcutFormatIconTests : IDisposable
     [InlineData("Website.url", "https://127.0.0.1/")]
     [InlineData("Mail.URL", "mailto:recipient@example.invalid")]
     [InlineData("Settings.url", "ms-settings:display")]
+    [InlineData("Game.url", "steam://rungameid/730")]
     [InlineData("Local file.url", null)]
     [InlineData("Pinned site.website", "https://127.0.0.1/")]
     public void InternetShortcutHasAnIcon(string name, string? url)
@@ -146,6 +148,16 @@ public sealed class ShortcutFormatIconTests : IDisposable
         var notepad = ReadInternetIcon("Notepad icon.url", _folder.Target, 0);
 
         Assert.False(folder.Pixels.SequenceEqual(notepad.Pixels));
+    }
+
+    [Fact]
+    public void MissingInternetShortcutIconFallsBackToTheShellIcon()
+    {
+        var path = Path.Combine(_folder.Root, "Missing icon.url");
+        var missing = Path.Combine(_folder.Root, "Deleted.ico");
+        File.WriteAllText(path, $"[InternetShortcut]\r\nURL=https://127.0.0.1/\r\nIconFile={missing}\r\nIconIndex=0\r\n");
+
+        ShellIconTestFolder.ReadVisibleIcon(path);
     }
 
     [Fact]

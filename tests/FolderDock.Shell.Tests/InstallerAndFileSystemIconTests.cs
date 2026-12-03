@@ -37,45 +37,25 @@ public sealed class InstallerAndFileSystemIconTests : IDisposable
     }
 
     [Fact]
-    public void AdvertisedInstallerShortcutHasAnIconWithoutAnInstalledProduct()
+    public void AdvertisedInstallerShortcutHasAnIcon()
     {
+        // The WiX fixture uses a local icon path and a Windows Installer descriptor.
+        // Its upstream source and redistribution notice are in Fixtures/AdvertisedShortcut.LICENSE.txt.
         var path = Path.Combine(_folder.Root, "Installer feature.lnk");
-        WriteAdvertisedShortcut(path);
+        using (var fixture = typeof(InstallerAndFileSystemIconTests).Assembly
+            .GetManifestResourceStream("AdvertisedShortcut.bin")!)
+        using (var copy = File.Create(path))
+            fixture.CopyTo(copy);
 
         var product = new StringBuilder(39);
-        var component = new StringBuilder(39);
         var feature = new StringBuilder(39);
+        var component = new StringBuilder(39);
         Assert.Equal(0u, MsiGetShortcutTargetW(path, product, feature, component));
-        Assert.Equal(new Guid("00000001-0000-0000-0000-000000000000"), Guid.Parse(product.ToString()));
-        Assert.Equal("Editor", feature.ToString());
-        Assert.Equal(new Guid("00000002-0000-0000-0000-000000000000"), Guid.Parse(component.ToString()));
+        Assert.Equal(new Guid("91120000-0030-0000-0000-0000000FF1CE"), Guid.Parse(product.ToString()));
+        Assert.Equal("EXCELFiles", feature.ToString());
+        Assert.Equal(new Guid("0638C49D-BB8B-4CD1-B191-052E8F325736"), Guid.Parse(component.ToString()));
 
         ShellIconTestFolder.ReadVisibleIcon(path);
-    }
-
-    private static void WriteAdvertisedShortcut(string path)
-    {
-        // MS-SHLLINK sections 2.1, 2.4 and 2.5.3. The advertised target has no filesystem path.
-        using var writer = new BinaryWriter(File.Create(path));
-        writer.Write(0x4C);
-        writer.Write(new Guid("00021401-0000-0000-C000-000000000046").ToByteArray());
-        writer.Write(0x1000 | 0x80 | 0x40); // HasDarwinID | IsUnicode | HasIconLocation
-        writer.BaseStream.Position = 60;
-        writer.Write(3); // IconIndex in shell32.dll
-        writer.Write(1); // SW_SHOWNORMAL
-        writer.BaseStream.Position = 0x4C;
-        var iconPath = Path.Combine(Environment.SystemDirectory, "shell32.dll");
-        writer.Write((ushort)iconPath.Length);
-        writer.Write(Encoding.Unicode.GetBytes(iconPath));
-
-        // Windows Installer encodes each GUID in 20 base-85 digits.
-        var zeroDigits = new string('!', 19);
-        var descriptor = "$" + zeroDigits + "Editor>%" + zeroDigits;
-        writer.Write(0x314);
-        writer.Write(0xA0000006u);
-        writer.Write(Encoding.ASCII.GetBytes(descriptor.PadRight(260, '\0')));
-        writer.Write(Encoding.Unicode.GetBytes(descriptor.PadRight(260, '\0')));
-        writer.Write(0); // TerminalBlock
     }
 
     [DllImport("msi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
@@ -88,20 +68,28 @@ public sealed class InstallerAndFileSystemIconTests : IDisposable
     public void HardLinkAndDirectoryJunctionHaveIcons(string arguments, string name)
     {
         Directory.CreateDirectory(Path.Combine(_folder.Root, "Directory"));
-        using var createLink = Process.Start(new ProcessStartInfo
+        RunCommand("mklink " + arguments);
+        try { ShellIconTestFolder.ReadVisibleIcon(Path.Combine(_folder.Root, name)); }
+        finally
+        {
+            if (name == "Junction") RunCommand("rmdir Junction");
+        }
+    }
+
+    private void RunCommand(string command)
+    {
+        using var process = Process.Start(new ProcessStartInfo
         {
             FileName = Path.Combine(Environment.SystemDirectory, "cmd.exe"),
-            Arguments = "/d /c mklink " + arguments,
+            Arguments = "/d /c " + command,
             WorkingDirectory = _folder.Root,
             UseShellExecute = false,
             RedirectStandardError = true,
             CreateNoWindow = true
         })!;
-        var error = createLink.StandardError.ReadToEnd();
-        createLink.WaitForExit();
-        Assert.True(createLink.ExitCode == 0, error);
-
-        ShellIconTestFolder.ReadVisibleIcon(Path.Combine(_folder.Root, name));
+        var error = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        Assert.True(process.ExitCode == 0, error);
     }
 
     [SymbolicLinksTheory]

@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.InteropServices;
 
@@ -7,8 +6,13 @@ namespace FolderDock;
 
 internal sealed record ShellIcon(int Width, int Height, byte[] Pixels)
 {
+    private static readonly Guid Pbgra32 = new("6fddc324-4e03-4bfe-b185-3d77768dc910");
+
     internal static ShellIcon Read(string path, int size)
     {
+        var internetIcon = InternetShortcutIcon.TryRead(path, size);
+        if (internetIcon is not null) return internetIcon;
+
         var interfaceId = typeof(IShellItemImageFactory).GUID;
         SHCreateItemFromParsingName(path, IntPtr.Zero, ref interfaceId, out var factory);
         try
@@ -16,52 +20,52 @@ internal sealed record ShellIcon(int Width, int Height, byte[] Pixels)
             // Ask for the item itself so Explorer can apply its per-shortcut icon.
             const uint iconOnly = 0x4; // SIIGBF_ICONONLY
             factory.GetImage(new Size(size, size), iconOnly, out var bitmap);
-            try { return CopyPixels(bitmap); }
+            try { return CopyPixels(bitmap, isIcon: false); }
             finally { DeleteObject(bitmap); }
         }
         finally { Marshal.ReleaseComObject(factory); }
     }
 
-    private static ShellIcon CopyPixels(IntPtr bitmap)
+    internal static ShellIcon CopyIcon(IntPtr icon) => CopyPixels(icon, isIcon: true);
+
+    private static ShellIcon CopyPixels(IntPtr handle, bool isIcon)
     {
-        var dc = CreateCompatibleDC(IntPtr.Zero);
-        if (dc == IntPtr.Zero) throw new Win32Exception();
+        // WIC handles both modern alpha icons and icons with a separate transparency mask.
+        IntPtr factory = IntPtr.Zero, bitmap = IntPtr.Zero, source = IntPtr.Zero;
         try
         {
-            var header = new BitmapInfoHeader { Size = (uint)Marshal.SizeOf<BitmapInfoHeader>() };
-            if (GetDIBits(dc, bitmap, 0, 0, null, ref header, 0) == 0)
-                throw new Win32Exception();
-
-            var sourceBitCount = header.BitCount;
-            var height = Math.Abs(header.Height);
-            var pixels = new byte[checked(header.Width * height * 4)];
-            // A negative height requests top-down BGRA for the WinUI pixel buffer.
-            header = new BitmapInfoHeader
-            {
-                Size = header.Size, Width = header.Width, Height = -height, Planes = 1, BitCount = 32
-            };
-            if (GetDIBits(dc, bitmap, 0, (uint)height, pixels, ref header, 0) != height)
-                throw new Win32Exception();
-
-            // Older Shell handlers may return RGB with an unused fourth byte.
-            if (sourceBitCount < 32)
-            {
-                for (int alpha = 3; alpha < pixels.Length; alpha += 4) pixels[alpha] = 255;
-            }
-            return new ShellIcon(header.Width, height, pixels);
+            WICCreateImagingFactory_Proxy(0x0236, out factory);
+            if (isIcon)
+                IWICImagingFactory_CreateBitmapFromHICON_Proxy(factory, handle, out bitmap);
+            else
+                IWICImagingFactory_CreateBitmapFromHBITMAP_Proxy(factory, handle, IntPtr.Zero,
+                    1 /* WICBitmapUsePremultipliedAlpha */, out bitmap);
+            WICConvertBitmapSource(Pbgra32, bitmap, out source);
+            IWICBitmapSource_GetSize_Proxy(source, out int width, out int height);
+            var pixels = new byte[checked(width * height * 4)];
+            IWICBitmapSource_CopyPixels_Proxy(source, IntPtr.Zero, width * 4, pixels.Length, pixels);
+            if (!isIcon) RestoreUnusedAlpha(pixels);
+            return new ShellIcon(width, height, pixels);
         }
-        finally { DeleteDC(dc); }
+        finally
+        {
+            if (source != IntPtr.Zero) Marshal.Release(source);
+            if (bitmap != IntPtr.Zero) Marshal.Release(bitmap);
+            if (factory != IntPtr.Zero) Marshal.Release(factory);
+        }
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct BitmapInfoHeader
+    private static void RestoreUnusedAlpha(byte[] pixels)
     {
-        public uint Size;
-        public int Width, Height;
-        public ushort Planes, BitCount;
-        public uint Compression, SizeImage;
-        public int XPelsPerMeter, YPelsPerMeter;
-        public uint ClrUsed, ClrImportant;
+        // Old handlers can return BGRX rather than premultiplied BGRA.
+        bool hasColor = false;
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            if (pixels[i + 3] != 0) return;
+            hasColor |= (pixels[i] | pixels[i + 1] | pixels[i + 2]) != 0;
+        }
+        if (!hasColor) return;
+        for (int i = 3; i < pixels.Length; i += 4) pixels[i] = 255;
     }
 
     [ComImport, Guid("BCC18B79-BA16-442F-80C4-8A59C30C463B")]
@@ -75,15 +79,26 @@ internal sealed record ShellIcon(int Width, int Height, byte[] Pixels)
     private static extern void SHCreateItemFromParsingName(string path, IntPtr bindContext,
         ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out IShellItemImageFactory factory);
 
-    [DllImport("gdi32.dll", SetLastError = true)]
-    private static extern IntPtr CreateCompatibleDC(IntPtr dc);
+    [DllImport("windowscodecs.dll", ExactSpelling = true, PreserveSig = false)]
+    private static extern void WICCreateImagingFactory_Proxy(uint sdkVersion, out IntPtr factory);
 
-    [DllImport("gdi32.dll", SetLastError = true)]
-    private static extern int GetDIBits(IntPtr dc, IntPtr bitmap, uint firstLine, uint lineCount,
-        [Out] byte[]? pixels, ref BitmapInfoHeader info, uint colorUse);
+    [DllImport("windowscodecs.dll", ExactSpelling = true, PreserveSig = false)]
+    private static extern void IWICImagingFactory_CreateBitmapFromHICON_Proxy(IntPtr factory,
+        IntPtr icon, out IntPtr bitmap);
 
-    [DllImport("gdi32.dll")]
-    private static extern bool DeleteDC(IntPtr dc);
+    [DllImport("windowscodecs.dll", ExactSpelling = true, PreserveSig = false)]
+    private static extern void IWICImagingFactory_CreateBitmapFromHBITMAP_Proxy(IntPtr factory,
+        IntPtr bitmap, IntPtr palette, uint alphaOption, out IntPtr source);
+
+    [DllImport("windowscodecs.dll", ExactSpelling = true, PreserveSig = false)]
+    private static extern void WICConvertBitmapSource(in Guid pixelFormat, IntPtr bitmap, out IntPtr source);
+
+    [DllImport("windowscodecs.dll", ExactSpelling = true, PreserveSig = false)]
+    private static extern void IWICBitmapSource_GetSize_Proxy(IntPtr source, out int width, out int height);
+
+    [DllImport("windowscodecs.dll", ExactSpelling = true, PreserveSig = false)]
+    private static extern void IWICBitmapSource_CopyPixels_Proxy(IntPtr source, IntPtr rect,
+        int stride, int bufferSize, [Out] byte[] pixels);
 
     [DllImport("gdi32.dll")]
     private static extern bool DeleteObject(IntPtr bitmap);
