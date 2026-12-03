@@ -50,7 +50,14 @@ public sealed class InstallerAndFileSystemIconTests : IDisposable
         var product = new StringBuilder(39);
         var feature = new StringBuilder(39);
         var component = new StringBuilder(39);
-        Assert.Equal(0u, MsiGetShortcutTargetW(path, product, feature, component));
+        // Windows Installer reads advertised shortcuts from a single-threaded apartment.
+        uint result = uint.MaxValue;
+        var installer = new Thread(() => result = MsiGetShortcutTargetW(path, product, feature, component))
+            { IsBackground = true };
+        installer.SetApartmentState(ApartmentState.STA);
+        installer.Start();
+        Assert.True(installer.Join(TimeSpan.FromSeconds(20)), "Windows Installer did not return the shortcut target.");
+        Assert.Equal(0u, result);
         Assert.Equal(new Guid("91120000-0030-0000-0000-0000000FF1CE"), Guid.Parse(product.ToString()));
         Assert.Equal("EXCELFiles", feature.ToString());
         Assert.Equal(new Guid("0638C49D-BB8B-4CD1-B191-052E8F325736"), Guid.Parse(component.ToString()));
@@ -112,7 +119,7 @@ public sealed class InstallerAndFileSystemIconTests : IDisposable
             var probe = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
             try { File.CreateSymbolicLink(probe, probe + ".target"); }
             catch (Exception ex) when (ex is UnauthorizedAccessException ||
-                ex is IOException && (ex.HResult & 0xFFFF) == 1314)
+                (ex is IOException && (ex.HResult & 0xFFFF) == 1314))
             {
                 Skip = "The current user cannot create symbolic links.";
             }

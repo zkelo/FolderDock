@@ -1,8 +1,8 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 
 namespace FolderDock;
@@ -16,43 +16,54 @@ internal static class InternetShortcutIcon
 
         try
         {
-            var shortcut = (IPersistFile)new InternetShortcut();
-            try
-            {
-                shortcut.Load(shortcutPath, 0); // STGM_READ
-                var location = new StringBuilder(32768);
-                var extractor = (IExtractIconW)shortcut;
-                const uint notFileName = 0x8;
-                if (extractor.GetIconLocation(0, location, (uint)location.Capacity, out int index,
-                        out uint flags) != 0 || (flags & notFileName) != 0)
-                    return null;
+            string? shortcut = GetLocalFile(shortcutPath);
+            if (shortcut is null || !IsLocalZone(shortcut)) return null;
 
-                string? resource = GetLocalResource(location.ToString());
-                if (resource is null) return null;
+            string? location = ReadSetting(shortcut, "IconFile", 32768);
+            if (string.IsNullOrEmpty(location)) return null;
+            string? resource = GetLocalFile(Environment.ExpandEnvironmentVariables(location));
+            if (resource is null) return null;
 
-                // S_FALSE asks the Shell to extract the resource from this file and index.
-                int result = extractor.Extract(resource, (uint)index, out var icon, IntPtr.Zero, (uint)size);
-                try
-                {
-                    if (result == 1)
-                        return ReadResource(resource, index, size, flags);
-                    return result == 0 && icon != IntPtr.Zero ? ShellIcon.CopyIcon(icon) : null;
-                }
-                finally { if (icon != IntPtr.Zero) DestroyIcon(icon); }
-            }
-            finally { Marshal.ReleaseComObject(shortcut); }
+            string? indexText = ReadSetting(shortcut, "IconIndex", 32);
+            int index = 0;
+            if (indexText is null || (indexText.Length > 0 &&
+                !int.TryParse(indexText, NumberStyles.Integer, CultureInfo.InvariantCulture, out index)))
+                return null;
+
+            // Extract the selected icon resource without launching the shortcut or its target.
+            int result = SHDefExtractIconW(resource, index, 0, out var icon, IntPtr.Zero, (uint)size);
+            try { return result == 0 && icon != IntPtr.Zero ? ShellIcon.CopyIcon(icon) : null; }
+            finally { if (icon != IntPtr.Zero) DestroyIcon(icon); }
         }
-        catch (Exception exception) when (exception is COMException or InvalidCastException or
-            IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception exception) when (exception is COMException or IOException or
+            UnauthorizedAccessException or ArgumentException)
         {
             Debug.WriteLine($"FolderDock: Internet shortcut icon unavailable: {exception.Message}");
             return null;
         }
     }
 
-    private static string? GetLocalResource(string location)
+    private static string? ReadSetting(string path, string key, int capacity)
     {
-        var path = Environment.ExpandEnvironmentVariables(location);
+        var buffer = new StringBuilder(capacity);
+        uint length = GetPrivateProfileStringW("InternetShortcut", key, "", buffer, (uint)capacity, path);
+        return length < capacity - 1 ? buffer.ToString() : null;
+    }
+
+    private static bool IsLocalZone(string path)
+    {
+        const uint requireSavedFileCheck = 0x400;
+        CoInternetCreateSecurityManager(IntPtr.Zero, out var manager, 0);
+        try
+        {
+            manager.MapUrlToZone(new Uri(path).AbsoluteUri, out uint zone, requireSavedFileCheck);
+            return zone == 0; // URLZONE_LOCAL_MACHINE
+        }
+        finally { Marshal.ReleaseComObject(manager); }
+    }
+
+    private static string? GetLocalFile(string path)
+    {
         if (!Path.IsPathFullyQualified(path) || path.Length < 3 || !char.IsAsciiLetter(path[0]) ||
             path[1] != ':') return null;
 
@@ -71,26 +82,21 @@ internal static class InternetShortcutIcon
         return path;
     }
 
-    private static ShellIcon? ReadResource(string resource, int index, int size, uint flags)
-    {
-        const uint simulateDocument = 0x1;
-        int result = SHDefExtractIconW(resource, index, flags & simulateDocument,
-            out var icon, IntPtr.Zero, (uint)size);
-        try { return result == 0 && icon != IntPtr.Zero ? ShellIcon.CopyIcon(icon) : null; }
-        finally { if (icon != IntPtr.Zero) DestroyIcon(icon); }
-    }
+    [DllImport("kernel32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern uint GetPrivateProfileStringW(string section, string key, string defaultValue,
+        [Out] StringBuilder value, uint capacity, string file);
 
-    [ComImport, Guid("FBF23B40-E3F0-101B-8488-00AA003E56F8")]
-    private class InternetShortcut { }
+    [DllImport("urlmon.dll", ExactSpelling = true, PreserveSig = false)]
+    private static extern void CoInternetCreateSecurityManager(IntPtr services,
+        out IInternetSecurityManager manager, uint reserved);
 
-    [ComImport, Guid("000214FA-0000-0000-C000-000000000046"),
+    [ComImport, Guid("79EAC9EE-BAF9-11CE-8C82-00AA004BA90B"),
         InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface IExtractIconW
+    private interface IInternetSecurityManager
     {
-        [PreserveSig] int GetIconLocation(uint flags, [Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder file,
-            uint capacity, out int index, out uint outputFlags);
-        [PreserveSig] int Extract([MarshalAs(UnmanagedType.LPWStr)] string file, uint index,
-            out IntPtr largeIcon, IntPtr smallIcon, uint size);
+        void SetSecuritySite(IntPtr site);
+        void GetSecuritySite(out IntPtr site);
+        void MapUrlToZone([MarshalAs(UnmanagedType.LPWStr)] string url, out uint zone, uint flags);
     }
 
     [DllImport("shell32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]

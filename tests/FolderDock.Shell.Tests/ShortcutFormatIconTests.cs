@@ -151,6 +151,34 @@ public sealed class ShortcutFormatIconTests : IDisposable
     }
 
     [Fact]
+    public void InternetShortcutCanUseAStandaloneIconWithoutAnIndex()
+    {
+        var resource = Path.Combine(_folder.Root, "Значок.ico");
+        using (var fixture = GetType().Assembly.GetManifestResourceStream("CustomShortcut.ico")!)
+        using (var file = File.Create(resource))
+            fixture.CopyTo(file);
+
+        var path = Path.Combine(_folder.Root, "Local icon.url");
+        File.WriteAllText(path, $"[InternetShortcut]\r\nURL=https://127.0.0.1/\r\nIconFile={resource}\r\n", Encoding.Unicode);
+
+        var icon = Assert.IsType<ShellIcon>(InternetShortcutIcon.TryRead(path, 64));
+        Assert.Contains(Enumerable.Range(0, icon.Width * icon.Height), pixel =>
+            icon.Pixels[pixel * 4] == 161 && icon.Pixels[pixel * 4 + 1] == 17 &&
+            icon.Pixels[pixel * 4 + 2] == 232 && icon.Pixels[pixel * 4 + 3] == 255);
+    }
+
+    [Fact]
+    public void InternetZoneShortcutUsesTheSystemIconHandler()
+    {
+        var path = Path.Combine(_folder.Root, "Downloaded.url");
+        File.WriteAllText(path, $"[InternetShortcut]\r\nURL=https://127.0.0.1/\r\nIconFile={_folder.Target}\r\n");
+        File.WriteAllText(path + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n");
+
+        Assert.Null(InternetShortcutIcon.TryRead(path, 64));
+        ShellIconTestFolder.ReadVisibleIcon(path);
+    }
+
+    [Fact]
     public void MissingInternetShortcutIconFallsBackToTheShellIcon()
     {
         var path = Path.Combine(_folder.Root, "Missing icon.url");
