@@ -121,6 +121,30 @@ function Wait-FolderHeaderLayout($Popup, [bool]$Inline) {
     }
 }
 
+function Test-ShortcutIconPixels($View) {
+    # The shortcut is the only item in this view. Its .ico fixture contains opaque pink (#E811A1).
+    $bounds = $View.Current.BoundingRectangle
+    $bitmap = [Drawing.Bitmap]::new([int]$bounds.Width, [int]$bounds.Height)
+    try {
+        $graphics = [Drawing.Graphics]::FromImage($bitmap)
+        try {
+            $graphics.CopyFromScreen([int]$bounds.Left, [int]$bounds.Top, 0, 0, $bitmap.Size)
+        } finally { $graphics.Dispose() }
+
+        $matchingSamples = 0
+        for ($y = 0; $y -lt $bitmap.Height; $y += 2) {
+            for ($x = 0; $x -lt $bitmap.Width; $x += 2) {
+                $color = $bitmap.GetPixel($x, $y)
+                if ([Math]::Abs($color.R - 232) -le 8 -and [Math]::Abs($color.G - 17) -le 8 -and
+                    [Math]::Abs($color.B - 161) -le 8) {
+                    if (++$matchingSamples -ge 8) { return $true }
+                }
+            }
+        }
+        return $false
+    } finally { $bitmap.Dispose() }
+}
+
 function Invoke-FolderInteractions {
     Invoke-VisualScenario 'grid-list' {
         $popup = Open-VisualPopup
@@ -139,6 +163,25 @@ function Invoke-FolderInteractions {
         Save-VisualFrame 'list-after-reopening'
         $grid = Set-FolderTestView $popup 'ItemsGrid'
         $null = Wait-FolderControl $grid -Name 'Alpha.txt'
+    }
+
+    foreach ($viewName in 'Grid', 'List') {
+        Invoke-VisualScenario "shortcut-icon-$($viewName.ToLowerInvariant())" {
+            $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Shortcut icons')).FullName
+            $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $folder 'Notepad.lnk'))
+            $shortcut.TargetPath = Join-Path ([Environment]::SystemDirectory) 'notepad.exe'
+            $iconPath = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'fixtures/shortcut-icon.ico')).Path
+            $shortcut.IconLocation = "$iconPath,0"
+            $shortcut.Save()
+
+            $popup = Open-VisualPopup -Folder $folder
+            $view = Set-FolderTestView $popup "Items$viewName"
+            $null = Wait-FolderControl $view -Name 'Notepad.lnk'
+            $null = Wait-VisualCondition "the custom Notepad shortcut icon in the $viewName view" {
+                Test-ShortcutIconPixels $view
+            }
+            Save-VisualFrame "Notepad shortcut with its custom icon in the $viewName view"
+        }
     }
 
     Invoke-VisualScenario 'folder-navigation' {

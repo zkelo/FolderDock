@@ -6,6 +6,8 @@ TITLES = {
     "primary-popup-placement": "Open a folder on the primary monitor",
     "outside-click-dismisses-popup": "Click outside to close the popup",
     "grid-list": "Switch between grid and list views",
+    "shortcut-icon-grid": "Show a shortcut's custom icon in grid view",
+    "shortcut-icon-list": "Show a shortcut's custom icon in list view",
     "folder-navigation": "Open a subfolder and go back",
     "recursive-search": "Search a folder and its subfolders",
     "sort-order": "Sort by name or date modified",

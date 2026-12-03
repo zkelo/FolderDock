@@ -18,6 +18,7 @@
     <!-- Exercise the production Windows integration without launching WinUI. -->
     <ProjectReference Include="../../FolderDock.Core/FolderDock.Core.csproj" />
     <Compile Include="../../PopupAnchor.cs" Link="PopupAnchor.cs" />
+    <Compile Include="../../ShellIcon.cs" Link="ShellIcon.cs" />
     <Compile Include="../../ShellSelection.cs" Link="ShellSelection.cs" />
     <Compile Include="../../ShellDataPackage.cs" Link="ShellDataPackage.cs" />
   </ItemGroup>

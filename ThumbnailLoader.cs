@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.Storage;
@@ -28,7 +30,7 @@ public sealed class ThumbnailLoader
             foreach (var entry in entries)
             {
                 if (token.IsCancellationRequested) return;
-                var thumbnail = await TryGetThumbnailAsync(entry);
+                var thumbnail = await TryGetThumbnailAsync(entry, token);
                 // Токен мог быть отменён во время await — не пишем миниатюру
                 // чужой (уже переоткрытой) папке
                 if (token.IsCancellationRequested) return;
@@ -51,34 +53,79 @@ public sealed class ThumbnailLoader
         pending?.Cancel();
     }
 
-    private static async Task<BitmapImage?> TryGetThumbnailAsync(FolderEntry entry)
+    private static async Task<BitmapSource?> TryGetThumbnailAsync(FolderEntry entry, CancellationToken token)
+    {
+        using var thumbnail = await TryOpenStorageThumbnailAsync(entry);
+        if (token.IsCancellationRequested) return null;
+        if (thumbnail is null) return await TryGetShellIconAsync(entry.FullPath);
+
+        // A registered file type can have a per-item icon even when StorageFile returns a class icon.
+        if (!entry.IsDirectory && thumbnail.Type == ThumbnailType.Icon)
+        {
+            var icon = await TryGetShellIconAsync(entry.FullPath);
+            if (icon is not null || token.IsCancellationRequested) return icon;
+            return await TryDecodeAsync(thumbnail);
+        }
+
+        var image = await TryDecodeAsync(thumbnail);
+        if (image is not null || token.IsCancellationRequested) return image;
+        return await TryGetShellIconAsync(entry.FullPath);
+    }
+
+    private static async Task<WriteableBitmap?> TryGetShellIconAsync(string path)
     {
         try
         {
-            using var thumbnail = await GetStorageThumbnailAsync(entry);
-            if (thumbnail is null) return null;
+            var icon = await Task.Run(() => ShellIcon.Read(path, (int)ThumbnailSize));
+            var bitmap = new WriteableBitmap(icon.Width, icon.Height);
+            using var stream = bitmap.PixelBuffer.AsStream();
+            stream.Write(icon.Pixels, 0, icon.Pixels.Length);
+            bitmap.Invalidate();
+            return bitmap;
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"FolderDock: Shell icon unavailable: {exception}");
+            return null;
+        }
+    }
 
+    private static async Task<BitmapImage?> TryDecodeAsync(StorageItemThumbnail thumbnail)
+    {
+        try
+        {
             var image = new BitmapImage();
             await image.SetSourceAsync(thumbnail);
             return image;
         }
         catch (Exception exception)
         {
-            // Нет миниатюры (нет прав, файл удалён, формат без превью) —
-            // элемент отображается без картинки, это штатный случай
-            Debug.WriteLine($"FolderDock: thumbnail unavailable: {exception}");
+            Debug.WriteLine($"FolderDock: thumbnail could not be decoded: {exception}");
             return null;
         }
     }
 
-    private static async Task<StorageItemThumbnail?> GetStorageThumbnailAsync(FolderEntry entry)
+    private static async Task<StorageItemThumbnail?> TryOpenStorageThumbnailAsync(FolderEntry entry)
     {
-        if (entry.IsDirectory)
+        try
         {
-            var folder = await StorageFolder.GetFolderFromPathAsync(entry.FullPath);
-            return await folder.GetThumbnailAsync(ThumbnailMode.SingleItem, ThumbnailSize);
+            if (entry.IsDirectory)
+            {
+                var folder = await StorageFolder.GetFolderFromPathAsync(entry.FullPath);
+                return await folder.GetThumbnailAsync(ThumbnailMode.SingleItem, ThumbnailSize);
+            }
+
+            // StorageFile cannot represent these formats. Load their Shell icons directly.
+            if (Path.GetExtension(entry.FullPath).ToUpperInvariant() is ".LNK" or ".URL" or ".WSH")
+                return null;
+
+            var file = await StorageFile.GetFileFromPathAsync(entry.FullPath);
+            return await file.GetThumbnailAsync(ThumbnailMode.SingleItem, ThumbnailSize);
         }
-        var file = await StorageFile.GetFileFromPathAsync(entry.FullPath);
-        return await file.GetThumbnailAsync(ThumbnailMode.SingleItem, ThumbnailSize);
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"FolderDock: thumbnail unavailable: {exception}");
+            return null;
+        }
     }
 }

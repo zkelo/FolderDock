@@ -26,8 +26,8 @@ public sealed class FolderEntry : INotifyPropertyChanged
         }
     }
 
-    private BitmapImage? _thumbnail;
-    public BitmapImage? Thumbnail
+    private BitmapSource? _thumbnail;
+    public BitmapSource? Thumbnail
     {
         get => _thumbnail;
         set
