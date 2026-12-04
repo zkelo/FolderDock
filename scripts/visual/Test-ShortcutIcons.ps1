@@ -31,6 +31,58 @@ function Test-VisibleShortcutIcon($Bounds) {
     } finally { $icon.Dispose() }
 }
 
+function Get-IconColorDistance([Drawing.Color]$First, [Drawing.Color]$Second) {
+    [Math]::Abs($First.R - $Second.R) + [Math]::Abs($First.G - $Second.G) + [Math]::Abs($First.B - $Second.B)
+}
+
+function Test-IconForegroundMatch($Source, $Candidate, $Background) {
+    $features = 0
+    $matching = 0
+    for ($y = 1; $y -lt 15; $y++) {
+        $behind = $Background.GetPixel(8, $y)
+        for ($x = 1; $x -lt 15; $x++) {
+            if ($y -ge 7 -and $x -lt 10) { continue }
+            $pixel = $Source.GetPixel($x, $y)
+            if ((Get-IconColorDistance $pixel $behind) -lt 84) { continue }
+            $features++
+            # Permit one pixel of rasterization drift. Neutral outlines are also part of a Windows icon.
+            :nearby for ($dy = -1; $dy -le 1; $dy++) {
+                for ($dx = -1; $dx -le 1; $dx++) {
+                    $nx = $x + $dx; $ny = $y + $dy
+                    if ($ny -ge 7 -and $nx -lt 10) { continue }
+                    $other = $Candidate.GetPixel($nx, $ny)
+                    if ((Get-IconColorDistance $pixel $other) -le 88 -and
+                        (Get-IconColorDistance $other ($Background.GetPixel(8, $ny))) -ge 60) {
+                        $matching++
+                        break nearby
+                    }
+                }
+            }
+        }
+    }
+    return $features -ge 6 -and $matching -ge 0.72 * $features
+}
+
+function Test-WindowsShellIconPixels([string]$Path, $Bounds) {
+    if (!(Test-VisibleShortcutIcon $Bounds)) { return $false }
+    # Capture the app before asking Windows independently for the icon of this exact shortcut.
+    $actual = Get-IconSample $Bounds
+    $background = $null
+    $reference = $null
+    try {
+        $margin = [Drawing.Rectangle]::new($Bounds.Left - 3, $Bounds.Top, 2, $Bounds.Height)
+        $background = Get-IconSample $margin
+        $reference = [Drawing.Bitmap]::new($background)
+        Draw-WindowsShellIcon $Path $reference
+        return (Test-IconForegroundMatch $actual $reference $background) -and
+            (Test-IconForegroundMatch $reference $actual $background)
+    } finally {
+        if ($reference) { $reference.Dispose() }
+        if ($background) { $background.Dispose() }
+        $actual.Dispose()
+    }
+}
+
 function Find-ShortcutIconBounds($View, [string[]]$Names, [string]$ViewName) {
     $rectangles = @()
     $viewport = $View.Current.BoundingRectangle
@@ -51,7 +103,7 @@ function Find-ShortcutIconBounds($View, [string[]]$Names, [string]$ViewName) {
     }
 }
 
-function Test-ShortcutIconGroup($Popup, [string]$ViewName, $Cases) {
+function Test-ShortcutIconGroup($Popup, [string]$ViewName, $Cases, [string]$Folder) {
     $view = Set-FolderTestView $Popup "Items$ViewName"
     $screen = [Windows.Forms.Screen]::FromHandle([IntPtr]$Popup.Current.NativeWindowHandle)
     $null = [DesktopProbe]::SetCursorPos(($screen.WorkingArea.Left + 1), ($screen.WorkingArea.Top + 1))
@@ -69,6 +121,7 @@ function Test-ShortcutIconGroup($Popup, [string]$ViewName, $Cases) {
             $expectation = switch ($case.Kind) {
                 'Visible' { 'show an icon' }
                 'Custom' { 'show the pink custom icon' }
+                'Shell' { 'match the Windows Shell icon for this shortcut' }
                 'Matches' { "match the icon of $($case.Reference)" }
                 default { throw "Unknown shortcut icon expectation '$($case.Kind)' for $name." }
             }
@@ -78,6 +131,7 @@ function Test-ShortcutIconGroup($Popup, [string]$ViewName, $Cases) {
                 switch ($case.Kind) {
                     'Visible' { Test-VisibleShortcutIcon $bounds[0] }
                     'Custom' { Test-CustomIconPixels $bounds[0] }
+                    'Shell' { Test-WindowsShellIconPixels (Join-Path $Folder $name) $bounds[0] }
                     'Matches' { Test-DefaultIconPixels $bounds[0] $bounds[1] }
                 }
             } 12
@@ -118,13 +172,9 @@ function Invoke-ShortcutIconChecks {
                     $cases = @(New-ShortcutIconCases -Group $group -Folder $folder)
                     if (!$cases.Count) { throw "No shortcut cases were provided for $group." }
                     $popup = Open-VisualPopup -Folder $folder
-                    Test-ShortcutIconGroup $popup $viewName $cases
+                    Test-ShortcutIconGroup $popup $viewName $cases $folder
                 }
             } finally {
-                if ($group -eq 'targets') {
-                    try { Write-RelativeShortcutIconIndices $folder }
-                    catch { Write-Warning $_.Exception.Message }
-                }
                 if ($group -eq 'filesystem' -and [IO.Directory]::Exists($folder)) {
                     Remove-ShortcutIconReparsePoints -Folder $folder
                 }

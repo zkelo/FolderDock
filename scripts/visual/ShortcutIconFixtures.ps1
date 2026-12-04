@@ -46,13 +46,17 @@ public static class VisualShortcutFixtures
     [DllImport("shell32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
     private static extern IntPtr SHGetFileInfoW(string path, uint attributes, out ShellFileInfo info, uint size, uint flags);
 
-    public static int GetSystemIconIndex(string path)
+    [DllImport("user32.dll", ExactSpelling = true)]
+    public static extern bool DestroyIcon(IntPtr icon);
+
+    public static IntPtr GetShellIconHandle(string path)
     {
-        const uint SHGFI_SYSICONINDEX = 0x4000;
+        const uint SHGFI_ICON = 0x100;
         ShellFileInfo info;
-        if (SHGetFileInfoW(path, 0, out info, (uint)Marshal.SizeOf(typeof(ShellFileInfo)), SHGFI_SYSICONINDEX) == IntPtr.Zero)
-            throw new InvalidOperationException("Windows Shell could not read the icon index for " + path);
-        return info.IconIndex;
+        if (SHGetFileInfoW(path, 0, out info, (uint)Marshal.SizeOf(typeof(ShellFileInfo)), SHGFI_ICON) == IntPtr.Zero ||
+            info.Icon == IntPtr.Zero)
+            throw new InvalidOperationException("Windows Shell could not read the icon for " + path);
+        return info.Icon;
     }
 
     [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
@@ -98,11 +102,17 @@ public static class VisualShortcutFixtures
 '@
 }
 
-function Write-RelativeShortcutIconIndices([string] $Folder) {
+function Draw-WindowsShellIcon([string] $Path, [Drawing.Bitmap] $Bitmap) {
     Initialize-ShortcutIconInterop
-    $target = [VisualShortcutFixtures]::GetSystemIconIndex((Join-Path $Folder 'Notepad.exe'))
-    $link = [VisualShortcutFixtures]::GetSystemIconIndex((Join-Path $Folder 'Relative.lnk'))
-    Write-Host "SHGetFileInfoW in $Folder - Notepad.exe=$target, Relative.lnk=$link, equal=$($target -eq $link)"
+    $handle = [VisualShortcutFixtures]::GetShellIconHandle($Path)
+    try {
+        $icon = [Drawing.Icon]::FromHandle($handle)
+        try {
+            $graphics = [Drawing.Graphics]::FromImage($Bitmap)
+            try { $graphics.DrawIcon($icon, [Drawing.Rectangle]::new(0, 0, $Bitmap.Width, $Bitmap.Height)) }
+            finally { $graphics.Dispose() }
+        } finally { $icon.Dispose() }
+    } finally { [void][VisualShortcutFixtures]::DestroyIcon($handle) }
 }
 
 function Remove-ShortcutIconReparsePoints([string] $Folder) {
@@ -134,7 +144,7 @@ function New-ShortcutIconCases([string] $Group, [string] $Folder) {
             }
             [IO.Directory]::Move($original, $Folder)
             New-ShortcutIconCase 'Notepad.exe'
-            New-ShortcutIconCase 'Relative.lnk' 'Matches' -Reference 'Notepad.exe'
+            New-ShortcutIconCase 'Relative.lnk' 'Shell'
 
             $doc = Join-Path $support 'Notes.txt'
             [IO.File]::WriteAllText($doc, 'Notes')
@@ -146,7 +156,7 @@ function New-ShortcutIconCases([string] $Group, [string] $Folder) {
             Write-VisualShellLink (Join-Path $Folder 'Folder.lnk') $support
             New-ShortcutIconCase 'Folder.lnk'
             Write-VisualShellLink (Join-Path $Folder 'Arguments.lnk') $notepad -Arguments '"Meeting notes.txt"'
-            New-ShortcutIconCase 'Arguments.lnk'
+            New-ShortcutIconCase 'Arguments.lnk' 'Matches' -Reference 'Notepad.exe'
             Write-VisualShellLink (Join-Path $Folder 'Variable icon.lnk') $notepad -Icon $folderIcon
             New-ShortcutIconCase 'Variable icon.lnk'
 
