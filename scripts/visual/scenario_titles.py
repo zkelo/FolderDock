@@ -38,6 +38,18 @@ TITLES = {
     "cleanup": "Clean up after the test",
 }
 
+for group, subject in {
+    "targets": "file and folder shortcuts",
+    "missing": "shortcuts to missing and network targets",
+    "namespace": "shortcuts to Windows folders and apps",
+    "internet": "internet and app protocol shortcuts",
+    "web-icons": "custom and fallback internet shortcut icons",
+    "legacy": "installer and legacy shortcut formats",
+    "filesystem": "NTFS links and junctions",
+}.items():
+    for view in ("grid", "list"):
+        TITLES[f"shortcut-icons-{group}-{view}"] = f"Check {subject} in {view} view"
+
 
 def scenario_title(slug):
     secondary = re.fullmatch(r"secondary-popup-placement-(\d+)", slug)

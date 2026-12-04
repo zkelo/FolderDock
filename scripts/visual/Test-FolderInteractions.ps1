@@ -261,6 +261,8 @@ function Invoke-FolderInteractions {
         }
     }
 
+    Invoke-ShortcutIconChecks
+
     Invoke-VisualScenario 'folder-navigation' {
         $popup = Open-VisualPopup
         $list = Set-FolderTestView $popup 'ItemsList'
