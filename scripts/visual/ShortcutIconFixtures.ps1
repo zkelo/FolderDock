@@ -49,6 +49,15 @@ public static class VisualShortcutFixtures
     [DllImport("user32.dll", ExactSpelling = true)]
     public static extern bool DestroyIcon(IntPtr icon);
 
+    public static int GetShellIconIndex(string path)
+    {
+        const uint SHGFI_SYSICONINDEX = 0x4000;
+        ShellFileInfo info;
+        if (SHGetFileInfoW(path, 0, out info, (uint)Marshal.SizeOf(typeof(ShellFileInfo)), SHGFI_SYSICONINDEX) == IntPtr.Zero)
+            throw new InvalidOperationException("Windows Shell could not identify the icon for " + path);
+        return info.IconIndex;
+    }
+
     public static IntPtr GetShellIconHandle(string path)
     {
         const uint SHGFI_ICON = 0x100;
@@ -143,8 +152,13 @@ function New-ShortcutIconCases([string] $Group, [string] $Folder) {
                 throw 'Expected a Shell link with a stored relative path.'
             }
             [IO.Directory]::Move($original, $Folder)
+            # The deleted target supplies an independent same-size control for Windows' generic shortcut icon.
+            $removed = Join-Path $support 'Removed.exe'
+            [IO.File]::Copy($notepad, $removed)
+            Write-VisualShellLink (Join-Path $Folder 'Relative control.lnk') $removed
+            [IO.File]::Delete($removed)
             New-ShortcutIconCase 'Notepad.exe'
-            New-ShortcutIconCase 'Relative.lnk' 'Shell'
+            New-ShortcutIconCase 'Relative.lnk' 'Shell' -Reference 'Relative control.lnk'
 
             $doc = Join-Path $support 'Notes.txt'
             [IO.File]::WriteAllText($doc, 'Notes')

@@ -66,29 +66,68 @@ function Test-IconForegroundMatch($Source, $Candidate, $Background, $CandidateBa
     return $features -ge 6 -and $matching -ge 0.72 * $features
 }
 
-function Test-WindowsShellIconPixels([string]$Path, $Bounds, $VerifiedGrid) {
+function Get-ShellReferenceName([string]$Folder, $Case) {
+    Initialize-ShortcutIconInterop
+    $relative = [VisualShortcutFixtures]::GetShellIconIndex((Join-Path $Folder $Case.Name))
+    $target = [VisualShortcutFixtures]::GetShellIconIndex((Join-Path $Folder 'Notepad.exe'))
+    $control = [VisualShortcutFixtures]::GetShellIconIndex((Join-Path $Folder $Case.Reference))
+    $reference = if ($relative -eq $target) { 'Notepad.exe' } elseif ($relative -eq $control) { $Case.Reference }
+    $description = if ($reference) { $reference } else { 'native Shell drawing' }
+    Write-Host "SHGetFileInfoW (List): $($Case.Name)=$relative, Notepad.exe=$target, $($Case.Reference)=$control; reference: $description"
+    $reference
+}
+
+function Test-WindowsShellIconPixels([string]$Path, $Bounds, $ControlBounds = $null) {
     if (!(Test-VisibleShortcutIcon $Bounds)) { return $false }
-    # Capture the app before reading an independent Shell reference or comparing with the verified grid.
+    if ($ControlBounds -and !(Test-VisibleShortcutIcon $ControlBounds)) { return $false }
     $actual = Get-IconSample $Bounds
     $background = $null
-    $native = $null
+    $reference = $null
+    $controlBackground = $null
     try {
         $background = Get-ShortcutIconBackground $Bounds
-        if ($VerifiedGrid) {
-            $reference = $VerifiedGrid.Pixels
-            $referenceBackground = $VerifiedGrid.Background
+        if ($ControlBounds) {
+            $reference = Get-IconSample $ControlBounds
+            $controlBackground = Get-ShortcutIconBackground $ControlBounds
+            $referenceBackground = $controlBackground
         } else {
-            $native = [Drawing.Bitmap]::new($background)
-            Draw-WindowsShellIcon $Path $native
-            $reference = $native
+            $reference = [Drawing.Bitmap]::new($background)
+            Draw-WindowsShellIcon $Path $reference
             $referenceBackground = $background
         }
         return (Test-IconForegroundMatch $actual $reference $background $referenceBackground) -and
             (Test-IconForegroundMatch $reference $actual $referenceBackground $background)
     } finally {
-        if ($native) { $native.Dispose() }
+        if ($controlBackground) { $controlBackground.Dispose() }
+        if ($reference) { $reference.Dispose() }
         if ($background) { $background.Dispose() }
         $actual.Dispose()
+    }
+}
+
+function Write-IconSamplePng($Bitmap, [string]$Details) {
+    $stream = [IO.MemoryStream]::new()
+    try {
+        $Bitmap.Save($stream, [Drawing.Imaging.ImageFormat]::Png)
+        Write-Host "$Details PNG=$([Convert]::ToBase64String($stream.ToArray()))"
+    } finally { $stream.Dispose() }
+}
+
+function Write-ShellMismatchEvidence([string]$Folder, $Names, $Bounds) {
+    if (!$Bounds) { Write-Host 'No fully visible bounds were found for the Shell comparison.'; return }
+    for ($i = 0; $i -lt $Bounds.Count; $i++) {
+        $sample = Get-IconSample $Bounds[$i]
+        try {
+            $visible = Test-VisibleShortcutIcon $Bounds[$i]
+            Write-IconSamplePng $sample "$($Names[$i]) bounds=$($Bounds[$i]) visible=$visible"
+        } finally { $sample.Dispose() }
+    }
+    if ($Bounds.Count -eq 1) {
+        $native = Get-ShortcutIconBackground $Bounds[0]
+        try {
+            Draw-WindowsShellIcon (Join-Path $Folder $Names[0]) $native
+            Write-IconSamplePng $native 'Windows Shell reference (16x16)'
+        } finally { $native.Dispose() }
     }
 }
 
@@ -125,36 +164,35 @@ function Test-ShortcutIconGroup($Popup, [string]$ViewName, $Cases, [string]$Fold
             $skipped += "$name ($($case.Reason))"
             continue
         }
-        $verifiedGrid = $null
+        $diagnostic = @{}
         try {
-            if ($case.Kind -eq 'Shell' -and $ViewName -eq 'List') {
-                # Compare the 20-DIP list icon with this same item's 48-DIP, Shell-verified grid rendering.
-                $grid = Set-FolderTestView $Popup 'ItemsGrid'
-                try {
-                    $gridBounds = Wait-VisualCondition "the grid icon for $name to match Windows Shell" {
-                        $rect = Find-ShortcutIconBounds $grid $name 'Grid'
-                        if ($rect -and (Test-WindowsShellIconPixels (Join-Path $Folder $name) $rect)) { $rect }
-                    }
-                    $verifiedGrid = @{ Pixels = Get-IconSample $gridBounds; Background = $null }
-                    $verifiedGrid.Background = Get-ShortcutIconBackground $gridBounds
-                    Save-VisualFrame "Windows Shell reference verified in grid view - $name"
-                } finally { $view = Set-FolderTestView $Popup 'ItemsList' }
+            $comparison = $case.Kind
+            $reference = $case.Reference
+            # Grid uses the native drawing directly. Match small list icons at their actual rendered size.
+            if ($comparison -eq 'Shell' -and $ViewName -eq 'List') {
+                $reference = Get-ShellReferenceName $Folder $case
+                if ($reference) {
+                    $comparison = if ($reference -eq 'Notepad.exe') { 'Matches' } else { 'Control' }
+                }
             }
-            $names = if ($case.Kind -eq 'Matches') { @($case.Reference, $name) } else { @($name) }
-            $expectation = switch ($case.Kind) {
+            [string[]]$names = if ($comparison -in 'Matches', 'Control') { $reference, $name } else { $name }
+            $expectation = switch ($comparison) {
                 'Visible' { 'show an icon' }
                 'Custom' { 'show the pink custom icon' }
                 'Shell' { 'match the Windows Shell icon for this shortcut' }
-                'Matches' { "match the icon of $($case.Reference)" }
+                'Control' { "match the Shell-selected control $reference" }
+                'Matches' { "match the icon of $reference" }
                 default { throw "Unknown shortcut icon expectation '$($case.Kind)' for $name." }
             }
             $null = Wait-VisualCondition "$name to $expectation in $ViewName view" {
                 $bounds = @(Find-ShortcutIconBounds $view $names $ViewName)
                 if ($bounds.Count -ne $names.Count) { return $false }
-                switch ($case.Kind) {
+                if ($case.Kind -eq 'Shell') { $diagnostic.Bounds = $bounds }
+                switch ($comparison) {
                     'Visible' { Test-VisibleShortcutIcon $bounds[0] }
                     'Custom' { Test-CustomIconPixels $bounds[0] }
-                    'Shell' { Test-WindowsShellIconPixels (Join-Path $Folder $name) $bounds[0] $verifiedGrid }
+                    'Shell' { Test-WindowsShellIconPixels (Join-Path $Folder $name) $bounds[0] }
+                    'Control' { Test-WindowsShellIconPixels (Join-Path $Folder $name) $bounds[1] $bounds[0] }
                     'Matches' { Test-DefaultIconPixels $bounds[0] $bounds[1] }
                 }
             } 12
@@ -164,12 +202,11 @@ function Test-ShortcutIconGroup($Popup, [string]$ViewName, $Cases, [string]$Fold
                 $scroll.Current.VerticallyScrollable) { Save-VisualFrame "$ViewName view - $name" }
         } catch {
             $failed += $_.Exception.Message
-            Save-VisualFrame "$ViewName view - $name failed"
-        } finally {
-            if ($verifiedGrid) {
-                $verifiedGrid.Pixels.Dispose()
-                if ($verifiedGrid.Background) { $verifiedGrid.Background.Dispose() }
+            if ($case.Kind -eq 'Shell') {
+                try { Write-ShellMismatchEvidence $Folder $names $diagnostic.Bounds }
+                catch { Write-Host "Shell comparison diagnostics unavailable: $($_.Exception.Message)" }
             }
+            Save-VisualFrame "$ViewName view - $name failed"
         }
     }
     $details = @()
