@@ -121,6 +121,10 @@ function Invoke-ShortcutIconChecks {
                     Test-ShortcutIconGroup $popup $viewName $cases
                 }
             } finally {
+                if ($group -eq 'targets') {
+                    try { Write-RelativeShortcutIconIndices $folder }
+                    catch { Write-Warning $_.Exception.Message }
+                }
                 if ($group -eq 'filesystem' -and [IO.Directory]::Exists($folder)) {
                     Remove-ShortcutIconReparsePoints -Folder $folder
                 }

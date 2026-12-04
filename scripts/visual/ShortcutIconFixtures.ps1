@@ -33,6 +33,28 @@ using System.Text;
 
 public static class VisualShortcutFixtures
 {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct ShellFileInfo
+    {
+        public IntPtr Icon;
+        public int IconIndex;
+        public uint Attributes;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string DisplayName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string TypeName;
+    }
+
+    [DllImport("shell32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern IntPtr SHGetFileInfoW(string path, uint attributes, out ShellFileInfo info, uint size, uint flags);
+
+    public static int GetSystemIconIndex(string path)
+    {
+        const uint SHGFI_SYSICONINDEX = 0x4000;
+        ShellFileInfo info;
+        if (SHGetFileInfoW(path, 0, out info, (uint)Marshal.SizeOf(typeof(ShellFileInfo)), SHGFI_SYSICONINDEX) == IntPtr.Zero)
+            throw new InvalidOperationException("Windows Shell could not read the icon index for " + path);
+        return info.IconIndex;
+    }
+
     [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
     private class ShellLink { }
 
@@ -76,6 +98,13 @@ public static class VisualShortcutFixtures
 '@
 }
 
+function Write-RelativeShortcutIconIndices([string] $Folder) {
+    Initialize-ShortcutIconInterop
+    $target = [VisualShortcutFixtures]::GetSystemIconIndex((Join-Path $Folder 'Notepad.exe'))
+    $link = [VisualShortcutFixtures]::GetSystemIconIndex((Join-Path $Folder 'Relative.lnk'))
+    Write-Host "SHGetFileInfoW in $Folder - Notepad.exe=$target, Relative.lnk=$link, equal=$($target -eq $link)"
+}
+
 function Remove-ShortcutIconReparsePoints([string] $Folder) {
     foreach ($name in 'Junction', 'Linked folder') {
         $path = Join-Path $Folder $name
@@ -93,6 +122,20 @@ function New-ShortcutIconCases([string] $Group, [string] $Folder) {
 
     switch ($Group) {
         'targets' {
+            # Move the containing directory so the link and target keep their relative path.
+            $original = Join-Path $support 'Original'
+            [IO.Directory]::Move($Folder, $original)
+            $exe = Join-Path $original 'Notepad.exe'
+            $link = Join-Path $original 'Relative.lnk'
+            [IO.File]::Copy($notepad, $exe)
+            Write-VisualShellLink $link $exe
+            if (([BitConverter]::ToUInt32([IO.File]::ReadAllBytes($link), 0x14) -band 8) -eq 0) {
+                throw 'Expected a Shell link with a stored relative path.'
+            }
+            [IO.Directory]::Move($original, $Folder)
+            New-ShortcutIconCase 'Notepad.exe'
+            New-ShortcutIconCase 'Relative.lnk' 'Matches' -Reference 'Notepad.exe'
+
             $doc = Join-Path $support 'Notes.txt'
             [IO.File]::WriteAllText($doc, 'Notes')
             $unicode = 'Notes ' + [char]0x0416 + '.LNK'
@@ -107,19 +150,6 @@ function New-ShortcutIconCases([string] $Group, [string] $Folder) {
             Write-VisualShellLink (Join-Path $Folder 'Variable icon.lnk') $notepad -Icon $folderIcon
             New-ShortcutIconCase 'Variable icon.lnk'
 
-            $exe = Join-Path $support 'Notepad.exe'
-            $link = Join-Path $support 'Relative.lnk'
-            [IO.File]::Copy($notepad, $exe)
-            Write-VisualShellLink $link $exe
-            if (([BitConverter]::ToUInt32([IO.File]::ReadAllBytes($link), 0x14) -band 8) -eq 0) {
-                throw 'Expected a Shell link with a stored relative path.'
-            }
-            foreach ($path in $exe, $link) {
-                $name = [IO.Path]::GetFileName($path)
-                [IO.File]::Move($path, (Join-Path $Folder $name))
-            }
-            New-ShortcutIconCase 'Notepad.exe'
-            New-ShortcutIconCase 'Relative.lnk' 'Matches' -Reference 'Notepad.exe'
         }
         'missing' {
             $deleted = Join-Path $support 'Deleted.exe'
@@ -171,7 +201,7 @@ function New-ShortcutIconCases([string] $Group, [string] $Folder) {
             New-ShortcutIconCase 'Missing icon.url'
             $downloaded = Join-Path $Folder 'Downloaded.url'
             Write-VisualInternetLink $downloaded $localPage $pink
-            [IO.File]::WriteAllText("${downloaded}:Zone.Identifier", "[ZoneTransfer]`r`nZoneId=3`r`n")
+            Set-Content -LiteralPath $downloaded -Stream Zone.Identifier -Encoding Ascii -Value '[ZoneTransfer]', 'ZoneId=3' -ErrorAction Stop
             New-ShortcutIconCase 'Downloaded.url'
         }
         'legacy' {
