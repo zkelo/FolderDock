@@ -14,11 +14,11 @@ public sealed class FileSystemFolderSearch : IFolderSearch
 
     public Task<RecursiveSearchResult> SearchAsync(
         string folder, string? query, FolderSortOrder sortOrder = FolderSortOrder.Name,
-        CancellationToken cancellationToken = default) =>
-        Task.Run(() => Search(folder, query, sortOrder, cancellationToken), cancellationToken);
+        bool foldersFirst = true, CancellationToken cancellationToken = default) =>
+        Task.Run(() => Search(folder, query, sortOrder, foldersFirst, cancellationToken), cancellationToken);
 
     private static RecursiveSearchResult Search(
-        string folder, string? query, FolderSortOrder sortOrder, CancellationToken cancellationToken)
+        string folder, string? query, FolderSortOrder sortOrder, bool foldersFirst, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var search = query?.Trim() ?? "";
@@ -61,7 +61,7 @@ public sealed class FileSystemFolderSearch : IFolderSearch
                     {
                         matches.Add(FileSystemFolderEntry.Read(entry, isDirectory, sortOrder));
                         if (matches.Count == FolderSearch.MaxResults)
-                            return Result(matches, sortOrder, failed, incomplete, true);
+                            return Result(limitReached: true);
                     }
 
                     // A matching directory is still searched. Links and junctions are
@@ -79,14 +79,12 @@ public sealed class FileSystemFolderSearch : IFolderSearch
             }
         }
 
-        return Result(matches, sortOrder, failed, incomplete, false);
-    }
+        return Result(limitReached: false);
 
-    private static RecursiveSearchResult Result(
-        List<FolderSnapshotEntry> matches, FolderSortOrder sortOrder, bool failed, bool incomplete,
-        bool limitReached)
-    {
-        matches.Sort((left, right) => FolderSnapshotEntry.Compare(left, right, sortOrder));
-        return new RecursiveSearchResult(matches.ToArray(), failed, incomplete, limitReached);
+        RecursiveSearchResult Result(bool limitReached)
+        {
+            matches.Sort((left, right) => FolderSnapshotEntry.Compare(left, right, sortOrder, foldersFirst));
+            return new RecursiveSearchResult(matches.ToArray(), failed, incomplete, limitReached);
+        }
     }
 }

@@ -19,20 +19,25 @@ public sealed class FolderSnapshotReaderTests : IDisposable
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-            var lastDirectory = CreateDirectory("z folder");
-            var firstDirectory = CreateDirectory("A folder");
+            var lastDirectory = CreateDirectory("Y folder");
+            var firstDirectory = CreateDirectory("b folder");
             var lastFile = CreateFile("z.txt");
             var firstFile = CreateFile("a.txt");
             File.WriteAllText(Path.Combine(firstDirectory, "not-a-direct-child.txt"), "");
 
-            var result = await new FileSystemFolderSnapshotReader().ReadAsync(_root);
+            var reader = new FileSystemFolderSnapshotReader();
+            var result = await reader.ReadAsync(_root);
 
             Assert.False(result.Failed);
             Assert.Equal(new[] { firstDirectory, lastDirectory, firstFile, lastFile },
                 result.Entries.Select(entry => entry.FullPath));
             Assert.Equal(new[] { true, true, false, false }, result.Entries.Select(entry => entry.IsDirectory));
-            Assert.Equal(new[] { "A folder", "z folder", "a.txt", "z.txt" },
+            Assert.Equal(new[] { "b folder", "Y folder", "a.txt", "z.txt" },
                 result.Entries.Select(entry => entry.Name));
+
+            var mixed = await reader.ReadAsync(_root, foldersFirst: false);
+            Assert.Equal(new[] { firstFile, firstDirectory, lastDirectory, lastFile },
+                mixed.Entries.Select(entry => entry.FullPath));
         }
         finally
         {
@@ -41,7 +46,7 @@ public sealed class FolderSnapshotReaderTests : IDisposable
     }
 
     [Fact]
-    public async Task DateAddedOrdersFoldersThenFilesByCreationTimeWithinEachGroup()
+    public async Task DateAddedUsesCreationTimeWithAndWithoutFolderGrouping()
     {
         if (!OperatingSystem.IsWindows()) return;
         var olderFolder = CreateDirectory("a folder");
@@ -50,18 +55,23 @@ public sealed class FolderSnapshotReaderTests : IDisposable
         var newerFile = CreateFile("z.txt");
         var day = new DateTime(2020, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         Directory.SetCreationTimeUtc(olderFolder, day);
-        Directory.SetCreationTimeUtc(newerFolder, day.AddDays(1));
-        File.SetCreationTimeUtc(olderFile, day.AddDays(2));
+        Directory.SetCreationTimeUtc(newerFolder, day.AddDays(2));
+        File.SetCreationTimeUtc(olderFile, day.AddDays(1));
         File.SetCreationTimeUtc(newerFile, day.AddDays(3));
         Directory.SetLastWriteTimeUtc(olderFolder, day.AddDays(1));
         Directory.SetLastWriteTimeUtc(newerFolder, day);
         File.SetLastWriteTimeUtc(olderFile, day.AddDays(1));
         File.SetLastWriteTimeUtc(newerFile, day);
 
-        var result = await new FileSystemFolderSnapshotReader().ReadAsync(_root, FolderSortOrder.DateAdded);
+        var reader = new FileSystemFolderSnapshotReader();
+        var result = await reader.ReadAsync(_root, FolderSortOrder.DateAdded);
 
         Assert.Equal(new[] { newerFolder, olderFolder, newerFile, olderFile },
             result.Entries.Select(entry => entry.FullPath));
+
+        var mixed = await reader.ReadAsync(_root, FolderSortOrder.DateAdded, foldersFirst: false);
+        Assert.Equal(new[] { newerFile, newerFolder, olderFile, olderFolder },
+            mixed.Entries.Select(entry => entry.FullPath));
     }
 
     [Fact]
@@ -81,11 +91,17 @@ public sealed class FolderSnapshotReaderTests : IDisposable
         var newest = CreateFile("z last by name.txt");
         File.SetLastWriteTimeUtc(newest, oldDate.AddDays(1));
 
-        var result = await new FileSystemFolderSnapshotReader().ReadAsync(_root, FolderSortOrder.DateModified);
+        var reader = new FileSystemFolderSnapshotReader();
+        var result = await reader.ReadAsync(_root, FolderSortOrder.DateModified);
 
         var expected = new[] { newerFolder, olderFolder, newest, tiedFileA, tiedFileB };
         Assert.Equal(expected, result.Entries.Take(expected.Length).Select(entry => entry.FullPath));
         Assert.Equal(FolderSearch.MaxResults + expected.Length, result.Entries.Count);
+
+        var mixed = await reader.ReadAsync(_root, FolderSortOrder.DateModified, foldersFirst: false);
+        Assert.Equal(new[] { newest, tiedFileA, tiedFileB, newerFolder },
+            mixed.Entries.Take(4).Select(entry => entry.FullPath));
+        Assert.Equal(olderFolder, mixed.Entries[^1].FullPath);
     }
 
     [Fact]

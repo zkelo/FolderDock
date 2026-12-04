@@ -14,28 +14,32 @@ public sealed class FolderPreferencesServiceTests
         Assert.Null(service.Open("Downloads"));
         Assert.Null(service.SetSort(FolderSortOrder.Name));
         Assert.Null(service.SetView(FolderViewMode.Grid));
+        Assert.Null(service.SetFoldersFirst(true));
         Assert.Equal(new FolderPreferences(), service.Current);
         Assert.Equal(1, store.Reads);
         Assert.Equal(0, store.Writes);
     }
 
     [Fact]
-    public void EditingEitherChoicePreservesTheOtherAndFollowsTheSelectedFolder()
+    public void EditingPreferencesPreservesOtherChoicesAndFollowsTheSelectedFolder()
     {
         var store = new FakeStore();
         var service = new FolderPreferencesService(store);
         service.Open("Downloads");
         service.SetView(FolderViewMode.List);
         service.SetSort(FolderSortOrder.DateModified);
+        service.SetFoldersFirst(false);
         service.Open("Documents");
         Assert.Equal(new FolderPreferences(), service.Current);
         service.SetSort(FolderSortOrder.DateAdded);
 
         var reopened = new FolderPreferencesService(store);
         reopened.Open("Downloads");
-        Assert.Equal(new FolderPreferences(FolderSortOrder.DateModified, FolderViewMode.List), reopened.Current);
+        Assert.Equal(new FolderPreferences(FolderSortOrder.DateModified, FolderViewMode.List, FoldersFirst: false),
+            reopened.Current);
         reopened.SetSort(FolderSortOrder.Name);
-        Assert.Equal(FolderViewMode.List, store.Read("Downloads").View);
+        Assert.Equal(new FolderPreferences(FolderSortOrder.Name, FolderViewMode.List, FoldersFirst: false),
+            store.Read("Downloads"));
         reopened.Open("Documents");
         Assert.Equal(new FolderPreferences(FolderSortOrder.DateAdded, FolderViewMode.Grid), reopened.Current);
     }

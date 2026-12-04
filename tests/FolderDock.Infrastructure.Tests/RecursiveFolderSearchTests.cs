@@ -77,8 +77,10 @@ public sealed class RecursiveFolderSearchTests : IDisposable
         Assert.Equal(new[] { directory, first, second, last }, result.Entries.Select(entry => entry.FullPath));
     }
 
-    [Fact]
-    public async Task DateModifiedOrdersMatchingFoldersThenMatchingFilesAcrossSubfolders()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DateModifiedRespectsFolderGroupingAcrossSubfolders(bool foldersFirst)
     {
         var root = CreateDirectory("root");
         var older = CreateFile("root", "a target.txt");
@@ -91,9 +93,12 @@ public sealed class RecursiveFolderSearchTests : IDisposable
         Directory.SetLastWriteTimeUtc(newerFolder, date.AddDays(1));
         File.SetLastWriteTimeUtc(newer, date.AddDays(2));
 
-        var result = await _search.SearchAsync(root, "target", FolderSortOrder.DateModified);
+        var result = await _search.SearchAsync(root, "target", FolderSortOrder.DateModified, foldersFirst: foldersFirst);
 
-        Assert.Equal(new[] { newerFolder, olderFolder, newer, older }, result.Entries.Select(entry => entry.FullPath));
+        var expected = foldersFirst
+            ? new[] { newerFolder, olderFolder, newer, older }
+            : new[] { newer, newerFolder, older, olderFolder };
+        Assert.Equal(expected, result.Entries.Select(entry => entry.FullPath));
     }
 
     [Theory]

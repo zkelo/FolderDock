@@ -50,21 +50,27 @@ function Wait-FolderRowOrder {
 }
 
 function Set-FolderTestSort {
-    param($Popup, [string]$MenuItemId, [string]$EnglishName)
+    param($Popup, [string]$MenuItemId, [string]$EnglishName, [ValidateSet('On', 'Off')] [string]$ExpectedToggleState)
 
     $button = Wait-FolderControl $Popup -Id 'SortButton'
     $button.SetFocus()
     Send-VisualKeys ' '
     # Flyouts can be hosted outside the popup's UI Automation descendants.
     # Follow keyboard focus just as a user would, and inspect the focused item
-    # before pressing Enter. WinUI cycles through the three radio menu items.
+    # before pressing Enter. The separator does not receive keyboard focus.
     $focused = Wait-VisualCondition 'keyboard focus within the sort menu' {
         $item = [Windows.Automation.AutomationElement]::FocusedElement
         if ($item -and $item.Current.ProcessId -eq $Popup.Current.ProcessId -and
             $item.Current.ControlType -eq [Windows.Automation.ControlType]::MenuItem) { $item }
     }
-    for ($index = 0; $index -lt 3; $index++) {
+    for ($index = 0; $index -lt 4; $index++) {
         if ($focused.Current.AutomationId -eq $MenuItemId -or $focused.Current.Name -eq $EnglishName) {
+            if ($ExpectedToggleState) {
+                $toggle = $focused.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+                if ($toggle.Current.ToggleState.ToString() -ne $ExpectedToggleState) {
+                    throw "Expected $MenuItemId to be $ExpectedToggleState before toggling."
+                }
+            }
             Save-VisualFrame "sort-menu-$MenuItemId"
             Send-VisualKeys '{ENTER}'
             $null = Wait-VisualCondition 'the sort menu to close after selecting an option' {
@@ -74,7 +80,7 @@ function Set-FolderTestSort {
             }
             return
         }
-        if ($index -lt 2) {
+        if ($index -lt 3) {
             $previous = $focused
             Send-VisualKeys '{DOWN}'
             $focused = Wait-VisualCondition 'the next sort option to receive focus' {
@@ -319,6 +325,7 @@ function Invoke-FolderInteractions {
         # Explicit timestamps make name and date order visibly different on every runner.
         [IO.File]::SetLastWriteTimeUtc((Join-Path $script:FixturePath 'Alpha.txt'), [DateTime]::new(2020, 1, 1))
         [IO.File]::SetLastWriteTimeUtc((Join-Path $script:FixturePath 'Bravo.txt'), [DateTime]::new(2021, 1, 1))
+        [IO.Directory]::SetLastWriteTimeUtc((Join-Path $script:FixturePath 'Documents'), [DateTime]::new(2020, 6, 1))
         $popup = Open-VisualPopup
         $null = Set-FolderTestView $popup 'ItemsList'
         Wait-FolderRowOrder $popup 'Documents' 'Alpha.txt' 'Bravo.txt'
@@ -328,11 +335,18 @@ function Invoke-FolderInteractions {
         Wait-FolderRowOrder $popup 'Documents' 'Bravo.txt' 'Alpha.txt'
         Save-VisualFrame 'sorted-by-modified-time'
 
+        Set-FolderTestSort $popup 'FoldersFirstMenuItem' 'Folders first' -ExpectedToggleState On
+        Wait-FolderRowOrder $popup 'Bravo.txt' 'Documents' 'Alpha.txt'
+        Save-VisualFrame 'files-and-folders-by-modified-time'
+
         $popup = Open-VisualPopup
-        Wait-FolderRowOrder $popup 'Documents' 'Bravo.txt' 'Alpha.txt'
+        Wait-FolderRowOrder $popup 'Bravo.txt' 'Documents' 'Alpha.txt'
         Save-VisualFrame 'sort-after-reopening'
         Set-FolderTestSort $popup 'SortByName' 'Name'
+        Wait-FolderRowOrder $popup 'Alpha.txt' 'Bravo.txt' 'Documents'
+        Set-FolderTestSort $popup 'FoldersFirstMenuItem' 'Folders first' -ExpectedToggleState Off
         Wait-FolderRowOrder $popup 'Documents' 'Alpha.txt' 'Bravo.txt'
+        Save-VisualFrame 'folders-first-restored'
     }
 
     Invoke-VisualScenario 'pinned-popup' {

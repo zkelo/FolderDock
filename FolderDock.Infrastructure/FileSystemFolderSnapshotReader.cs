@@ -13,10 +13,11 @@ public sealed class FileSystemFolderSnapshotReader : IFolderSnapshotReader
     };
 
     public Task<FolderSnapshot> ReadAsync(string folder, FolderSortOrder sortOrder = FolderSortOrder.Name,
-        CancellationToken cancellationToken = default) =>
-        Task.Run(() => Read(folder, sortOrder, cancellationToken), cancellationToken);
+        bool foldersFirst = true, CancellationToken cancellationToken = default) =>
+        Task.Run(() => Read(folder, sortOrder, foldersFirst, cancellationToken), cancellationToken);
 
-    private static FolderSnapshot Read(string folder, FolderSortOrder sortOrder, CancellationToken cancellationToken)
+    private static FolderSnapshot Read(string folder, FolderSortOrder sortOrder, bool foldersFirst,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         try
@@ -46,7 +47,7 @@ public sealed class FileSystemFolderSnapshotReader : IFolderSnapshotReader
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            entries.Sort((left, right) => FolderSnapshotEntry.Compare(left, right, sortOrder));
+            entries.Sort((left, right) => FolderSnapshotEntry.Compare(left, right, sortOrder, foldersFirst));
             cancellationToken.ThrowIfCancellationRequested();
             return new FolderSnapshot(entries.ToArray(), Failed: false);
         }

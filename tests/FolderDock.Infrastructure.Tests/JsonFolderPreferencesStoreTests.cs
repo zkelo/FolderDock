@@ -31,13 +31,13 @@ public sealed class JsonFolderPreferencesStoreTests : IDisposable
     }
 
     [Theory]
-    [InlineData(FolderSortOrder.Name, FolderViewMode.List, "name", "list")]
-    [InlineData(FolderSortOrder.DateAdded, FolderViewMode.Grid, "dateAdded", "grid")]
-    [InlineData(FolderSortOrder.DateModified, FolderViewMode.List, "dateModified", "list")]
-    public void WritesOneHashedFileAndRestoresBothPreferences(FolderSortOrder sort, FolderViewMode view,
-        string savedSort, string savedView)
+    [InlineData(FolderSortOrder.Name, FolderViewMode.Grid, false, "name", "grid")]
+    [InlineData(FolderSortOrder.DateAdded, FolderViewMode.Grid, true, "dateAdded", "grid")]
+    [InlineData(FolderSortOrder.DateModified, FolderViewMode.List, false, "dateModified", "list")]
+    public void WritesOneHashedFileAndRestoresPreferences(FolderSortOrder sort, FolderViewMode view,
+        bool foldersFirst, string savedSort, string savedView)
     {
-        var preferences = new FolderPreferences(sort, view);
+        var preferences = new FolderPreferences(sort, view, foldersFirst);
         _store.Write(_folder, preferences);
 
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(_folder.ToUpperInvariant())));
@@ -47,19 +47,32 @@ public sealed class JsonFolderPreferencesStoreTests : IDisposable
         using var document = JsonDocument.Parse(File.ReadAllText(expectedPath));
         Assert.Equal(savedSort, document.RootElement.GetProperty("sort").GetString());
         Assert.Equal(savedView, document.RootElement.GetProperty("view").GetString());
-        Assert.Equal(2, document.RootElement.EnumerateObject().Count());
+        Assert.Equal(foldersFirst, document.RootElement.GetProperty("foldersFirst").GetBoolean());
         Assert.Equal(preferences, new JsonFolderPreferencesStore(_directory).Read(_folder));
     }
 
     [Fact]
-    public void SwitchingBackToGridWithNameOrderRemovesTheFile()
+    public void LegacyPreferencesKeepTheirSortAndViewWithFoldersFirst()
+    {
+        _store.Write(_folder, new FolderPreferences(FolderSortOrder.DateAdded));
+        var path = Assert.Single(Directory.EnumerateFiles(_directory));
+        File.WriteAllText(path, """{"sort":"dateModified","view":"list"}""");
+
+        Assert.Equal(new FolderPreferences(FolderSortOrder.DateModified, FolderViewMode.List, FoldersFirst: true),
+            _store.Read(_folder));
+    }
+
+    [Fact]
+    public void RestoringDefaultsRemovesTheFileOnlyAfterFoldersFirstIsEnabledAgain()
     {
         var service = new FolderPreferencesService(_store);
         Assert.Null(service.Open(_folder));
         Assert.Null(service.SetView(FolderViewMode.List));
+        Assert.Null(service.SetFoldersFirst(false));
+        Assert.Null(service.SetView(FolderViewMode.Grid));
         Assert.Single(Directory.EnumerateFiles(_directory));
 
-        Assert.Null(service.SetView(FolderViewMode.Grid));
+        Assert.Null(service.SetFoldersFirst(true));
         Assert.Empty(Directory.EnumerateFiles(_directory));
     }
 
