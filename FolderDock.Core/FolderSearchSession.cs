@@ -24,14 +24,14 @@ public sealed class FolderSearchSession
     public bool IsSearching => _requests.IsPending;
 
     public async Task<FolderSearchCompletion?> SearchAsync(
-        string folder, string query, FolderSortOrder sortOrder = FolderSortOrder.Name)
+        string folder, string query, FolderSortOrder sortOrder = FolderSortOrder.Name, bool foldersFirst = true)
     {
         ArgumentNullException.ThrowIfNull(folder);
         ArgumentNullException.ThrowIfNull(query);
         var completion = await _requests.RunAsync(async token =>
         {
             await Task.Delay(_debounceInterval, _timeProvider, token).ConfigureAwait(false);
-            return await _search.SearchAsync(folder, query, sortOrder, token).ConfigureAwait(false);
+            return await _search.SearchAsync(folder, query, sortOrder, foldersFirst, token).ConfigureAwait(false);
         }).ConfigureAwait(false);
 
         return completion is null ? null

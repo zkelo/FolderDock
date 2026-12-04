@@ -11,11 +11,13 @@ public sealed class FolderLoadSessionTests
         var reader = new ControlledReader();
         var session = new FolderLoadSession(reader);
         var first = session.LoadAsync("photos");
-        var second = session.LoadAsync("photos", FolderSortOrder.DateAdded);
+        var second = session.LoadAsync("photos", FolderSortOrder.DateAdded, foldersFirst: false);
         var expected = Snapshot("new.jpg");
 
         Assert.Equal(FolderSortOrder.Name, reader.Requests[0].SortOrder);
+        Assert.True(reader.Requests[0].FoldersFirst);
         Assert.Equal(FolderSortOrder.DateAdded, reader.Requests[1].SortOrder);
+        Assert.False(reader.Requests[1].FoldersFirst);
         reader.Requests[1].Complete(expected);
         var latest = await second;
         reader.Requests[0].Complete(Snapshot("old.jpg"));
@@ -159,22 +161,23 @@ public sealed class FolderLoadSessionTests
     {
         public List<PendingRead> Requests { get; } = new();
 
-        public Task<FolderSnapshot> ReadAsync(string folder, FolderSortOrder sortOrder,
+        public Task<FolderSnapshot> ReadAsync(string folder, FolderSortOrder sortOrder, bool foldersFirst,
             CancellationToken cancellationToken)
         {
-            var request = new PendingRead(folder, sortOrder, cancellationToken);
+            var request = new PendingRead(folder, sortOrder, foldersFirst, cancellationToken);
             Requests.Add(request);
             return request.Task;
         }
     }
 
-    private sealed class PendingRead(string folder, FolderSortOrder sortOrder, CancellationToken token)
+    private sealed class PendingRead(string folder, FolderSortOrder sortOrder, bool foldersFirst, CancellationToken token)
     {
         private readonly TaskCompletionSource<FolderSnapshot> _completion =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public string Folder { get; } = folder;
         public FolderSortOrder SortOrder { get; } = sortOrder;
+        public bool FoldersFirst { get; } = foldersFirst;
         public CancellationToken Token { get; } = token;
         public Task<FolderSnapshot> Task => _completion.Task;
         public void Complete(FolderSnapshot snapshot) => _completion.SetResult(snapshot);

@@ -3,19 +3,20 @@ namespace FolderDock.Core;
 public sealed record FolderSnapshotEntry(
     string Name, string FullPath, bool IsDirectory, DateTime? SortTimestampUtc = null)
 {
-    public static int Compare(FolderSnapshotEntry left, FolderSnapshotEntry right, FolderSortOrder order)
+    public static int Compare(FolderSnapshotEntry left, FolderSnapshotEntry right, FolderSortOrder order,
+        bool foldersFirst = true)
     {
-        var comparison = right.IsDirectory.CompareTo(left.IsDirectory);
-        if (comparison != 0) return comparison;
+        if (foldersFirst && left.IsDirectory != right.IsDirectory)
+            return left.IsDirectory ? -1 : 1;
 
         if (order is FolderSortOrder.DateAdded or FolderSortOrder.DateModified)
         {
-            comparison = Nullable.Compare(right.SortTimestampUtc, left.SortTimestampUtc);
-            if (comparison != 0) return comparison;
+            var byDate = Nullable.Compare(right.SortTimestampUtc, left.SortTimestampUtc);
+            if (byDate != 0) return byDate;
         }
 
-        comparison = StringComparer.CurrentCultureIgnoreCase.Compare(left.Name, right.Name);
-        return comparison != 0 ? comparison : StringComparer.Ordinal.Compare(left.FullPath, right.FullPath);
+        var byName = StringComparer.CurrentCultureIgnoreCase.Compare(left.Name, right.Name);
+        return byName != 0 ? byName : StringComparer.Ordinal.Compare(left.FullPath, right.FullPath);
     }
 }
 

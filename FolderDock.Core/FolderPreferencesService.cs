@@ -29,6 +29,8 @@ public sealed class FolderPreferencesService
 
     public string? SetSort(FolderSortOrder sort) => Save(Current with { Sort = sort });
 
+    public string? SetFoldersFirst(bool foldersFirst) => Save(Current with { FoldersFirst = foldersFirst });
+
     public string? SetView(FolderViewMode view) => Save(Current with { View = view });
 
     private string? Save(FolderPreferences preferences)

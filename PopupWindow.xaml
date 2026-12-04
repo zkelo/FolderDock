@@ -75,6 +75,9 @@
                                                  GroupName="FolderSort" Click="OnSortByDateAdded"/>
                             <RadioMenuFlyoutItem x:Name="SortByDateModified" x:Uid="SortByDateModified"
                                                  GroupName="FolderSort" Click="OnSortByDateModified"/>
+                            <MenuFlyoutSeparator/>
+                            <ToggleMenuFlyoutItem x:Name="FoldersFirstMenuItem" x:Uid="FoldersFirst"
+                                                  Click="OnToggleFoldersFirst"/>
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
