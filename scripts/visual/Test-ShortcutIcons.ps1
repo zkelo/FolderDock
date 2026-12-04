@@ -1,9 +1,12 @@
-function Test-VisibleShortcutIcon($Bounds) {
+function Get-ShortcutIconBackground($Bounds) {
     # Sample the same row of the same item, just outside the image, for its local background.
-    $margin = [Drawing.Rectangle]::new($Bounds.Left - 3, $Bounds.Top, 2, $Bounds.Height)
+    Get-IconSample ([Drawing.Rectangle]::new($Bounds.Left - 3, $Bounds.Top, 2, $Bounds.Height))
+}
+
+function Test-VisibleShortcutIcon($Bounds) {
     $icon = Get-IconSample $Bounds
     try {
-        $background = Get-IconSample $margin
+        $background = Get-ShortcutIconBackground $Bounds
         try {
             $pixels = 0
             $rows = 0
@@ -35,7 +38,7 @@ function Get-IconColorDistance([Drawing.Color]$First, [Drawing.Color]$Second) {
     [Math]::Abs($First.R - $Second.R) + [Math]::Abs($First.G - $Second.G) + [Math]::Abs($First.B - $Second.B)
 }
 
-function Test-IconForegroundMatch($Source, $Candidate, $Background) {
+function Test-IconForegroundMatch($Source, $Candidate, $Background, $CandidateBackground = $Background) {
     $features = 0
     $matching = 0
     for ($y = 1; $y -lt 15; $y++) {
@@ -52,7 +55,7 @@ function Test-IconForegroundMatch($Source, $Candidate, $Background) {
                     if ($ny -ge 7 -and $nx -lt 10) { continue }
                     $other = $Candidate.GetPixel($nx, $ny)
                     if ((Get-IconColorDistance $pixel $other) -le 88 -and
-                        (Get-IconColorDistance $other ($Background.GetPixel(8, $ny))) -ge 60) {
+                        (Get-IconColorDistance $other ($CandidateBackground.GetPixel(8, $ny))) -ge 60) {
                         $matching++
                         break nearby
                     }
@@ -63,21 +66,27 @@ function Test-IconForegroundMatch($Source, $Candidate, $Background) {
     return $features -ge 6 -and $matching -ge 0.72 * $features
 }
 
-function Test-WindowsShellIconPixels([string]$Path, $Bounds) {
+function Test-WindowsShellIconPixels([string]$Path, $Bounds, $VerifiedGrid) {
     if (!(Test-VisibleShortcutIcon $Bounds)) { return $false }
-    # Capture the app before asking Windows independently for the icon of this exact shortcut.
+    # Capture the app before reading an independent Shell reference or comparing with the verified grid.
     $actual = Get-IconSample $Bounds
     $background = $null
-    $reference = $null
+    $native = $null
     try {
-        $margin = [Drawing.Rectangle]::new($Bounds.Left - 3, $Bounds.Top, 2, $Bounds.Height)
-        $background = Get-IconSample $margin
-        $reference = [Drawing.Bitmap]::new($background)
-        Draw-WindowsShellIcon $Path $reference
-        return (Test-IconForegroundMatch $actual $reference $background) -and
-            (Test-IconForegroundMatch $reference $actual $background)
+        $background = Get-ShortcutIconBackground $Bounds
+        if ($VerifiedGrid) {
+            $reference = $VerifiedGrid.Pixels
+            $referenceBackground = $VerifiedGrid.Background
+        } else {
+            $native = [Drawing.Bitmap]::new($background)
+            Draw-WindowsShellIcon $Path $native
+            $reference = $native
+            $referenceBackground = $background
+        }
+        return (Test-IconForegroundMatch $actual $reference $background $referenceBackground) -and
+            (Test-IconForegroundMatch $reference $actual $referenceBackground $background)
     } finally {
-        if ($reference) { $reference.Dispose() }
+        if ($native) { $native.Dispose() }
         if ($background) { $background.Dispose() }
         $actual.Dispose()
     }
@@ -116,7 +125,21 @@ function Test-ShortcutIconGroup($Popup, [string]$ViewName, $Cases, [string]$Fold
             $skipped += "$name ($($case.Reason))"
             continue
         }
+        $verifiedGrid = $null
         try {
+            if ($case.Kind -eq 'Shell' -and $ViewName -eq 'List') {
+                # Compare the 20-DIP list icon with this same item's 48-DIP, Shell-verified grid rendering.
+                $grid = Set-FolderTestView $Popup 'ItemsGrid'
+                try {
+                    $gridBounds = Wait-VisualCondition "the grid icon for $name to match Windows Shell" {
+                        $rect = Find-ShortcutIconBounds $grid $name 'Grid'
+                        if ($rect -and (Test-WindowsShellIconPixels (Join-Path $Folder $name) $rect)) { $rect }
+                    }
+                    $verifiedGrid = @{ Pixels = Get-IconSample $gridBounds; Background = $null }
+                    $verifiedGrid.Background = Get-ShortcutIconBackground $gridBounds
+                    Save-VisualFrame "Windows Shell reference verified in grid view - $name"
+                } finally { $view = Set-FolderTestView $Popup 'ItemsList' }
+            }
             $names = if ($case.Kind -eq 'Matches') { @($case.Reference, $name) } else { @($name) }
             $expectation = switch ($case.Kind) {
                 'Visible' { 'show an icon' }
@@ -131,7 +154,7 @@ function Test-ShortcutIconGroup($Popup, [string]$ViewName, $Cases, [string]$Fold
                 switch ($case.Kind) {
                     'Visible' { Test-VisibleShortcutIcon $bounds[0] }
                     'Custom' { Test-CustomIconPixels $bounds[0] }
-                    'Shell' { Test-WindowsShellIconPixels (Join-Path $Folder $name) $bounds[0] }
+                    'Shell' { Test-WindowsShellIconPixels (Join-Path $Folder $name) $bounds[0] $verifiedGrid }
                     'Matches' { Test-DefaultIconPixels $bounds[0] $bounds[1] }
                 }
             } 12
@@ -142,6 +165,11 @@ function Test-ShortcutIconGroup($Popup, [string]$ViewName, $Cases, [string]$Fold
         } catch {
             $failed += $_.Exception.Message
             Save-VisualFrame "$ViewName view - $name failed"
+        } finally {
+            if ($verifiedGrid) {
+                $verifiedGrid.Pixels.Dispose()
+                if ($verifiedGrid.Background) { $verifiedGrid.Background.Dispose() }
+            }
         }
     }
     $details = @()
