@@ -149,6 +149,8 @@ try {
             }
         }
         . "$PSScriptRoot/Test-FolderInteractions.ps1"
+        . "$PSScriptRoot/ShortcutIconFixtures.ps1"
+        . "$PSScriptRoot/Test-ShortcutIcons.ps1"
         . "$PSScriptRoot/Test-ShellInteractions.ps1"
         . "$PSScriptRoot/Test-ManagerInteractions.ps1"
         Invoke-FolderInteractions

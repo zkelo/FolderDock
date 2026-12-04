@@ -132,7 +132,7 @@ Key conventions: keys with a dot (`AddFolderLabel.Text`) bind to XAML elements v
 - Open the app normally once after installation or upgrade to configure startup. A saved disable choice and Windows Startup Apps restrictions are preserved. Moving a portable copy updates an existing registration to its new path. Uninstalling an installed copy removes its startup entry for the account running the uninstaller. Disable the setting in the original user’s manager before deleting a portable copy or uninstalling under a different administrator account.
 - The popup is a WinUI 3 `Window` with `OverlappedPresenter.CreateForContextMenu()` (frameless), `IsAlwaysOnTop`, `WS_EX_TOOLWINDOW` (not in Alt-Tab), `DWMWA_WINDOW_CORNER_PREFERENCE=ROUND`. It stays aligned with the opening click along the selected monitor's taskbar and fits inside the work area during navigation and search.
 - Both windows use `Window.SystemBackdrop` with `DesktopAcrylicBackdrop`; Windows manages blur, activation, and material fallbacks. WinUI `ThemeResource` brushes provide the current system accent and theme colors without a separate app color setting.
-- Thumbnails — `StorageFile.GetThumbnailAsync` (the same previews as Explorer), loaded asynchronously after the window is shown.
+- FolderDock loads previews after the popup opens. It uses Windows Storage for thumbnails and asks Windows Shell for shortcut icons, including icons set in shortcut properties.
 
 ## Architecture
 

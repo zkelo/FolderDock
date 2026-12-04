@@ -6,6 +6,8 @@ TITLES = {
     "primary-popup-placement": "Open a folder on the primary monitor",
     "outside-click-dismisses-popup": "Click outside to close the popup",
     "grid-list": "Switch between grid and list views",
+    "shortcut-icon-grid": "Check default and custom shortcut icons in grid view",
+    "shortcut-icon-list": "Check default and custom shortcut icons in list view",
     "folder-navigation": "Open a subfolder and go back",
     "recursive-search": "Search a folder and its subfolders",
     "sort-order": "Sort by name or date modified",
@@ -35,6 +37,18 @@ TITLES = {
     "test-environment": "Set up the test desktop",
     "cleanup": "Clean up after the test",
 }
+
+for group, subject in {
+    "targets": "file and folder shortcuts",
+    "missing": "shortcuts to missing and network targets",
+    "namespace": "shortcuts to Windows folders and apps",
+    "internet": "internet and app protocol shortcuts",
+    "web-icons": "custom and fallback internet shortcut icons",
+    "legacy": "installer and legacy shortcut formats",
+    "filesystem": "NTFS links and junctions",
+}.items():
+    for view in ("grid", "list"):
+        TITLES[f"shortcut-icons-{group}-{view}"] = f"Check {subject} in {view} view"
 
 
 def scenario_title(slug):
