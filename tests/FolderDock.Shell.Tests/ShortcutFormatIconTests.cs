@@ -127,7 +127,7 @@ public sealed class ShortcutFormatIconTests : IDisposable
     public void InternetShortcutHasAnIcon(string name, string? url)
     {
         url ??= new Uri(_folder.Target).AbsoluteUri;
-        var path = Path.Combine(_folder.Root, name);
+        var path = Path.Combine(_folder.Root, Path.GetFileName(name));
         File.WriteAllText(path, $"[InternetShortcut]\r\nURL={url}\r\n");
 
         ShellIconTestFolder.ReadVisibleIcon(path);
@@ -138,7 +138,7 @@ public sealed class ShortcutFormatIconTests : IDisposable
     {
         ShellIcon ReadInternetIcon(string name, string iconPath, int index)
         {
-            var path = Path.Combine(_folder.Root, name);
+            var path = Path.Combine(_folder.Root, Path.GetFileName(name));
             File.WriteAllText(path,
                 $"[InternetShortcut]\r\nURL=https://127.0.0.1/\r\nIconFile={iconPath}\r\nIconIndex={index}\r\n");
             return ShellIconTestFolder.ReadVisibleIcon(path);
