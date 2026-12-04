@@ -44,6 +44,9 @@ jobs:
     needs: revisions
     runs-on: ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER || 'windows-latest' }}
     timeout-minutes: 40
+    outputs:
+      before: ${{ steps.summary.outputs.before }}
+      after: ${{ steps.summary.outputs.after }}
     strategy:
       fail-fast: false
       matrix:
@@ -83,21 +86,9 @@ jobs:
         shell: powershell
         run: |
           $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/evidence").FullName
-          git -C app rev-parse HEAD | Set-Content -Encoding UTF8 "$directory/revision.txt"
           powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory -RequireTwoMonitors
           exit $LASTEXITCODE
         continue-on-error: ${{ matrix.version == 'before' }}
-      - name: Store frames and scenario results
-        if: ${{ !cancelled() && steps.scenarios.outcome != 'skipped' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: frames-${{ matrix.version }}
-          path: |
-            ${{ runner.temp }}/evidence/*.png
-            ${{ runner.temp }}/evidence/*.json
-            ${{ runner.temp }}/evidence/revision.txt
-          if-no-files-found: error
-          retention-days: 3
       - name: Prepare video
         if: ${{ !cancelled() && steps.scenarios.outcome != 'skipped' }}
         id: video
@@ -127,8 +118,14 @@ jobs:
           VERSION: ${{ matrix.version }}
         run: '"[Watch the $env:VERSION recording]($env:VIDEO_URL)" >> $env:GITHUB_STEP_SUMMARY'
 
+      - name: Collect scenario results and timestamps
+        id: summary
+        if: ${{ !cancelled() && steps.scenarios.outcome != 'skipped' }}
+        shell: pwsh
+        run: python checks/scripts/visual/compare.py collect "$env:RUNNER_TEMP/evidence" ${{ matrix.version }}
+
   review:
-    name: View screenshots
+    name: Compare scenario results
     if: ${{ !cancelled() && needs.capture.result != 'skipped' }}
     needs: capture
     runs-on: ubuntu-latest
@@ -136,30 +133,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          pattern: frames-*
-          path: frames
-      - name: Build side-by-side gallery
-        shell: bash
-        run: |
-          mkdir -p evidence
-          for revision in before after; do
-            if [[ -d "frames/frames-$revision" ]]; then
-              mv "frames/frames-$revision" "evidence/$revision"
-            fi
-          done
-          python3 scripts/visual/compare.py evidence FolderDock-visual-review.html
-      - name: Publish gallery
-        id: gallery
-        if: ${{ !cancelled() && hashFiles('FolderDock-visual-review.html') != '' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          path: FolderDock-visual-review.html
-          archive: false
-          retention-days: 3
-      - name: Link gallery
-        if: ${{ !cancelled() && steps.gallery.outputs.artifact-url }}
+      - name: Show results and video timestamps
         env:
-          GALLERY_URL: ${{ steps.gallery.outputs.artifact-url }}
-        run: echo "[Open the before-and-after screenshots]($GALLERY_URL)" >> "$GITHUB_STEP_SUMMARY"
+          BEFORE: ${{ needs.capture.outputs.before }}
+          AFTER: ${{ needs.capture.outputs.after }}
+        run: python3 scripts/visual/compare.py summarize
