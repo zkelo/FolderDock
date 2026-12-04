@@ -111,7 +111,7 @@ public sealed class FolderSearchSessionTests
         var session = new FolderSearchSession(search, timeProvider: clock);
         var first = session.SearchAsync("photos", "sun");
         clock.Advance(TimeSpan.FromMilliseconds(100));
-        var second = session.SearchAsync("photos", "sunset", FolderSortOrder.DateModified);
+        var second = session.SearchAsync("photos", "sunset", FolderSortOrder.DateModified, foldersFirst: false);
 
         Assert.Null(await first);
         clock.Advance(TimeSpan.FromMilliseconds(179));
@@ -121,6 +121,7 @@ public sealed class FolderSearchSessionTests
         var request = await search.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal("sunset", request.Query);
         Assert.Equal(FolderSortOrder.DateModified, request.SortOrder);
+        Assert.False(request.FoldersFirst);
         request.Complete(Result("sunset.jpg"));
 
         Assert.NotNull(await second);
@@ -153,16 +154,17 @@ public sealed class FolderSearchSessionTests
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public Task<RecursiveSearchResult> SearchAsync(string folder, string? query,
-            FolderSortOrder sortOrder = FolderSortOrder.Name, CancellationToken cancellationToken = default)
+            FolderSortOrder sortOrder = FolderSortOrder.Name, bool foldersFirst = true,
+            CancellationToken cancellationToken = default)
         {
-            var request = new PendingSearch(folder, query, sortOrder, cancellationToken);
+            var request = new PendingSearch(folder, query, sortOrder, foldersFirst, cancellationToken);
             Requests.Enqueue(request);
             Started.TrySetResult(request);
             return request.Task;
         }
     }
 
-    private sealed class PendingSearch(string folder, string? query, FolderSortOrder sortOrder,
+    private sealed class PendingSearch(string folder, string? query, FolderSortOrder sortOrder, bool foldersFirst,
         CancellationToken token)
     {
         private readonly TaskCompletionSource<RecursiveSearchResult> _completion =
@@ -171,6 +173,7 @@ public sealed class FolderSearchSessionTests
         public string Folder { get; } = folder;
         public string? Query { get; } = query;
         public FolderSortOrder SortOrder { get; } = sortOrder;
+        public bool FoldersFirst { get; } = foldersFirst;
         public CancellationToken Token { get; } = token;
         public Task<RecursiveSearchResult> Task => _completion.Task;
         public void Complete(RecursiveSearchResult result) => _completion.SetResult(result);

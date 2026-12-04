@@ -234,7 +234,7 @@ public sealed partial class PopupWindow : Window
     private void PrepareContentsLoad(string folder)
     {
         App.ReportSettingsError(_preferences.Open(folder));
-        SelectSortMenuItem(_preferences.Current.Sort);
+        RenderSortMenu();
         RenderFolderView();
         _folderLoads.Cancel();
         CancelSearch();
@@ -270,7 +270,8 @@ public sealed partial class PopupWindow : Window
 
     private async Task ReadContentsAsync(string folder, bool preserveView)
     {
-        var completion = await _folderLoads.LoadAsync(folder, _preferences.Current.Sort);
+        var preferences = _preferences.Current;
+        var completion = await _folderLoads.LoadAsync(folder, preferences.Sort, preferences.FoldersFirst);
         if (completion is null || !_folderLoads.IsCurrent(completion) || !_chrome.IsVisible)
             return;
 
@@ -335,7 +336,8 @@ public sealed partial class PopupWindow : Window
 
     private async Task SearchRecursivelyAsync(string folder, string query, bool preserveView)
     {
-        var completion = await _folderSearch.SearchAsync(folder, query, _preferences.Current.Sort);
+        var preferences = _preferences.Current;
+        var completion = await _folderSearch.SearchAsync(folder, query, preferences.Sort, preferences.FoldersFirst);
         if (completion is null || !_folderSearch.IsCurrent(completion)
             || !PathsEqual(_navigation.CurrentFolder, folder)
             || _navigation.SearchQuery != query || !_chrome.IsVisible)
@@ -633,11 +635,13 @@ public sealed partial class PopupWindow : Window
         RefreshContents();
     }
 
-    private void SelectSortMenuItem(FolderSortOrder order)
+    private void RenderSortMenu()
     {
+        var order = _preferences.Current.Sort;
         SortByName.IsChecked = order == FolderSortOrder.Name;
         SortByDateAdded.IsChecked = order == FolderSortOrder.DateAdded;
         SortByDateModified.IsChecked = order == FolderSortOrder.DateModified;
+        FoldersFirstMenuItem.IsChecked = _preferences.Current.FoldersFirst;
     }
 
     private void OnSortByName(object sender, RoutedEventArgs e) => SetSortOrder(FolderSortOrder.Name);
@@ -650,6 +654,13 @@ public sealed partial class PopupWindow : Window
     {
         if (_navigation.CurrentFolder is null || _preferences.Current.Sort == order) return;
         App.ReportSettingsError(_preferences.SetSort(order));
+        RefreshContents();
+    }
+
+    private void OnToggleFoldersFirst(object sender, RoutedEventArgs e)
+    {
+        if (_navigation.CurrentFolder is null) return;
+        App.ReportSettingsError(_preferences.SetFoldersFirst(FoldersFirstMenuItem.IsChecked));
         RefreshContents();
     }
 

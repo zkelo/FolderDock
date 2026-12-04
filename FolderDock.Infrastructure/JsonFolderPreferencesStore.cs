@@ -52,7 +52,8 @@ public sealed class JsonFolderPreferencesStore : IFolderPreferencesStore
 
     private sealed record Document(
         [property: JsonPropertyName("sort")] string? Sort,
-        [property: JsonPropertyName("view")] string? View)
+        [property: JsonPropertyName("view")] string? View,
+        [property: JsonPropertyName("foldersFirst")] bool FoldersFirst = true)
     {
         public FolderPreferences ToPreferences() => new(Sort switch
         {
@@ -65,7 +66,7 @@ public sealed class JsonFolderPreferencesStore : IFolderPreferencesStore
             "grid" => FolderViewMode.Grid,
             "list" => FolderViewMode.List,
             _ => throw new JsonException($"Unknown folder view '{View}'.")
-        });
+        }, FoldersFirst);
 
         public static Document From(FolderPreferences preferences) => new(preferences.Sort switch
         {
@@ -78,6 +79,6 @@ public sealed class JsonFolderPreferencesStore : IFolderPreferencesStore
             FolderViewMode.Grid => "grid",
             FolderViewMode.List => "list",
             _ => throw new ArgumentOutOfRangeException(nameof(preferences), preferences.View, null)
-        });
+        }, preferences.FoldersFirst);
     }
 }
