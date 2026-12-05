@@ -17,7 +17,7 @@ public sealed class JsonSettingsStore : ISettingsStore
     public AppSettings Read()
     {
         var document = ReadDocument(recoverInvalid: false);
-        return new AppSettings(document.AutoCheckUpdates);
+        return new AppSettings(document.AutoCheckUpdates, ReadPreview(document.Preview));
     }
 
     public void Write(AppSettings settings)
@@ -25,8 +25,29 @@ public sealed class JsonSettingsStore : ISettingsStore
         ArgumentNullException.ThrowIfNull(settings);
         var document = ReadDocument(recoverInvalid: true);
         document.AutoCheckUpdates = settings.AutoCheckUpdates;
+        document.Preview = settings.Preview is { Mode: not PreviewMode.Disabled } preview
+            ? JsonSerializer.SerializeToElement(new { mode = preview.Mode.ToString(), path = preview.Path, name = preview.Name })
+            : null;
         AtomicJsonFile.Write(_filePath, document);
     }
+
+    private static PreviewSettings? ReadPreview(JsonElement? element)
+    {
+        if (element is not { ValueKind: JsonValueKind.Object } value) return null;
+        if (!Enum.TryParse<PreviewMode>(ReadString(value, "mode"), out var mode) ||
+            !Enum.IsDefined(mode) || mode == PreviewMode.Disabled)
+            return null;
+
+        var path = ReadString(value, "path");
+        if (mode is PreviewMode.Executable or PreviewMode.Manifest &&
+            (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path)))
+            return null;
+        return new PreviewSettings(mode, path, ReadString(value, "name"));
+    }
+
+    private static string? ReadString(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString() : null;
 
     private SettingsDocument ReadDocument(bool recoverInvalid)
     {
@@ -55,6 +76,10 @@ public sealed class JsonSettingsStore : ISettingsStore
 
         [JsonPropertyName("autoCheckUpdates")]
         public bool AutoCheckUpdates { get; set; } = true;
+
+        [JsonPropertyName("preview")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public JsonElement? Preview { get; set; }
 
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? OtherPreferences { get; set; }

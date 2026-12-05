@@ -18,6 +18,7 @@ public partial class App : Application
     private readonly string _dataDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FolderDock");
     private readonly SettingsService _settings;
+    private readonly PreviewIntegration _preview;
     private readonly FolderPreferencesService _folderPreferences;
     // One client for the application's lifetime keeps pooled connections reusable.
     private HttpClient? _updateHttp;
@@ -35,6 +36,7 @@ public partial class App : Application
         var settingsPath = Path.Combine(_dataDirectory, "settings.json");
         _settings = new SettingsService(new JsonSettingsStore(settingsPath));
         ReportSettingsError(_settings.Load().Error);
+        _preview = new PreviewIntegration(_settings, new FilePreviewLauncher());
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();
     }
@@ -107,7 +109,7 @@ public partial class App : Application
     private PopupWindow CreatePopup() => new(
         new FolderLoadSession(new FileSystemFolderSnapshotReader()),
         new FolderSearchSession(new FileSystemFolderSearch()),
-        new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences);
+        new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences, _preview);
 
     private void TogglePopup(string folder)
     {
@@ -146,7 +148,7 @@ public partial class App : Application
                 Path.GetTempPath()),
             AppInfo.Version,
             RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64");
-        return new ManagerWindow(_loginStartup, _settings, pinnedFolders, updates);
+        return new ManagerWindow(_loginStartup, _settings, pinnedFolders, updates, _preview);
     }
 
     internal static void ReportSettingsError(string? error)

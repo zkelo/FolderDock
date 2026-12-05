@@ -26,6 +26,7 @@ public sealed partial class ManagerWindow : Window
     private readonly SettingsService _settings;
     private readonly PinnedFolderService _pinnedFolders;
     private readonly UpdateService _updates;
+    private readonly PreviewIntegration _preview;
     private readonly UISettings _uiSettings = new();
     private readonly LoginStartupService _loginStartup;
     private readonly CancellationTokenSource _lifetimeCancellation = new();
@@ -36,16 +37,18 @@ public sealed partial class ManagerWindow : Window
     private bool _refreshingStartup;
 
     public ManagerWindow(LoginStartupService loginStartup, SettingsService settings,
-        PinnedFolderService pinnedFolders, UpdateService updates)
+        PinnedFolderService pinnedFolders, UpdateService updates, PreviewIntegration preview)
     {
         ArgumentNullException.ThrowIfNull(loginStartup);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(pinnedFolders);
         ArgumentNullException.ThrowIfNull(updates);
+        ArgumentNullException.ThrowIfNull(preview);
         _loginStartup = loginStartup;
         _settings = settings;
         _pinnedFolders = pinnedFolders;
         _updates = updates;
+        _preview = preview;
         _lifetimeToken = _lifetimeCancellation.Token;
         InitializeComponent();
         Closed += OnClosed;
@@ -139,6 +142,7 @@ public sealed partial class ManagerWindow : Window
         // Checked/Unchecked подписаны в XAML и сработают на этой установке,
         // но запишут то же самое значение — безвредно
         AutoUpdateCheck.IsChecked = _settings.Current.AutoCheckUpdates;
+        RefreshPreviewSetting();
         ToolTipService.SetToolTip(StartAtLoginCheck, Loc.Get("Startup_Help"));
         RefreshStartupSetting();
     }

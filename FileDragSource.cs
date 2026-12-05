@@ -7,7 +7,6 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using VirtualKey = Windows.System.VirtualKey;
 
 namespace FolderDock;
@@ -74,7 +73,7 @@ internal sealed class FileDragSource : IDisposable
         var point = e.GetCurrentPoint(_view);
         if (!point.Properties.IsLeftButtonPressed || point.Properties.IsRightButtonPressed)
             return;
-        if (FindContainer(e.OriginalSource as DependencyObject) is not { } container ||
+        if (FolderItemContainer.FromChild(_view, e.OriginalSource as DependencyObject) is not { } container ||
             _view.ItemFromContainer(container) is not FolderEntry entry)
             return;
 
@@ -150,16 +149,6 @@ internal sealed class FileDragSource : IDisposable
             Reset();
             _gesture.BeginKeyboardActivation();
         }
-    }
-
-    private UIElement? FindContainer(DependencyObject? source)
-    {
-        for (var current = source; current is not null && current != _view;
-             current = VisualTreeHelper.GetParent(current))
-        {
-            if (current is ListViewItem or GridViewItem) return (UIElement)current;
-        }
-        return null;
     }
 
     private void CaptureIfNeeded(UIElement container, Pointer pointer)

@@ -6,8 +6,8 @@ point toward `FolderDock.Core`; the application creates and connects adapters in
 
 | Location | Responsibility | Dependencies |
 | --- | --- | --- |
-| `FolderDock.Core` | Folder navigation, load/search lifetimes, preferences, available shortcuts, login startup and update selection | .NET base types and interfaces owned by Core |
-| `FolderDock.Infrastructure` | Filesystem access, JSON preferences, GitHub releases, installer downloads, process launch and login registration | Core and platform/framework APIs |
+| `FolderDock.Core` | Folder navigation, load/search lifetimes, sort/view preferences, available shortcuts, login startup and update selection | .NET base types and interfaces owned by Core |
+| `FolderDock.Infrastructure` | Filesystem access, JSON preferences, GitHub releases, installer downloads, external preview adapters, process launch and login registration | Core and platform/framework APIs |
 | WinUI application | Composition, event handling, rendering, localization and Windows Shell/WinRT adapters | Core, Infrastructure and Windows UI APIs |
 
 Windows Shell helpers remain in the outer application assembly because they share
@@ -19,9 +19,8 @@ icons and localization remain presentation concerns.
 ## Application boundaries
 
 - `SettingsService` owns the active preference and the fallback to defaults.
-  `JsonSettingsStore` owns the compatible `autoCheckUpdates` JSON field and atomic
-  replacement of the settings file. A failed save retains the active session value.
-- `FolderPreferencesService` loads the current folder's sort order and view on
+  `JsonSettingsStore` persists `autoCheckUpdates` and the optional `preview` object together. It preserves unrelated JSON fields and replaces the settings file atomically. A failed save retains the active session value.
+- `FolderPreferencesService` loads sort order, folders-first grouping and view for the current folder on
   navigation. `JsonFolderPreferencesStore` resolves that folder's individual file
   by hashing its normalized path. Refreshing the listing reuses the active values.
 - `PinnedFolderService` selects shortcuts whose destination folders still exist.
@@ -37,9 +36,15 @@ icons and localization remain presentation concerns.
   `IsCurrent` after awaiting and confirm the window is still showing that folder.
   Cancelling also invalidates results that already completed but have not rendered.
 
+## File previews
+
+The manager lets the user choose one viewer for the app. `PreviewIntegration` shares that choice between the manager’s file test and the popup's Space key. Both send the explicit file path through `IFilePreviewLauncher`. Infrastructure handles the QuickLook named pipe, discovers the installed PowerToys Peek executable, validates imported manifests, and constructs launch arguments for external programs. The popup tests which visible item is under the pointer and gives text entry, drag gestures and keyboard-modified shortcuts priority. The external program owns the preview window and reads the file. The adapter contract, setup instructions and examples are in the [preview plugin guide](preview-plugins.md).
+
+## Folder loading
+
 The application loads global settings at startup. Warming the popup does not
 read per-folder preferences. Listing and thumbnail requests start after the
-popup is shown.
+popup is shown. Grid and list entries use Windows Storage thumbnails or per-item Shell icons. Shortcut formats such as `.lnk` go directly to the Shell icon lookup. A local `.url` may also provide a custom icon through `IconFile` and `IconIndex`.
 
 ## File dragging
 
@@ -59,7 +64,7 @@ or context menu for the selected paths. `ShellDataPackage` bridges the data obje
 modifier keys, destination negotiation and filesystem operations.
 Neither Core nor the UI deletes sources based on a returned drop effect.
 
-The Windows App SDK dependency is pinned to 1.8.12 because older runtime versions
+The Windows App SDK package is pinned to `1.8.260921001` because older runtime versions
 can crash when the finalizer releases a completed native drag operation
 ([upstream issue](https://github.com/microsoft/microsoft-ui-xaml/issues/10948)).
 Interactive acceptance and remaining target limitations are recorded in
@@ -99,7 +104,4 @@ dotnet publish FolderDock.csproj -c Release -r win-x64 -p:Platform=x64
 dotnet publish FolderDock.csproj -c Release -r win-arm64 -p:Platform=ARM64
 ```
 
-CI runs the test projects on Linux and Windows, publishes both Windows
-architectures and compiles their installers. Live Windows interaction still needs
-manual verification: taskbar activation, drag-and-drop, Shell menus, neighboring
-photos, pinning and update dialogs. Test such interactions in an isolated copy.
+The [test workflow](../.github/workflows/tests.yml) runs Core and Infrastructure tests on Ubuntu and Windows x64, runs native Shell tests on Windows x64, and publishes both Windows architectures and their installers. The [visual workflow](../.github/workflows/visual.yml) exercises the desktop on Windows, including popup placement, shortcut icons, menus and drag-and-drop. Use the [drag verification guide](drag-verification.md) for additional destinations and input devices. Verify viewer-specific formats and behavior with the external app installed.

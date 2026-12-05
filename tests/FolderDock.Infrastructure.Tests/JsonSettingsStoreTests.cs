@@ -20,6 +20,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         var settings = new JsonSettingsStore(path).Read();
 
         Assert.True(settings.AutoCheckUpdates);
+        Assert.Null(settings.Preview);
         Assert.Empty(Directory.EnumerateFileSystemEntries(_root));
     }
 
@@ -48,6 +49,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         var settings = new JsonSettingsStore(path).Read();
 
         Assert.Equal(enabled, settings.AutoCheckUpdates);
+        Assert.Null(settings.Preview);
     }
 
     [Theory]
@@ -97,14 +99,58 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void ChangingUpdateChecksPreservesUnrelatedSettings()
+    public void ChangingUpdateChecksPreservesTheSavedViewerAndUnrelatedSettings()
     {
         var path = WriteSettings("""{"autoCheckUpdates":true,"future":{"key":42}}""");
-        new JsonSettingsStore(path).Write(new AppSettings(false));
+        var selection = new PreviewSettings(PreviewMode.Manifest, Path.Combine(_root, "adapter.json"), "My viewer");
+        var settings = new SettingsService(new JsonSettingsStore(path));
+        settings.Load();
+        Assert.Null(settings.SetPreview(selection).Error);
+        var restarted = new SettingsService(new JsonSettingsStore(path));
+        Assert.Equal(selection, restarted.Load().Settings.Preview);
+
+        Assert.Null(restarted.SetAutoCheckUpdates(false).Error);
 
         using var document = JsonDocument.Parse(File.ReadAllText(path));
         Assert.Equal(42, document.RootElement.GetProperty("future").GetProperty("key").GetInt32());
-        Assert.False(document.RootElement.GetProperty("autoCheckUpdates").GetBoolean());
+        Assert.Equal(new AppSettings(false, selection), new JsonSettingsStore(path).Read());
+    }
+
+    [Theory]
+    [InlineData("false")]
+    [InlineData("""{"mode":"UnknownViewer"}""")]
+    [InlineData("""{"mode":"Manifest","path":"  "}""")]
+    [InlineData("""{"mode":"Manifest","path":"relative/adapter.json"}""")]
+    [InlineData("""{"mode":"Executable","path":42}""")]
+    public void InvalidPreviewProfileLeavesOtherPreferencesUsable(string preview)
+    {
+        var json = $$"""{"autoCheckUpdates":false,"future":"keep","preview":{{preview}}}""";
+        var path = WriteSettings(json);
+        var settings = new SettingsService(new JsonSettingsStore(path));
+
+        Assert.Equal(new SettingsResult(new AppSettings(false)), settings.Load());
+        Assert.Equal(json, File.ReadAllText(path));
+        Assert.Null(settings.SetAutoCheckUpdates(true).Error);
+
+        using var updated = JsonDocument.Parse(File.ReadAllText(path));
+        Assert.Equal("keep", updated.RootElement.GetProperty("future").GetString());
+        Assert.True(updated.RootElement.GetProperty("autoCheckUpdates").GetBoolean());
+        Assert.False(updated.RootElement.TryGetProperty("preview", out _));
+    }
+
+    [Fact]
+    public void DisablingPreviewRemovesOnlyTheSavedViewer()
+    {
+        var path = WriteSettings("""{"autoCheckUpdates":false,"future":"keep","preview":{"mode":"QuickLook"}}""");
+        var settings = new SettingsService(new JsonSettingsStore(path));
+        Assert.Equal(PreviewMode.QuickLook, settings.Load().Settings.Preview?.Mode);
+
+        Assert.Null(settings.SetPreview(PreviewSettings.Disabled).Error);
+
+        Assert.Equal(new AppSettings(false), new JsonSettingsStore(path).Read());
+        using var updated = JsonDocument.Parse(File.ReadAllText(path));
+        Assert.False(updated.RootElement.TryGetProperty("preview", out _));
+        Assert.Equal("keep", updated.RootElement.GetProperty("future").GetString());
     }
 
     [Fact]

@@ -83,4 +83,17 @@
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>Фоновий запуск</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>Не вдалося змінити фоновий запуск: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>Не вдалося налаштувати фоновий запуск.</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Швидкий перегляд клавішею пробілу</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Вимкнено</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Вибрати програму (.exe)…</value></data>
+  <data name="PreviewManifest.Text" xml:space="preserve"><value>Імпортувати adapter.json…</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Перевірити на файлі…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Швидкий перегляд</value></data>
+  <data name="Preview_UnavailableQuickLook" xml:space="preserve"><value>Запустіть QuickLook і спробуйте ще раз. Якщо QuickLook не встановлено, спочатку встановіть його.</value></data>
+  <data name="Preview_UnavailablePeek" xml:space="preserve"><value>Для перегляду в Peek інсталюйте PowerToys версії 0.96 або новішої.</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Подробиці: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Не вдалося знайти файл для перегляду.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Виберіть програму перегляду або імпортуйте adapter.json у параметрах FolderDock.</value></data>
+  <data name="Preview_SaveFailed" xml:space="preserve"><value>Вибір діє в цьому сеансі. Не вдалося зберегти його для наступного запуску. {0}</value></data>
 </root>

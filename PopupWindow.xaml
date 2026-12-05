@@ -7,6 +7,7 @@
 
     <Grid x:Name="Root" RequestedTheme="Default"
           CornerRadius="8"
+          PreviewKeyDown="OnPreviewSpaceDown" PreviewKeyUp="OnPreviewSpaceUp"
           BorderThickness="1"
           BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
           Background="Transparent">
@@ -51,7 +52,7 @@
                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             <TextBox x:Name="SearchBox" Grid.Row="1" Grid.ColumnSpan="4"
                      Margin="2,6,2,2" MinHeight="32" CornerRadius="16"
-                     VerticalAlignment="Center" TextChanged="OnSearchTextChanged"/>
+                     VerticalAlignment="Center" TextChanged="OnSearchTextChanged" GotFocus="OnSearchFocus"/>
             <StackPanel x:Name="HeaderActions" Grid.Column="3"
                         Orientation="Horizontal" VerticalAlignment="Center">
                 <ToggleButton x:Name="PinToggle" Margin="6,0,0,0"

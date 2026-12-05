@@ -57,13 +57,15 @@ public sealed partial class PopupWindow : Window
     private DateTime _shownAt;
 
     internal PopupWindow(FolderLoadSession folderLoads, FolderSearchSession folderSearch,
-        IFileDragDrop fileDragDrop, IFolderChangeSource folderChanges, FolderPreferencesService preferences)
+        IFileDragDrop fileDragDrop, IFolderChangeSource folderChanges, FolderPreferencesService preferences,
+        PreviewIntegration preview)
     {
         ArgumentNullException.ThrowIfNull(folderLoads);
         ArgumentNullException.ThrowIfNull(folderSearch);
         ArgumentNullException.ThrowIfNull(fileDragDrop);
         ArgumentNullException.ThrowIfNull(folderChanges);
         ArgumentNullException.ThrowIfNull(preferences);
+        _preview = preview ?? throw new ArgumentNullException(nameof(preview));
         _preferences = preferences;
         _fileDragDrop = fileDragDrop;
         _folderLoads = folderLoads;
@@ -73,6 +75,12 @@ public sealed partial class PopupWindow : Window
         // Windows, оставляя видимым живой размытый фон за окном.
         SystemBackdrop = new DesktopAcrylicBackdrop();
         _chrome = new PopupChrome(this);
+        _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue,
+            () => RequestDismiss(PopupDismissalReason.Deactivated));
+        Root.AddHandler(UIElement.PointerPressedEvent,
+            new PointerEventHandler((_, _) => _previewFocus.Reset()), true);
+        SearchBox.AddHandler(UIElement.PointerPressedEvent,
+            new PointerEventHandler((_, _) => RememberSearchCursor()), true);
         _share = new ShareCoordinator(_chrome, shareFinished: OnShareCompleted);
         _gridDragSource = new FileDragSource(ItemsGrid, _chrome.Hwnd, DragEntry);
         _listDragSource = new FileDragSource(ItemsList, _chrome.Hwnd, DragEntry);
@@ -133,6 +141,7 @@ public sealed partial class PopupWindow : Window
     public void ShowForFolder(string folder)
     {
         _popupGeneration++;
+        ResetPreview();
         if (PopupDiagnostics.IsEnabled)
             _chrome.LogState("ShowForFolder start", $"generation={_popupGeneration}");
         ResetDragGestures();
@@ -180,6 +189,7 @@ public sealed partial class PopupWindow : Window
         if (PopupDiagnostics.IsEnabled)
             _chrome.LogState("HidePopup", $"generation={_popupGeneration} reason={reason}");
         _popupGeneration++;
+        ResetPreview();
         ResetDragGestures();
         _folderRefresh.Stop();
         if (_chrome.IsVisible)
@@ -256,6 +266,7 @@ public sealed partial class PopupWindow : Window
         _chrome.LogState("Window.Activate returned");
         // Keyboard accelerators need a focused XAML control.
         var searchFocused = SearchBox.Focus(FocusState.Programmatic);
+        _searchCursor = null;
         if (PopupDiagnostics.IsEnabled)
             _chrome.LogState("SearchBox.Focus returned", $"success={searchFocused}");
     }
@@ -292,6 +303,7 @@ public sealed partial class PopupWindow : Window
     {
         // TextChanged может прийти при InitializeComponent, до готовности окна.
         if (_navigation.CurrentFolder is null) return;
+        if (SearchBox.Text.Length > 0) RememberSearchCursor();
         var wasSearching = _navigation.HasSearchQuery;
         if (!_navigation.SetSearchQuery(SearchBox.Text)) return;
         UpdateFolderMonitor();
@@ -482,12 +494,15 @@ public sealed partial class PopupWindow : Window
         _isActive = e.WindowActivationState != WindowActivationState.Deactivated;
         if (_isActive)
         {
+            _previewFocus.ReturnToPopup();
             _share.Reset();
             return;
         }
 
+        _previewKeyPath = null;
         _marquee.Cancel();
-        RequestDismiss(PopupDismissalReason.Deactivated);
+        if (!_previewFocus.TryFollowViewer())
+            RequestDismiss(PopupDismissalReason.Deactivated);
     }
 
     private void OnShareCompleted()
@@ -597,6 +612,7 @@ public sealed partial class PopupWindow : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         _popupGeneration++;
+        _previewFocus.Dispose();
         _folderRefresh.Dispose();
         _marquee.Dispose();
         _gridDragSource.Dispose();
@@ -711,6 +727,7 @@ public sealed partial class PopupWindow : Window
         args.Handled = true;
         SearchBox.Focus(FocusState.Programmatic);
         SearchBox.SelectAll();
+        RememberSearchCursor();
     }
 
     private void OnOpenInExplorer(object sender, RoutedEventArgs e)

@@ -107,6 +107,39 @@
 
                 <!-- Низ окна: строка обновлений + строка версии/сборки/ссылки -->
                 <StackPanel Grid.Row="2" Spacing="8">
+                    <Grid ColumnSpacing="8" RowSpacing="4" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="PreviewHeading" x:Uid="PreviewHeading" Grid.ColumnSpan="2"
+                                   Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                        <DropDownButton x:Name="PreviewSelector" Grid.Row="1" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch" CornerRadius="8"
+                                        AutomationProperties.LabeledBy="{Binding ElementName=PreviewHeading}">
+                            <DropDownButton.Flyout>
+                                <MenuFlyout>
+                                    <MenuFlyoutItem x:Name="PreviewOff" x:Uid="PreviewOff" Tag="Disabled" Click="OnChoosePreview"/>
+                                    <MenuFlyoutItem x:Name="QuickLookOption" Text="QuickLook" Tag="QuickLook" Click="OnChoosePreview"/>
+                                    <MenuFlyoutItem x:Name="PeekOption" Text="PowerToys Peek" Tag="Peek" Click="OnChoosePreview"/>
+                                    <MenuFlyoutSeparator/>
+                                    <MenuFlyoutItem x:Name="PreviewExecutable" x:Uid="PreviewExecutable" Tag="Executable" Click="OnChoosePreview"/>
+                                    <MenuFlyoutItem x:Name="PreviewManifest" x:Uid="PreviewManifest" Tag="Manifest" Click="OnChoosePreview"/>
+                                </MenuFlyout>
+                            </DropDownButton.Flyout>
+                            <TextBlock x:Name="PreviewChoiceText" TextTrimming="CharacterEllipsis"/>
+                        </DropDownButton>
+                        <Button x:Name="TestPreview" x:Uid="TestPreview" Grid.Row="1" Grid.Column="1"
+                                Click="OnTestPreview" CornerRadius="8"/>
+                        <TextBlock x:Name="PreviewPath" Grid.Row="2" Grid.ColumnSpan="2" FontSize="12"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
+                    </Grid>
                     <CheckBox x:Name="StartAtLoginCheck" MinHeight="28"
                               HorizontalAlignment="Center"
                               Checked="OnStartAtLoginToggled" Unchecked="OnStartAtLoginToggled">
