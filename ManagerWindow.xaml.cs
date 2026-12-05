@@ -26,26 +26,30 @@ public sealed partial class ManagerWindow : Window
     private readonly SettingsService _settings;
     private readonly PinnedFolderService _pinnedFolders;
     private readonly UpdateService _updates;
+    private readonly PreviewIntegration _preview;
     private readonly UISettings _uiSettings = new();
     private readonly LoginStartupService _loginStartup;
     private readonly CancellationTokenSource _lifetimeCancellation = new();
     private readonly CancellationToken _lifetimeToken;
+    private readonly SemaphoreSlim _dialogGate = new(1, 1);
     private ContentDialog? _activeDialog;
     private bool _updateCheckRunning;
     private bool _isClosed;
     private bool _refreshingStartup;
 
     public ManagerWindow(LoginStartupService loginStartup, SettingsService settings,
-        PinnedFolderService pinnedFolders, UpdateService updates)
+        PinnedFolderService pinnedFolders, UpdateService updates, PreviewIntegration preview)
     {
         ArgumentNullException.ThrowIfNull(loginStartup);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(pinnedFolders);
         ArgumentNullException.ThrowIfNull(updates);
+        ArgumentNullException.ThrowIfNull(preview);
         _loginStartup = loginStartup;
         _settings = settings;
         _pinnedFolders = pinnedFolders;
         _updates = updates;
+        _preview = preview;
         _lifetimeToken = _lifetimeCancellation.Token;
         InitializeComponent();
         Closed += OnClosed;
@@ -56,6 +60,7 @@ public sealed partial class ManagerWindow : Window
         WindowAumid.Apply(WindowNative.GetWindowHandle(this), WindowAumid.AppId);
         SetAppIcon();
         ApplyAppInfo();
+        InitializePreviewOptions();
         ApplySettings();
         PinsList.ItemsSource = _pins;
         LoadExistingShortcuts();
@@ -139,6 +144,7 @@ public sealed partial class ManagerWindow : Window
         // Checked/Unchecked подписаны в XAML и сработают на этой установке,
         // но запишут то же самое значение — безвредно
         AutoUpdateCheck.IsChecked = _settings.Current.AutoCheckUpdates;
+        RefreshPreviewSetting();
         ToolTipService.SetToolTip(StartAtLoginCheck, Loc.Get("Startup_Help"));
         RefreshStartupSetting();
     }
@@ -403,10 +409,19 @@ public sealed partial class ManagerWindow : Window
     private async Task<ContentDialogResult> ShowDialogAsync(ContentDialog dialog)
     {
         if (_isClosed) return ContentDialogResult.None;
-        var previousDialog = _activeDialog;
-        _activeDialog = dialog;
         try
         {
+            await _dialogGate.WaitAsync(_lifetimeToken);
+        }
+        catch (OperationCanceledException) when (_isClosed)
+        {
+            return ContentDialogResult.None;
+        }
+
+        try
+        {
+            if (_isClosed) return ContentDialogResult.None;
+            _activeDialog = dialog;
             var result = await dialog.ShowAsync();
             return _isClosed ? ContentDialogResult.None : result;
         }
@@ -417,7 +432,8 @@ public sealed partial class ManagerWindow : Window
         }
         finally
         {
-            if (ReferenceEquals(_activeDialog, dialog)) _activeDialog = previousDialog;
+            _activeDialog = null;
+            _dialogGate.Release();
         }
     }
 

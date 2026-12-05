@@ -37,7 +37,7 @@ jobs:
             '*.cs' '*.xaml' '*.csproj' '*.resx' '*.resw' '*.props' '*.targets' \
             'app.manifest' 'Assets/' 'Strings/' 'installer/' 'LICENSE' \
             'global.json' ':(icase)NuGet.Config' 'packages.lock.json' '*/packages.lock.json' \
-            ':(exclude)tests/' ':(exclude)scripts/' ':(exclude).github/' ':(exclude)docs/' \
+            ':(exclude)tests/' ':(exclude)scripts/' ':(exclude).github/' ':(exclude)developer/' \
             ':(exclude,glob)**/*.md' ':(exclude)Assets/FolderDock.png')
           if [[ -n "$inputs" ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"

@@ -25,6 +25,14 @@ public static class DesktopProbe
     [StructLayout(LayoutKind.Sequential)]
     private struct Point { public int X, Y; }
 
+    public static string DescribeWindow(IntPtr hwnd)
+    {
+        var name = new StringBuilder(128);
+        GetClassName(hwnd, name, name.Capacity);
+        return string.Format("0x{0:X} ({1}, PID {2}, visible={3})",
+            hwnd.ToInt64(), name, Owner(hwnd), IsWindowVisible(hwnd));
+    }
+
     public static int MonitorScale(int x, int y)
     {
         int factor;
