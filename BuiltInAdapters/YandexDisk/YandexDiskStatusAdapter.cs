@@ -60,25 +60,32 @@ internal sealed class YandexDiskStatusAdapter : IFileStatusAdapter
             cancellationToken.ThrowIfCancellationRequested();
             if (Normalize(original) is not { } path || !IsDescendant(folder, path) || statuses.ContainsKey(original))
                 continue;
-            try
-            {
-                // A junction can lead from a visible search result into another
-                // provider's root. Verify ownership before requesting its properties.
-                if (_readRegistration(path) is not { } owner || owner.FileId != root.FileId ||
-                    !string.Equals(owner.ProviderName, root.ProviderName, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                cancellationToken.ThrowIfCancellationRequested();
-                if (_readMetadata(path) is { } metadata && YandexDiskFileStatus.From(metadata) is { } status)
-                    statuses[original] = status;
-            }
-            catch (Exception ex) when (IsReadFailure(ex))
-            {
-                // A file can disappear or deny metadata access while the folder is open.
-            }
+            if (ReadItemStatus(path, root, cancellationToken) is { } status)
+                statuses[original] = status;
         }
         cancellationToken.ThrowIfCancellationRequested();
         return statuses;
     }
+
+    private FileSyncStatus? ReadItemStatus(string path, CloudRootRegistration root, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // A junction can lead from a search result into another provider's root.
+            if (_readRegistration(path) is not { } owner || !IsSameRoot(owner, root)) return null;
+            cancellationToken.ThrowIfCancellationRequested();
+            return _readMetadata(path) is { } file ? YandexDiskFileStatus.From(file) : null;
+        }
+        catch (Exception ex) when (IsReadFailure(ex))
+        {
+            // A file can disappear or deny metadata access while the folder is open.
+            return null;
+        }
+    }
+
+    private static bool IsSameRoot(CloudRootRegistration owner, CloudRootRegistration root) =>
+        owner.FileId == root.FileId &&
+        string.Equals(owner.ProviderName, root.ProviderName, StringComparison.OrdinalIgnoreCase);
 
     private CloudRootRegistration? FindRoot(string folder, CancellationToken cancellationToken)
     {
@@ -89,19 +96,25 @@ internal sealed class YandexDiskStatusAdapter : IFileStatusAdapter
             if (string.Equals(folder, _cachedFolder, StringComparison.OrdinalIgnoreCase) &&
                 _clock.GetElapsedTime(_checkedAt, now) < RegistrationLifetime)
                 return _cachedRoot;
-            CloudRootRegistration? result = null;
-            try
-            {
-                if (_readRegistration(folder) is { } root &&
-                    (IsYandexDisk(root.ProviderName) || IsYandexDisk(_readProviderId?.Invoke(folder))))
-                    result = root;
-            }
-            catch (Exception ex) when (IsReadFailure(ex)) { }
+            var result = ReadYandexRoot(folder);
             cancellationToken.ThrowIfCancellationRequested();
             _cachedFolder = folder;
             _cachedRoot = result;
             _checkedAt = now;
             return result;
+        }
+    }
+
+    private CloudRootRegistration? ReadYandexRoot(string folder)
+    {
+        try
+        {
+            if (_readRegistration(folder) is not { } root) return null;
+            return IsYandexDisk(root.ProviderName) || IsYandexDisk(_readProviderId?.Invoke(folder)) ? root : null;
+        }
+        catch (Exception ex) when (IsReadFailure(ex))
+        {
+            return null;
         }
     }
 

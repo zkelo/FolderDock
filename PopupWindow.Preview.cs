@@ -34,21 +34,26 @@ public sealed partial class PopupWindow
     {
         if (!Native.GetCursorPos(out var cursor)) return null;
 
-        // The popup focuses search on opening. Typing or explicitly focusing
-        // search takes priority until the user moves the pointer to a file.
         var scale = Root.XamlRoot.RasterizationScale;
-        if (SearchBox.FocusState != FocusState.Unfocused && _searchCursor is { } search)
-        {
-            var threshold = MouseDragThreshold.ForWindow(_chrome.Hwnd);
-            if (Math.Abs(cursor.X - search.X) <= threshold.Horizontal * scale &&
-                Math.Abs(cursor.Y - search.Y) <= threshold.Vertical * scale)
-                return null;
-        }
+        if (SearchOwnsSpace(cursor, scale)) return null;
 
         var window = Native.GetAncestor(Native.WindowFromPoint(cursor), Native.GA_ROOT);
-        if (window != _chrome.Hwnd)
-            return _previewFocus.CanToggleRequestedViewer(window) ? _lastPreviewPath : null;
+        if (window == _chrome.Hwnd) return FilePathAtCursor(cursor, scale);
+        return _previewFocus.CanToggleRequestedViewer(window) ? _lastPreviewPath : null;
+    }
 
+    private bool SearchOwnsSpace(Native.POINT cursor, double scale)
+    {
+        if (SearchBox.FocusState == FocusState.Unfocused || _searchCursor is not { } search) return false;
+
+        // Keep spaces in the query until the pointer deliberately moves to a file.
+        var threshold = MouseDragThreshold.ForWindow(_chrome.Hwnd);
+        return Math.Abs(cursor.X - search.X) <= threshold.Horizontal * scale &&
+            Math.Abs(cursor.Y - search.Y) <= threshold.Vertical * scale;
+    }
+
+    private string? FilePathAtCursor(Native.POINT cursor, double scale)
+    {
         if (!Native.ScreenToClient(_chrome.Hwnd, ref cursor)) return null;
         var point = new Point(cursor.X / scale, cursor.Y / scale);
         ListViewBase view = IsGridView ? ItemsGrid : ItemsList;
@@ -60,6 +65,14 @@ public sealed partial class PopupWindow
 
     private static bool IsKeyDown(VirtualKey key) => Native.GetKeyState((int)key) < 0;
 
+    private static bool IsModifierDown() =>
+        IsKeyDown(VirtualKey.Control) || IsKeyDown(VirtualKey.Menu) || IsKeyDown(VirtualKey.Shift) ||
+        IsKeyDown(VirtualKey.LeftWindows) || IsKeyDown(VirtualKey.RightWindows);
+
+    private bool CanStartPreview() =>
+        _isActive && _preview.IsConfigured &&
+        !_dragInProgress && !_marquee.IsTracking && !_shellMenuOpen && !SortButton.Flyout.IsOpen;
+
     private void OnPreviewSpaceDown(object sender, KeyRoutedEventArgs args)
     {
         if (args.Key != VirtualKey.Space) return;
@@ -68,11 +81,7 @@ public sealed partial class PopupWindow
             args.Handled = true;
             return;
         }
-        if (args.KeyStatus.WasKeyDown || !_isActive || !_preview.IsConfigured || _dragInProgress ||
-            _marquee.IsTracking || _shellMenuOpen || SortButton.Flyout.IsOpen ||
-            IsKeyDown(VirtualKey.Control) || IsKeyDown(VirtualKey.Menu) || IsKeyDown(VirtualKey.Shift) ||
-            IsKeyDown(VirtualKey.LeftWindows) || IsKeyDown(VirtualKey.RightWindows))
-            return;
+        if (args.KeyStatus.WasKeyDown || !CanStartPreview() || IsModifierDown()) return;
 
         if (FocusManager.GetFocusedElement(Root.XamlRoot) is ButtonBase { FocusState: FocusState.Keyboard })
             return;

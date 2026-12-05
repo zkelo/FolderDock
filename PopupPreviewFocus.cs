@@ -56,16 +56,10 @@ internal sealed class PopupPreviewFocus : IDisposable
 
         var now = Environment.TickCount64;
         var foreground = Native.GetForegroundWindow();
-        if (foreground != 0 && foreground != _popup.Hwnd)
+        if (ObserveViewerLaunch(foreground, now) == PreviewForegroundChange.Dismiss)
         {
-            var belongsToViewer = IsViewerWindow(foreground);
-            var change = PreviewForeground.OnLaunch(belongsToViewer, now < _launchDeadline, IsUserSwitchingAwayFromFolder());
-            if (change == PreviewForegroundChange.Dismiss)
-            {
-                Reset("outside activation");
-                return false;
-            }
-            if (change == PreviewForegroundChange.FollowViewer) TrackWindow(foreground, belongsToViewer);
+            Reset("outside activation");
+            return false;
         }
 
         // If Windows has not finished switching windows, resolve the owner on
@@ -126,30 +120,36 @@ internal sealed class PopupPreviewFocus : IDisposable
             return;
         }
 
-        // The desktop can stay without a foreground HWND after a viewer
-        // closes. No outside window has been chosen until one actually exists.
-        if (foreground == 0 && (_viewer == 0 || _returnWindow != 0)) return;
-
         if (_returnWindow != 0)
-        {
-            if (foreground != _returnWindow && IsViewerWindow(foreground) == true)
-                TrackWindow(foreground, true);
-            else if (foreground != _returnWindow || IsUserSwitchingAwayFromFolder())
-                Dismiss("left return window");
-            return;
-        }
+            ObserveReturnWindow(foreground);
+        else if (_viewer != 0)
+            ObserveTrackedViewer(foreground, now);
+        else if (ObserveViewerLaunch(foreground, now) == PreviewForegroundChange.Dismiss)
+            Dismiss("outside foreground before viewer");
+    }
 
-        if (_viewer == 0)
-        {
-            var belongsToViewer = IsViewerWindow(foreground);
-            var change = PreviewForeground.OnLaunch(belongsToViewer, now < _launchDeadline, IsUserSwitchingAwayFromFolder());
-            if (change == PreviewForegroundChange.FollowViewer)
-                TrackWindow(foreground, belongsToViewer);
-            else if (change == PreviewForegroundChange.Dismiss)
-                Dismiss("outside foreground before viewer");
-            return;
-        }
+    private PreviewForegroundChange ObserveViewerLaunch(nint foreground, long now)
+    {
+        if (foreground == 0 || foreground == _popup.Hwnd) return PreviewForegroundChange.Wait;
 
+        var belongs = IsViewerWindow(foreground);
+        var change = PreviewForeground.OnLaunch(belongs, now < _launchDeadline, IsUserSwitchingAwayFromFolder());
+        if (change == PreviewForegroundChange.FollowViewer) TrackWindow(foreground, belongs);
+        return change;
+    }
+
+    private void ObserveReturnWindow(nint foreground)
+    {
+        // After the viewer closes, Windows may leave no window in the foreground.
+        if (foreground == 0) return;
+        if (foreground != _returnWindow && IsViewerWindow(foreground) == true)
+            TrackWindow(foreground, true);
+        else if (foreground != _returnWindow || IsUserSwitchingAwayFromFolder())
+            Dismiss("left return window");
+    }
+
+    private void ObserveTrackedViewer(nint foreground, long now)
+    {
         var viewerVisible = Native.IsWindowVisible(_viewer);
         if (foreground == _viewer && viewerVisible)
         {
@@ -168,8 +168,14 @@ internal sealed class PopupPreviewFocus : IDisposable
             return;
         if (foreground == _viewer) foreground = 0;
         var belongs = foreground == 0 ? null : IsViewerWindow(foreground);
-        switch (PreviewForeground.Evaluate(foreground != 0, belongs, viewerVisible,
-            _viewerIdentified, now < _launchDeadline, switching))
+        var change = PreviewForeground.Evaluate(foreground != 0, belongs, viewerVisible,
+            _viewerIdentified, now < _launchDeadline, switching);
+        ApplyTrackedChange(change, foreground, belongs);
+    }
+
+    private void ApplyTrackedChange(PreviewForegroundChange change, nint foreground, bool? belongs)
+    {
+        switch (change)
         {
             case PreviewForegroundChange.FollowViewer:
                 TrackWindow(foreground, belongs);

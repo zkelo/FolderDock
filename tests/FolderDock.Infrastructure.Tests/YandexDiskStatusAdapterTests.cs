@@ -205,6 +205,7 @@ public sealed class YandexDiskStatusAdapterTests
     [InlineData(0u, Placeholder | Partial, null)]
     [InlineData(PinnedAttribute, 0u, null)]
     [InlineData(DirectoryAttribute, Placeholder | Partial, null)]
+    [InlineData(PinnedAttribute | UnpinnedAttribute, Placeholder, null)]
     [InlineData(0u, 0u, 0x20u)]
     [InlineData(0u, 0u, 0x100u)]
     public void UnconfirmedAvailabilityAndMetadataOrExcludedFlagsDoNotInventABadge(uint attributes, uint state, uint? transfer)
@@ -264,6 +265,20 @@ public sealed class YandexDiskStatusAdapterTests
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
         public override long GetTimestamp() => _ticks;
         public void Advance(TimeSpan duration) => _ticks += duration.Ticks;
+    }
+
+    [Fact]
+    public void CancellationDuringOwnershipCheckStopsTheMetadataRead()
+    {
+        var item = Path.Combine(Root, "item.pdf");
+        using var cancellation = new CancellationTokenSource();
+        var adapter = new YandexDiskStatusAdapter(path =>
+        {
+            if (path == item) cancellation.Cancel();
+            return Yandex;
+        }, _ => throw new InvalidOperationException("Metadata should not be read after cancellation."));
+
+        Assert.ThrowsAny<OperationCanceledException>(() => adapter.ReadStatuses(Root, [item], cancellation.Token));
     }
 
     [Fact]

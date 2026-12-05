@@ -19,15 +19,16 @@ public static class PreviewForeground
         bool trackedViewerVisible, bool trackedViewerIdentified, bool withinLaunchPeriod, bool userSwitching)
     {
         if (!hasForeground)
-            return trackedViewerIdentified && !trackedViewerVisible && !userSwitching
-                ? PreviewForegroundChange.KeepFolder : PreviewForegroundChange.Wait;
-        if (belongsToViewer == true ||
-            (belongsToViewer is null && !trackedViewerIdentified && withinLaunchPeriod && !userSwitching))
-            return PreviewForegroundChange.FollowViewer;
+            return OnForegroundCleared(trackedViewerVisible, trackedViewerIdentified, userSwitching);
+        if (belongsToViewer == true) return PreviewForegroundChange.FollowViewer;
+        if (userSwitching) return PreviewForegroundChange.Dismiss;
 
-        if (trackedViewerVisible && withinLaunchPeriod && !userSwitching)
-            return PreviewForegroundChange.Wait;
-        return !trackedViewerVisible && !userSwitching
-            ? PreviewForegroundChange.KeepFolder : PreviewForegroundChange.Dismiss;
+        if (withinLaunchPeriod && belongsToViewer is null && !trackedViewerIdentified)
+            return PreviewForegroundChange.FollowViewer;
+        if (!trackedViewerVisible) return PreviewForegroundChange.KeepFolder;
+        return withinLaunchPeriod ? PreviewForegroundChange.Wait : PreviewForegroundChange.Dismiss;
     }
+
+    private static PreviewForegroundChange OnForegroundCleared(bool viewerVisible, bool viewerIdentified, bool userSwitching) =>
+        viewerIdentified && !viewerVisible && !userSwitching ? PreviewForegroundChange.KeepFolder : PreviewForegroundChange.Wait;
 }

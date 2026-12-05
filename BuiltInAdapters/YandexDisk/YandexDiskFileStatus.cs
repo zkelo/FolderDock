@@ -15,42 +15,60 @@ internal static class YandexDiskFileStatus
 
     public static FileSyncStatus? From(CloudFileMetadata file)
     {
-        var state = file.PlaceholderState;
-        if (state == uint.MaxValue || ((file.Attributes & ReparsePoint) != 0 && (state & Placeholder) == 0))
-            return null;
-        var transfer = file.TransferStatus.GetValueOrDefault();
+        if (file.PlaceholderState == uint.MaxValue) return null;
+        var isPlaceholder = (file.PlaceholderState & Placeholder) != 0;
+        if (!isPlaceholder && (file.Attributes & ReparsePoint) != 0) return null;
+
+        return TransferActivity(file.TransferStatus.GetValueOrDefault())
+            ?? (isPlaceholder ? Availability(file) : null);
+    }
+
+    private static FileSyncStatus? TransferActivity(uint transfer)
+    {
         if ((transfer & HasError) != 0) return FileSyncStatus.Error;
         if ((transfer & Paused) != 0) return FileSyncStatus.Paused;
         if ((transfer & Transferring) != 0) return FileSyncStatus.Syncing;
         if ((transfer & (NeedsUpload | NeedsDownload)) != 0) return FileSyncStatus.Pending;
-        if ((state & Placeholder) == 0) return null;
+        return null;
+    }
 
-        var needsData = (file.Attributes & (Offline | RecallOnOpen | RecallOnDataAccess)) != 0 ||
-            (state & PartiallyOnDisk) != 0;
+    private static FileSyncStatus? Availability(CloudFileMetadata file)
+    {
         var pin = file.Attributes & (Pinned | Unpinned);
         if (pin == (Pinned | Unpinned)) return null;
-        var partial = (state & Partial) != 0;
-        var shellAvailability = file.OfflineAvailability switch
-        {
-            0 => FileSyncStatus.OnlineOnly,
-            1 => FileSyncStatus.AvailableLocally,
-            2 => FileSyncStatus.AlwaysAvailable,
-            _ => (FileSyncStatus?)null
-        };
-        // Shell properties are cached. A directly observed cloud placeholder
-        // requiring recall must not be reported as resident because of a stale value.
-        if ((file.Attributes & Directory) != 0)
-        {
-            // The folder entry's availability does not describe every descendant.
-            if (needsData || partial)
-                return pin == Unpinned || shellAvailability == FileSyncStatus.OnlineOnly ? FileSyncStatus.OnlineOnly : null;
-            if (pin == Pinned) return FileSyncStatus.AlwaysAvailable;
-            return shellAvailability;
-        }
+        var needsData = (file.Attributes & (Offline | RecallOnOpen | RecallOnDataAccess)) != 0 ||
+            (file.PlaceholderState & PartiallyOnDisk) != 0;
+        var partial = (file.PlaceholderState & Partial) != 0;
+        var cached = ShellAvailability(file.OfflineAvailability);
+
+        // Shell properties are cached. Give directly observed recall and pin flags precedence.
+        return (file.Attributes & Directory) != 0
+            ? DirectoryAvailability(needsData || partial, pin, cached)
+            : FileAvailability(needsData, partial, pin, cached);
+    }
+
+    private static FileSyncStatus? ShellAvailability(uint? availability) => availability switch
+    {
+        0 => FileSyncStatus.OnlineOnly,
+        1 => FileSyncStatus.AvailableLocally,
+        2 => FileSyncStatus.AlwaysAvailable,
+        _ => null
+    };
+
+    private static FileSyncStatus? DirectoryAvailability(bool incomplete, uint pin, FileSyncStatus? cached)
+    {
+        // The folder entry's availability does not describe every descendant.
+        if (incomplete)
+            return pin == Unpinned || cached == FileSyncStatus.OnlineOnly ? FileSyncStatus.OnlineOnly : null;
+        return pin == Pinned ? FileSyncStatus.AlwaysAvailable : cached;
+    }
+
+    private static FileSyncStatus? FileAvailability(bool needsData, bool partial, uint pin, FileSyncStatus? cached)
+    {
         if (needsData) return FileSyncStatus.OnlineOnly;
-        if (partial) return shellAvailability;
+        if (partial) return cached;
         if (pin == Pinned) return FileSyncStatus.AlwaysAvailable;
         if (pin == Unpinned) return FileSyncStatus.AvailableLocally;
-        return shellAvailability == FileSyncStatus.AlwaysAvailable ? FileSyncStatus.AlwaysAvailable : FileSyncStatus.AvailableLocally;
+        return cached == FileSyncStatus.AlwaysAvailable ? FileSyncStatus.AlwaysAvailable : FileSyncStatus.AvailableLocally;
     }
 }
