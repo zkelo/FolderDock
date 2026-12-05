@@ -2,11 +2,6 @@
 
 # FolderDock — руководство для разработчиков
 
-![GitHub License](https://img.shields.io/github/license/zkelo/folderdock)
-![GitHub Release](https://img.shields.io/github/v/release/zkelo/folderdock)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/zkelo/folderdock/total)
-[![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)
-
 [English](README.md) | **Русский**
 
 Вернуться к [руководству пользователя](../README.ru.md). В [руководстве по модулям быстрого просмотра](preview-plugins.md) описаны формат адаптера, примеры и проверка. В отдельных руководствах описаны [архитектура приложения](architecture.md) и [проверка перетаскивания](drag-verification.md).

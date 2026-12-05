@@ -2,6 +2,11 @@
 
 # FolderDock
 
+![GitHub License](https://img.shields.io/github/license/zkelo/folderdock)
+![GitHub Release](https://img.shields.io/github/v/release/zkelo/folderdock)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/zkelo/folderdock/total)
+[![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)
+
 [English](README.md) | **Русский**
 
 Закрепите папку на панели задач Windows и нажмите на её значок, чтобы увидеть файлы в виде сетки или списка. В папке и её подпапках можно искать файлы, открывать их в привычных программах и перетаскивать в другие окна.

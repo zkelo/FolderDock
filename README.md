@@ -2,6 +2,11 @@
 
 # FolderDock
 
+![GitHub License](https://img.shields.io/github/license/zkelo/folderdock)
+![GitHub Release](https://img.shields.io/github/v/release/zkelo/folderdock)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/zkelo/folderdock/total)
+[![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)
+
 **English** | [Русский](README.ru.md)
 
 Pin a folder to the Windows taskbar and click its icon to browse files in a grid or list. You can search subfolders, open files in their usual apps, or drag them into another window.
