@@ -6,8 +6,18 @@ function Move-ToPreviewFile($View, [string] $ItemName) {
     }
 }
 
+function Assert-PreviewFolderVisible([IntPtr] $FolderHandle, [string] $Stage) {
+    $foreground = [DesktopProbe]::GetForegroundWindow()
+    if ($FolderHandle -eq [IntPtr]::Zero -or
+        [DesktopProbe]::Owner($FolderHandle) -ne $script:AppProcess.Id -or
+        ![DesktopProbe]::IsWindowVisible($FolderHandle)) {
+        throw "$Stage. The folder window ($FolderHandle) is no longer visible. Foreground window: $foreground, process: $([DesktopProbe]::Owner($foreground))."
+    }
+}
+
 function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sample) {
     $folderHandle = [IntPtr]$Popup.Current.NativeWindowHandle
+    Assert-PreviewFolderVisible $folderHandle "Before previewing $ItemName"
     Move-ToPreviewFile $View $ItemName
     Save-VisualFrame "Pointer over $ItemName before pressing Space"
     Send-VisualKeys ' '
@@ -23,11 +33,12 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
             Find-VisualElement $dialog -Name $contents
         }
         if ($dialog.Current.ProcessId -eq $script:AppProcess.Id) { throw 'Expected a separate viewer process.' }
+        Assert-PreviewFolderVisible $folderHandle "While previewing $ItemName"
         Save-VisualFrame "External adapter displaying $ItemName"
     } finally { $dialog.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() }
 
     $null = Wait-VisualCondition 'the external preview to close' { ![DesktopProbe]::IsWindowVisible($viewerHandle) }
-    if (![DesktopProbe]::IsWindowVisible($folderHandle)) { throw "Closing the preview for $ItemName dismissed the folder." }
+    Assert-PreviewFolderVisible $folderHandle "After closing the preview for $ItemName"
 }
 
 function Test-PreviewAdapter([string] $SettingsFile) {

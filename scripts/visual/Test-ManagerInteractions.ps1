@@ -20,6 +20,55 @@ function Get-CheckboxState($Checkbox) {
     return $pattern.Current.ToggleState
 }
 
+function Select-ManagerPreviewOption($Window, [string]$OptionId) {
+    $selector = Wait-ManagerControl $Window 'PreviewSelector'
+    $selector.SetFocus()
+    Send-VisualKeys ' '
+    $option = Wait-VisualCondition "preview menu option $OptionId" {
+        $inWindow = Find-VisualElement $Window -Id $OptionId
+        if ($inWindow) { return $inWindow }
+        $focused = [Windows.Automation.AutomationElement]::FocusedElement
+        if ($focused -and $focused.Current.ProcessId -eq $Window.Current.ProcessId -and
+            $focused.Current.ControlType -eq [Windows.Automation.ControlType]::MenuItem) {
+            # A WinUI flyout may have its own window. Look for siblings of the focused menu item.
+            $menu = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($focused)
+            if ($menu) { Find-VisualElement $menu -Id $OptionId }
+        }
+    }
+    Save-VisualFrame "Preview menu - $($option.Current.Name)"
+    Click-VisualElement $option
+}
+
+function Test-ManagerPreviewPreference([string]$SettingsFile) {
+    Stop-VisualApp
+    $savedSettings = [IO.File]::ReadAllBytes($SettingsFile)
+    try {
+        $window = Open-VisualManager
+        $test = Wait-ManagerControl $window 'TestPreview'
+        if ($test.Current.IsEnabled) { throw 'Preview should be off in the initial test settings.' }
+        Select-ManagerPreviewOption $window 'QuickLookOption'
+        $null = Wait-VisualCondition 'QuickLook to be saved and the test button enabled' {
+            $settings = [IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json
+            $settings.preview.mode -ceq 'QuickLook' -and $test.Current.IsEnabled
+        }
+        Save-VisualFrame 'QuickLook selected in the folder manager'
+
+        $window = Open-VisualManager
+        $test = Wait-ManagerControl $window 'TestPreview'
+        $null = Wait-VisualCondition 'the restarted manager to enable testing the saved viewer' { $test.Current.IsEnabled }
+        Save-VisualFrame 'QuickLook remains selected after restarting FolderDock'
+
+        Select-ManagerPreviewOption $window 'PreviewOff'
+        $null = Wait-VisualCondition 'turning preview off to clear the saved viewer and disable testing' {
+            $settings = [IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json
+            $null -eq $settings.preview -and !$test.Current.IsEnabled
+        }
+        Save-VisualFrame 'Quick preview turned off in the folder manager'
+    } finally {
+        try { Stop-VisualApp } finally { [IO.File]::WriteAllBytes($SettingsFile, $savedSettings) }
+    }
+}
+
 function Get-SavedPreference([string]$Id) {
     if ($Id -eq 'AutoUpdateCheck') {
         $settingsPath = Join-Path $env:LOCALAPPDATA 'FolderDock/settings.json'
@@ -151,7 +200,7 @@ function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     }
 }
 
-function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
+function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [string]$SettingsFile) {
     Invoke-VisualScenario -Name 'manager-window' -Action {
         $window = Open-VisualManager
         $null = Wait-ManagerControl $window 'StartAtLoginCheck'
@@ -167,6 +216,10 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
 
     Invoke-VisualScenario -Name 'sign-in-startup-preference' -Action {
         Test-ManagerPreference 'StartAtLoginCheck' 'Background startup'
+    }
+
+    Invoke-VisualScenario -Name 'preview-viewer-preference' -Action {
+        Test-ManagerPreviewPreference $SettingsFile
     }
 
     Invoke-VisualScenario -Name 'manual-update-check' -Action {

@@ -8,11 +8,15 @@ public sealed class FilePreviewLauncher : IFilePreviewLauncher
 {
     private volatile uint _quickLookProcessId;
     private volatile string? _peekExecutable;
+    private volatile LaunchedAdapter? _launchedAdapter;
+    private sealed record LaunchedAdapter(PreviewSettings Settings, int ProcessId);
 
     public bool? IsViewerProcess(PreviewSettings settings, int processId) => settings.Mode switch
     {
         PreviewMode.QuickLook => processId > 0 && (uint)processId == _quickLookProcessId,
         PreviewMode.Peek => IsExecutableProcess(processId, _peekExecutable),
+        PreviewMode.Manifest or PreviewMode.Executable when _launchedAdapter is { } adapter &&
+            adapter.Settings == settings && adapter.ProcessId == processId => true,
         PreviewMode.Executable when IsExecutableProcess(processId, settings.Path) => true,
         _ => null
     };
@@ -73,7 +77,8 @@ public sealed class FilePreviewLauncher : IFilePreviewLauncher
                 break;
             case PreviewMode.Manifest:
             case PreviewMode.Executable:
-                LoadAdapter(settings.Mode, settings.Path!).Show(file);
+                var processId = LoadAdapter(settings.Mode, settings.Path!).Show(file);
+                _launchedAdapter = new LaunchedAdapter(settings, processId);
                 break;
             default:
                 throw new PlatformNotSupportedException();

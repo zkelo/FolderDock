@@ -157,7 +157,7 @@ try {
         Invoke-VisualScenario 'external-preview-adapter' { Test-PreviewAdapter $settingsFile }
         Invoke-FolderInteractions
         Invoke-ShellInteractions
-        Invoke-ManagerInteractions -AppPath $AppPath -FixturePath $script:FixturePath
+        Invoke-ManagerInteractions -AppPath $AppPath -FixturePath $script:FixturePath -SettingsFile $settingsFile
     }
 } catch {
     $setupError = $_.Exception.Message

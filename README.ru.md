@@ -32,6 +32,6 @@
 
 ## Для разработчиков
 
-[Руководство](developer/README.ru.md) · [Разработка плагинов](developer/preview-plugins.md) · [Архитектура](developer/architecture.md)
+[Руководство](developer/README.ru.md) · [Разработка плагинов](developer/preview-plugins.ru.md) · [Архитектура](developer/architecture.md)
 
 [![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)

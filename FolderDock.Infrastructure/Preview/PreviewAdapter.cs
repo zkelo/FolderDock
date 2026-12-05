@@ -77,9 +77,11 @@ public sealed class PreviewAdapter
         return startInfo;
     }
 
-    public void Show(string file)
+    public int Show(string file)
     {
-        using var process = Process.Start(CreateStartInfo(file));
+        using var process = Process.Start(CreateStartInfo(file)) ??
+            throw new InvalidOperationException("The preview program could not be started.");
+        return process.Id;
     }
 
     private static string[] ValidateArguments(string[]? arguments)

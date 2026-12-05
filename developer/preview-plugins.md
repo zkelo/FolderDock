@@ -1,6 +1,19 @@
 # File preview plugins
 
+**English** · [Русский](preview-plugins.ru.md)
+
 A preview plugin connects FolderDock to a viewer installed on the user's PC. When the user points to a file and presses **Space**, FolderDock passes its full path to the selected viewer. The viewer reads the file, chooses how to display it, and owns the preview window.
+
+```mermaid
+flowchart TD
+    FD["FolderDock finds the file under the pointer"]
+    FD -->|"Local Windows pipe"| QL["QuickLook"]
+    FD -->|"File path as an argument"| EXE["PowerToys Peek or a selected viewer"]
+    FD -->|"Arguments from adapter.json"| Helper["Adapter program or script"]
+    Helper -->|"Viewer-specific request"| Viewer["External viewer"]
+```
+
+An adapter can also display the file itself, as the text preview script below does.
 
 ## Choose an integration
 
