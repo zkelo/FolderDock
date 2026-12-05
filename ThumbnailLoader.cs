@@ -55,28 +55,33 @@ public sealed class ThumbnailLoader
 
     private static async Task<BitmapSource?> TryGetThumbnailAsync(FolderEntry entry, CancellationToken token)
     {
+        // Reading a thumbnail or a shortcut can download an online-only file.
+        // Ask the Shell for its file-type icon without passing it the actual path.
+        if (entry.UseFileTypeIcon)
+            return await TryGetShellIconAsync(() => FileTypeIcon.Read(entry.Name, entry.IsDirectory));
+
         using var thumbnail = await TryOpenStorageThumbnailAsync(entry);
         if (token.IsCancellationRequested) return null;
-        if (thumbnail is null) return await TryGetShellIconAsync(entry.FullPath);
+        if (thumbnail is null) return await TryGetShellIconAsync(() => ShellIcon.Read(entry.FullPath, (int)ThumbnailSize));
 
         // A registered file type can have a per-item icon even when StorageFile returns a class icon.
         if (!entry.IsDirectory && thumbnail.Type == ThumbnailType.Icon)
         {
-            var icon = await TryGetShellIconAsync(entry.FullPath);
+            var icon = await TryGetShellIconAsync(() => ShellIcon.Read(entry.FullPath, (int)ThumbnailSize));
             if (icon is not null || token.IsCancellationRequested) return icon;
             return await TryDecodeAsync(thumbnail);
         }
 
         var image = await TryDecodeAsync(thumbnail);
         if (image is not null || token.IsCancellationRequested) return image;
-        return await TryGetShellIconAsync(entry.FullPath);
+        return await TryGetShellIconAsync(() => ShellIcon.Read(entry.FullPath, (int)ThumbnailSize));
     }
 
-    private static async Task<WriteableBitmap?> TryGetShellIconAsync(string path)
+    private static async Task<WriteableBitmap?> TryGetShellIconAsync(Func<ShellIcon> read)
     {
         try
         {
-            var icon = await Task.Run(() => ShellIcon.Read(path, (int)ThumbnailSize));
+            var icon = await Task.Run(read);
             var bitmap = new WriteableBitmap(icon.Width, icon.Height);
             using var stream = bitmap.PixelBuffer.AsStream();
             stream.Write(icon.Pixels, 0, icon.Pixels.Length);

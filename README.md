@@ -37,6 +37,12 @@ Point to a file in the grid, list, or search results and press **Space**. The se
 
 Start QuickLook before using it. For Peek, install PowerToys 0.96 or later. [QuickLook](https://github.com/QL-Win/QuickLook) · [PowerToys Peek](https://learn.microsoft.com/en-us/windows/powertoys/peek)
 
+## Yandex Disk sync status
+
+Pin the folder registered by Yandex Disk 4.0 in Windows, or one of its subfolders. Small indicators beside files and folders show the status reported by Windows in grid view, list view and search results. For example, an item can be cloud-only or available on this PC. Items with an unknown status have no indicator.
+
+Status appears automatically, even with quick preview turned off. FolderDock reads status information locally. For files Windows marks as needing a download to read, FolderDock uses a file-type icon in place of a content thumbnail. [Yandex Disk on Windows](https://yandex.com/support/yandex-360/customers/disk/4/windows/en/synchronization/status)
+
 ## For developers
 
-[Developer guide](developer/README.md) · [Developing preview adapters](developer/preview-plugins.md) · [Architecture](developer/architecture.md)
+[Developer guide](developer/README.md) · [Developing adapters](developer/preview-plugins.md) · [Architecture](developer/architecture.md)

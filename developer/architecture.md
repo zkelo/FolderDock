@@ -8,7 +8,7 @@ point toward `FolderDock.Core`; the application creates and connects adapters in
 | --- | --- | --- |
 | `FolderDock.Core` | Folder navigation, load/search lifetimes, sort/view preferences, available shortcuts, login startup and update selection | .NET base types and interfaces owned by Core |
 | `FolderDock.Infrastructure` | Filesystem access, JSON preferences, GitHub releases, installer downloads and login registration | Core and platform/framework APIs |
-| WinUI application | Composition, rendering, input, localization, Windows Shell/WinRT integration and built-in file preview adapters | Core, Infrastructure and Windows UI APIs |
+| WinUI application | Composition, rendering, input, localization, Windows Shell/WinRT integration, built-in preview and file status adapters | Core, Infrastructure and Windows UI APIs |
 
 Windows Shell helpers remain in the outer application assembly because they share
 COM/WinRT integration and window handles. They do not become dependencies of Core.
@@ -41,6 +41,12 @@ icons and localization remain presentation concerns.
 The popup resolves the file under the pointer in the grid, list or search results. Space in an active text field remains available for typing. The manager’s **Test with a file…** action obtains a path from the file picker. Both call `PreviewIntegration.ShowAsync` with that path and use the same saved viewer choice.
 
 The main application dispatches the request through the registered `IBuiltInPreviewAdapter` for the selected mode. [QuickLook](../BuiltInAdapters/QuickLook/), [Peek](../BuiltInAdapters/Peek/) and the [installed-executable adapter](../BuiltInAdapters/Executable/) are C# source folders compiled into `FolderDock.exe`. The app uses the adapter’s process identification to follow the preview when it receives focus. The external application reads the file and controls the preview window. The manager gets its viewer list from the same catalog used for dispatch. [Registration and adapter contract](preview-plugins.md)
+
+## File status indicators
+
+The app registers the C# adapters once in `BuiltInAdapterCatalog`. It exposes preview and file status as independent capabilities. An adapter may implement either or both. `FileStatusService` chooses the first registered status provider that recognizes the pinned folder. A `FileStatusScope` reads statuses for batches of paths in that scope. Status reads run in the background and accept cancellation so a previous folder or search cannot supply indicators for new entries. [Status provider interface](../FolderDock.Core/IFileStatusAdapter.cs) · [Built-in registration](../BuiltInAdapters/BuiltInAdapterCatalog.cs)
+
+Yandex Disk 4.0 is a status provider. It recognizes Windows-registered sync folders and reads available item metadata. The popup draws a small status indicator for each supported entry in the grid, list or search results and leaves unknown states blank. The thumbnail loader uses a file-type icon for items whose Windows attributes indicate that accessing the contents could recall them. [Yandex Disk status meanings](https://yandex.com/support/yandex-360/customers/disk/4/windows/en/synchronization/status)
 
 ## Folder loading
 

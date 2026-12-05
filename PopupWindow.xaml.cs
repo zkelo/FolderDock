@@ -40,6 +40,7 @@ public sealed partial class PopupWindow : Window
     private readonly FolderItemSelection _selection = new();
     private readonly MarqueeSelection _marquee;
     private readonly FolderRefreshController _folderRefresh;
+    private readonly PopupFileStatuses _fileStatuses;
     private int _popupGeneration;
     private bool _dragInProgress;
     private IReadOnlyList<FolderEntry> _displayedEntries = Array.Empty<FolderEntry>();
@@ -58,7 +59,7 @@ public sealed partial class PopupWindow : Window
 
     internal PopupWindow(FolderLoadSession folderLoads, FolderSearchSession folderSearch,
         IFileDragDrop fileDragDrop, IFolderChangeSource folderChanges, FolderPreferencesService preferences,
-        PreviewIntegration preview)
+        PreviewIntegration preview, FileStatusService fileStatuses)
     {
         ArgumentNullException.ThrowIfNull(folderLoads);
         ArgumentNullException.ThrowIfNull(folderSearch);
@@ -70,6 +71,7 @@ public sealed partial class PopupWindow : Window
         _fileDragDrop = fileDragDrop;
         _folderLoads = folderLoads;
         _folderSearch = folderSearch;
+        _fileStatuses = new PopupFileStatuses(fileStatuses, () => IsGridView ? ItemsGrid : ItemsList);
         InitializeComponent();
         // SystemBackdrop сам следует теме, фокусу и настройкам доступности
         // Windows, оставляя видимым живой размытый фон за окном.
@@ -158,6 +160,7 @@ public sealed partial class PopupWindow : Window
         ResetSearch();
         PrepareContentsLoad(rootFolder);
         ShowPopup();
+        if (_chrome.IsVisible) _fileStatuses.Open(rootFolder);
         UpdateFolderMonitor();
         StartContentsLoad();
         if (PopupDiagnostics.IsEnabled)
@@ -192,6 +195,7 @@ public sealed partial class PopupWindow : Window
         ResetPreview();
         ResetDragGestures();
         _folderRefresh.Stop();
+        _fileStatuses.Stop();
         if (_chrome.IsVisible)
         {
             // Для toggle-дебаунса запоминаем КОРНЕВУЮ папку: повторный клик
@@ -365,6 +369,7 @@ public sealed partial class PopupWindow : Window
             Name = entry.Name,
             FullPath = entry.FullPath,
             IsDirectory = entry.IsDirectory,
+            UseFileTypeIcon = entry.UseFileTypeIcon,
             RelativePath = Path.GetRelativePath(folder, entry.FullPath)
         }).ToArray();
         ShowEntries(matches, refreshThumbnails: preserveView);
@@ -384,6 +389,7 @@ public sealed partial class PopupWindow : Window
         var entries = ReuseDisplayedEntries(matches);
         if (!ReferenceEquals(entries, _displayedEntries)) ReplaceEntries(entries);
         else CancelThumbnails();
+        _fileStatuses.RequestRefresh();
         _refreshThumbnails = refreshThumbnails;
         if (matches.Count > 0)
             CompositionTarget.Rendering += OnContentsRendering;
@@ -401,7 +407,7 @@ public sealed partial class PopupWindow : Window
             var entry = matches[index];
             if (previousByPath.TryGetValue(entry.FullPath, out var previous) &&
                 previous.Name == entry.Name && previous.IsDirectory == entry.IsDirectory &&
-                previous.RelativePath == entry.RelativePath)
+                previous.UseFileTypeIcon == entry.UseFileTypeIcon && previous.RelativePath == entry.RelativePath)
                 entry = previous;
             entries[index] = entry;
             unchanged &= index < _displayedEntries.Count && ReferenceEquals(entry, _displayedEntries[index]);
@@ -414,6 +420,7 @@ public sealed partial class PopupWindow : Window
 
     private void ReplaceEntries(IReadOnlyList<FolderEntry> entries)
     {
+        _fileStatuses.ViewChanged();
         ResetDragGestures();
         CancelThumbnails();
         _selection.KeepDisplayed(entries);
@@ -421,6 +428,12 @@ public sealed partial class PopupWindow : Window
         // One replacement per host instead of notifying both hosts for each item.
         ItemsGrid.ItemsSource = entries;
         ItemsList.ItemsSource = entries;
+    }
+
+    private void OnStatusContainerChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (!args.InRecycleQueue && sender.Visibility == Visibility.Visible)
+            _fileStatuses.RequestRefresh();
     }
 
     private void CancelThumbnails()
@@ -614,6 +627,7 @@ public sealed partial class PopupWindow : Window
         _popupGeneration++;
         _previewFocus.Dispose();
         _folderRefresh.Dispose();
+        _fileStatuses.Stop();
         _marquee.Dispose();
         _gridDragSource.Dispose();
         _listDragSource.Dispose();
@@ -694,6 +708,7 @@ public sealed partial class PopupWindow : Window
         ItemsGrid.Visibility = IsGridView ? Visibility.Visible : Visibility.Collapsed;
         ItemsList.Visibility = IsGridView ? Visibility.Collapsed : Visibility.Visible;
         ViewToggleIcon.Glyph = IsGridView ? GridModeGlyph : ListModeGlyph;
+        _fileStatuses.ViewChanged();
     }
 
     private void OnTogglePin(object sender, RoutedEventArgs e)

@@ -4,7 +4,7 @@
 
 **English** | [Русский](README.ru.md)
 
-Back to the [user guide](../README.md). See the [preview adapter guide](preview-plugins.md) for the C# interface, registration, tests and pull request workflow. The [architecture](architecture.md) and [drag verification](drag-verification.md) guides cover application boundaries and Windows integration.
+Back to the [user guide](../README.md). See the [adapter guide](preview-plugins.md) for the C# interfaces, registration, tests and pull request workflow. The [architecture](architecture.md) and [drag verification](drag-verification.md) guides cover application boundaries and Windows integration.
 
 Folders on the Windows 11 taskbar — like the macOS Dock. Click a pinned folder icon to open its contents in a grid or list beside the taskbar on that monitor.
 
@@ -93,6 +93,10 @@ Core tests reference only `FolderDock.Core`; infrastructure tests reference `Fol
 
 The infrastructure test project also compiles the preview adapter source files directly. The Windows tests exercise the QuickLook exchange with a local named pipe. To exercise a real viewer, install it and follow the [adapter test steps](preview-plugins.md#verify-the-change-on-windows).
 
+## Built-in adapters
+
+A C# adapter can open a preview, report file statuses, or implement both capabilities. Add it once to the built-in catalog. The manager lists preview-capable viewers, while the folder popup automatically asks status providers about the pinned folder. The Yandex Disk adapter reads Windows metadata for files and folders under a registered Yandex Disk 4.0 sync root. The host displays an indicator only when a provider returns a known status. [Adapter contracts, registration and tests](preview-plugins.md)
+
 ## Usage
 
 Quick preview is off by default. Choose QuickLook, PowerToys Peek or an installed executable under **Quick preview with Space** in the manager. Use **Test with a file…** to check the choice. In the popup, point to a file in the grid, list or search results and press **Space**. The selected application displays the file. The C# adapters ship in `FolderDock.exe`. To contribute support for another viewer, submit a pull request to the repository owner. [Preview adapter development](preview-plugins.md)
@@ -163,7 +167,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `FolderDock.Core/FolderNavigation.cs` | Root folder, navigation history and search query state |
 | `FolderDock.Core/PreviewIntegration.cs` | Selection, validation through the launcher's port, and shared preview requests |
 | `ManagerWindow.Preview.cs` / `PopupWindow.Preview.cs` | Manager configuration and file picker, popup hit testing and Space handling |
-| [BuiltInAdapters/](../BuiltInAdapters/) | C# implementations for QuickLook, Peek and user-selected executables, registered in the application and compiled into FolderDock.exe |
+| [BuiltInAdapters/](../BuiltInAdapters/) | C# preview and file status adapters compiled into FolderDock.exe |
 | `ShellIcon.cs` / `InternetShortcutIcon.cs` | Per-item Shell icons and local internet shortcut icon resources |
 | `tests/FolderDock.Shell.Tests/` | Native Windows Shell data and drop-target tests |
 | `ThumbnailLoader.cs` | Async Explorer thumbnails (cancellable) |

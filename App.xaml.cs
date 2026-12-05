@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Runtime.InteropServices;
+using FolderDock.BuiltInAdapters;
 using FolderDock.Core;
 using FolderDock.Infrastructure;
 using Microsoft.UI.Dispatching;
@@ -19,6 +20,7 @@ public partial class App : Application
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FolderDock");
     private readonly SettingsService _settings;
     private readonly PreviewIntegration _preview;
+    private readonly FileStatusService _fileStatuses;
     private readonly FolderPreferencesService _folderPreferences;
     // One client for the application's lifetime keeps pooled connections reusable.
     private HttpClient? _updateHttp;
@@ -36,7 +38,9 @@ public partial class App : Application
         var settingsPath = Path.Combine(_dataDirectory, "settings.json");
         _settings = new SettingsService(new JsonSettingsStore(settingsPath));
         ReportSettingsError(_settings.Load().Error);
-        _preview = new PreviewIntegration(_settings, new FolderDock.BuiltInAdapters.BuiltInPreviewCatalog());
+        var adapters = new BuiltInAdapterCatalog();
+        _preview = new PreviewIntegration(_settings, adapters.Previews);
+        _fileStatuses = new FileStatusService(adapters.FileStatusAdapters);
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();
     }
@@ -109,7 +113,7 @@ public partial class App : Application
     private PopupWindow CreatePopup() => new(
         new FolderLoadSession(new FileSystemFolderSnapshotReader()),
         new FolderSearchSession(new FileSystemFolderSearch()),
-        new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences, _preview);
+        new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences, _preview, _fileStatuses);
 
     private void TogglePopup(string folder)
     {

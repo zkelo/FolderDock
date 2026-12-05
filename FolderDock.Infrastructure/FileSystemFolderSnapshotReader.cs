@@ -42,8 +42,7 @@ public sealed class FileSystemFolderSnapshotReader : IFolderSnapshotReader
                 if ((attributes & FileAttributes.Hidden) != 0)
                     continue;
 
-                entries.Add(FileSystemFolderEntry.Read(entry,
-                    (attributes & FileAttributes.Directory) != 0, sortOrder));
+                entries.Add(FileSystemFolderEntry.Read(entry, attributes, sortOrder));
             }
 
             cancellationToken.ThrowIfCancellationRequested();

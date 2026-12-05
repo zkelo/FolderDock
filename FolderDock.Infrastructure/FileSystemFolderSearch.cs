@@ -59,7 +59,7 @@ public sealed class FileSystemFolderSearch : IFolderSearch
                     var isDirectory = (attributes & FileAttributes.Directory) != 0;
                     if (entry.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
                     {
-                        matches.Add(FileSystemFolderEntry.Read(entry, isDirectory, sortOrder));
+                        matches.Add(FileSystemFolderEntry.Read(entry, attributes, sortOrder));
                         if (matches.Count == FolderSearch.MaxResults)
                             return Result(limitReached: true);
                     }

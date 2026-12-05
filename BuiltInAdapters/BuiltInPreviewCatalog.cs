@@ -12,11 +12,10 @@ internal sealed class BuiltInPreviewCatalog : IFilePreviewLauncher
     private readonly Dictionary<PreviewMode, IBuiltInPreviewAdapter> _adapters;
     public IReadOnlyList<PreviewViewer> AvailableViewers { get; }
 
-    public BuiltInPreviewCatalog()
+    public BuiltInPreviewCatalog(IEnumerable<IBuiltInPreviewAdapter> adapters)
     {
-        IBuiltInPreviewAdapter[] adapters = [new QuickLookAdapter(), new PeekAdapter(), new ExecutableAdapter()];
         _adapters = adapters.ToDictionary(adapter => adapter.Mode);
-        AvailableViewers = adapters.Where(adapter => adapter.Mode != PreviewMode.Executable)
+        AvailableViewers = _adapters.Values.Where(adapter => adapter.Mode != PreviewMode.Executable)
             .Select(adapter => new PreviewViewer(adapter.Mode, adapter.Name)).ToArray();
     }
 

@@ -37,6 +37,12 @@
 
 Для просмотра через QuickLook сначала запустите его. Для Peek установите PowerToys 0.96 или новее. [QuickLook](https://github.com/QL-Win/QuickLook) · [PowerToys Peek](https://learn.microsoft.com/ru-ru/windows/powertoys/peek)
 
+## Состояние синхронизации Яндекс Диска
+
+Закрепите папку, которую Яндекс Диск 4.0 зарегистрировал в Windows, или одну из её подпапок. Рядом с файлами и папками появятся небольшие значки в сетке, списке и результатах поиска. По ним видно, например, хранится ли файл только в облаке или уже доступен на компьютере. Если Windows не сообщает состояние, место рядом с файлом остаётся пустым.
+
+Значки появляются автоматически, даже если быстрый просмотр выключен. FolderDock читает сведения о состоянии на компьютере. Когда Windows сообщает, что для чтения файла понадобится скачивание, FolderDock показывает значок типа файла вместо миниатюры содержимого. [Справка Яндекс Диска для Windows](https://yandex.ru/support/yandex-360/customers/disk/4/windows/ru/synchronization/status)
+
 ## Для разработчиков
 
-[Руководство](developer/README.ru.md) · [Разработка адаптеров просмотра](developer/preview-plugins.ru.md) · [Архитектура](developer/architecture.md)
+[Руководство](developer/README.ru.md) · [Разработка адаптеров](developer/preview-plugins.ru.md) · [Архитектура](developer/architecture.md)

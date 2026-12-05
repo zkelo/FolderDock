@@ -21,6 +21,7 @@
     <Compile Include="../../InternetShortcutIcon.cs" Link="InternetShortcutIcon.cs" />
     <EmbeddedResource Include="../../scripts/visual/fixtures/shortcut-icon.ico" LogicalName="CustomShortcut.ico" />
     <EmbeddedResource Include="Fixtures/AdvertisedShortcut.bin" LogicalName="AdvertisedShortcut.bin" />
+    <Compile Include="../../FileTypeIcon.cs" Link="FileTypeIcon.cs" />
     <Compile Include="../../ShellIcon.cs" Link="ShellIcon.cs" />
     <Compile Include="../../ShellSelection.cs" Link="ShellSelection.cs" />
     <Compile Include="../../ShellDataPackage.cs" Link="ShellDataPackage.cs" />

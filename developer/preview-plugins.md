@@ -1,44 +1,44 @@
-# Developing a file preview adapter
+# Developing a built-in FolderDock adapter
 
 **English** · [Русский](preview-plugins.ru.md)
 
-A preview adapter connects FolderDock to an installed Windows application. When a user points to a file and presses **Space**, FolderDock identifies the file and sends the viewer its full path. The viewer reads it and owns the preview window, supported formats and controls.
+A built-in adapter supplies one or both capabilities. A preview adapter sends a file path to an installed viewer when the user presses **Space**. A file status adapter supplies small indicators for files and folders as the popup displays them. Yandex Disk 4.0 is an example of a status adapter that never appears in the viewer menu.
 
 Before writing an adapter, try **Choose an installed application…** in the manager. Does your viewer open a preview when its executable receives a single file path? If so, that option already supports it. A viewer with a dedicated preview command or a local communication channel can have its own C# adapter.
 
-## How a request reaches the viewer
+## How FolderDock chooses an adapter
 
 ```mermaid
 flowchart TD
-    Popup["Space on a file"] --> Request["PreviewIntegration"]
-    Manager["Test with a file"] --> Request
-    Request --> Catalog["BuiltInPreviewCatalog in FolderDock.exe"]
-    Catalog --> QL["QuickLook adapter"]
-    Catalog --> Peek["Peek adapter"]
-    Catalog --> Exe["Executable adapter"]
-    QL -->|"Local Windows pipe"| Viewer["Installed viewer"]
-    Peek -->|"Peek command line"| Viewer
-    Exe -->|"One file path argument"| Viewer
+    Registry["BuiltInAdapterCatalog"] --> Preview["IBuiltInPreviewAdapter"]
+    Registry --> Status["IFileStatusAdapter"]
+    Space["Space or Test with a file"] --> Preview
+    Folder["Open a pinned folder"] --> Status
+    Preview --> Viewer["QuickLook, Peek or selected application"]
+    Status -->|"Supported folder"| Batch["Read visible item statuses"]
+    Batch -->|"Known state"| Badge["Show indicator"]
 ```
 
-| Adapter source | What it sends |
+| Adapter source | Capability |
 | --- | --- |
 | [QuickLook](../BuiltInAdapters/QuickLook/) | Sends a toggle request and the path over the running user's QuickLook pipe. Sending the same path again closes its preview. Start QuickLook before testing. |
 | [Peek](../BuiltInAdapters/Peek/) | Locates the installed PowerToys Peek executable and passes the file path on its command line. Install PowerToys 0.96 or later. |
 | [Executable](../BuiltInAdapters/Executable/) | Launches the executable chosen in the manager and passes the full path as one argument. Spaces and punctuation remain part of that argument. |
+| [Yandex Disk](../BuiltInAdapters/YandexDisk/) | Reads Windows status metadata for items in a registered Yandex Disk 4.0 folder or its subfolders. The popup asks automatically as it displays files and folders. |
 
 ## Implement and register an adapter
 
-1. Create a branch for your change. Add a directory under `BuiltInAdapters/` named after the viewer and put its C# implementation there. These files are compiled by the main application project into `FolderDock.exe`. The external viewer remains a separate application. [Application project](../FolderDock.csproj)
-2. Give the viewer its own member in `PreviewMode` and implement `IBuiltInPreviewAdapter`. Keep viewer-specific launch and process detection in this directory. [Preview modes](../FolderDock.Core/PreviewSettings.cs) · [Adapter interface](../BuiltInAdapters/IBuiltInPreviewAdapter.cs)
-3. Add an instance to `BuiltInPreviewCatalog`. The manager builds the viewer list from this catalog. A standard adapter becomes available through this registration. The **Off** setting and the installed-executable picker are handled by the manager. [Adapter registration](../BuiltInAdapters/BuiltInPreviewCatalog.cs)
-4. Include tests and update the viewer table in this guide in both languages. Open a pull request against FolderDock for review by the repository owner. After the change is merged, the adapter ships in the next build that includes it.
+1. Create a branch and put the adapter's C# source in its own folder under `BuiltInAdapters/`. The main application project compiles it into `FolderDock.exe`. [Application project](../FolderDock.csproj)
+2. Choose the capability your adapter supplies. Each capability inherits the `Name` property from `IBuiltInAdapter`. A viewer also has a `PreviewMode` value for the saved selection. A status provider implements `IFileStatusAdapter` and is eligible for automatic selection when a supported folder opens. An adapter that provides both can implement both interfaces. [Common interface](../FolderDock.Core/IBuiltInAdapter.cs) · [Preview modes](../FolderDock.Core/PreviewSettings.cs)
+3. Add one instance to the adapter array in `BuiltInAdapterCatalog`. FolderDock derives its preview choices and status providers from the capabilities implemented by that instance. The manager handles the **Off** option and the executable picker. [Adapter registration](../BuiltInAdapters/BuiltInAdapterCatalog.cs)
+4. Include tests and update both language versions of this guide. Open a pull request against FolderDock for review by the repository owner. After merging, the adapter ships in the next build that includes it.
+
+### Opening a preview
 
 ```csharp
-internal interface IBuiltInPreviewAdapter
+internal interface IBuiltInPreviewAdapter : IBuiltInAdapter
 {
     PreviewMode Mode { get; }
-    string Name { get; }
     Task ShowAsync(PreviewSettings settings, string file);
     bool? IsViewerProcess(PreviewSettings settings, int processId);
 }
@@ -48,10 +48,28 @@ internal interface IBuiltInPreviewAdapter
 
 `IsViewerProcess` helps the popup follow the preview when it takes focus. Return `true` for a process identified as the viewer, `false` when you can identify a different process and `null` when the viewer may have passed the request to an unidentified process. The QuickLook adapter can identify the process at the other end of its pipe.
 
+### Reporting file status
+
+```csharp
+public interface IFileStatusAdapter : IBuiltInAdapter
+{
+    bool SupportsFolder(string pinnedFolder, CancellationToken cancellationToken);
+    IReadOnlyDictionary<string, FileSyncStatus> ReadStatuses(string pinnedFolder,
+        IReadOnlyList<string> paths, CancellationToken cancellationToken);
+}
+```
+
+`SupportsFolder` receives the original pinned folder even when the user navigates or searches. The service chooses the first adapter that accepts it. `ReadStatuses` runs in the background with batches of requested paths. Use the same path strings as dictionary keys, check cancellation during the batch, and omit entries whose state is unavailable. Read status metadata without opening the file contents. [Status contract](../FolderDock.Core/IFileStatusAdapter.cs) · [Status service](../FolderDock.Core/FileStatusService.cs)
+
+`FileSyncStatus` supports online-only, available locally, always available, syncing, paused and error. The Windows provider may report only some of these for an individual item. Lack of transfer activity alone does not establish that the item is synchronized. [Status values](../FolderDock.Core/FileSyncStatus.cs) · [Windows transfer flags](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/ne-shobjidl_core-sync_transfer_status)
+
+The Yandex Disk adapter checks the provider name Windows reports for the registered sync root and then reads per-item metadata. Folder names can be changed by the user. For directories, the state describes the directory entry itself and says nothing about whether every file below it is stored locally. Report a live-client test separately from tests that provide simulated status flags or a temporary Windows Cloud Files root. [Windows sync root information](https://learn.microsoft.com/en-us/windows/win32/api/cfapi/ns-cfapi-cf_sync_root_standard_info) · [Yandex Disk 4.0 statuses](https://yandex.com/support/yandex-360/customers/disk/4/windows/en/synchronization/status)
+
 ## Verify the change on Windows
 
 - Select the viewer in **Quick preview with Space**. Click **Test with a file…** and choose a supported file with spaces or non-ASCII characters in its name. Check that the selected viewer displays that exact file.
 - Open a folder and press **Space** over a file in grid view, list view and search results. Close the preview and check that you can continue in the same folder. Also try a second preview and the viewer's unavailable case.
+- For a status adapter, pin a supported folder and view a known cloud-only file, a locally available file, and a subfolder. Compare the indicators with File Explorer. Repeat in search results and an unrelated pinned folder. An unknown state leaves the indicator empty. Reading status for a cloud-only file should leave it cloud-only.
 - Run the relevant tests and review the Windows build and visual checks on the pull request. Describe the viewer version, the launch method and the Windows checks you performed. [Build and test commands](architecture.md#changes-and-validation) · [Windows visual checks](../.github/workflows/visual.yml)
 
 [Developer guide](README.md) · [User guide](../README.md)

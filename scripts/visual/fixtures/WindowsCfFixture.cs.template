@@ -1,0 +1,135 @@
+using System;
+using System.ComponentModel;
+using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+
+namespace FolderDock.Testing
+{
+    // Test-only Cloud Files registration. It has no account, remote data or hydration service.
+    public sealed class WindowsCfFixture : IDisposable
+    {
+        private const uint MarkInSync = 1, Dehydrate = 2, EnableOnDemandPopulation = 4;
+        private const int DefaultPinState = 0, Pinned = 1, Unpinned = 2;
+        private bool registered;
+        public string RootPath { get; private set; }
+
+        private WindowsCfFixture(string path)
+        {
+            RootPath = path;
+        }
+
+        public static WindowsCfFixture Create(string temporaryParent, string providerName)
+        {
+            var root = Path.Combine(temporaryParent, "Sync root " + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            var fixture = new WindowsCfFixture(root);
+            try
+            {
+                var registration = new Registration
+                {
+                    Size = Marshal.SizeOf(typeof(Registration)),
+                    ProviderName = providerName,
+                    ProviderVersion = "1.0",
+                    ProviderId = Guid.NewGuid()
+                };
+                var policies = new Policies
+                {
+                    Size = Marshal.SizeOf(typeof(Policies)),
+                    Hydration = 2, // CF_HYDRATION_POLICY_FULL
+                    Population = 2, // CF_POPULATION_POLICY_FULL
+                    PlaceholderManagement = 2 // CF_PLACEHOLDER_MANAGEMENT_POLICY_CONVERT_TO_UNRESTRICTED
+                };
+                // The root's children are populated locally, and the fresh root itself is in sync.
+                Check(CfRegisterSyncRoot(root, ref registration, ref policies, 2 | 4), "register test sync root");
+                fixture.registered = true;
+                return fixture;
+            }
+            catch
+            {
+                Directory.Delete(root);
+                throw;
+            }
+        }
+
+        public string CreateOnlineOnly(string name, bool directory)
+        {
+            return CreatePlaceholder(name, directory, directory ? EnableOnDemandPopulation : Dehydrate, Unpinned);
+        }
+
+        public string CreateLocal(string name, bool directory, bool pinned)
+        {
+            return CreatePlaceholder(name, directory, 0, pinned ? Pinned : DefaultPinState);
+        }
+
+        private string CreatePlaceholder(string name, bool directory, uint conversionFlags, int pinState)
+        {
+            if (!registered) throw new ObjectDisposedException("WindowsCfFixture");
+            if (string.IsNullOrEmpty(name) || Path.GetFileName(name) != name || name == "." || name == "..")
+                throw new ArgumentException("Expected a file or directory name.", "name");
+            var path = Path.Combine(RootPath, name);
+            if (directory) Directory.CreateDirectory(path);
+            else File.WriteAllBytes(path, new byte[8192]); // Nonzero logical length even after dehydration.
+
+            // Conversion with dehydration requires exclusive access. Backup semantics also opens directories.
+            using (var handle = CreateFileW(path, 0xc0000000, 0, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero))
+            {
+                if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error(), "Opening " + path);
+                var identity = Guid.NewGuid().ToByteArray();
+                Check(CfConvertToPlaceholder(handle, identity, (uint)identity.Length, MarkInSync | conversionFlags,
+                    IntPtr.Zero, IntPtr.Zero), "convert " + name);
+                if (pinState != DefaultPinState)
+                    Check(CfSetPinState(handle, pinState, 0, IntPtr.Zero), "set pin state on " + name);
+            }
+            return path;
+        }
+
+        public void Dispose()
+        {
+            if (!registered) return;
+            Check(CfUnregisterSyncRoot(RootPath), "unregister test sync root");
+            registered = false;
+            Directory.Delete(RootPath, true);
+        }
+
+        private static void Check(int result, string operation)
+        {
+            if (result < 0)
+                throw new COMException(string.Format("Cannot {0} (HRESULT 0x{1:X8}).", operation, result), result);
+        }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct Registration
+        {
+            public int Size;
+            public string ProviderName;
+            public string ProviderVersion;
+            public IntPtr RootIdentity;
+            public uint RootIdentityLength;
+            public IntPtr FileIdentity;
+            public uint FileIdentityLength;
+            public Guid ProviderId;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Policies
+        {
+            public int Size;
+            public ushort Hydration, HydrationModifier, Population, PopulationModifier;
+            public uint InSync, HardLink, PlaceholderManagement;
+        }
+
+        [DllImport("CldApi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+        private static extern int CfRegisterSyncRoot(string root, ref Registration registration, ref Policies policies, uint flags);
+        [DllImport("CldApi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+        private static extern int CfUnregisterSyncRoot(string root);
+        [DllImport("CldApi.dll", ExactSpelling = true)]
+        private static extern int CfConvertToPlaceholder(SafeFileHandle file, byte[] identity, uint length, uint flags,
+            IntPtr changeNumber, IntPtr overlapped);
+        [DllImport("CldApi.dll", ExactSpelling = true)]
+        private static extern int CfSetPinState(SafeFileHandle file, int state, uint flags, IntPtr overlapped);
+        [DllImport("kernel32.dll", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern SafeFileHandle CreateFileW(string path, uint access, uint share, IntPtr security,
+            uint creation, uint flags, IntPtr template);
+    }
+}

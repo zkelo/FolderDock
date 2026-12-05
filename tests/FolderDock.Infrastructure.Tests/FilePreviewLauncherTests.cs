@@ -147,7 +147,7 @@ public sealed class FilePreviewLauncherTests : IDisposable
     {
         var settings = new SettingsService(new JsonSettingsStore(Path.Combine(_directory, "settings.json")));
         Assert.Null(settings.Load().Error);
-        return new PreviewIntegration(settings, new BuiltInPreviewCatalog());
+        return new PreviewIntegration(settings, new BuiltInAdapterCatalog().Previews);
     }
 
     private string CreateFile(string name, string content = "")

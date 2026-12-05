@@ -15,6 +15,7 @@ public sealed record FolderContents(IReadOnlyList<FolderEntry> Entries, bool Fai
         {
             Name = entry.Name,
             FullPath = entry.FullPath,
+            UseFileTypeIcon = entry.UseFileTypeIcon,
             IsDirectory = entry.IsDirectory
         }).ToArray(), snapshot.Failed);
 }
