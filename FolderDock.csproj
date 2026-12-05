@@ -14,7 +14,7 @@
     <SelfContained>true</SelfContained>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <DefaultItemExcludes>$(DefaultItemExcludes);FolderDock.Core\**;FolderDock.Infrastructure\**;tests\**;developer\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);FolderDock.Core\**;FolderDock.Infrastructure\**;BuiltInAdapters\**;tests\**;developer\**</DefaultItemExcludes>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <AssemblyName>FolderDock</AssemblyName>
     <ApplicationIcon>Assets\FolderDock.ico</ApplicationIcon>

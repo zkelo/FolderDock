@@ -35,7 +35,7 @@ jobs:
           # The PNG logo is used only in the READMEs. The installer uses the ICO.
           inputs=$(git diff --name-only --no-renames "$base" "$AFTER" -- \
             '*.cs' '*.xaml' '*.csproj' '*.resx' '*.resw' '*.props' '*.targets' \
-            'app.manifest' 'Assets/' 'Strings/' 'installer/' 'LICENSE' \
+            'app.manifest' 'BuiltInAdapters/*/adapter.json' 'Assets/' 'Strings/' 'installer/' 'LICENSE' \
             'global.json' ':(icase)NuGet.Config' 'packages.lock.json' '*/packages.lock.json' \
             ':(exclude)tests/' ':(exclude)scripts/' ':(exclude).github/' ':(exclude)developer/' \
             ':(exclude,glob)**/*.md' ':(exclude)Assets/FolderDock.png')
