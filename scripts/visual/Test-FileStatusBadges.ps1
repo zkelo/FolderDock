@@ -98,9 +98,8 @@ function Test-YandexStatusSubfolder($Cloud) {
     $null = $Cloud.CreateOnlineOnly("$workspaceName\Online brief.txt", $false)
     $null = $Cloud.CreateLocal("$workspaceName\Pinned documents", $true, $true)
 
-    foreach ($child in 'Archive', 'Inbox') {
-        $null = [IO.Directory]::CreateDirectory((Join-Path $workspace $child))
-    }
+    $null = $Cloud.CreateLocal("$workspaceName\Archive", $true, $false)
+    $null = [IO.Directory]::CreateDirectory((Join-Path $workspace 'Inbox'))
     $null = $Cloud.CreateLocal("$workspaceName\Archive\Weekly report.txt", $false, $true)
     $null = $Cloud.CreateOnlineOnly("$workspaceName\Inbox\Weekly report.txt", $false)
 

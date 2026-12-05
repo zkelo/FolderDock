@@ -66,6 +66,8 @@ public interface IFileStatusAdapter : IBuiltInAdapter
 
 The Yandex Disk adapter checks the provider name Windows reports for the registered sync root and then reads per-item metadata. Folder names can be changed by the user. For directories, the state describes the directory entry itself and says nothing about whether every file below it is stored locally. Report a live-client test separately from tests that provide simulated status flags or a temporary Windows Cloud Files root. [Windows sync root information](https://learn.microsoft.com/en-us/windows/win32/api/cfapi/ns-cfapi-cf_sync_root_standard_info) · [Yandex Disk 4.0 statuses](https://yandex.com/support/yandex-360/customers/disk/4/windows/en/synchronization/status)
 
+Recursive search includes locally populated Windows Cloud Files folders. It asks Windows for directory entries already on disk and skips junctions and folders that require a provider to fetch their contents. An online-only file already listed in a local directory can still appear in the results.
+
 ## Verify the change on Windows
 
 - Select the viewer in **Quick preview with Space**. Click **Test with a file…** and choose a supported file with spaces or non-ASCII characters in its name. Check that the selected viewer displays that exact file.

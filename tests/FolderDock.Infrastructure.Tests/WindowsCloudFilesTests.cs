@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using FolderDock.BuiltInAdapters;
 using FolderDock.Core;
 using FolderDock.Testing;
@@ -23,9 +24,19 @@ public sealed class WindowsCloudFilesTests
             Assert.True(adapter.SupportsFolder(subfolder, default));
 
             var paths = new[] { remote, local, pinned };
-            var statuses = adapter.ReadStatuses(provider.RootPath, paths, default);
-            VerifyStatuses(provider.RootPath, statuses, (remote, FileSyncStatus.OnlineOnly),
-                (local, FileSyncStatus.AvailableLocally), (pinned, FileSyncStatus.AlwaysAvailable));
+            // Some hosts disguise the CF tag. Exercise this explicitly, even on a
+            // runner which normally exposes tags. No await while the mode is set.
+            const sbyte disguise = 1;
+            var previous = RtlSetThreadPlaceholderCompatibilityMode(disguise);
+            Assert.InRange(previous, (sbyte)0, (sbyte)2);
+            try
+            {
+                var statuses = adapter.ReadStatuses(provider.RootPath, paths, default);
+                VerifyStatuses(provider.RootPath, statuses, (remote, FileSyncStatus.OnlineOnly),
+                    (local, FileSyncStatus.AvailableLocally), (pinned, FileSyncStatus.AlwaysAvailable));
+                Assert.Equal(disguise, RtlQueryThreadPlaceholderCompatibilityMode());
+            }
+            finally { RtlSetThreadPlaceholderCompatibilityMode(previous); }
 
             var snapshot = await new FileSystemFolderSnapshotReader().ReadAsync(provider.RootPath);
             Assert.False(snapshot.Failed);
@@ -92,6 +103,12 @@ public sealed class WindowsCloudFilesTests
         // Preserve the original registration/cleanup failure if a sync root could not be removed.
         if (!directory.EnumerateFileSystemInfos().Any()) directory.Delete();
     }
+
+    [DllImport("ntdll.dll", ExactSpelling = true)]
+    private static extern sbyte RtlSetThreadPlaceholderCompatibilityMode(sbyte mode);
+
+    [DllImport("ntdll.dll", ExactSpelling = true)]
+    private static extern sbyte RtlQueryThreadPlaceholderCompatibilityMode();
 
     private sealed class CloudFilesFactAttribute : FactAttribute
     {
