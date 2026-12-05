@@ -100,6 +100,7 @@
   <data name="FileStatus_OnlineOnly" xml:space="preserve"><value>Доступно лише у хмарі</value></data>
   <data name="FileStatus_AvailableLocally" xml:space="preserve"><value>Доступно на цьому пристрої</value></data>
   <data name="FileStatus_AlwaysAvailable" xml:space="preserve"><value>Завжди доступно на цьому пристрої</value></data>
+  <data name="FileStatus_Pending" xml:space="preserve"><value>Очікує на синхронізацію</value></data>
   <data name="FileStatus_Syncing" xml:space="preserve"><value>Триває синхронізація</value></data>
   <data name="FileStatus_Paused" xml:space="preserve"><value>Синхронізацію призупинено</value></data>
   <data name="FileStatus_Error" xml:space="preserve"><value>Помилка синхронізації</value></data>

@@ -49,6 +49,12 @@
                         <Setter Target="Icon.Foreground" Value="{ThemeResource PinnedMark}"/>
                     </VisualState.Setters>
                 </VisualState>
+                <VisualState x:Name="Pending">
+                    <VisualState.Setters>
+                        <Setter Target="Icon.Glyph" Value="&#xE917;"/>
+                        <Setter Target="Icon.Foreground" Value="{ThemeResource SyncBlue}"/>
+                    </VisualState.Setters>
+                </VisualState>
                 <VisualState x:Name="Syncing">
                     <VisualState.Setters>
                         <Setter Target="Icon.Glyph" Value="&#xE895;"/>

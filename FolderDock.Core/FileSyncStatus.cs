@@ -7,5 +7,6 @@ public enum FileSyncStatus
     AlwaysAvailable,
     Syncing,
     Paused,
-    Error
+    Error,
+    Pending
 }

@@ -7,6 +7,7 @@ internal static class YandexDiskFileStatus
     // SYNC_TRANSFER_STATUS, CF_PLACEHOLDER_STATE and WinNT file attributes are
     // separate flag sets. Pending work and an unset IN_SYNC flag do not prove
     // that a transfer is running.
+    private const uint NeedsUpload = 0x1, NeedsDownload = 0x2;
     private const uint Transferring = 0x4, Paused = 0x8, HasError = 0x10;
     private const uint Placeholder = 0x1, Partial = 0x10, PartiallyOnDisk = 0x20;
     private const uint Directory = 0x10, ReparsePoint = 0x400, Offline = 0x1000;
@@ -21,6 +22,7 @@ internal static class YandexDiskFileStatus
         if ((transfer & HasError) != 0) return FileSyncStatus.Error;
         if ((transfer & Paused) != 0) return FileSyncStatus.Paused;
         if ((transfer & Transferring) != 0) return FileSyncStatus.Syncing;
+        if ((transfer & (NeedsUpload | NeedsDownload)) != 0) return FileSyncStatus.Pending;
         if ((state & Placeholder) == 0) return null;
 
         var needsData = (file.Attributes & (Offline | RecallOnOpen | RecallOnDataAccess)) != 0 ||

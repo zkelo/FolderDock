@@ -12,11 +12,13 @@ public sealed class YandexDiskStatusAdapterTests
     private const uint ReparsePoint = 0x400;
     private const uint OfflineAttribute = 0x1000;
     private const uint PinnedAttribute = 0x80000;
+    private const uint UnpinnedAttribute = 0x100000;
     private const uint RecallOnDataAccess = 0x400000;
     private const uint Placeholder = 0x1;
     private const uint InSync = 0x8;
     private const uint Partial = 0x10;
     private const uint PartiallyOnDisk = 0x20;
+    private const uint NeedsUpload = 1, NeedsDownload = 2;
     private const uint Transferring = 0x4;
     private const uint Paused = 0x8;
     private const uint Error = 0x10;
@@ -25,6 +27,7 @@ public sealed class YandexDiskStatusAdapterTests
     [InlineData("Yandex Disk")]
     [InlineData("YANDEX.DISK")]
     [InlineData("Яндекс Диск")]
+    [InlineData("Яндекс\u00a0Диск")]
     [InlineData("Яндекс.Диск")]
     [InlineData("YandexDisk")]
     [InlineData("ЯндексДиск")]
@@ -52,6 +55,21 @@ public sealed class YandexDiskStatusAdapterTests
 
         Assert.False(adapter.SupportsFolder(folder, default));
         Assert.Empty(adapter.ReadStatuses(folder, [Path.Combine(folder, "cover.png")], default));
+    }
+
+    [Fact]
+    public void RecognizesAnExactShellProviderIdOnlyForRegisteredRoots()
+    {
+        var item = Path.Combine(Root, "photo.jpg");
+        var uncommonName = new CloudRootRegistration(42, "Corporate account");
+        var adapter = new YandexDiskStatusAdapter(_ => uncommonName,
+            _ => new CloudFileMetadata(0, Placeholder, null, 1), readProviderId: _ => "Yandex.Disk");
+        Assert.True(adapter.SupportsFolder(Root, default));
+        Assert.Equal(FileSyncStatus.AvailableLocally, adapter.ReadStatuses(Root, [item], default)[item]);
+
+        var ordinary = new YandexDiskStatusAdapter(_ => null, _ => null,
+            readProviderId: _ => throw new InvalidOperationException("An ordinary folder has no registered provider."));
+        Assert.False(ordinary.SupportsFolder(Root, default));
     }
 
     [Fact]
@@ -123,7 +141,10 @@ public sealed class YandexDiskStatusAdapterTests
     [InlineData(0u, Placeholder | InSync, null, 2u, FileSyncStatus.AlwaysAvailable)]
     [InlineData(PinnedAttribute, Placeholder | InSync, Error | Paused | Transferring, 2u, FileSyncStatus.Error)]
     [InlineData(PinnedAttribute, Placeholder | InSync, Paused | Transferring, 2u, FileSyncStatus.Paused)]
-    [InlineData(PinnedAttribute, Placeholder | InSync, Transferring, 2u, FileSyncStatus.Syncing)]
+    [InlineData(PinnedAttribute, Placeholder | InSync, Transferring | NeedsUpload, 2u, FileSyncStatus.Syncing)]
+    [InlineData(PinnedAttribute, Placeholder | InSync, NeedsUpload, 2u, FileSyncStatus.Pending)]
+    [InlineData(0u, Placeholder | InSync, NeedsDownload, 1u, FileSyncStatus.Pending)]
+    [InlineData(0u, 0u, NeedsUpload | NeedsDownload, null, FileSyncStatus.Pending)]
     public void TranslatesDocumentedCloudFilesAndShellValuesForBothFilesAndDirectories(
         uint attributes, uint state, uint? transfer, uint? availability, FileSyncStatus expected)
     {
@@ -139,13 +160,15 @@ public sealed class YandexDiskStatusAdapterTests
     }
 
     [Theory]
-    [InlineData(RecallOnDataAccess, Placeholder, FileSyncStatus.OnlineOnly)]
-    [InlineData(OfflineAttribute, Placeholder, FileSyncStatus.OnlineOnly)]
-    [InlineData(0u, Placeholder | PartiallyOnDisk, FileSyncStatus.OnlineOnly)]
-    [InlineData(PinnedAttribute, Placeholder | InSync, FileSyncStatus.AlwaysAvailable)]
-    [InlineData(0u, Placeholder | InSync, FileSyncStatus.AvailableLocally)]
-    public void FileHydrationStateDoesNotEstablishAvailabilityOfADirectoryTree(
-        uint attributes, uint state, FileSyncStatus expectedFileStatus)
+    [InlineData(RecallOnDataAccess, Placeholder, FileSyncStatus.OnlineOnly, null)]
+    [InlineData(OfflineAttribute, Placeholder, FileSyncStatus.OnlineOnly, null)]
+    [InlineData(0u, Placeholder | PartiallyOnDisk, FileSyncStatus.OnlineOnly, null)]
+    [InlineData(PinnedAttribute, Placeholder | InSync, FileSyncStatus.AlwaysAvailable, FileSyncStatus.AlwaysAvailable)]
+    [InlineData(UnpinnedAttribute | RecallOnDataAccess, Placeholder | Partial, FileSyncStatus.OnlineOnly, FileSyncStatus.OnlineOnly)]
+    [InlineData(UnpinnedAttribute, Placeholder | Partial, null, FileSyncStatus.OnlineOnly)]
+    [InlineData(0u, Placeholder | InSync, FileSyncStatus.AvailableLocally, null)]
+    public void DirectoryFallbackRequiresAnExplicitPolicyForThatEntry(uint attributes, uint state,
+        FileSyncStatus? expectedFile, FileSyncStatus? expectedDirectory)
     {
         var file = Path.Combine(Root, "media.mov");
         var directory = Path.Combine(Root, "media");
@@ -153,9 +176,8 @@ public sealed class YandexDiskStatusAdapterTests
             new CloudFileMetadata(path == directory ? attributes | DirectoryAttribute : attributes, state, null, null));
 
         var result = adapter.ReadStatuses(Root, [file, directory], default);
-
-        Assert.Equal(expectedFileStatus, result[file]);
-        Assert.False(result.ContainsKey(directory));
+        Assert.Equal(expectedFile, result.TryGetValue(file, out var fileStatus) ? fileStatus : null);
+        Assert.Equal(expectedDirectory, result.TryGetValue(directory, out var folderStatus) ? folderStatus : null);
     }
 
     [Theory]
@@ -178,11 +200,9 @@ public sealed class YandexDiskStatusAdapterTests
     [InlineData(0u, Placeholder | Partial, null)]
     [InlineData(PinnedAttribute, 0u, null)]
     [InlineData(DirectoryAttribute, Placeholder | Partial, null)]
-    [InlineData(0u, 0u, 1u)]
-    [InlineData(0u, 0u, 2u)]
     [InlineData(0u, 0u, 0x20u)]
     [InlineData(0u, 0u, 0x100u)]
-    public void UnconfirmedAvailabilityAndPendingOrExcludedFlagsDoNotInventABadge(uint attributes, uint state, uint? transfer)
+    public void UnconfirmedAvailabilityAndMetadataOrExcludedFlagsDoNotInventABadge(uint attributes, uint state, uint? transfer)
     {
         var adapter = new YandexDiskStatusAdapter(_ => Yandex, _ => new CloudFileMetadata(attributes, state, transfer, null));
         Assert.Empty(adapter.ReadStatuses(Root, [Path.Combine(Root, "item")], default));
