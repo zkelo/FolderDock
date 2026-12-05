@@ -5,16 +5,8 @@ namespace FolderDock.Infrastructure;
 
 internal static class FileSystemFolderEntry
 {
-    public static FolderSnapshotEntry Read(FileSystemInfo entry, FileAttributes attributes, FolderSortOrder order)
-        => new(entry.Name, entry.FullName, (attributes & FileAttributes.Directory) != 0,
-            ReadSortTimestamp(entry, order), UseFileTypeIcon: MayRecallContent(attributes));
-
-    public static bool MayRecallContent(FileAttributes attributes)
-    {
-        const FileAttributes recallOnOpen = (FileAttributes)0x40000;
-        const FileAttributes recallOnDataAccess = (FileAttributes)0x400000;
-        return (attributes & (FileAttributes.Offline | recallOnOpen | recallOnDataAccess)) != 0;
-    }
+    public static FolderSnapshotEntry Read(FileSystemInfo entry, bool isDirectory, FolderSortOrder order) =>
+        new(entry.Name, entry.FullName, isDirectory, ReadSortTimestamp(entry, order));
 
     private static DateTime? ReadSortTimestamp(FileSystemInfo entry, FolderSortOrder order)
     {

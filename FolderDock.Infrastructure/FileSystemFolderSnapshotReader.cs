@@ -22,7 +22,6 @@ public sealed class FileSystemFolderSnapshotReader : IFolderSnapshotReader
         cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            using var visibility = WindowsPlaceholderVisibility.Expose();
             var entries = new List<FolderSnapshotEntry>();
             // FileSystemInfo carries the metadata returned by directory enumeration.
             // One pass avoids reopening the directory and querying every path again.
@@ -43,7 +42,8 @@ public sealed class FileSystemFolderSnapshotReader : IFolderSnapshotReader
                 if ((attributes & FileAttributes.Hidden) != 0)
                     continue;
 
-                entries.Add(FileSystemFolderEntry.Read(entry, attributes, sortOrder));
+                entries.Add(FileSystemFolderEntry.Read(entry,
+                    (attributes & FileAttributes.Directory) != 0, sortOrder));
             }
 
             cancellationToken.ThrowIfCancellationRequested();

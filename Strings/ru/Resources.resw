@@ -96,12 +96,4 @@
   <data name="Preview_FileMissing" xml:space="preserve"><value>Не удалось найти файл для просмотра.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Выберите программу просмотра в настройках FolderDock.</value></data>
   <data name="Preview_SaveFailed" xml:space="preserve"><value>Выбор действует в этом сеансе. Сохранить его для следующего запуска не удалось. {0}</value></data>
-  <!-- File availability and synchronization -->
-  <data name="FileStatus_OnlineOnly" xml:space="preserve"><value>Доступно только в облаке</value></data>
-  <data name="FileStatus_AvailableLocally" xml:space="preserve"><value>Доступно на этом устройстве</value></data>
-  <data name="FileStatus_AlwaysAvailable" xml:space="preserve"><value>Всегда доступно на этом устройстве</value></data>
-  <data name="FileStatus_Pending" xml:space="preserve"><value>Ожидает синхронизации</value></data>
-  <data name="FileStatus_Syncing" xml:space="preserve"><value>Идёт синхронизация</value></data>
-  <data name="FileStatus_Paused" xml:space="preserve"><value>Синхронизация приостановлена</value></data>
-  <data name="FileStatus_Error" xml:space="preserve"><value>Ошибка синхронизации</value></data>
 </root>

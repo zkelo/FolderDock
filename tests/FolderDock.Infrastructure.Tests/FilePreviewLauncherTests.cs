@@ -145,7 +145,7 @@ public sealed class FilePreviewLauncherTests : IDisposable
 
     private PreviewIntegration LoadIntegration()
     {
-        var launcher = new BuiltInAdapterCatalog().Previews;
+        var launcher = new BuiltInPreviewCatalog();
         var settings = new SettingsService(new JsonSettingsStore(Path.Combine(_directory, "settings.json"), launcher.AvailableViewers));
         Assert.Null(settings.Load().Error);
         return new PreviewIntegration(settings, launcher);

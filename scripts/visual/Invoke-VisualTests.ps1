@@ -150,13 +150,11 @@ try {
         }
         . "$PSScriptRoot/Test-FolderInteractions.ps1"
         . "$PSScriptRoot/Test-PreviewAdapter.ps1"
-        . "$PSScriptRoot/Test-FileStatusBadges.ps1"
         . "$PSScriptRoot/ShortcutIconFixtures.ps1"
         . "$PSScriptRoot/Test-ShortcutIcons.ps1"
         . "$PSScriptRoot/Test-ShellInteractions.ps1"
         . "$PSScriptRoot/Test-ManagerInteractions.ps1"
         Invoke-VisualScenario 'external-preview-adapter' { Test-PreviewAdapter $settingsFile }
-        Invoke-FileStatusChecks
         Invoke-FolderInteractions
         Invoke-ShellInteractions
         Invoke-ManagerInteractions -AppPath $AppPath -FixturePath $script:FixturePath -SettingsFile $settingsFile

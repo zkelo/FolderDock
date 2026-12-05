@@ -25,10 +25,9 @@ public sealed class FileSystemFolderSearch : IFolderSearch
         if (search.Length == 0)
             return new RecursiveSearchResult([], false, false, false);
 
-        using var visibility = WindowsPlaceholderVisibility.Expose();
         var matches = new List<FolderSnapshotEntry>();
-        var folders = new Stack<(string Path, bool IsRoot, bool OnDiskOnly)>();
-        folders.Push((folder, true, false));
+        var folders = new Stack<(string Path, bool IsRoot)>();
+        folders.Push((folder, true));
         var failed = false;
         var incomplete = false;
 
@@ -37,17 +36,6 @@ public sealed class FileSystemFolderSearch : IFolderSearch
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                if (current.OnDiskOnly)
-                {
-                    foreach (var entry in WindowsCloudDirectory.ReadLocalEntries(current.Path, cancellationToken))
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-                        if (!Visit(entry.Name, entry.FullPath, entry.Attributes, onDiskOnly: true)) continue;
-                        matches.Add(entry.Snapshot(sortOrder));
-                        if (matches.Count == FolderSearch.MaxResults) return Result(limitReached: true);
-                    }
-                    continue;
-                }
                 // Enumerate lazily so cancellation and the result limit also bound work
                 // in very large individual directories.
                 foreach (var entry in new DirectoryInfo(current.Path)
@@ -65,9 +53,21 @@ public sealed class FileSystemFolderSearch : IFolderSearch
                         continue;
                     }
 
-                    if (!Visit(entry.Name, entry.FullName, attributes, onDiskOnly: false)) continue;
-                    matches.Add(FileSystemFolderEntry.Read(entry, attributes, sortOrder));
-                    if (matches.Count == FolderSearch.MaxResults) return Result(limitReached: true);
+                    if ((attributes & FileAttributes.Hidden) != 0)
+                        continue;
+
+                    var isDirectory = (attributes & FileAttributes.Directory) != 0;
+                    if (entry.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        matches.Add(FileSystemFolderEntry.Read(entry, isDirectory, sortOrder));
+                        if (matches.Count == FolderSearch.MaxResults)
+                            return Result(limitReached: true);
+                    }
+
+                    // A matching directory is still searched. Links and junctions are
+                    // returned as matches but never followed outside the selected tree.
+                    if (isDirectory && (attributes & FileAttributes.ReparsePoint) == 0)
+                        folders.Push((entry.FullName, false));
                 }
             }
             catch (Exception exception) when (FileSystemFolderEntry.IsFileSystemError(exception))
@@ -80,18 +80,6 @@ public sealed class FileSystemFolderSearch : IFolderSearch
         }
 
         return Result(limitReached: false);
-
-        bool Visit(string name, string path, FileAttributes attributes, bool onDiskOnly)
-        {
-            if ((attributes & FileAttributes.Hidden) != 0) return false;
-            if ((attributes & FileAttributes.Directory) != 0 && !FileSystemFolderEntry.MayRecallContent(attributes))
-            {
-                var reparse = (attributes & FileAttributes.ReparsePoint) != 0;
-                if (!reparse || OperatingSystem.IsWindowsVersionAtLeast(10, 0, 16299))
-                    folders.Push((path, false, onDiskOnly || reparse));
-            }
-            return name.Contains(search, StringComparison.CurrentCultureIgnoreCase);
-        }
 
         RecursiveSearchResult Result(bool limitReached)
         {

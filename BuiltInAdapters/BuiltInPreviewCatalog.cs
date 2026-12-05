@@ -12,7 +12,9 @@ internal sealed class BuiltInPreviewCatalog : IFilePreviewLauncher
     private readonly Dictionary<string, IBuiltInPreviewAdapter> _adapters;
     public IReadOnlyList<PreviewViewer> AvailableViewers { get; }
 
-    public BuiltInPreviewCatalog(IEnumerable<IBuiltInPreviewAdapter> adapters)
+    public BuiltInPreviewCatalog() : this([new QuickLookAdapter(), new PeekAdapter(), new ExecutableAdapter()]) { }
+
+    internal BuiltInPreviewCatalog(IBuiltInPreviewAdapter[] adapters)
     {
         _adapters = adapters.ToDictionary(adapter => adapter.Id, StringComparer.Ordinal);
         if (_adapters.Keys.Any(id => string.IsNullOrWhiteSpace(id) || id == PreviewSettings.DisabledId))

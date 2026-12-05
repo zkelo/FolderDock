@@ -20,7 +20,6 @@ public partial class App : Application
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FolderDock");
     private readonly SettingsService _settings;
     private readonly PreviewIntegration _preview;
-    private readonly FileStatusService _fileStatuses;
     private readonly FolderPreferencesService _folderPreferences;
     // One client for the application's lifetime keeps pooled connections reusable.
     private HttpClient? _updateHttp;
@@ -35,12 +34,11 @@ public partial class App : Application
             new WindowsLoginStartupStore(Environment.ProcessPath ?? string.Empty));
         var folderStore = new JsonFolderPreferencesStore(Path.Combine(_dataDirectory, "FolderPreferences"));
         _folderPreferences = new FolderPreferencesService(folderStore);
-        var adapters = new BuiltInAdapterCatalog();
+        var viewers = new BuiltInPreviewCatalog();
         var settingsPath = Path.Combine(_dataDirectory, "settings.json");
-        _settings = new SettingsService(new JsonSettingsStore(settingsPath, adapters.Previews.AvailableViewers));
+        _settings = new SettingsService(new JsonSettingsStore(settingsPath, viewers.AvailableViewers));
         ReportSettingsError(_settings.Load().Error);
-        _preview = new PreviewIntegration(_settings, adapters.Previews);
-        _fileStatuses = new FileStatusService(adapters.FileStatusAdapters);
+        _preview = new PreviewIntegration(_settings, viewers);
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();
     }
@@ -113,7 +111,7 @@ public partial class App : Application
     private PopupWindow CreatePopup() => new(
         new FolderLoadSession(new FileSystemFolderSnapshotReader()),
         new FolderSearchSession(new FileSystemFolderSearch()),
-        new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences, _preview, _fileStatuses);
+        new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences, _preview);
 
     private void TogglePopup(string folder)
     {

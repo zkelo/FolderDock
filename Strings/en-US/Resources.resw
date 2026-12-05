@@ -96,12 +96,4 @@ Download and install? The app will restart.</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>The file to preview could not be found.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Choose a preview application in FolderDock settings.</value></data>
   <data name="Preview_SaveFailed" xml:space="preserve"><value>The preview choice applies to this session. Could not save it for the next launch. {0}</value></data>
-  <!-- File availability and synchronization -->
-  <data name="FileStatus_OnlineOnly" xml:space="preserve"><value>Available online only</value></data>
-  <data name="FileStatus_AvailableLocally" xml:space="preserve"><value>Available on this device</value></data>
-  <data name="FileStatus_AlwaysAvailable" xml:space="preserve"><value>Always available on this device</value></data>
-  <data name="FileStatus_Pending" xml:space="preserve"><value>Waiting to sync</value></data>
-  <data name="FileStatus_Syncing" xml:space="preserve"><value>Syncing</value></data>
-  <data name="FileStatus_Paused" xml:space="preserve"><value>Sync paused</value></data>
-  <data name="FileStatus_Error" xml:space="preserve"><value>Sync error</value></data>
 </root>

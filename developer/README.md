@@ -95,7 +95,7 @@ The infrastructure test project also compiles the preview adapter source files d
 
 ## Built-in adapters
 
-A C# adapter can open a preview, report file statuses, or implement both capabilities. Add it once to the built-in catalog. The manager lists preview-capable viewers, while the folder popup automatically asks status providers about the pinned folder. The Yandex Disk adapter reads Windows metadata for files and folders under a registered Yandex Disk 4.0 sync root. The host displays an indicator only when a provider returns a known status. [Adapter contracts, registration and tests](preview-plugins.md)
+A preview adapter connects an installed viewer to FolderDock. Place its C# source under `BuiltInAdapters/`, give it a stable ID, and register it in [BuiltInPreviewCatalog](../BuiltInAdapters/BuiltInPreviewCatalog.cs). Users can select the viewer in the manager and open a preview with **Space**. [Adapter interface, registration and tests](preview-plugins.md)
 
 ## Usage
 
@@ -167,7 +167,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `FolderDock.Core/FolderNavigation.cs` | Root folder, navigation history and search query state |
 | `FolderDock.Core/PreviewIntegration.cs` | Selection, validation through the launcher's port, and shared preview requests |
 | `ManagerWindow.Preview.cs` / `PopupWindow.Preview.cs` | Manager configuration and file picker, popup hit testing and Space handling |
-| [BuiltInAdapters/](../BuiltInAdapters/) | C# preview and file status adapters compiled into FolderDock.exe |
+| [BuiltInAdapters/](../BuiltInAdapters/) | C# preview adapters compiled into FolderDock.exe |
 | `ShellIcon.cs` / `InternetShortcutIcon.cs` | Per-item Shell icons and local internet shortcut icon resources |
 | `tests/FolderDock.Shell.Tests/` | Native Windows Shell data and drop-target tests |
 | `ThumbnailLoader.cs` | Async Explorer thumbnails (cancellable) |

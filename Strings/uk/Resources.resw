@@ -96,12 +96,4 @@
   <data name="Preview_FileMissing" xml:space="preserve"><value>Не вдалося знайти файл для перегляду.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Виберіть програму перегляду в параметрах FolderDock.</value></data>
   <data name="Preview_SaveFailed" xml:space="preserve"><value>Вибір діє в цьому сеансі. Не вдалося зберегти його для наступного запуску. {0}</value></data>
-  <!-- File availability and synchronization -->
-  <data name="FileStatus_OnlineOnly" xml:space="preserve"><value>Доступно лише у хмарі</value></data>
-  <data name="FileStatus_AvailableLocally" xml:space="preserve"><value>Доступно на цьому пристрої</value></data>
-  <data name="FileStatus_AlwaysAvailable" xml:space="preserve"><value>Завжди доступно на цьому пристрої</value></data>
-  <data name="FileStatus_Pending" xml:space="preserve"><value>Очікує на синхронізацію</value></data>
-  <data name="FileStatus_Syncing" xml:space="preserve"><value>Триває синхронізація</value></data>
-  <data name="FileStatus_Paused" xml:space="preserve"><value>Синхронізацію призупинено</value></data>
-  <data name="FileStatus_Error" xml:space="preserve"><value>Помилка синхронізації</value></data>
 </root>

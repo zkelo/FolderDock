@@ -18,7 +18,7 @@ public sealed class RegisteredViewerTests : IDisposable
         const string id = "StudioPreview";
         const int viewerPid = 132;
         var originalAdapter = new RecordingViewer(id, "Studio Preview", viewerPid, supportsRepeat);
-        var original = Open(new BuiltInAdapterCatalog([originalAdapter]));
+        var original = Open(new BuiltInPreviewCatalog([originalAdapter]));
         var choice = Assert.Single(original.AvailableViewers);
         Assert.Equal(id, choice.Id);
         Assert.Equal(originalAdapter.Name, choice.Name);
@@ -29,7 +29,7 @@ public sealed class RegisteredViewerTests : IDisposable
 
         // The second process constructs a fresh adapter. Its translated display name may have changed.
         var restoredAdapter = new RecordingViewer(id, "Просмотр в студии", viewerPid, supportsRepeat);
-        var restored = Open(new BuiltInAdapterCatalog([restoredAdapter]));
+        var restored = Open(new BuiltInPreviewCatalog([restoredAdapter]));
         Assert.True(restored.IsConfigured);
         Assert.Equal(id, restored.Settings.ViewerId);
         Assert.Equal(restoredAdapter.Name, Assert.Single(restored.AvailableViewers).Name);
@@ -50,7 +50,7 @@ public sealed class RegisteredViewerTests : IDisposable
     public void RepeatRequiresAKnownOwningProcessEvenWhenTheAdapterCanToggle()
     {
         var viewer = new RecordingViewer("ForwardingViewer", "Forwarding viewer", null, true);
-        var integration = Open(new BuiltInAdapterCatalog([viewer]));
+        var integration = Open(new BuiltInPreviewCatalog([viewer]));
         integration.Configure(viewer.Id);
 
         Assert.False(integration.CanToggleFromViewer(integration.Settings, 63));
@@ -62,10 +62,10 @@ public sealed class RegisteredViewerTests : IDisposable
     public async Task AnUnavailableSavedViewerCannotLaunchOrFallBackToAnotherRegistration(string replacementId)
     {
         var removed = new RecordingViewer("RemovedViewer", "Shared display name", 63, true);
-        Open(new BuiltInAdapterCatalog([removed])).Configure(removed.Id);
+        Open(new BuiltInPreviewCatalog([removed])).Configure(removed.Id);
 
         var replacement = new RecordingViewer(replacementId, removed.Name, 63, true);
-        var restarted = Open(new BuiltInAdapterCatalog([replacement]));
+        var restarted = Open(new BuiltInPreviewCatalog([replacement]));
         Assert.False(restarted.IsConfigured);
         Assert.Equal(PreviewSettings.Disabled, restarted.Settings);
         Assert.False(restarted.CanToggleFromViewer(restarted.Settings, 63));
@@ -88,23 +88,23 @@ public sealed class RegisteredViewerTests : IDisposable
             autoCheckUpdates = false,
             preview = new { mode = oldId }
         }));
-        var restored = Open(new BuiltInAdapterCatalog());
+        var restored = Open(new BuiltInPreviewCatalog());
         Assert.Equal(oldId, restored.Settings.ViewerId);
 
         restored.Configure(nextId);
 
-        var restarted = Open(new BuiltInAdapterCatalog());
+        var restarted = Open(new BuiltInPreviewCatalog());
         Assert.Equal(nextId, restarted.Settings.ViewerId);
         using var saved = JsonDocument.Parse(File.ReadAllText(SettingsPath));
         Assert.Equal(nextId, saved.RootElement.GetProperty("preview").GetProperty("mode").GetString());
         Assert.False(saved.RootElement.GetProperty("autoCheckUpdates").GetBoolean());
     }
 
-    private PreviewIntegration Open(BuiltInAdapterCatalog catalog)
+    private PreviewIntegration Open(BuiltInPreviewCatalog catalog)
     {
-        var settings = new SettingsService(new JsonSettingsStore(SettingsPath, catalog.Previews.AvailableViewers));
+        var settings = new SettingsService(new JsonSettingsStore(SettingsPath, catalog.AvailableViewers));
         Assert.Null(settings.Load().Error);
-        return new PreviewIntegration(settings, catalog.Previews);
+        return new PreviewIntegration(settings, catalog);
     }
 
     private sealed class RecordingViewer(string id, string name, int? processId, bool togglesOnRepeat) : IBuiltInPreviewAdapter

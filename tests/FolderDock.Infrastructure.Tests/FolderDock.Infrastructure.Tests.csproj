@@ -15,9 +15,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../PropertyStoreInterop.cs" Link="PropertyStoreInterop.cs" />
     <Compile Include="../../BuiltInAdapters/**/*.cs" Exclude="../../BuiltInAdapters/bin/**;../../BuiltInAdapters/obj/**" Link="BuiltInAdapters/%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="../../scripts/visual/fixtures/WindowsCfFixture.cs.template" Link="Fixtures/WindowsCfFixture.cs" />
     <ProjectReference Include="../../FolderDock.Infrastructure/FolderDock.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

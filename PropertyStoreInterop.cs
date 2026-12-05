@@ -19,15 +19,11 @@ internal struct PropertyKey
     };
 }
 
-[StructLayout(LayoutKind.Explicit, Size = 24)]
+[StructLayout(LayoutKind.Explicit)]
 internal sealed class PropVariant : IDisposable
 {
     [FieldOffset(0)] private ushort vt;
     [FieldOffset(8)] private IntPtr ptr;
-    [FieldOffset(8)] private uint number;
-
-    public string? StringValue => vt == 31 ? Marshal.PtrToStringUni(ptr) : null; // VT_LPWSTR
-    public uint? UInt32Value => vt == 19 ? number : null; // VT_UI4
 
     public static PropVariant FromString(string value) => new()
     {
@@ -37,11 +33,13 @@ internal sealed class PropVariant : IDisposable
 
     public void Dispose()
     {
-        if (vt != 0) PropVariantClear(this);
+        if (ptr != IntPtr.Zero)
+        {
+            Marshal.FreeCoTaskMem(ptr);
+            ptr = IntPtr.Zero;
+        }
+        vt = 0;
     }
-
-    [DllImport("ole32.dll", ExactSpelling = true)]
-    private static extern int PropVariantClear([In, Out] PropVariant value);
 }
 
 [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown),
@@ -50,7 +48,7 @@ internal interface IPropertyStore
 {
     void GetCount(out uint cProps);
     void GetAt(uint iProp, out PropertyKey pkey);
-    [PreserveSig] int GetValue(ref PropertyKey key, [Out] PropVariant pv);
+    void GetValue(ref PropertyKey key, [Out] PropVariant pv);
     void SetValue(ref PropertyKey key, [In] PropVariant pv);
     void Commit();
 }

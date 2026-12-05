@@ -1,7 +1,7 @@
 namespace FolderDock.Core;
 
 public sealed record FolderSnapshotEntry(
-    string Name, string FullPath, bool IsDirectory, DateTime? SortTimestampUtc = null, bool UseFileTypeIcon = false)
+    string Name, string FullPath, bool IsDirectory, DateTime? SortTimestampUtc = null)
 {
     public static int Compare(FolderSnapshotEntry left, FolderSnapshotEntry right, FolderSortOrder order,
         bool foldersFirst = true)

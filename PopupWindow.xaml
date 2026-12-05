@@ -107,7 +107,6 @@
             <Grid x:Name="ItemsHost" Background="Transparent">
                 <!-- Сетка -->
                 <GridView x:Name="ItemsGrid" Margin="3,0,0,0"
-                          ContainerContentChanging="OnStatusContainerChanging"
                           Padding="0,0,3,3"
                           SelectionMode="None"
                           IsItemClickEnabled="True"
@@ -117,18 +116,13 @@
                     <GridView.ItemTemplate>
                         <DataTemplate x:DataType="local:FolderEntry">
                             <Grid Width="92" Background="Transparent" RightTapped="OnItemRightTapped"
-                                  ToolTipService.ToolTip="{x:Bind ToolTipText, Mode=OneWay}">
+                                  ToolTipService.ToolTip="{x:Bind DisplayPath}">
                                 <Border Style="{StaticResource SelectedEntryStyle}"
                                         Visibility="{x:Bind IsSelected, Mode=OneWay}"/>
                                 <StackPanel Padding="4,8" Spacing="4">
-                                    <Grid Width="48" Height="48" HorizontalAlignment="Center">
-                                        <Image Source="{x:Bind Thumbnail, Mode=OneWay}"/>
-                                        <local:FileStatusBadge State="{x:Bind StatusState, Mode=OneWay}"
-                                                AutomationProperties.Name="{x:Bind StatusText, Mode=OneWay}"
-                                                HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
-                                    </Grid>
+                                    <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Width="48" Height="48"
+                                           HorizontalAlignment="Center"/>
                                     <TextBlock Text="{x:Bind Name}" FontSize="12"
-                                               AutomationProperties.ItemStatus="{x:Bind StatusText, Mode=OneWay}"
                                                TextAlignment="Center" TextTrimming="CharacterEllipsis"
                                                TextWrapping="Wrap" MaxLines="2" Height="32"/>
                                 </StackPanel>
@@ -139,7 +133,6 @@
 
                 <!-- Список -->
                 <ListView x:Name="ItemsList" Margin="3,0,0,0"
-                          ContainerContentChanging="OnStatusContainerChanging"
                           Padding="0,0,3,3"
                           SelectionMode="None"
                           IsItemClickEnabled="True"
@@ -155,22 +148,17 @@
                         <DataTemplate x:DataType="local:FolderEntry">
                             <Grid ColumnSpacing="10" Padding="2,4" Background="Transparent"
                                   RightTapped="OnItemRightTapped"
-                                  ToolTipService.ToolTip="{x:Bind ToolTipText, Mode=OneWay}">
+                                  ToolTipService.ToolTip="{x:Bind DisplayPath}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.ColumnSpan="2" Style="{StaticResource SelectedEntryStyle}"
                                         Visibility="{x:Bind IsSelected, Mode=OneWay}"/>
-                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                    <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Width="20" Height="20"/>
-                                    <local:FileStatusBadge State="{x:Bind StatusState, Mode=OneWay}"
-                                             AutomationProperties.Name="{x:Bind StatusText, Mode=OneWay}"
-                                             VerticalAlignment="Center"/>
-                                </StackPanel>
+                                <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Width="20" Height="20"
+                                       VerticalAlignment="Center"/>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis"
-                                               AutomationProperties.ItemStatus="{x:Bind StatusText, Mode=OneWay}"/>
+                                    <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{x:Bind RelativePath}" Visibility="{x:Bind PathVisibility}"
                                                FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
