@@ -24,11 +24,10 @@ function Click-ExposedPreviewControl($Popup, [string] $Id) {
         $x = [int]($bounds.Left + $bounds.Width / 2)
         $y = [int]($bounds.Top + $bounds.Height / 2)
         if (![DesktopProbe]::SetCursorPos($x, $y)) { throw 'Could not position the cursor.' }
-        if ([DesktopProbe]::RootWindowAt($x, $y) -ne $folderHandle) { return }
+        if ([VisualShellGesture]::RootAt($x, $y) -ne $folderHandle) { return }
 
-        # A visible, inactive FolderDock can receive a mouse click while the terminal owns focus.
+        # A reachable popup can receive this click even when Windows has no foreground window.
         $foreground = [DesktopProbe]::GetForegroundWindow()
-        if ($foreground -eq [IntPtr]::Zero) { return }
         $hit = [Windows.Automation.AutomationElement]::FromPoint([Windows.Point]::new($x, $y))
         while ($hit -and $hit.Current.ProcessId -eq $Popup.Current.ProcessId) {
             if ([Windows.Automation.Automation]::Compare($hit, $control)) {
@@ -47,7 +46,7 @@ function Click-ExposedPreviewControl($Popup, [string] $Id) {
 
 function Write-PreviewPopupState($Popup) {
     $cursor = [Windows.Forms.Cursor]::Position
-    $atCursor = [DesktopProbe]::DescribeWindow([DesktopProbe]::RootWindowAt($cursor.X, $cursor.Y))
+    $atCursor = [DesktopProbe]::DescribeWindow([VisualShellGesture]::RootAt($cursor.X, $cursor.Y))
     Write-Host "Popup=$([DesktopProbe]::DescribeWindow([IntPtr]$Popup.Current.NativeWindowHandle)), pointer=($($cursor.X),$($cursor.Y)) over $atCursor"
     Write-Host "Foreground=$([DesktopProbe]::DescribeWindow([DesktopProbe]::GetForegroundWindow()))"
     $focused = [Windows.Automation.AutomationElement]::FocusedElement
@@ -86,8 +85,8 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
 
     $null = Wait-VisualCondition 'the external preview to close and release foreground input' {
         $foreground = [DesktopProbe]::GetForegroundWindow()
-        ![DesktopProbe]::IsWindowVisible($viewerHandle) -and $foreground -ne [IntPtr]::Zero -and
-            [DesktopProbe]::Owner($foreground) -ne $viewerProcessId
+        ![DesktopProbe]::IsWindowVisible($viewerHandle) -and
+            ($foreground -eq [IntPtr]::Zero -or [DesktopProbe]::Owner($foreground) -ne $viewerProcessId)
     }
     Assert-PreviewFolderVisible $folderHandle "After closing the preview for $ItemName"
 }
@@ -118,6 +117,7 @@ function Select-VisualPreviewProgram([string] $SettingsFile) {
 }
 
 function Test-PreviewAdapter([string] $SettingsFile) {
+    Initialize-ShellGesture
     $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Preview samples')).FullName
     $fileName = 'Weekly report.txt'
     $sample = Join-Path $folder $fileName

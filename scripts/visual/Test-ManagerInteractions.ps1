@@ -144,17 +144,17 @@ function Get-VisualPickerHandles($Picker) {
     $dialog = [IntPtr]$Picker.Current.NativeWindowHandle
     $edit = [VisualFolderPicker]::GetDlgItem($dialog, 1152)
     if ($edit -eq [IntPtr]::Zero) {
-        $input = Find-VisualElement $Picker -Id '1152'
-        if ($input) { $edit = [IntPtr]$input.Current.NativeWindowHandle }
+        $editElement = Find-VisualElement $Picker -Id '1152'
+        if ($editElement) { $edit = [IntPtr]$editElement.Current.NativeWindowHandle }
     }
     if ($edit -eq [IntPtr]::Zero) {
         $combo = Find-VisualElement $Picker -Id '1148'
         if ($combo) {
             $editClass = [Windows.Automation.PropertyCondition]::new(
                 [Windows.Automation.AutomationElement]::ClassNameProperty, 'Edit')
-            $input = if ($combo.Current.ClassName -eq 'Edit') { $combo }
+            $editElement = if ($combo.Current.ClassName -eq 'Edit') { $combo }
                 else { $combo.FindFirst([Windows.Automation.TreeScope]::Descendants, $editClass) }
-            if ($input) { $edit = [IntPtr]$input.Current.NativeWindowHandle }
+            if ($editElement) { $edit = [IntPtr]$editElement.Current.NativeWindowHandle }
         }
     }
     $button = [VisualFolderPicker]::GetDlgItem($dialog, 1)
