@@ -2,10 +2,9 @@
 
 # FolderDock
 
-![GitHub License](https://img.shields.io/github/license/zkelo/folderdock)
-![GitHub Release](https://img.shields.io/github/v/release/zkelo/folderdock)
+[![GitHub License](https://img.shields.io/github/license/zkelo/folderdock)](LICENSE)
+[![GitHub Release](https://img.shields.io/github/v/release/zkelo/folderdock)](https://github.com/zkelo/FolderDock/releases)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/zkelo/folderdock/total)
-[![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)
 
 **English** | [Русский](README.ru.md)
 
@@ -31,4 +30,8 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 
 In the FolderDock manager, choose a viewer under **Quick preview with Space**. You can use [QuickLook](https://github.com/QL-Win/QuickLook) or [PowerToys Peek](https://learn.microsoft.com/en-us/windows/powertoys/peek), select another viewer’s executable, or import an adapter. Then point to a file in the grid, list, or search results and press **Space**. The chosen app displays the preview. For QuickLook, start the app once so it is running in the background.
 
-[Developer guide](developer/README.md) · [Preview plugin format and examples](developer/preview-plugins.md) · [MIT license](LICENSE)
+## For developers
+
+[Developer guide](developer/README.md) · [Building preview plugins](developer/preview-plugins.md) · [Architecture](developer/architecture.md)
+
+[![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)

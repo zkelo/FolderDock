@@ -30,19 +30,20 @@ public static class BuiltInPreviewAdapters
     {
         using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.Out,
             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly, TokenImpersonationLevel.Anonymous);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+        await pipe.ConnectAsync(1000).ConfigureAwait(false);
+        if (connected is not null && OperatingSystem.IsWindows() &&
+            GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var processId))
+            connected(processId);
+
+        var message = Encoding.UTF8.GetBytes($"{QuickLookToggle}|{path}\n");
+        using var writeDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(3));
         try
         {
-            await pipe.ConnectAsync(deadline.Token).ConfigureAwait(false);
-            if (connected is not null && OperatingSystem.IsWindows() &&
-                GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var processId))
-                connected(processId);
-            var message = Encoding.UTF8.GetBytes($"{QuickLookToggle}|{path}\n");
-            await pipe.WriteAsync(message, deadline.Token).ConfigureAwait(false);
+            await pipe.WriteAsync(message, writeDeadline.Token).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        catch (OperationCanceledException) when (writeDeadline.IsCancellationRequested)
         {
-            throw new TimeoutException("QuickLook did not respond. Make sure QuickLook is running.");
+            throw new TimeoutException("QuickLook connected but did not read the preview request in time.");
         }
     }
 

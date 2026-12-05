@@ -13,17 +13,27 @@ public sealed class BuiltInPreviewAdaptersTests
         var pipeName = "FolderDock-QuickLook-Test-" + Guid.NewGuid().ToString("N");
         using var server = new NamedPipeServerStream(pipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte,
             PipeOptions.Asynchronous);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var connected = server.WaitForConnectionAsync(deadline.Token);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         const string path = @"C:\Моя папка\Фото & планы.pdf";
 
+        // QuickLook reads as soon as the connection is accepted. A Windows pipe
+        // with no input buffer can keep the client's write pending until that read.
+        var received = ReadMessageAsync(server, deadline.Token);
         uint serverProcessId = 0;
-        await BuiltInPreviewAdapters.SendQuickLookToggleAsync(pipeName, path, pid => serverProcessId = pid);
-        await connected;
+        var sent = BuiltInPreviewAdapters.SendQuickLookToggleAsync(pipeName, path, pid => serverProcessId = pid);
+        await Task.WhenAll(sent, received).WaitAsync(deadline.Token);
+
         Assert.Equal((uint)Environment.ProcessId, serverProcessId);
+        Assert.Equal($"QuickLook.App.PipeMessages.Toggle|{path}", await received);
+    }
+
+    private static async Task<string?> ReadMessageAsync(NamedPipeServerStream server, CancellationToken token)
+    {
+        await server.WaitForConnectionAsync(token);
         using var reader = new StreamReader(server, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
-        Assert.Equal($"QuickLook.App.PipeMessages.Toggle|{path}", await reader.ReadLineAsync(deadline.Token));
-        Assert.Null(await reader.ReadLineAsync(deadline.Token));
+        var message = await reader.ReadLineAsync(token);
+        Assert.Null(await reader.ReadLineAsync(token));
+        return message;
     }
 
     [WindowsPipeFact]

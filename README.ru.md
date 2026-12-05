@@ -2,10 +2,9 @@
 
 # FolderDock
 
-![GitHub License](https://img.shields.io/github/license/zkelo/folderdock)
-![GitHub Release](https://img.shields.io/github/v/release/zkelo/folderdock)
+[![GitHub License](https://img.shields.io/github/license/zkelo/folderdock)](LICENSE)
+[![GitHub Release](https://img.shields.io/github/v/release/zkelo/folderdock)](https://github.com/zkelo/FolderDock/releases)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/zkelo/folderdock/total)
-[![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)
 
 [English](README.md) | **Русский**
 
@@ -31,4 +30,8 @@
 
 В окне управления FolderDock выберите программу в разделе **Быстрый просмотр по пробелу**. Можно использовать [QuickLook](https://github.com/QL-Win/QuickLook) или [PowerToys Peek](https://learn.microsoft.com/ru-ru/windows/powertoys/peek), указать исполняемый файл другой программы или импортировать адаптер. Затем наведите указатель на файл в сетке, списке или результатах поиска и нажмите **Пробел**. Файл появится в окне выбранной программы. Если используете QuickLook, сначала запустите его, чтобы он работал в фоне.
 
-[Руководство для разработчиков](developer/README.ru.md) · [Формат адаптера и примеры](developer/preview-plugins.md) · [Лицензия MIT](LICENSE)
+## Для разработчиков
+
+[Руководство](developer/README.ru.md) · [Разработка плагинов](developer/preview-plugins.md) · [Архитектура](developer/architecture.md)
+
+[![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)
