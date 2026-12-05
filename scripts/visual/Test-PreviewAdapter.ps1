@@ -26,15 +26,9 @@ function Click-ExposedPreviewControl($Popup, [string] $Id) {
         if (![DesktopProbe]::SetCursorPos($x, $y)) { throw 'Could not position the cursor.' }
         if ([VisualShellGesture]::RootAt($x, $y) -ne $folderHandle) { return }
 
-        # A reachable popup can receive this click even when Windows has no foreground window.
-        $foreground = [DesktopProbe]::GetForegroundWindow()
-        $hit = [Windows.Automation.AutomationElement]::FromPoint([Windows.Point]::new($x, $y))
-        while ($hit -and $hit.Current.ProcessId -eq $Popup.Current.ProcessId) {
-            if ([Windows.Automation.Automation]::Compare($hit, $control)) {
-                return [pscustomobject]@{ X = $x; Y = $y; Foreground = $foreground }
-            }
-            $hit = [Windows.Automation.TreeWalker]::RawViewWalker.GetParent($hit)
-        }
+        # UI Automation bounds and the per-monitor-aware native hit test use screen pixels.
+        # WinUI's element-from-point provider can expose the XAML host instead of its button.
+        return [pscustomobject]@{ X = $x; Y = $y; Foreground = [DesktopProbe]::GetForegroundWindow() }
     }
     $target = [DesktopProbe]::DescribeWindow($folderHandle)
     Write-Host "Click $Id at ($($point.X),$($point.Y)), target=$target, foreground=$([DesktopProbe]::DescribeWindow($point.Foreground))"

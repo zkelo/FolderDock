@@ -144,12 +144,12 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Theory]
-    [InlineData("Manifest", "adapter.json")]
-    [InlineData("Manifest", "viewer.exe")]
-    [InlineData("Executable", "adapter.json")]
-    public void PreviousManifestSelectionsAreDisabledWithoutDisturbingOtherSettings(string mode, string name)
+    [InlineData("Manifest", true)]
+    [InlineData("Manifest", false)]
+    [InlineData("Executable", true)]
+    public void PreviousManifestSelectionsAreDisabledWithoutDisturbingOtherSettings(string mode, bool useManifestFile)
     {
-        var path = Path.Combine(_root, name);
+        var path = useManifestFile ? Path.Combine(_root, "adapter.json") : Path.Combine(_root, "viewer.exe");
         File.WriteAllText(path, "{}");
         var json = JsonSerializer.Serialize(new
         {
