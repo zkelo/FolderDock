@@ -12,6 +12,10 @@ internal readonly record struct CloudFileMetadata(uint Attributes, uint Placehol
 
 internal sealed class YandexDiskStatusAdapter : IFileStatusAdapter
 {
+    private static readonly HashSet<string> ProviderNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Yandex Disk", "Yandex.Disk", "YandexDisk", "Яндекс Диск", "Яндекс.Диск", "ЯндексДиск"
+    };
     private static readonly TimeSpan RegistrationLifetime = TimeSpan.FromSeconds(10);
     private readonly Func<string, CloudRootRegistration?> _readRegistration;
     private readonly Func<string, CloudFileMetadata?> _readMetadata;
@@ -80,6 +84,7 @@ internal sealed class YandexDiskStatusAdapter : IFileStatusAdapter
     {
         lock (_gate)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var now = _clock.GetTimestamp();
             if (string.Equals(folder, _cachedFolder, StringComparison.OrdinalIgnoreCase) &&
                 _clock.GetElapsedTime(_checkedAt, now) < RegistrationLifetime)
@@ -103,17 +108,8 @@ internal sealed class YandexDiskStatusAdapter : IFileStatusAdapter
     private static bool IsReadFailure(Exception error) => error is IOException or UnauthorizedAccessException or
         SecurityException or EntryPointNotFoundException or DllNotFoundException;
 
-    private static bool IsYandexDisk(string? name)
-    {
-        if (string.IsNullOrWhiteSpace(name)) return false;
-        name = name.Replace('\u00a0', ' ').Trim();
-        return string.Equals(name, "Yandex Disk", StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(name, "Yandex.Disk", StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(name, "YandexDisk", StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(name, "Яндекс Диск", StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(name, "Яндекс.Диск", StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(name, "ЯндексДиск", StringComparison.OrdinalIgnoreCase);
-    }
+    private static bool IsYandexDisk(string? name) =>
+        !string.IsNullOrWhiteSpace(name) && ProviderNames.Contains(name.Replace('\u00a0', ' ').Trim());
 
     private static string? Normalize(string value)
     {

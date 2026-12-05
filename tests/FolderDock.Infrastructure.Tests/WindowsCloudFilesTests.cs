@@ -24,9 +24,8 @@ public sealed class WindowsCloudFilesTests
 
             var paths = new[] { remote, local, pinned };
             var statuses = adapter.ReadStatuses(provider.RootPath, paths, default);
-            Assert.Equal(FileSyncStatus.OnlineOnly, statuses[remote]);
-            Assert.Equal(FileSyncStatus.AvailableLocally, statuses[local]);
-            Assert.Equal(FileSyncStatus.AlwaysAvailable, statuses[pinned]);
+            VerifyStatuses(provider.RootPath, statuses, (remote, FileSyncStatus.OnlineOnly),
+                (local, FileSyncStatus.AvailableLocally), (pinned, FileSyncStatus.AlwaysAvailable));
 
             var snapshot = await new FileSystemFolderSnapshotReader().ReadAsync(provider.RootPath);
             Assert.False(snapshot.Failed);
@@ -37,7 +36,7 @@ public sealed class WindowsCloudFilesTests
 
             var remoteInDifferentCase = remote.ToUpperInvariant();
             var afterEnumeration = adapter.ReadStatuses(provider.RootPath, [remoteInDifferentCase], default);
-            Assert.Equal(FileSyncStatus.OnlineOnly, afterEnumeration[remoteInDifferentCase]);
+            VerifyStatuses(provider.RootPath, afterEnumeration, (remoteInDifferentCase, FileSyncStatus.OnlineOnly));
         }
         finally
         {
@@ -65,6 +64,27 @@ public sealed class WindowsCloudFilesTests
             DeleteIfEmpty(ordinary);
             DeleteIfEmpty(parent);
         }
+    }
+
+    private static void VerifyStatuses(string root, IReadOnlyDictionary<string, FileSyncStatus> actual,
+        params (string Path, FileSyncStatus Expected)[] rows)
+    {
+        if (rows.All(row => actual.TryGetValue(row.Path, out var value) && value == row.Expected)) return;
+
+        var details = new List<string>();
+        void Describe(string path, string caption)
+        {
+            var fields = new List<string>();
+            var owner = WindowsCloudFiles.ReadRegistration(path, fields.Add);
+            var file = WindowsCloudFiles.ReadMetadata(path, fields.Add);
+            fields.Add($"registered={owner?.ToString() ?? "<absent>"}");
+            fields.Add($"mapped={(file is { } metadata ? YandexDiskFileStatus.From(metadata)?.ToString() : null) ?? "<absent>"}");
+            details.Add($"{caption} — {Path.GetFileName(path)}: {string.Join(", ", fields)}");
+        }
+        Describe(root, "pinned root");
+        foreach (var (path, expected) in rows)
+            Describe(path, $"expected={expected} actual={(actual.TryGetValue(path, out var status) ? status.ToString() : "<absent>")}");
+        Assert.Fail(string.Join(Environment.NewLine, details));
     }
 
     private static void DeleteIfEmpty(DirectoryInfo directory)
