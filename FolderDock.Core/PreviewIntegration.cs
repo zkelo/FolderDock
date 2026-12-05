@@ -4,13 +4,16 @@ public sealed class PreviewIntegration(SettingsService preferences, IFilePreview
 {
     public PreviewSettings Settings => preferences.Current.Preview ?? PreviewSettings.Disabled;
     public IReadOnlyList<PreviewViewer> AvailableViewers => launcher.AvailableViewers;
-    public bool IsConfigured => Settings.Mode != PreviewMode.Disabled;
+    public bool IsConfigured => Settings.ViewerId != PreviewSettings.DisabledId;
 
-    public void Configure(PreviewMode mode, string? path = null)
+    public void Configure(string viewerId, string? path = null)
     {
-        if (!Enum.IsDefined(mode)) throw new ArgumentOutOfRangeException(nameof(mode));
-        var selection = new PreviewSettings(mode);
-        if (mode == PreviewMode.Executable)
+        if (viewerId != PreviewSettings.DisabledId && viewerId != PreviewSettings.ExecutableId &&
+            !AvailableViewers.Any(viewer => viewer.Id == viewerId))
+            throw new ArgumentOutOfRangeException(nameof(viewerId));
+
+        var selection = new PreviewSettings(viewerId);
+        if (viewerId == PreviewSettings.ExecutableId)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
             selection = launcher.InspectExecutable(path);
@@ -22,6 +25,9 @@ public sealed class PreviewIntegration(SettingsService preferences, IFilePreview
 
     public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
         launcher.IsViewerProcess(settings, processId);
+
+    public bool CanToggleFromViewer(PreviewSettings settings, int processId) =>
+        launcher.CanToggleFromViewer(settings, processId);
 
     public Task ShowAsync(string file) => launcher.ShowAsync(Settings, file);
 }

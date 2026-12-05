@@ -20,9 +20,9 @@ public sealed class FilePreviewLauncherTests : IDisposable
     }
 
     [Theory]
-    [InlineData(PreviewMode.Peek)]
-    [InlineData(PreviewMode.QuickLook)]
-    public async Task MissingFileIsReportedBeforeContactingTheSelectedViewer(PreviewMode mode)
+    [InlineData("Peek")]
+    [InlineData("QuickLook")]
+    public async Task MissingFileIsReportedBeforeContactingTheSelectedViewer(string mode)
     {
         var preview = LoadIntegration();
         preview.Configure(mode);
@@ -40,13 +40,13 @@ public sealed class FilePreviewLauncherTests : IDisposable
         var viewer = CreateFile("Test Viewer.exe");
         var preview = LoadIntegration();
 
-        preview.Configure(PreviewMode.Executable, viewer);
-        Assert.Equal(new PreviewSettings(PreviewMode.Executable, viewer, "Test Viewer"), LoadIntegration().Settings);
-        preview.Configure(PreviewMode.QuickLook);
-        Assert.Equal(new PreviewSettings(PreviewMode.QuickLook), LoadIntegration().Settings);
-        preview.Configure(PreviewMode.Peek);
-        Assert.Equal(new PreviewSettings(PreviewMode.Peek), LoadIntegration().Settings);
-        preview.Configure(PreviewMode.Disabled);
+        preview.Configure(PreviewSettings.ExecutableId, viewer);
+        Assert.Equal(new PreviewSettings(PreviewSettings.ExecutableId, viewer, "Test Viewer"), LoadIntegration().Settings);
+        preview.Configure("QuickLook");
+        Assert.Equal(new PreviewSettings("QuickLook"), LoadIntegration().Settings);
+        preview.Configure("Peek");
+        Assert.Equal(new PreviewSettings("Peek"), LoadIntegration().Settings);
+        preview.Configure(PreviewSettings.DisabledId);
         Assert.False(LoadIntegration().IsConfigured);
         Assert.True(File.Exists(viewer));
     }
@@ -57,11 +57,11 @@ public sealed class FilePreviewLauncherTests : IDisposable
     public void SelectingANonExecutableFileLeavesTheCurrentSelectionUnchanged(string file)
     {
         var preview = LoadIntegration();
-        preview.Configure(PreviewMode.Peek);
+        preview.Configure("Peek");
 
-        Assert.Throws<ArgumentException>(() => preview.Configure(PreviewMode.Executable, CreateFile(file)));
+        Assert.Throws<ArgumentException>(() => preview.Configure(PreviewSettings.ExecutableId, CreateFile(file)));
 
-        Assert.Equal(new PreviewSettings(PreviewMode.Peek), preview.Settings);
+        Assert.Equal(new PreviewSettings("Peek"), preview.Settings);
         Assert.Equal(preview.Settings, LoadIntegration().Settings);
     }
 
@@ -69,11 +69,11 @@ public sealed class FilePreviewLauncherTests : IDisposable
     public void UnknownModeCannotReplaceTheExistingChoice()
     {
         var preview = LoadIntegration();
-        preview.Configure(PreviewMode.QuickLook);
+        preview.Configure("QuickLook");
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => preview.Configure((PreviewMode)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() => preview.Configure("UnregisteredViewer"));
 
-        Assert.Equal(new PreviewSettings(PreviewMode.QuickLook), preview.Settings);
+        Assert.Equal(new PreviewSettings("QuickLook"), preview.Settings);
         Assert.Equal(preview.Settings, LoadIntegration().Settings);
     }
 
@@ -83,7 +83,7 @@ public sealed class FilePreviewLauncherTests : IDisposable
         var viewer = CreateFile("Sample Viewer.exe");
         var target = CreateFile("sample.png");
         var preview = LoadIntegration();
-        preview.Configure(PreviewMode.Executable, viewer);
+        preview.Configure(PreviewSettings.ExecutableId, viewer);
         File.Delete(viewer);
 
         var error = await Assert.ThrowsAsync<FileNotFoundException>(() => LoadIntegration().ShowAsync(target));
@@ -116,7 +116,7 @@ public sealed class FilePreviewLauncherTests : IDisposable
         File.SetUnixFileMode(viewer, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         var target = CreateFile("годовой отчёт & (copy) 100%.pdf");
         var preview = LoadIntegration();
-        preview.Configure(PreviewMode.Executable, viewer);
+        preview.Configure(PreviewSettings.ExecutableId, viewer);
 
         await LoadIntegration().ShowAsync(target);
 
@@ -138,16 +138,17 @@ public sealed class FilePreviewLauncherTests : IDisposable
     public void UnidentifiedViewerHasNoKnownForegroundProcessBeforeFirstLaunch()
     {
         var preview = LoadIntegration();
-        Assert.Null(preview.IsViewerProcess(new(PreviewMode.Executable, Path.Combine(_directory, "Viewer.exe")), Environment.ProcessId));
-        Assert.False(preview.IsViewerProcess(new(PreviewMode.QuickLook), Environment.ProcessId));
-        Assert.False(preview.IsViewerProcess(new(PreviewMode.Peek), Environment.ProcessId));
+        Assert.Null(preview.IsViewerProcess(new(PreviewSettings.ExecutableId, Path.Combine(_directory, "Viewer.exe")), Environment.ProcessId));
+        Assert.False(preview.IsViewerProcess(new("QuickLook"), Environment.ProcessId));
+        Assert.False(preview.IsViewerProcess(new("Peek"), Environment.ProcessId));
     }
 
     private PreviewIntegration LoadIntegration()
     {
-        var settings = new SettingsService(new JsonSettingsStore(Path.Combine(_directory, "settings.json")));
+        var launcher = new BuiltInAdapterCatalog().Previews;
+        var settings = new SettingsService(new JsonSettingsStore(Path.Combine(_directory, "settings.json"), launcher.AvailableViewers));
         Assert.Null(settings.Load().Error);
-        return new PreviewIntegration(settings, new BuiltInAdapterCatalog().Previews);
+        return new PreviewIntegration(settings, launcher);
     }
 
     private string CreateFile(string name, string content = "")

@@ -18,7 +18,8 @@ internal sealed class QuickLookAdapter : IBuiltInPreviewAdapter
 
     private volatile uint _serverProcessId;
 
-    public PreviewMode Mode => PreviewMode.QuickLook;
+    public string Id => "QuickLook";
+    public bool TogglesOnRepeat => true;
     public string Name => "QuickLook";
     public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
         processId > 0 && (uint)processId == _serverProcessId;

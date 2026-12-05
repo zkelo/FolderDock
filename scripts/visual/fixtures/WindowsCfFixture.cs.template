@@ -65,8 +65,14 @@ namespace FolderDock.Testing
         private string CreatePlaceholder(string name, bool directory, uint conversionFlags, int pinState)
         {
             if (!registered) throw new ObjectDisposedException("WindowsCfFixture");
-            if (string.IsNullOrEmpty(name) || Path.GetFileName(name) != name || name == "." || name == "..")
-                throw new ArgumentException("Expected a file or directory name.", "name");
+            if (string.IsNullOrEmpty(name) || Path.IsPathRooted(name))
+                throw new ArgumentException("Expected a path inside the test sync root.", "name");
+            foreach (var part in name.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
+            {
+                if (part.Length == 0 || part.EndsWith(".", StringComparison.Ordinal) ||
+                    part.EndsWith(" ", StringComparison.Ordinal) || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                    throw new ArgumentException("Expected file or directory names inside the test sync root.", "name");
+            }
             var path = Path.Combine(RootPath, name);
             if (directory) Directory.CreateDirectory(path);
             else File.WriteAllBytes(path, new byte[8192]); // Nonzero logical length even after dehydration.

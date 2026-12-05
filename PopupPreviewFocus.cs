@@ -83,8 +83,12 @@ internal sealed class PopupPreviewFocus : IDisposable
         return _preview.IsViewerProcess(_requestedViewer, processId);
     }
 
-    public bool IsRequestedQuickLookWindow(nint window) =>
-        window != 0 && _requestedViewer?.Mode == PreviewMode.QuickLook && IsViewerWindow(window) == true;
+    public bool CanToggleRequestedViewer(nint window)
+    {
+        if (window == 0 || _requestedViewer is null) return false;
+        Native.GetWindowThreadProcessId(window, out var processId);
+        return _preview.CanToggleFromViewer(_requestedViewer, processId);
+    }
 
     public void ReturnToPopup()
     {
@@ -215,7 +219,7 @@ internal sealed class PopupPreviewFocus : IDisposable
         var foreground = Native.GetForegroundWindow();
         Native.GetWindowThreadProcessId(foreground, out var processId);
         PopupDiagnostics.Write(_popup.Hwnd, "Preview " + stage,
-            $"mode={_requestedViewer?.Mode} foreground=0x{foreground:X} foregroundPid={processId} " +
+            $"viewer={_requestedViewer?.ViewerId} foreground=0x{foreground:X} foregroundPid={processId} " +
             $"viewer=0x{_viewer:X} identified={_viewerIdentified} returnWindow=0x{_returnWindow:X} " +
             $"following={_followingViewer} launchRemainingMs={_launchDeadline - Environment.TickCount64}");
     }

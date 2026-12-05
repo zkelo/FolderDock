@@ -13,10 +13,10 @@ public sealed class BuiltInPreviewAdaptersTests
     {
         var catalog = new BuiltInAdapterCatalog();
         var viewers = catalog.Previews.AvailableViewers;
-        Assert.Contains(new PreviewViewer(PreviewMode.QuickLook, "QuickLook"), viewers);
-        Assert.Contains(new PreviewViewer(PreviewMode.Peek, "PowerToys Peek"), viewers);
-        Assert.DoesNotContain(viewers, viewer => viewer.Mode is PreviewMode.Disabled or PreviewMode.Executable);
-        Assert.Equal(viewers.Count, viewers.Select(viewer => viewer.Mode).Distinct().Count());
+        Assert.Contains(new PreviewViewer("QuickLook", "QuickLook"), viewers);
+        Assert.Contains(new PreviewViewer("Peek", "PowerToys Peek"), viewers);
+        Assert.DoesNotContain(viewers, viewer => viewer.Id is PreviewSettings.DisabledId or PreviewSettings.ExecutableId);
+        Assert.Equal(viewers.Count, viewers.Select(viewer => viewer.Id).Distinct().Count());
         Assert.Contains(catalog.FileStatusAdapters, adapter => adapter is YandexDiskStatusAdapter);
         Assert.DoesNotContain(viewers, viewer => viewer.Name == "Yandex Disk");
     }

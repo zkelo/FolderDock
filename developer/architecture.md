@@ -40,7 +40,7 @@ icons and localization remain presentation concerns.
 
 The popup resolves the file under the pointer in the grid, list or search results. Space in an active text field remains available for typing. The manager’s **Test with a file…** action obtains a path from the file picker. Both call `PreviewIntegration.ShowAsync` with that path and use the same saved viewer choice.
 
-The main application dispatches the request through the registered `IBuiltInPreviewAdapter` for the selected mode. [QuickLook](../BuiltInAdapters/QuickLook/), [Peek](../BuiltInAdapters/Peek/) and the [installed-executable adapter](../BuiltInAdapters/Executable/) are C# source folders compiled into `FolderDock.exe`. The app uses the adapter’s process identification to follow the preview when it receives focus. The external application reads the file and controls the preview window. The manager gets its viewer list from the same catalog used for dispatch. [Registration and adapter contract](preview-plugins.md)
+The main application dispatches the request through the registered `IBuiltInPreviewAdapter` for the selected mode. [QuickLook](../BuiltInAdapters/QuickLook/), [Peek](../BuiltInAdapters/Peek/) and the [installed-executable adapter](../BuiltInAdapters/Executable/) are C# source folders compiled into `FolderDock.exe`. The app uses the adapter’s process identification to follow the preview when it receives focus. The external application reads the file and controls the preview window. The manager and settings store use the same registered viewer IDs as the dispatcher. Each preview adapter supplies its stable ID and can declare that sending the same file again toggles its preview. [Registration and adapter contract](preview-plugins.md)
 
 ## File status indicators
 

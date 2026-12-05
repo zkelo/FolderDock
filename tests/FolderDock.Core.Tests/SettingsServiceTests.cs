@@ -95,7 +95,7 @@ public sealed class SettingsServiceTests
         var store = new FakeSettingsStore { Stored = new(false), WriteFailure = new("write denied") };
         var settings = new SettingsService(store);
         settings.Load();
-        var selection = new PreviewSettings(PreviewMode.QuickLook);
+        var selection = new PreviewSettings("QuickLook");
 
         Assert.Equal("write denied", settings.SetPreview(selection).Error);
         Assert.Equal(selection, settings.Current.Preview);

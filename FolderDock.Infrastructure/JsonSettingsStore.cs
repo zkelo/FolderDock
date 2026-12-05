@@ -7,11 +7,13 @@ namespace FolderDock.Infrastructure;
 public sealed class JsonSettingsStore : ISettingsStore
 {
     private readonly string _filePath;
+    private readonly HashSet<string> _viewerIds;
 
-    public JsonSettingsStore(string filePath)
+    public JsonSettingsStore(string filePath, IEnumerable<PreviewViewer> availableViewers)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         _filePath = Path.GetFullPath(filePath);
+        _viewerIds = availableViewers.Select(viewer => viewer.Id).ToHashSet(StringComparer.Ordinal);
     }
 
     public AppSettings Read()
@@ -25,28 +27,25 @@ public sealed class JsonSettingsStore : ISettingsStore
         ArgumentNullException.ThrowIfNull(settings);
         var document = ReadDocument(recoverInvalid: true);
         document.AutoCheckUpdates = settings.AutoCheckUpdates;
-        document.Preview = settings.Preview is { Mode: not PreviewMode.Disabled } preview
-            ? JsonSerializer.SerializeToElement(new { mode = preview.Mode.ToString(), path = preview.Path, name = preview.Name })
+        document.Preview = settings.Preview is { ViewerId: not PreviewSettings.DisabledId } preview
+            ? JsonSerializer.SerializeToElement(new { mode = preview.ViewerId, path = preview.Path, name = preview.Name })
             : null;
         AtomicJsonFile.Write(_filePath, document);
     }
 
-    private static PreviewSettings? ReadPreview(JsonElement? element)
+    private PreviewSettings? ReadPreview(JsonElement? element)
     {
         if (element is not { ValueKind: JsonValueKind.Object } value) return null;
-        var modeName = ReadString(value, "mode");
-        // Accept only a canonical enum name. TryParse alone also accepts
-        // integers and comma-separated combinations of otherwise valid names.
-        if (!Enum.TryParse<PreviewMode>(modeName, out var mode) || !Enum.IsDefined(mode) ||
-            mode.ToString() != modeName || mode == PreviewMode.Disabled)
-            return null;
-        if (mode != PreviewMode.Executable) return new PreviewSettings(mode);
+        var id = ReadString(value, "mode");
+        if (id is null || id == PreviewSettings.DisabledId) return null;
+        if (id != PreviewSettings.ExecutableId)
+            return _viewerIds.Contains(id) ? new PreviewSettings(id) : null;
 
         var path = ReadString(value, "path");
         if (string.IsNullOrWhiteSpace(path) || path.Contains('\0') || !Path.IsPathFullyQualified(path) ||
             !string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase))
             return null;
-        return new PreviewSettings(mode, path, ReadString(value, "name"));
+        return new PreviewSettings(id, path, ReadString(value, "name"));
     }
 
     private static string? ReadString(JsonElement element, string property) =>

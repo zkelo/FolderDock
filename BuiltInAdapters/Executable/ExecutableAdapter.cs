@@ -10,7 +10,7 @@ internal sealed class ExecutableAdapter : IBuiltInPreviewAdapter
 {
     private sealed record Launch(string Program, int ProcessId);
     private volatile Launch? _lastLaunch;
-    public PreviewMode Mode => PreviewMode.Executable;
+    public string Id => PreviewSettings.ExecutableId;
     public string Name => string.Empty;
 
     public static PreviewSettings Inspect(string programPath)
@@ -21,7 +21,7 @@ internal sealed class ExecutableAdapter : IBuiltInPreviewAdapter
             throw new ArgumentException("Choose an installed .exe file by its full path.", nameof(programPath));
         var program = Path.GetFullPath(programPath);
         if (!File.Exists(program)) throw new FileNotFoundException("The selected program could not be found.", program);
-        return new(PreviewMode.Executable, program, Path.GetFileNameWithoutExtension(program));
+        return new(PreviewSettings.ExecutableId, program, Path.GetFileNameWithoutExtension(program));
     }
 
     public bool? IsViewerProcess(PreviewSettings settings, int processId)

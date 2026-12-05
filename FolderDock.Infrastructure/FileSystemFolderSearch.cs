@@ -25,6 +25,7 @@ public sealed class FileSystemFolderSearch : IFolderSearch
         if (search.Length == 0)
             return new RecursiveSearchResult([], false, false, false);
 
+        using var visibility = WindowsPlaceholderVisibility.Expose();
         var matches = new List<FolderSnapshotEntry>();
         var folders = new Stack<(string Path, bool IsRoot)>();
         folders.Push((folder, true));

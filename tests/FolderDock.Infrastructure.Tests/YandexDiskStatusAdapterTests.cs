@@ -136,7 +136,7 @@ public sealed class YandexDiskStatusAdapterTests
     }
 
     [Theory]
-    [InlineData(0u, Placeholder | InSync, null, 0u, FileSyncStatus.OnlineOnly)]
+    [InlineData(RecallOnDataAccess, Placeholder | Partial, null, 0u, FileSyncStatus.OnlineOnly)]
     [InlineData(0u, Placeholder | InSync, null, 1u, FileSyncStatus.AvailableLocally)]
     [InlineData(0u, Placeholder | InSync, null, 2u, FileSyncStatus.AlwaysAvailable)]
     [InlineData(PinnedAttribute, Placeholder | InSync, Error | Paused | Transferring, 2u, FileSyncStatus.Error)]
@@ -181,15 +181,20 @@ public sealed class YandexDiskStatusAdapterTests
     }
 
     [Theory]
-    [InlineData(RecallOnDataAccess, 1u)]
-    [InlineData(OfflineAttribute, 2u)]
-    [InlineData(0u, 99u)]
-    public void ContradictoryOrUnknownOfflineAvailabilityIsNotPresentedAsConfirmed(uint attributes, uint availability)
+    [InlineData(RecallOnDataAccess, 1u, FileSyncStatus.OnlineOnly)]
+    [InlineData(OfflineAttribute, 2u, FileSyncStatus.OnlineOnly)]
+    [InlineData(PinnedAttribute, 0u, FileSyncStatus.AlwaysAvailable)]
+    [InlineData(UnpinnedAttribute, 2u, FileSyncStatus.AvailableLocally)]
+    [InlineData(0u, 0u, FileSyncStatus.AvailableLocally)]
+    [InlineData(0u, 99u, FileSyncStatus.AvailableLocally)]
+    public void ObservedCloudFileResidencyTakesPriorityOverCachedShellAvailability(
+        uint attributes, uint availability, FileSyncStatus expected)
     {
         var adapter = new YandexDiskStatusAdapter(_ => Yandex,
             _ => new CloudFileMetadata(attributes, Placeholder, null, availability));
 
-        Assert.Empty(adapter.ReadStatuses(Root, [Path.Combine(Root, "item.txt")], default));
+        var path = Path.Combine(Root, "item.txt");
+        Assert.Equal(expected, adapter.ReadStatuses(Root, [path], default)[path]);
     }
 
     [Theory]

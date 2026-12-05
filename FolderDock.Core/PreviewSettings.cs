@@ -1,8 +1,8 @@
 namespace FolderDock.Core;
 
-public enum PreviewMode { Disabled, QuickLook, Peek, Executable }
-
-public sealed record PreviewSettings(PreviewMode Mode, string? Path = null, string? Name = null)
+public sealed record PreviewSettings(string ViewerId, string? Path = null, string? Name = null)
 {
-    public static PreviewSettings Disabled { get; } = new(PreviewMode.Disabled);
+    public const string DisabledId = "Disabled";
+    public const string ExecutableId = "Executable";
+    public static PreviewSettings Disabled { get; } = new(DisabledId);
 }

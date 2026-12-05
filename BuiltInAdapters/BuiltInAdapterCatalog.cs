@@ -9,16 +9,13 @@ internal sealed class BuiltInAdapterCatalog
     public IFilePreviewLauncher Previews { get; }
     public IReadOnlyList<IFileStatusAdapter> FileStatusAdapters { get; }
 
-    public BuiltInAdapterCatalog()
+    public BuiltInAdapterCatalog() : this(
+        [new QuickLookAdapter(), new PeekAdapter(), new ExecutableAdapter(), new YandexDiskStatusAdapter()]) { }
+
+    internal BuiltInAdapterCatalog(IEnumerable<IBuiltInAdapter> adapters)
     {
-        IBuiltInAdapter[] adapters =
-        [
-            new QuickLookAdapter(),
-            new PeekAdapter(),
-            new ExecutableAdapter(),
-            new YandexDiskStatusAdapter()
-        ];
-        Previews = new BuiltInPreviewCatalog(adapters.OfType<IBuiltInPreviewAdapter>());
-        FileStatusAdapters = adapters.OfType<IFileStatusAdapter>().ToArray();
+        var registered = adapters.ToArray();
+        Previews = new BuiltInPreviewCatalog(registered.OfType<IBuiltInPreviewAdapter>());
+        FileStatusAdapters = registered.OfType<IFileStatusAdapter>().ToArray();
     }
 }

@@ -27,30 +27,30 @@ internal static class YandexDiskFileStatus
 
         var needsData = (file.Attributes & (Offline | RecallOnOpen | RecallOnDataAccess)) != 0 ||
             (state & PartiallyOnDisk) != 0;
-        if (file.OfflineAvailability is { } availability)
-        {
-            if (needsData && availability is 1 or 2) return null;
-            return availability switch
-            {
-                0 => FileSyncStatus.OnlineOnly,
-                1 => FileSyncStatus.AvailableLocally,
-                2 => FileSyncStatus.AlwaysAvailable,
-                _ => null
-            };
-        }
-
         var pin = file.Attributes & (Pinned | Unpinned);
         if (pin == (Pinned | Unpinned)) return null;
+        var partial = (state & Partial) != 0;
+        var shellAvailability = file.OfflineAvailability switch
+        {
+            0 => FileSyncStatus.OnlineOnly,
+            1 => FileSyncStatus.AvailableLocally,
+            2 => FileSyncStatus.AlwaysAvailable,
+            _ => (FileSyncStatus?)null
+        };
+        // Shell properties are cached. A directly observed cloud placeholder
+        // requiring recall must not be reported as resident because of a stale value.
         if ((file.Attributes & Directory) != 0)
         {
-            // Report the directory entry's explicit storage policy. A populated
-            // directory alone makes no promise about the files below it.
-            if (pin == Pinned && !needsData && (state & Partial) == 0) return FileSyncStatus.AlwaysAvailable;
-            if (pin == Unpinned && (needsData || (state & Partial) != 0)) return FileSyncStatus.OnlineOnly;
-            return null;
+            // The folder entry's availability does not describe every descendant.
+            if (needsData || partial)
+                return pin == Unpinned || shellAvailability == FileSyncStatus.OnlineOnly ? FileSyncStatus.OnlineOnly : null;
+            if (pin == Pinned) return FileSyncStatus.AlwaysAvailable;
+            return shellAvailability;
         }
         if (needsData) return FileSyncStatus.OnlineOnly;
-        if ((state & Partial) != 0) return null;
-        return (file.Attributes & Pinned) != 0 ? FileSyncStatus.AlwaysAvailable : FileSyncStatus.AvailableLocally;
+        if (partial) return shellAvailability;
+        if (pin == Pinned) return FileSyncStatus.AlwaysAvailable;
+        if (pin == Unpinned) return FileSyncStatus.AvailableLocally;
+        return shellAvailability == FileSyncStatus.AlwaysAvailable ? FileSyncStatus.AlwaysAvailable : FileSyncStatus.AvailableLocally;
     }
 }

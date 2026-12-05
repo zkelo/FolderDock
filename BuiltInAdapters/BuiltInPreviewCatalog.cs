@@ -9,24 +9,30 @@ namespace FolderDock.BuiltInAdapters;
 
 internal sealed class BuiltInPreviewCatalog : IFilePreviewLauncher
 {
-    private readonly Dictionary<PreviewMode, IBuiltInPreviewAdapter> _adapters;
+    private readonly Dictionary<string, IBuiltInPreviewAdapter> _adapters;
     public IReadOnlyList<PreviewViewer> AvailableViewers { get; }
 
     public BuiltInPreviewCatalog(IEnumerable<IBuiltInPreviewAdapter> adapters)
     {
-        _adapters = adapters.ToDictionary(adapter => adapter.Mode);
-        AvailableViewers = _adapters.Values.Where(adapter => adapter.Mode != PreviewMode.Executable)
-            .Select(adapter => new PreviewViewer(adapter.Mode, adapter.Name)).ToArray();
+        _adapters = adapters.ToDictionary(adapter => adapter.Id, StringComparer.Ordinal);
+        if (_adapters.Keys.Any(id => string.IsNullOrWhiteSpace(id) || id == PreviewSettings.DisabledId))
+            throw new ArgumentException("Each preview adapter must have a nonempty ID distinct from Disabled.", nameof(adapters));
+        AvailableViewers = _adapters.Values.Where(adapter => adapter.Id != PreviewSettings.ExecutableId)
+            .Select(adapter => new PreviewViewer(adapter.Id, adapter.Name)).ToArray();
     }
 
     public PreviewSettings InspectExecutable(string path) => ExecutableAdapter.Inspect(path);
 
     public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
-        _adapters.TryGetValue(settings.Mode, out var adapter) ? adapter.IsViewerProcess(settings, processId) : false;
+        _adapters.TryGetValue(settings.ViewerId, out var adapter) ? adapter.IsViewerProcess(settings, processId) : false;
+
+    public bool CanToggleFromViewer(PreviewSettings settings, int processId) =>
+        _adapters.TryGetValue(settings.ViewerId, out var adapter) && adapter.TogglesOnRepeat &&
+        adapter.IsViewerProcess(settings, processId) == true;
 
     public Task ShowAsync(PreviewSettings settings, string file) => Task.Run(async () =>
     {
-        if (!_adapters.TryGetValue(settings.Mode, out var adapter))
+        if (!_adapters.TryGetValue(settings.ViewerId, out var adapter))
             throw new PreviewException(PreviewFailure.NotConfigured);
         if (!Path.IsPathFullyQualified(file) || !File.Exists(file))
             throw new PreviewException(PreviewFailure.FileMissing);

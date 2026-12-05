@@ -47,7 +47,7 @@ public sealed partial class PopupWindow
 
         var window = Native.GetAncestor(Native.WindowFromPoint(cursor), Native.GA_ROOT);
         if (window != _chrome.Hwnd)
-            return _previewFocus.IsRequestedQuickLookWindow(window) ? _lastPreviewPath : null;
+            return _previewFocus.CanToggleRequestedViewer(window) ? _lastPreviewPath : null;
 
         if (!Native.ScreenToClient(_chrome.Hwnd, ref cursor)) return null;
         var point = new Point(cursor.X / scale, cursor.Y / scale);

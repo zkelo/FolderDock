@@ -17,8 +17,8 @@ public sealed partial class ManagerWindow
         var index = PreviewMenu.Items.IndexOf(PreviewOff) + 1;
         foreach (var viewer in _preview.AvailableViewers)
         {
-            var item = new MenuFlyoutItem { Text = viewer.Name, Tag = viewer.Mode.ToString() };
-            AutomationProperties.SetAutomationId(item, $"{viewer.Mode}Option");
+            var item = new MenuFlyoutItem { Text = viewer.Name, Tag = viewer.Id };
+            AutomationProperties.SetAutomationId(item, $"{viewer.Id}Option");
             item.Click += OnChoosePreview;
             PreviewMenu.Items.Insert(index++, item);
         }
@@ -31,34 +31,34 @@ public sealed partial class ManagerWindow
     {
         var settings = _preview.Settings;
         var path = settings.Path;
-        PreviewChoiceText.Text = settings.Mode switch
+        PreviewChoiceText.Text = settings.ViewerId switch
         {
-            PreviewMode.Disabled => PreviewOff.Text,
-            PreviewMode.Executable =>
+            PreviewSettings.DisabledId => PreviewOff.Text,
+            PreviewSettings.ExecutableId =>
                 settings.Name ?? Path.GetFileName(path) ?? Loc.Get("Preview_ConfigMissing"),
-            _ => _preview.AvailableViewers.FirstOrDefault(viewer => viewer.Mode == settings.Mode)?.Name ?? PreviewOff.Text
+            _ => _preview.AvailableViewers.FirstOrDefault(viewer => viewer.Id == settings.ViewerId)?.Name ?? PreviewOff.Text
         };
         PreviewPath.Text = path ?? string.Empty;
         PreviewPath.Visibility = string.IsNullOrEmpty(path) ? Visibility.Collapsed : Visibility.Visible;
         ToolTipService.SetToolTip(PreviewPath, path);
-        TestPreview.IsEnabled = settings.Mode != PreviewMode.Disabled;
+        TestPreview.IsEnabled = settings.ViewerId != PreviewSettings.DisabledId;
     }
 
     private async void OnChoosePreview(object sender, RoutedEventArgs e)
     {
-        if (sender is MenuFlyoutItem { Tag: string tag } && Enum.TryParse<PreviewMode>(tag, out var mode))
-            await RunPreviewActionAsync(() => ConfigurePreviewAsync(mode));
+        if (sender is MenuFlyoutItem { Tag: string viewerId })
+            await RunPreviewActionAsync(() => ConfigurePreviewAsync(viewerId));
     }
 
-    private async Task ConfigurePreviewAsync(PreviewMode mode)
+    private async Task ConfigurePreviewAsync(string viewerId)
     {
         string? path = null;
-        if (mode == PreviewMode.Executable)
+        if (viewerId == PreviewSettings.ExecutableId)
         {
             path = await PickPreviewFileAsync(".exe");
             if (_isClosed || path is null) return;
         }
-        _preview.Configure(mode, path);
+        _preview.Configure(viewerId, path);
     }
 
     private async void OnTestPreview(object sender, RoutedEventArgs e) =>

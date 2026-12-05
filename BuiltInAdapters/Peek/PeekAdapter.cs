@@ -15,7 +15,7 @@ internal sealed class PeekAdapter : IBuiltInPreviewAdapter
     private const string PeekFileName = "PowerToys.Peek.UI.exe";
 
     private volatile string? _executable;
-    public PreviewMode Mode => PreviewMode.Peek;
+    public string Id => "Peek";
     public string Name => "PowerToys Peek";
 
     public bool? IsViewerProcess(PreviewSettings settings, int processId) =>

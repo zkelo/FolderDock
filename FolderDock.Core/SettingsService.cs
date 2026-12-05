@@ -33,7 +33,7 @@ public sealed class SettingsService
         Save(Current with { AutoCheckUpdates = enabled });
 
     public SettingsResult SetPreview(PreviewSettings selection) =>
-        Save(Current with { Preview = selection.Mode == PreviewMode.Disabled ? null : selection });
+        Save(Current with { Preview = selection.ViewerId == PreviewSettings.DisabledId ? null : selection });
 
     private SettingsResult Save(AppSettings next)
     {

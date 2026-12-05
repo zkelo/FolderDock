@@ -29,24 +29,25 @@ flowchart TD
 ## Implement and register an adapter
 
 1. Create a branch and put the adapter's C# source in its own folder under `BuiltInAdapters/`. The main application project compiles it into `FolderDock.exe`. [Application project](../FolderDock.csproj)
-2. Choose the capability your adapter supplies. Each capability inherits the `Name` property from `IBuiltInAdapter`. A viewer also has a `PreviewMode` value for the saved selection. A status provider implements `IFileStatusAdapter` and is eligible for automatic selection when a supported folder opens. An adapter that provides both can implement both interfaces. [Common interface](../FolderDock.Core/IBuiltInAdapter.cs) · [Preview modes](../FolderDock.Core/PreviewSettings.cs)
+2. Choose the capability your adapter supplies. Each capability inherits the `Name` property from `IBuiltInAdapter`. In a viewer’s implementation, give `Id` a stable, case-sensitive value such as `"ExampleViewer"`. FolderDock saves this ID separately from `Name`, so the displayed name can change. A status provider implements `IFileStatusAdapter` and is eligible for automatic selection when a supported folder opens. An adapter that provides both can implement both interfaces. [Common interface](../FolderDock.Core/IBuiltInAdapter.cs) · [Saved viewer settings](../FolderDock.Core/PreviewSettings.cs)
 3. Add one instance to the adapter array in `BuiltInAdapterCatalog`. FolderDock derives its preview choices and status providers from the capabilities implemented by that instance. The manager handles the **Off** option and the executable picker. [Adapter registration](../BuiltInAdapters/BuiltInAdapterCatalog.cs)
-4. Include tests and update both language versions of this guide. Open a pull request against FolderDock for review by the repository owner. After merging, the adapter ships in the next build that includes it.
+4. Test selecting your adapter, restoring it from saved settings and opening a file. Its implementation and single catalog entry are the only production changes a standard viewer requires. Update both language versions of this guide. Open a pull request against FolderDock for review by the repository owner. After merging, the adapter ships in the next build that includes it.
 
 ### Opening a preview
 
 ```csharp
 internal interface IBuiltInPreviewAdapter : IBuiltInAdapter
 {
-    PreviewMode Mode { get; }
+    string Id { get; }
+    bool TogglesOnRepeat => false;
     Task ShowAsync(PreviewSettings settings, string file);
     bool? IsViewerProcess(PreviewSettings settings, int processId);
 }
 ```
 
-`Mode` identifies the saved choice. `Name` is the viewer's display name. `ShowAsync` receives the requested file's full path. Send it through the viewer's documented interface. For a command-line viewer, put it in `ProcessStartInfo.ArgumentList` as one argument. Report an unavailable viewer to the caller so the manager or popup can explain the failure.
+The saved `preview.mode` field contains `Id` exactly as supplied. IDs must be unique. `Disabled` and `Executable` belong to the built-in Off option and executable picker. If a previously saved viewer ID is no longer registered, FolderDock starts with preview off. `Name` is the viewer's display name. `ShowAsync` receives the requested file's full path. Send it through the viewer's documented interface. For a command-line viewer, put it in `ProcessStartInfo.ArgumentList` as one argument. Report an unavailable viewer to the caller so the manager or popup can explain the failure.
 
-`IsViewerProcess` helps the popup follow the preview when it takes focus. Return `true` for a process identified as the viewer, `false` when you can identify a different process and `null` when the viewer may have passed the request to an unidentified process. The QuickLook adapter can identify the process at the other end of its pipe.
+`IsViewerProcess` helps the popup follow the preview when it takes focus. Return `true` for a process identified as the viewer, `false` when you can identify a different process and `null` when the viewer may have passed the request to an unidentified process. The QuickLook adapter can identify the process at the other end of its pipe. Set `TogglesOnRepeat` to `true` for viewers that close their preview when sent the same file again. FolderDock can then repeat that request while the pointer is over a window positively identified as belonging to that viewer.
 
 ### Reporting file status
 
