@@ -5,6 +5,7 @@
 [![GitHub License](https://img.shields.io/github/license/zkelo/folderdock)](LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/zkelo/folderdock)](https://github.com/zkelo/FolderDock/releases)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/zkelo/folderdock/total)
+[![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)
 
 [English](README.md) | **Русский**
 
@@ -33,5 +34,3 @@
 ## Для разработчиков
 
 [Руководство](developer/README.ru.md) · [Разработка плагинов](developer/preview-plugins.ru.md) · [Архитектура](developer/architecture.md)
-
-[![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)
