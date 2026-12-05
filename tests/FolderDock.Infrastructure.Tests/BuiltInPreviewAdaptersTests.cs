@@ -17,8 +17,10 @@ public sealed class BuiltInPreviewAdaptersTests
         var connected = server.WaitForConnectionAsync(deadline.Token);
         const string path = @"C:\Моя папка\Фото & планы.pdf";
 
-        await BuiltInPreviewAdapters.SendQuickLookToggleAsync(pipeName, path);
+        uint serverProcessId = 0;
+        await BuiltInPreviewAdapters.SendQuickLookToggleAsync(pipeName, path, pid => serverProcessId = pid);
         await connected;
+        Assert.Equal((uint)Environment.ProcessId, serverProcessId);
         using var reader = new StreamReader(server, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
         Assert.Equal($"QuickLook.App.PipeMessages.Toggle|{path}", await reader.ReadLineAsync(deadline.Token));
         Assert.Null(await reader.ReadLineAsync(deadline.Token));

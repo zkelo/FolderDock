@@ -13,6 +13,8 @@ A preview plugin connects FolderDock to a viewer installed on the user's PC. Whe
 
 Each press requests the file once. QuickLook toggles its preview when it receives the same path again. A custom viewer controls how it handles repeated requests and closes its window. In version 1 FolderDock sends the file path on each request and leaves the viewer process running.
 
+FolderDock recognizes the QuickLook process on its pipe and the installed Peek executable when you interact with their windows. For a custom adapter that forwards to a different process, FolderDock can associate an immediate foreground window with the request. If the viewer first takes focus much later, an unpinned folder may close. Pin the folder to keep it available in that case.
+
 ## Write an adapter
 
 Create a UTF-8 JSON file such as `adapter.json`. Use the lowercase field names listed below. Unknown fields cause validation to fail. This example is for a viewer whose command line expects `--preview` followed by a path. Put that viewer in the `bin` folder next to the manifest.

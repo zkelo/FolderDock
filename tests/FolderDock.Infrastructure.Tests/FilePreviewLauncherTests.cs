@@ -66,6 +66,18 @@ public sealed class FilePreviewLauncherTests : IDisposable
         Assert.Equal(configuration, error.FileName);
     }
 
+    [Fact]
+    public void RecognizesTheConfiguredExecutableAndLeavesForwardingAdaptersUnidentified()
+    {
+        var preview = LoadIntegration();
+        var selected = new PreviewSettings(PreviewMode.Executable, Environment.ProcessPath!);
+        Assert.True(preview.IsViewerProcess(selected, Environment.ProcessId));
+        Assert.Null(preview.IsViewerProcess(selected with { Path = Path.Combine(_directory, "other.exe") }, Environment.ProcessId));
+        Assert.Null(preview.IsViewerProcess(new(PreviewMode.Manifest), Environment.ProcessId));
+        Assert.False(preview.IsViewerProcess(new(PreviewMode.QuickLook), Environment.ProcessId));
+        Assert.False(preview.IsViewerProcess(new(PreviewMode.Peek), Environment.ProcessId));
+    }
+
     private PreviewIntegration LoadIntegration()
     {
         var settings = new SettingsService(new JsonSettingsStore(Path.Combine(_directory, "settings.json")));

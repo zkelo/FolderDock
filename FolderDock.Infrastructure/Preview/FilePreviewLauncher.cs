@@ -1,9 +1,38 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using FolderDock.Core;
 
 namespace FolderDock.Infrastructure;
 
 public sealed class FilePreviewLauncher : IFilePreviewLauncher
 {
+    private volatile uint _quickLookProcessId;
+    private volatile string? _peekExecutable;
+
+    public bool? IsViewerProcess(PreviewSettings settings, int processId) => settings.Mode switch
+    {
+        PreviewMode.QuickLook => processId > 0 && (uint)processId == _quickLookProcessId,
+        PreviewMode.Peek => IsExecutableProcess(processId, _peekExecutable),
+        PreviewMode.Executable when IsExecutableProcess(processId, settings.Path) => true,
+        _ => null
+    };
+
+    private static bool IsExecutableProcess(int processId, string? executable)
+    {
+        if (processId <= 0 || executable is null) return false;
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return string.Equals(executable, process.MainModule?.FileName, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or ArgumentException or
+                                       UnauthorizedAccessException or NotSupportedException)
+        {
+            // The foreground process can exit or deny access during activation.
+            return false;
+        }
+    }
+
     public PreviewSettings Inspect(PreviewMode mode, string path)
     {
         var adapter = LoadAdapter(mode, path);
@@ -13,7 +42,7 @@ public sealed class FilePreviewLauncher : IFilePreviewLauncher
     public Task ShowAsync(PreviewSettings settings, string file) =>
         Task.Run(() => ShowFileAsync(settings, file));
 
-    private static async Task ShowFileAsync(PreviewSettings settings, string file)
+    private async Task ShowFileAsync(PreviewSettings settings, string file)
     {
         if (settings.Mode == PreviewMode.Disabled)
             throw new PreviewException(PreviewFailure.NotConfigured);
@@ -25,7 +54,7 @@ public sealed class FilePreviewLauncher : IFilePreviewLauncher
             case PreviewMode.QuickLook when OperatingSystem.IsWindows():
                 try
                 {
-                    await BuiltInPreviewAdapters.PreviewQuickLookAsync(file).ConfigureAwait(false);
+                    await BuiltInPreviewAdapters.PreviewQuickLookAsync(file, pid => _quickLookProcessId = pid).ConfigureAwait(false);
                 }
                 catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException)
                 {
@@ -35,7 +64,7 @@ public sealed class FilePreviewLauncher : IFilePreviewLauncher
             case PreviewMode.Peek when OperatingSystem.IsWindows():
                 try
                 {
-                    BuiltInPreviewAdapters.PreviewWithPeek(file);
+                    BuiltInPreviewAdapters.PreviewWithPeek(file, executable => _peekExecutable = executable);
                 }
                 catch (FileNotFoundException ex)
                 {

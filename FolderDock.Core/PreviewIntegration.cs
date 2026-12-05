@@ -25,5 +25,8 @@ public sealed class PreviewIntegration(SettingsService preferences, IFilePreview
             throw new SettingsStoreException(error);
     }
 
+    public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
+        launcher.IsViewerProcess(settings, processId);
+
     public Task ShowAsync(string file) => launcher.ShowAsync(Settings, file);
 }

@@ -75,7 +75,7 @@ public sealed partial class PopupWindow : Window
         // Windows, оставляя видимым живой размытый фон за окном.
         SystemBackdrop = new DesktopAcrylicBackdrop();
         _chrome = new PopupChrome(this);
-        _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue,
+        _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue, _preview,
             () => RequestDismiss(PopupDismissalReason.Deactivated));
         Root.AddHandler(UIElement.PointerPressedEvent,
             new PointerEventHandler((_, _) => _previewFocus.Reset()), true);

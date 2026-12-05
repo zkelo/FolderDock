@@ -17,6 +17,7 @@ public sealed partial class PopupWindow
     private readonly PopupPreviewFocus _previewFocus;
     private Native.POINT? _searchCursor;
     private string? _previewKeyPath;
+    private string? _lastPreviewPath;
     private bool _previewPending;
 
     private void OnSearchFocus(object sender, RoutedEventArgs args)
@@ -43,6 +44,10 @@ public sealed partial class PopupWindow
                 Math.Abs(cursor.Y - search.Y) <= threshold.Vertical * scale)
                 return null;
         }
+
+        var window = Native.GetAncestor(Native.WindowFromPoint(cursor), Native.GA_ROOT);
+        if (window != _chrome.Hwnd)
+            return _previewFocus.IsRequestedQuickLookWindow(window) ? _lastPreviewPath : null;
 
         if (!Native.ScreenToClient(_chrome.Hwnd, ref cursor)) return null;
         var point = new Point(cursor.X / scale, cursor.Y / scale);
@@ -87,8 +92,9 @@ public sealed partial class PopupWindow
         _previewPending = true;
         try
         {
-            _previewFocus.BeginHandoff();
+            _previewFocus.BeginHandoff(_preview.Settings);
             await _preview.ShowAsync(path);
+            if (generation == _popupGeneration) _lastPreviewPath = path;
         }
         catch (Exception ex)
         {
@@ -107,6 +113,7 @@ public sealed partial class PopupWindow
     private void ResetPreview()
     {
         _previewFocus.Reset();
+        _lastPreviewPath = null;
         _previewKeyPath = null;
         _previewPending = false;
         _searchCursor = null;

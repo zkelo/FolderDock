@@ -31,6 +31,7 @@ public sealed partial class ManagerWindow : Window
     private readonly LoginStartupService _loginStartup;
     private readonly CancellationTokenSource _lifetimeCancellation = new();
     private readonly CancellationToken _lifetimeToken;
+    private readonly SemaphoreSlim _dialogGate = new(1, 1);
     private ContentDialog? _activeDialog;
     private bool _updateCheckRunning;
     private bool _isClosed;
@@ -407,10 +408,19 @@ public sealed partial class ManagerWindow : Window
     private async Task<ContentDialogResult> ShowDialogAsync(ContentDialog dialog)
     {
         if (_isClosed) return ContentDialogResult.None;
-        var previousDialog = _activeDialog;
-        _activeDialog = dialog;
         try
         {
+            await _dialogGate.WaitAsync(_lifetimeToken);
+        }
+        catch (OperationCanceledException) when (_isClosed)
+        {
+            return ContentDialogResult.None;
+        }
+
+        try
+        {
+            if (_isClosed) return ContentDialogResult.None;
+            _activeDialog = dialog;
             var result = await dialog.ShowAsync();
             return _isClosed ? ContentDialogResult.None : result;
         }
@@ -421,7 +431,8 @@ public sealed partial class ManagerWindow : Window
         }
         finally
         {
-            if (ReferenceEquals(_activeDialog, dialog)) _activeDialog = previousDialog;
+            _activeDialog = null;
+            _dialogGate.Release();
         }
     }
 

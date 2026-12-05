@@ -1,7 +1,8 @@
 using System;
+using FolderDock.Core;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
-using Windows.System;
+using VirtualKey = Windows.System.VirtualKey;
 
 namespace FolderDock;
 
@@ -11,6 +12,9 @@ internal sealed class PopupPreviewFocus : IDisposable
     private static readonly TimeSpan HandoffTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ActivationGrace = TimeSpan.FromMilliseconds(350);
     private readonly PopupChrome _popup;
+    private readonly PreviewIntegration _preview;
+    private PreviewSettings? _requestedViewer;
+    private bool _acceptUnidentifiedWindow;
     private readonly OverlappedPresenter _presenter;
     private readonly DispatcherQueueTimer _timer;
     private readonly Action _dismiss;
@@ -20,9 +24,10 @@ internal sealed class PopupPreviewFocus : IDisposable
     private nint _viewer;
     private nint _returnWindow;
 
-    public PopupPreviewFocus(PopupChrome popup, DispatcherQueue queue, Action dismiss)
+    public PopupPreviewFocus(PopupChrome popup, DispatcherQueue queue, PreviewIntegration preview, Action dismiss)
     {
         _popup = popup;
+        _preview = preview;
         _presenter = (OverlappedPresenter)popup.AppWindow.Presenter;
         _dismiss = dismiss;
         _timer = queue.CreateTimer();
@@ -30,8 +35,9 @@ internal sealed class PopupPreviewFocus : IDisposable
         _timer.Tick += CheckForeground;
     }
 
-    public void BeginHandoff()
+    public void BeginHandoff(PreviewSettings viewer)
     {
+        _requestedViewer = viewer;
         _viewer = _returnWindow = 0;
         _followingViewer = false;
         _foregroundChangedAt = null;
@@ -43,19 +49,38 @@ internal sealed class PopupPreviewFocus : IDisposable
     public bool TryFollowViewer()
     {
         if (_followingViewer) return true;
-        if (!_timer.IsRunning || Environment.TickCount64 >= _deadline || IsUserSwitchingWindows())
+        if (_requestedViewer is null) return false;
+
+        var now = Environment.TickCount64;
+        _acceptUnidentifiedWindow = now < _deadline && !IsUserSwitchingWindows();
+        var foreground = Native.GetForegroundWindow();
+        if (foreground != 0 && foreground != _popup.Hwnd)
         {
-            Reset();
-            return false;
+            if (!(IsViewerWindow(foreground) ?? _acceptUnidentifiedWindow))
+            {
+                Reset();
+                return false;
+            }
+            _viewer = foreground;
         }
 
-        // Adapters can forward to a running viewer in another process. Observe
-        // the foreground transition without relying on the launcher's PID.
+        // If Windows has not finished switching windows, resolve the owner on
+        // the next tick. Known viewers can receive focus long after opening.
         _followingViewer = true;
-        var foreground = Native.GetForegroundWindow();
-        if (foreground != _popup.Hwnd) _viewer = foreground;
+        _deadline = now + (long)ActivationGrace.TotalMilliseconds;
+        _timer.Start();
         return true;
     }
+
+    private bool? IsViewerWindow(nint window)
+    {
+        if (_requestedViewer is null) return false;
+        Native.GetWindowThreadProcessId(window, out var processId);
+        return _preview.IsViewerProcess(_requestedViewer, processId);
+    }
+
+    public bool IsRequestedQuickLookWindow(nint window) =>
+        window != 0 && _requestedViewer?.Mode == PreviewMode.QuickLook && IsViewerWindow(window) == true;
 
     public void ReturnToPopup()
     {
@@ -88,8 +113,16 @@ internal sealed class PopupPreviewFocus : IDisposable
             return;
         }
 
-        if (_viewer == 0 && foreground != 0) _viewer = foreground;
-        if (_viewer != 0 && foreground == _viewer)
+        if (_viewer == 0)
+        {
+            if (foreground != 0 && (IsViewerWindow(foreground) ?? _acceptUnidentifiedWindow))
+                _viewer = foreground;
+            else if (now >= _deadline)
+                Dismiss();
+            return;
+        }
+
+        if (foreground == _viewer)
         {
             _foregroundChangedAt = null;
             return;
@@ -99,8 +132,13 @@ internal sealed class PopupPreviewFocus : IDisposable
         // can activate the underlying app just before the viewer is hidden.
         _foregroundChangedAt ??= now;
         if (now - _foregroundChangedAt < ActivationGrace.TotalMilliseconds) return;
-        if (_viewer == 0 && now < _deadline) return;
-        if (foreground != 0 && _viewer != 0 && !Native.IsWindowVisible(_viewer) && !IsUserSwitchingWindows())
+        if (foreground != 0 && IsViewerWindow(foreground) == true)
+        {
+            _viewer = foreground;
+            _foregroundChangedAt = null;
+            return;
+        }
+        if (foreground != 0 && !Native.IsWindowVisible(_viewer) && !IsUserSwitchingWindows())
         {
             // Closing the viewer may restore another window. Keep this folder
             // available without taking keyboard focus away from that window.
@@ -127,6 +165,7 @@ internal sealed class PopupPreviewFocus : IDisposable
     public void Reset()
     {
         _timer.Stop();
+        _requestedViewer = null;
         _followingViewer = false;
         _viewer = _returnWindow = 0;
         _foregroundChangedAt = null;

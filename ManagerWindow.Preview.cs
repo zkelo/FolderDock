@@ -77,7 +77,7 @@ public sealed partial class ManagerWindow
         catch (Exception error)
         {
             if (!_isClosed)
-                await PreviewErrors.ShowAsync(Content.XamlRoot, error);
+                await ShowDialogAsync(Loc.Get("Preview_ErrorTitle"), PreviewErrors.Format(error));
         }
         finally
         {
