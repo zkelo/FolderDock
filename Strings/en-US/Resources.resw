@@ -86,14 +86,14 @@ Download and install? The app will restart.</value></data>
   <!-- Quick preview -->
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Quick preview with Space</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Off</value></data>
-  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Choose an application (.exe)…</value></data>
-  <data name="PreviewManifest.Text" xml:space="preserve"><value>Import adapter.json…</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Choose an installed application…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>FolderDock sends the viewer one file path to open. Developers add new preview methods through reviewed pull requests in FolderDock.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Test with a file…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Quick preview</value></data>
   <data name="Preview_UnavailableQuickLook" xml:space="preserve"><value>Start QuickLook and try again. If it is not installed, install QuickLook first.</value></data>
   <data name="Preview_UnavailablePeek" xml:space="preserve"><value>Install PowerToys 0.96 or later to preview files with Peek.</value></data>
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Details: {0}</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>The file to preview could not be found.</value></data>
-  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Choose a preview application or import adapter.json in FolderDock settings.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Choose a preview application in FolderDock settings.</value></data>
   <data name="Preview_SaveFailed" xml:space="preserve"><value>The preview choice applies to this session. Could not save it for the next launch. {0}</value></data>
 </root>

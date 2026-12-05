@@ -123,13 +123,10 @@
                                         HorizontalContentAlignment="Stretch" CornerRadius="8"
                                         AutomationProperties.LabeledBy="{Binding ElementName=PreviewHeading}">
                             <DropDownButton.Flyout>
-                                <MenuFlyout>
+                                <MenuFlyout x:Name="PreviewMenu">
                                     <MenuFlyoutItem x:Name="PreviewOff" x:Uid="PreviewOff" Tag="Disabled" Click="OnChoosePreview"/>
-                                    <MenuFlyoutItem x:Name="QuickLookOption" Text="QuickLook" Tag="QuickLook" Click="OnChoosePreview"/>
-                                    <MenuFlyoutItem x:Name="PeekOption" Text="PowerToys Peek" Tag="Peek" Click="OnChoosePreview"/>
                                     <MenuFlyoutSeparator/>
                                     <MenuFlyoutItem x:Name="PreviewExecutable" x:Uid="PreviewExecutable" Tag="Executable" Click="OnChoosePreview"/>
-                                    <MenuFlyoutItem x:Name="PreviewManifest" x:Uid="PreviewManifest" Tag="Manifest" Click="OnChoosePreview"/>
                                 </MenuFlyout>
                             </DropDownButton.Flyout>
                             <TextBlock x:Name="PreviewChoiceText" TextTrimming="CharacterEllipsis"/>

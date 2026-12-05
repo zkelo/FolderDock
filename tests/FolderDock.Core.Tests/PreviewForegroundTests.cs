@@ -7,7 +7,10 @@ public sealed class PreviewForegroundTests
 {
     [Theory]
     // No active window is a valid result of closing a viewer.
-    [InlineData(false, null, false, true, false, false, PreviewForegroundChange.Wait)]
+    [InlineData(false, null, false, true, false, false, PreviewForegroundChange.KeepFolder)]
+    [InlineData(false, null, true, true, false, false, PreviewForegroundChange.Wait)]
+    [InlineData(false, null, false, false, true, false, PreviewForegroundChange.Wait)]
+    [InlineData(false, null, false, true, false, true, PreviewForegroundChange.Wait)]
     // A PowerShell helper can replace its startup window with the preview dialog.
     [InlineData(true, true, true, false, false, false, PreviewForegroundChange.FollowViewer)]
     [InlineData(true, null, false, false, true, false, PreviewForegroundChange.FollowViewer)]

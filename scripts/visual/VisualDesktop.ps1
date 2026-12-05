@@ -16,6 +16,8 @@ public static class DesktopProbe
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int id);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr hwnd, StringBuilder text, int length);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(Point point);
+    [DllImport("user32.dll")] private static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
     [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
@@ -24,6 +26,19 @@ public static class DesktopProbe
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Point { public int X, Y; }
+
+    public static IntPtr RootWindowAt(int x, int y)
+    {
+        return GetAncestor(WindowFromPoint(new Point { X = x, Y = y }), 2); // GA_ROOT
+    }
+
+    public static string DescribeWindow(IntPtr hwnd)
+    {
+        var name = new StringBuilder(128);
+        GetClassName(hwnd, name, name.Capacity);
+        return string.Format("0x{0:X} ({1}, PID {2}, visible={3})",
+            hwnd.ToInt64(), name, Owner(hwnd), IsWindowVisible(hwnd));
+    }
 
     public static int MonitorScale(int x, int y)
     {

@@ -60,6 +60,7 @@ public sealed partial class ManagerWindow : Window
         WindowAumid.Apply(WindowNative.GetWindowHandle(this), WindowAumid.AppId);
         SetAppIcon();
         ApplyAppInfo();
+        InitializePreviewOptions();
         ApplySettings();
         PinsList.ItemsSource = _pins;
         LoadExistingShortcuts();

@@ -1,18 +1,43 @@
 using System.IO.Pipes;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.Principal;
 using System.Text;
+using System.Threading.Tasks;
+using System.Threading;
+using System;
+using FolderDock.Core;
 using Microsoft.Win32.SafeHandles;
 
 namespace FolderDock.BuiltInAdapters;
 
-public static class QuickLookAdapter
+internal sealed class QuickLookAdapter : IBuiltInPreviewAdapter
 {
     private const string QuickLookToggle = "QuickLook.App.PipeMessages.Toggle";
 
+    private volatile uint _serverProcessId;
+
+    public PreviewMode Mode => PreviewMode.QuickLook;
+    public string Name => "QuickLook";
+    public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
+        processId > 0 && (uint)processId == _serverProcessId;
+
+    public async Task ShowAsync(PreviewSettings settings, string file)
+    {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+        try
+        {
+            await SendToCurrentUserAsync(file, pid => _serverProcessId = pid).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException)
+        {
+            throw new PreviewException(PreviewFailure.QuickLookUnavailable, ex);
+        }
+    }
+
     [SupportedOSPlatform("windows")]
-    public static async Task ShowAsync(string path, Action<uint> connected)
+    private static async Task SendToCurrentUserAsync(string path, Action<uint> connected)
     {
         using var identity = WindowsIdentity.GetCurrent();
         var sid = identity.User?.Value ?? throw new InvalidOperationException("The current Windows user has no SID.");

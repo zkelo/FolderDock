@@ -36,7 +36,7 @@ public partial class App : Application
         var settingsPath = Path.Combine(_dataDirectory, "settings.json");
         _settings = new SettingsService(new JsonSettingsStore(settingsPath));
         ReportSettingsError(_settings.Load().Error);
-        _preview = new PreviewIntegration(_settings, new FilePreviewLauncher());
+        _preview = new PreviewIntegration(_settings, new FolderDock.BuiltInAdapters.BuiltInPreviewCatalog());
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();
     }

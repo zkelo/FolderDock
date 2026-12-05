@@ -139,6 +139,33 @@ public static class VisualFolderPicker {
 '@
 }
 
+function Get-VisualPickerHandles($Picker) {
+    Initialize-PickerInterop
+    $dialog = [IntPtr]$Picker.Current.NativeWindowHandle
+    $edit = [VisualFolderPicker]::GetDlgItem($dialog, 1152)
+    if ($edit -eq [IntPtr]::Zero) {
+        $input = Find-VisualElement $Picker -Id '1152'
+        if ($input) { $edit = [IntPtr]$input.Current.NativeWindowHandle }
+    }
+    if ($edit -eq [IntPtr]::Zero) {
+        $combo = Find-VisualElement $Picker -Id '1148'
+        if ($combo) {
+            $editClass = [Windows.Automation.PropertyCondition]::new(
+                [Windows.Automation.AutomationElement]::ClassNameProperty, 'Edit')
+            $input = if ($combo.Current.ClassName -eq 'Edit') { $combo }
+                else { $combo.FindFirst([Windows.Automation.TreeScope]::Descendants, $editClass) }
+            if ($input) { $edit = [IntPtr]$input.Current.NativeWindowHandle }
+        }
+    }
+    $button = [VisualFolderPicker]::GetDlgItem($dialog, 1)
+    if ($button -eq [IntPtr]::Zero) {
+        $defaultButton = Find-VisualElement $Picker -Id '1'
+        if ($defaultButton) { $button = [IntPtr]$defaultButton.Current.NativeWindowHandle }
+    }
+    if ($edit -eq [IntPtr]::Zero -or $button -eq [IntPtr]::Zero) { throw 'Missing native picker controls.' }
+    [pscustomobject]@{ Dialog = $dialog; Edit = $edit; Button = $button }
+}
+
 function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     $add = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $Window }
     Click-VisualElement $add
@@ -162,17 +189,10 @@ function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     }
     Save-VisualFrame 'Windows folder picker'
     Write-ShellControls $picker
-    Initialize-PickerInterop
-    $dialogHandle = [IntPtr]$picker.Current.NativeWindowHandle
-    $edit = [VisualFolderPicker]::GetDlgItem($dialogHandle, 1152)
-    $button = [VisualFolderPicker]::GetDlgItem($dialogHandle, 1)
-    if ($edit -eq [IntPtr]::Zero) {
-        $edit = [IntPtr](Find-VisualElement $picker -Id '1152').Current.NativeWindowHandle
-    }
-    if ($button -eq [IntPtr]::Zero) {
-        $button = [IntPtr](Find-VisualElement $picker -Id '1').Current.NativeWindowHandle
-    }
-    if ($edit -eq [IntPtr]::Zero -or $button -eq [IntPtr]::Zero) { throw 'Missing native folder picker controls.' }
+    $handles = Get-VisualPickerHandles $picker
+    $dialogHandle = $handles.Dialog
+    $edit = $handles.Edit
+    $button = $handles.Button
 
     $itemName = [IO.Path]::GetFileName($FolderPath)
     $item = Find-VisualElement $picker -Name $itemName

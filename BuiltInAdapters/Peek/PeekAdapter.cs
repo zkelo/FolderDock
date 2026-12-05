@@ -1,16 +1,42 @@
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.Threading.Tasks;
+using FolderDock.Core;
 using System.Runtime.Versioning;
 using System.Security;
 using Microsoft.Win32;
 
 namespace FolderDock.BuiltInAdapters;
 
-public static class PeekAdapter
+internal sealed class PeekAdapter : IBuiltInPreviewAdapter
 {
     private const string PeekFileName = "PowerToys.Peek.UI.exe";
 
+    private volatile string? _executable;
+    public PreviewMode Mode => PreviewMode.Peek;
+    public string Name => "PowerToys Peek";
+
+    public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
+        ViewerProcess.MatchesExecutable(processId, _executable);
+
+    public Task ShowAsync(PreviewSettings settings, string file)
+    {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+        try
+        {
+            Show(file, program => _executable = program);
+        }
+        catch (FileNotFoundException ex)
+        {
+            throw new PreviewException(PreviewFailure.PeekUnavailable, ex);
+        }
+        return Task.CompletedTask;
+    }
+
     [SupportedOSPlatform("windows")]
-    public static void Show(string path, Action<string> located)
+    private static void Show(string path, Action<string> located)
     {
         var executable = FindPeekExecutable() ??
             throw new FileNotFoundException("PowerToys Peek could not be found. Install PowerToys with Peek.");

@@ -55,7 +55,7 @@ internal sealed class PopupPreviewFocus : IDisposable
         if (_requestedViewer is null) return false;
 
         var now = Environment.TickCount64;
-        _acceptUnidentifiedWindow = now < _launchDeadline && !IsUserSwitchingWindows();
+        _acceptUnidentifiedWindow = now < _launchDeadline && !IsUserSwitchingAwayFromFolder();
         var foreground = Native.GetForegroundWindow();
         if (foreground != 0 && foreground != _popup.Hwnd)
         {
@@ -129,7 +129,7 @@ internal sealed class PopupPreviewFocus : IDisposable
         {
             if (foreground != _returnWindow && IsViewerWindow(foreground) == true)
                 TrackWindow(foreground, true);
-            else if (foreground != _returnWindow || IsUserSwitchingWindows())
+            else if (foreground != _returnWindow || IsUserSwitchingAwayFromFolder())
                 Dismiss();
             return;
         }
@@ -144,7 +144,8 @@ internal sealed class PopupPreviewFocus : IDisposable
             return;
         }
 
-        if (foreground == _viewer)
+        var viewerVisible = Native.IsWindowVisible(_viewer);
+        if (foreground == _viewer && viewerVisible)
         {
             // Process.Start may return just after the first activation.
             if (!_viewerIdentified) _viewerIdentified = IsViewerWindow(foreground) == true;
@@ -152,20 +153,23 @@ internal sealed class PopupPreviewFocus : IDisposable
             return;
         }
 
-        // Windows briefly reports no foreground window during activation, and
-        // can activate the underlying app just before the viewer is hidden.
+        // A visible viewer may be in the middle of an activation transition.
+        // Once its known HWND is hidden, the next physical click can already
+        // arrive at the folder, so restore its position without that delay.
         _foregroundChangedAt ??= now;
-        if (now - _foregroundChangedAt < ActivationGrace.TotalMilliseconds) return;
+        if ((viewerVisible || !_viewerIdentified) && now - _foregroundChangedAt < ActivationGrace.TotalMilliseconds)
+            return;
+        if (foreground == _viewer) foreground = 0;
         var belongs = foreground == 0 ? null : IsViewerWindow(foreground);
-        switch (PreviewForeground.Evaluate(foreground != 0, belongs, Native.IsWindowVisible(_viewer),
-            _viewerIdentified, now < _launchDeadline, IsUserSwitchingWindows()))
+        switch (PreviewForeground.Evaluate(foreground != 0, belongs, viewerVisible,
+            _viewerIdentified, now < _launchDeadline, IsUserSwitchingAwayFromFolder()))
         {
             case PreviewForegroundChange.FollowViewer:
                 TrackWindow(foreground, belongs);
                 break;
             case PreviewForegroundChange.KeepFolder:
                 _returnWindow = foreground;
-                _presenter.IsAlwaysOnTop = true;
+                if (!_presenter.IsAlwaysOnTop) _presenter.IsAlwaysOnTop = true;
                 break;
             case PreviewForegroundChange.Dismiss:
                 Dismiss();
@@ -188,10 +192,15 @@ internal sealed class PopupPreviewFocus : IDisposable
         _dismiss();
     }
 
-    private static bool IsUserSwitchingWindows() =>
-        IsPressed(VirtualKey.LeftButton) || IsPressed(VirtualKey.RightButton) ||
-        IsPressed(VirtualKey.MiddleButton) || IsPressed(VirtualKey.Menu) ||
-        IsPressed(VirtualKey.LeftWindows) || IsPressed(VirtualKey.RightWindows);
+    private bool IsUserSwitchingAwayFromFolder()
+    {
+        if (IsPressed(VirtualKey.Menu) || IsPressed(VirtualKey.LeftWindows) || IsPressed(VirtualKey.RightWindows))
+            return true;
+        if (!IsPressed(VirtualKey.LeftButton) && !IsPressed(VirtualKey.RightButton) && !IsPressed(VirtualKey.MiddleButton))
+            return false;
+        return !Native.GetCursorPos(out var cursor) ||
+            Native.GetAncestor(Native.WindowFromPoint(cursor), Native.GA_ROOT) != _popup.Hwnd;
+    }
 
     private static bool IsPressed(VirtualKey key) => Native.GetAsyncKeyState((int)key) < 0;
 

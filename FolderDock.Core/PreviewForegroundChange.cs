@@ -9,7 +9,9 @@ public static class PreviewForeground
     public static PreviewForegroundChange Evaluate(bool hasForeground, bool? belongsToViewer,
         bool trackedViewerVisible, bool trackedViewerIdentified, bool withinLaunchPeriod, bool userSwitching)
     {
-        if (!hasForeground) return PreviewForegroundChange.Wait;
+        if (!hasForeground)
+            return trackedViewerIdentified && !trackedViewerVisible && !userSwitching
+                ? PreviewForegroundChange.KeepFolder : PreviewForegroundChange.Wait;
         if (belongsToViewer == true ||
             (belongsToViewer is null && !trackedViewerIdentified && withinLaunchPeriod && !userSwitching))
             return PreviewForegroundChange.FollowViewer;

@@ -1,76 +1,57 @@
-# File preview plugins
+# Developing a file preview adapter
 
 **English** · [Русский](preview-plugins.ru.md)
 
-A preview plugin connects FolderDock to a viewer installed on the user's PC. When the user points to a file and presses **Space**, FolderDock passes its full path to the selected viewer. The viewer reads the file, chooses how to display it, and owns the preview window.
+A preview adapter connects FolderDock to an installed Windows application. When a user points to a file and presses **Space**, FolderDock identifies the file and sends the viewer its full path. The viewer reads it and owns the preview window, supported formats and controls.
+
+Before writing an adapter, try **Choose an installed application…** in the manager. Does your viewer open a preview when its executable receives a single file path? If so, that option already supports it. A viewer with a dedicated preview command or a local communication channel can have its own C# adapter.
+
+## How a request reaches the viewer
 
 ```mermaid
 flowchart TD
-    FD["FolderDock finds the file under the pointer"]
-    FD -->|"Local Windows pipe"| QL["QuickLook"]
-    FD -->|"File path as an argument"| EXE["PowerToys Peek or a selected viewer"]
-    FD -->|"Arguments from adapter.json"| Helper["Adapter program or script"]
-    Helper -->|"Viewer-specific request"| Viewer["External viewer"]
+    Popup["Space on a file"] --> Request["PreviewIntegration"]
+    Manager["Test with a file"] --> Request
+    Request --> Catalog["BuiltInPreviewCatalog in FolderDock.exe"]
+    Catalog --> QL["QuickLook adapter"]
+    Catalog --> Peek["Peek adapter"]
+    Catalog --> Exe["Executable adapter"]
+    QL -->|"Local Windows pipe"| Viewer["Installed viewer"]
+    Peek -->|"Peek command line"| Viewer
+    Exe -->|"One file path argument"| Viewer
 ```
 
-An adapter can also display the file itself, as the text preview script below does.
-
-## Choose an integration
-
-| Viewer | Setup in the FolderDock manager |
+| Adapter source | What it sends |
 | --- | --- |
-| QuickLook | Start [QuickLook](https://github.com/QL-Win/QuickLook) and select it as the viewer. FolderDock sends the path to the running copy through its local Windows pipe. |
-| PowerToys Peek | Install [Microsoft PowerToys](https://learn.microsoft.com/en-us/windows/powertoys/peek) 0.96 or later with Peek and select it as the viewer. FolderDock invokes Peek with the file path. |
-| A viewer that takes one file path | Select its installed `.exe`. FolderDock starts the executable with one argument, the file's full path. The working directory is the folder containing the executable. |
-| A viewer that needs switches or a helper | Import an adapter manifest as described below. |
+| [QuickLook](../BuiltInAdapters/QuickLook/) | Sends a toggle request and the path over the running user's QuickLook pipe. Sending the same path again closes its preview. Start QuickLook before testing. |
+| [Peek](../BuiltInAdapters/Peek/) | Locates the installed PowerToys Peek executable and passes the file path on its command line. Install PowerToys 0.96 or later. |
+| [Executable](../BuiltInAdapters/Executable/) | Launches the executable chosen in the manager and passes the full path as one argument. Spaces and punctuation remain part of that argument. |
 
-Each press requests the file once. QuickLook toggles its preview when it receives the same path again. A custom viewer controls how it handles repeated requests and closes its window. In version 1 FolderDock sends the file path on each request and leaves the viewer process running.
+## Implement and register an adapter
 
-FolderDock recognizes the QuickLook process on its pipe and the installed Peek executable when you interact with their windows. For a custom adapter that forwards to a different process, FolderDock can associate an immediate foreground window with the request. If the viewer first takes focus much later, an unpinned folder may close. Pin the folder to keep it available in that case.
+1. Create a branch for your change. Add a directory under `BuiltInAdapters/` named after the viewer and put its C# implementation there. These files are compiled by the main application project into `FolderDock.exe`. The external viewer remains a separate application. [Application project](../FolderDock.csproj)
+2. Give the viewer its own member in `PreviewMode` and implement `IBuiltInPreviewAdapter`. Keep viewer-specific launch and process detection in this directory. [Preview modes](../FolderDock.Core/PreviewSettings.cs) · [Adapter interface](../BuiltInAdapters/IBuiltInPreviewAdapter.cs)
+3. Add an instance to `BuiltInPreviewCatalog`. The manager builds the viewer list from this catalog. A standard adapter becomes available through this registration. The **Off** setting and the installed-executable picker are handled by the manager. [Adapter registration](../BuiltInAdapters/BuiltInPreviewCatalog.cs)
+4. Include tests and update the viewer table in this guide in both languages. Open a pull request against FolderDock for review by the repository owner. After the change is merged, the adapter ships in the next build that includes it.
 
-## Write an adapter
-
-Create a UTF-8 JSON file such as `adapter.json`. Use the lowercase field names listed below. Unknown fields cause validation to fail. This example is for a viewer whose command line expects `--preview` followed by a path. Put that viewer in the `bin` folder next to the manifest.
-
-```json
+```csharp
+internal interface IBuiltInPreviewAdapter
 {
-  "version": 1,
-  "name": "Example image viewer",
-  "program": "bin\\ImageViewer.exe",
-  "arguments": ["--preview", "{file}"]
+    PreviewMode Mode { get; }
+    string Name { get; }
+    Task ShowAsync(PreviewSettings settings, string file);
+    bool? IsViewerProcess(PreviewSettings settings, int processId);
 }
 ```
 
-| Field | Meaning |
-| --- | --- |
-| `version` | Required integer. Use `1`. |
-| `name` | Required, nonempty display name. |
-| `program` | Required path to an existing `.exe`. Use a full path or a path inside the manifest's directory. FolderDock resolves relative paths against that directory. |
-| `arguments` | Optional array of strings. The default is `["{file}"]`. Include exactly one separate `"{file}"` entry. Each other entry is one fixed argument to the viewer. |
+`Mode` identifies the saved choice. `Name` is the viewer's display name. `ShowAsync` receives the requested file's full path. Send it through the viewer's documented interface. For a command-line viewer, put it in `ProcessStartInfo.ArgumentList` as one argument. Report an unavailable viewer to the caller so the manager or popup can explain the failure.
 
-For a file named `C:\Images\Summer Trip.jpg`, the two arguments passed to the viewer are `--preview` and `C:\Images\Summer Trip.jpg`. Leave out extra quotation marks around `{file}`. FolderDock preserves spaces and punctuation inside the file path and launches the program directly. Program paths are literal. FolderDock resolves the executable from the path supplied in the manifest, without searching `PATH` or expanding environment variables. Keep a portable helper beside the manifest for easy distribution.
+`IsViewerProcess` helps the popup follow the preview when it takes focus. Return `true` for a process identified as the viewer, `false` when you can identify a different process and `null` when the viewer may have passed the request to an unidentified process. The QuickLook adapter can identify the process at the other end of its pipe.
 
-### Using a script
+## Verify the change on Windows
 
-Specify the interpreter's executable in `program` and give the script name as a separate argument. FolderDock runs the program with the manifest's directory as its working directory. For a working example, copy the [text preview script used by the desktop tests](../scripts/visual/fixtures/Show-PreviewSample.ps1) into a folder alongside the following `adapter.json`. This example uses Windows PowerShell under `C:\Windows`. Adjust the executable path if Windows is installed elsewhere.
-
-```json
-{
-  "version": 1,
-  "name": "Text preview sample",
-  "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-  "arguments": ["-NoProfile", "-File", "Show-PreviewSample.ps1", "{file}"]
-}
-```
-
-With a small text file, the sample shows its contents in a dialog and displays the full path in the title. The script runs under the current user's permissions and local PowerShell execution policy. Only import adapters from sources you trust. When writing a script that starts another program, pass the file path as a separate argument there as well.
-
-## Import and test
-
-1. Keep the manifest, helper, and any companion files in a stable location. In the FolderDock manager, open **Quick preview with Space** and choose **Import adapter.json…**. FolderDock validates the manifest and remembers its original location. It reads the manifest again on each preview. Import it again if you move it.
-2. Select **Test with a file…** and choose an existing file supported by the viewer. Choose a filename with spaces to check the argument handling. The viewer should display that file.
-3. Open a pinned folder, point to the file, and press **Space**. Try the same in list view and search results. The preview should show the file under the pointer.
-
-If the test does not open a preview, first check whether the viewer can preview that file directly and whether the paths in the manifest still exist. The viewer determines which formats it can display.
+- Select the viewer in **Quick preview with Space**. Click **Test with a file…** and choose a supported file with spaces or non-ASCII characters in its name. Check that the selected viewer displays that exact file.
+- Open a folder and press **Space** over a file in grid view, list view and search results. Close the preview and check that you can continue in the same folder. Also try a second preview and the viewer's unavailable case.
+- Run the relevant tests and review the Windows build and visual checks on the pull request. Describe the viewer version, the launch method and the Windows checks you performed. [Build and test commands](architecture.md#changes-and-validation) · [Windows visual checks](../.github/workflows/visual.yml)
 
 [Developer guide](README.md) · [User guide](../README.md)

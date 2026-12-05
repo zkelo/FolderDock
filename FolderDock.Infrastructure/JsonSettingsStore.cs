@@ -34,13 +34,17 @@ public sealed class JsonSettingsStore : ISettingsStore
     private static PreviewSettings? ReadPreview(JsonElement? element)
     {
         if (element is not { ValueKind: JsonValueKind.Object } value) return null;
-        if (!Enum.TryParse<PreviewMode>(ReadString(value, "mode"), out var mode) ||
-            !Enum.IsDefined(mode) || mode == PreviewMode.Disabled)
+        var modeName = ReadString(value, "mode");
+        // Accept only a canonical enum name. TryParse alone also accepts
+        // integers and comma-separated combinations of otherwise valid names.
+        if (!Enum.TryParse<PreviewMode>(modeName, out var mode) || !Enum.IsDefined(mode) ||
+            mode.ToString() != modeName || mode == PreviewMode.Disabled)
             return null;
+        if (mode != PreviewMode.Executable) return new PreviewSettings(mode);
 
         var path = ReadString(value, "path");
-        if (mode is PreviewMode.Executable or PreviewMode.Manifest &&
-            (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path)))
+        if (string.IsNullOrWhiteSpace(path) || path.Contains('\0') || !Path.IsPathFullyQualified(path) ||
+            !string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase))
             return null;
         return new PreviewSettings(mode, path, ReadString(value, "name"));
     }

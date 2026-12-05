@@ -4,7 +4,7 @@
 
 **English** | [Русский](README.ru.md)
 
-Back to the [user guide](../README.md). See the [preview plugin guide](preview-plugins.md) for the adapter format, examples, and testing. The [architecture](architecture.md) and [drag verification](drag-verification.md) guides cover application boundaries and Windows integration.
+Back to the [user guide](../README.md). See the [preview adapter guide](preview-plugins.md) for the C# interface, registration, tests and pull request workflow. The [architecture](architecture.md) and [drag verification](drag-verification.md) guides cover application boundaries and Windows integration.
 
 Folders on the Windows 11 taskbar — like the macOS Dock. Click a pinned folder icon to open its contents in a grid or list beside the taskbar on that monitor.
 
@@ -91,9 +91,11 @@ dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Test
 
 Core tests reference only `FolderDock.Core`; infrastructure tests reference `FolderDock.Infrastructure`. Architecture tests inspect compiled dependencies and guard Core against filesystem, registry, network, process, serialization, and native/COM dependencies. They also reject references from Infrastructure back to the UI. [CI](../.github/workflows/tests.yml) runs these tests on Ubuntu and Windows and publishes the WinUI app with ReadyToRun for x64 and ARM64 on Windows. Windows x64 also runs the native Shell test project. Both Windows jobs build an installer. Their unsigned installers and portable builds are available for up to three days on PRs. The [security workflow](../.github/workflows/security-scanning.yml) scans the C# sources and GitHub Actions with Semgrep and publishes a report for each.
 
+The infrastructure test project also compiles the preview adapter source files directly. The Windows tests exercise the QuickLook exchange with a local named pipe. To exercise a real viewer, install it and follow the [adapter test steps](preview-plugins.md#verify-the-change-on-windows).
+
 ## Usage
 
-Quick preview is off by default. To enable it, choose a viewer in the manager under **Quick preview with Space**. In the folder popup, point to a file in the grid, list, or search results and press **Space**. FolderDock passes its path to the configured viewer, which handles the preview window and supported formats.
+Quick preview is off by default. Choose QuickLook, PowerToys Peek or an installed executable under **Quick preview with Space** in the manager. Use **Test with a file…** to check the choice. In the popup, point to a file in the grid, list or search results and press **Space**. The selected application displays the file. The C# adapters ship in `FolderDock.exe`. To contribute support for another viewer, submit a pull request to the repository owner. [Preview adapter development](preview-plugins.md)
 
 1. Run `FolderDock.exe` with no arguments → the manager window.
 2. "Add folder" → pick a folder → a shortcut is created in `%LOCALAPPDATA%\FolderDock\Shortcuts`.
@@ -161,7 +163,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `FolderDock.Core/FolderNavigation.cs` | Root folder, navigation history and search query state |
 | `FolderDock.Core/PreviewIntegration.cs` | Selection, validation through the launcher's port, and shared preview requests |
 | `ManagerWindow.Preview.cs` / `PopupWindow.Preview.cs` | Manager configuration and file picker, popup hit testing and Space handling |
-| `FolderDock.Infrastructure/Preview/` | QuickLook and Peek integration, manifest validation, and external viewer launches |
+| [BuiltInAdapters/](../BuiltInAdapters/) | C# implementations for QuickLook, Peek and user-selected executables, registered in the application and compiled into FolderDock.exe |
 | `ShellIcon.cs` / `InternetShortcutIcon.cs` | Per-item Shell icons and local internet shortcut icon resources |
 | `tests/FolderDock.Shell.Tests/` | Native Windows Shell data and drop-target tests |
 | `ThumbnailLoader.cs` | Async Explorer thumbnails (cancellable) |

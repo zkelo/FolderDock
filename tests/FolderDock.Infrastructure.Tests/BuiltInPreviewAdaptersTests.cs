@@ -1,12 +1,23 @@
 using System.IO.Pipes;
 using System.Text;
-using FolderDock.Infrastructure;
+using FolderDock.BuiltInAdapters;
+using FolderDock.Core;
 using Xunit;
 
 namespace FolderDock.Infrastructure.Tests;
 
 public sealed class BuiltInPreviewAdaptersTests
 {
+    [Fact]
+    public void OffersOnlyCompiledNamedViewersAndLeavesTheProgramPickerSeparate()
+    {
+        var viewers = new BuiltInPreviewCatalog().AvailableViewers;
+        Assert.Contains(new PreviewViewer(PreviewMode.QuickLook, "QuickLook"), viewers);
+        Assert.Contains(new PreviewViewer(PreviewMode.Peek, "PowerToys Peek"), viewers);
+        Assert.DoesNotContain(viewers, viewer => viewer.Mode is PreviewMode.Disabled or PreviewMode.Executable);
+        Assert.Equal(viewers.Count, viewers.Select(viewer => viewer.Mode).Distinct().Count());
+    }
+
     [WindowsPipeFact]
     public async Task QuickLookReceivesOneToggleWithTheOriginalPath()
     {
@@ -20,7 +31,7 @@ public sealed class BuiltInPreviewAdaptersTests
         // with no input buffer can keep the client's write pending until that read.
         var received = ReadMessageAsync(server, deadline.Token);
         uint serverProcessId = 0;
-        var sent = BuiltInPreviewAdapters.SendQuickLookToggleAsync(pipeName, path, pid => serverProcessId = pid);
+        var sent = QuickLookAdapter.SendToggleAsync(pipeName, path, pid => serverProcessId = pid);
         await Task.WhenAll(sent, received).WaitAsync(deadline.Token);
 
         Assert.Equal((uint)Environment.ProcessId, serverProcessId);
@@ -42,7 +53,7 @@ public sealed class BuiltInPreviewAdaptersTests
         var pipeName = "FolderDock-QuickLook-Test-" + Guid.NewGuid().ToString("N");
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         await Assert.ThrowsAsync<TimeoutException>(() =>
-            BuiltInPreviewAdapters.SendQuickLookToggleAsync(pipeName, "picture.png")
+            QuickLookAdapter.SendToggleAsync(pipeName, "picture.png")
                 .WaitAsync(deadline.Token));
     }
 
@@ -52,7 +63,7 @@ public sealed class BuiltInPreviewAdaptersTests
         var folder = Path.Combine(Path.GetTempPath(), "Custom PowerToys");
         var executable = Path.Combine(folder, "PowerToys.exe");
         var command = $"\"{executable}\" \"%1\"";
-        Assert.Equal(folder, BuiltInPreviewAdapters.GetRegisteredPowerToysFolder(command));
+        Assert.Equal(folder, PeekAdapter.GetRegisteredPowerToysFolder(command));
     }
 
     [Theory]
@@ -62,7 +73,7 @@ public sealed class BuiltInPreviewAdaptersTests
     [InlineData("\"/unrelated/app.exe\" \"%1\"")]
     public void IgnoresUnrelatedAndRelativeCommandPaths(string? command)
     {
-        Assert.Null(BuiltInPreviewAdapters.GetRegisteredPowerToysFolder(command));
+        Assert.Null(PeekAdapter.GetRegisteredPowerToysFolder(command));
     }
 
     private sealed class WindowsPipeFactAttribute : FactAttribute

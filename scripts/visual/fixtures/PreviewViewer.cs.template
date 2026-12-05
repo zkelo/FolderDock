@@ -1,0 +1,32 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Windows.Forms;
+
+internal static class PreviewViewer
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        if (args.Length != 1 || !File.Exists(args[0])) return 2;
+        Application.EnableVisualStyles();
+        using (var window = new Form())
+        using (var timeout = new Timer())
+        {
+            window.Text = args[0];
+            window.ClientSize = new Size(480, 120);
+            window.StartPosition = FormStartPosition.CenterScreen;
+            window.Controls.Add(new Label {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(16),
+                Text = File.ReadAllText(args[0])
+            });
+            // A failed or interrupted desktop test must not leave the viewer running.
+            timeout.Interval = 30000;
+            timeout.Tick += delegate { window.Close(); };
+            timeout.Start();
+            Application.Run(window);
+        }
+        return 0;
+    }
+}

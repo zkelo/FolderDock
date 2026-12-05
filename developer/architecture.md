@@ -7,8 +7,8 @@ point toward `FolderDock.Core`; the application creates and connects adapters in
 | Location | Responsibility | Dependencies |
 | --- | --- | --- |
 | `FolderDock.Core` | Folder navigation, load/search lifetimes, sort/view preferences, available shortcuts, login startup and update selection | .NET base types and interfaces owned by Core |
-| `FolderDock.Infrastructure` | Filesystem access, JSON preferences, GitHub releases, installer downloads, external preview adapters, process launch and login registration | Core and platform/framework APIs |
-| WinUI application | Composition, event handling, rendering, localization and Windows Shell/WinRT adapters | Core, Infrastructure and Windows UI APIs |
+| `FolderDock.Infrastructure` | Filesystem access, JSON preferences, GitHub releases, installer downloads and login registration | Core and platform/framework APIs |
+| WinUI application | Composition, rendering, input, localization, Windows Shell/WinRT integration and built-in file preview adapters | Core, Infrastructure and Windows UI APIs |
 
 Windows Shell helpers remain in the outer application assembly because they share
 COM/WinRT integration and window handles. They do not become dependencies of Core.
@@ -38,7 +38,9 @@ icons and localization remain presentation concerns.
 
 ## File previews
 
-The manager lets the user choose one viewer for the app. `PreviewIntegration` shares that choice between the manager’s file test and the popup's Space key. Both send the explicit file path through `IFilePreviewLauncher`. Infrastructure handles the QuickLook named pipe, discovers the installed PowerToys Peek executable, validates imported manifests, and constructs launch arguments for external programs. The popup tests which visible item is under the pointer and gives text entry, drag gestures and keyboard-modified shortcuts priority. The external program owns the preview window and reads the file. The adapter contract, setup instructions and examples are in the [preview plugin guide](preview-plugins.md).
+The popup resolves the file under the pointer in the grid, list or search results. Space in an active text field remains available for typing. The manager’s **Test with a file…** action obtains a path from the file picker. Both call `PreviewIntegration.ShowAsync` with that path and use the same saved viewer choice.
+
+The main application dispatches the request through the registered `IBuiltInPreviewAdapter` for the selected mode. [QuickLook](../BuiltInAdapters/QuickLook/), [Peek](../BuiltInAdapters/Peek/) and the [installed-executable adapter](../BuiltInAdapters/Executable/) are C# source folders compiled into `FolderDock.exe`. The app uses the adapter’s process identification to follow the preview when it receives focus. The external application reads the file and controls the preview window. The manager gets its viewer list from the same catalog used for dispatch. [Registration and adapter contract](preview-plugins.md)
 
 ## Folder loading
 

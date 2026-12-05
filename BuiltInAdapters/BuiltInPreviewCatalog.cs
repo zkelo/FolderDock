@@ -1,21 +1,36 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using FolderDock.Core;
 
 namespace FolderDock.BuiltInAdapters;
 
-public static class BuiltInPreviewCatalog
+internal sealed class BuiltInPreviewCatalog : IFilePreviewLauncher
 {
-    public static byte[] ReadManifest(PreviewMode mode)
+    private readonly Dictionary<PreviewMode, IBuiltInPreviewAdapter> _adapters;
+    public IReadOnlyList<PreviewViewer> AvailableViewers { get; }
+
+    public BuiltInPreviewCatalog()
     {
-        var resource = mode switch
-        {
-            PreviewMode.QuickLook => "QuickLook.adapter.json",
-            PreviewMode.Peek => "Peek.adapter.json",
-            _ => throw new ArgumentOutOfRangeException(nameof(mode))
-        };
-        using var source = typeof(BuiltInPreviewCatalog).Assembly.GetManifestResourceStream(resource)
-            ?? throw new InvalidOperationException($"Missing built-in adapter description {resource}.");
-        using var copy = new MemoryStream();
-        source.CopyTo(copy);
-        return copy.ToArray();
+        IBuiltInPreviewAdapter[] adapters = [new QuickLookAdapter(), new PeekAdapter(), new ExecutableAdapter()];
+        _adapters = adapters.ToDictionary(adapter => adapter.Mode);
+        AvailableViewers = adapters.Where(adapter => adapter.Mode != PreviewMode.Executable)
+            .Select(adapter => new PreviewViewer(adapter.Mode, adapter.Name)).ToArray();
     }
+
+    public PreviewSettings InspectExecutable(string path) => ExecutableAdapter.Inspect(path);
+
+    public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
+        _adapters.TryGetValue(settings.Mode, out var adapter) ? adapter.IsViewerProcess(settings, processId) : false;
+
+    public Task ShowAsync(PreviewSettings settings, string file) => Task.Run(async () =>
+    {
+        if (!_adapters.TryGetValue(settings.Mode, out var adapter))
+            throw new PreviewException(PreviewFailure.NotConfigured);
+        if (!Path.IsPathFullyQualified(file) || !File.Exists(file))
+            throw new PreviewException(PreviewFailure.FileMissing);
+        await adapter.ShowAsync(settings, file).ConfigureAwait(false);
+    });
 }

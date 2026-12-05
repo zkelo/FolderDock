@@ -102,7 +102,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
     public void ChangingUpdateChecksPreservesTheSavedViewerAndUnrelatedSettings()
     {
         var path = WriteSettings("""{"autoCheckUpdates":true,"future":{"key":42}}""");
-        var selection = new PreviewSettings(PreviewMode.Manifest, Path.Combine(_root, "adapter.json"), "My viewer");
+        var selection = new PreviewSettings(PreviewMode.Executable, Path.Combine(_root, "My Viewer.exe"), "My viewer");
         var settings = new SettingsService(new JsonSettingsStore(path));
         settings.Load();
         Assert.Null(settings.SetPreview(selection).Error);
@@ -119,8 +119,13 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [Theory]
     [InlineData("false")]
     [InlineData("""{"mode":"UnknownViewer"}""")]
-    [InlineData("""{"mode":"Manifest","path":"  "}""")]
-    [InlineData("""{"mode":"Manifest","path":"relative/adapter.json"}""")]
+    [InlineData("""{"mode":"42"}""")]
+    [InlineData("""{"mode":"1"}""")]
+    [InlineData("""{"mode":"3"}""")]
+    [InlineData("""{"mode":1}""")]
+    [InlineData("""{"mode":3}""")]
+    [InlineData("""{"mode":"Executable","path":"  "}""")]
+    [InlineData("""{"mode":"Executable","path":"relative/viewer.exe"}""")]
     [InlineData("""{"mode":"Executable","path":42}""")]
     public void InvalidPreviewProfileLeavesOtherPreferencesUsable(string preview)
     {
@@ -136,6 +141,24 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal("keep", updated.RootElement.GetProperty("future").GetString());
         Assert.True(updated.RootElement.GetProperty("autoCheckUpdates").GetBoolean());
         Assert.False(updated.RootElement.TryGetProperty("preview", out _));
+    }
+
+    [Theory]
+    [InlineData("Manifest", "adapter.json")]
+    [InlineData("Manifest", "viewer.exe")]
+    [InlineData("Executable", "adapter.json")]
+    public void PreviousManifestSelectionsAreDisabledWithoutDisturbingOtherSettings(string mode, string name)
+    {
+        var path = Path.Combine(_root, name);
+        File.WriteAllText(path, "{}");
+        var json = JsonSerializer.Serialize(new
+        {
+            autoCheckUpdates = false,
+            preview = new { mode, path, name = "Previous adapter" }
+        });
+        var settings = new JsonSettingsStore(WriteSettings(json)).Read();
+
+        Assert.Equal(new AppSettings(false), settings);
     }
 
     [Fact]
