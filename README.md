@@ -9,13 +9,23 @@
 
 **English** | [Русский](README.ru.md)
 
-Pin a folder to the Windows taskbar and click its icon to browse files in a grid or list. You can search subfolders, open files in their usual apps, or drag them into another window.
+Give each folder its own button on the Windows 11 taskbar. One click opens its contents beside the taskbar on that monitor.
 
 ## Getting started
 
 1. Download the **x64** or **ARM64** installer for your PC from [Releases](https://github.com/zkelo/FolderDock/releases).
 2. Open FolderDock, choose **Add folder**, and pick a folder.
 3. Right-click that folder in the manager and choose **Pin to taskbar**. Click its taskbar icon to see its contents.
+
+## What you can do
+
+- **Browse folders.** Switch between thumbnails and a compact list, enter subfolders, go back, or open the current folder in File Explorer. Files open in their default apps, and supported viewers can browse neighboring files.
+- **Search and sort.** Press **Ctrl+F** to search names across subfolders. Results show relative paths. Each folder remembers its view and sort order by name, date added, or date modified, with folders first or mixed with files.
+- **Work with files.** Drag a selection box around several items and hold **Ctrl** to add more. Drag files, folders, or shortcuts to Explorer, the desktop, the Recycle Bin, or another app to copy, move, or create shortcuts. Right-click for Explorer commands, sharing, and installed extensions. The folder refreshes after changes.
+- **Control the popup.** Pin it to keep it on top. An unpinned popup closes when you click outside. Click its taskbar button or **×** to close it. **Esc** clears a search first, then closes the popup.
+- **Manage shortcuts.** In the manager, reveal, rename, or delete a folder shortcut. Shortcuts to missing folders drop from the list. Grid and list views show the Windows icons assigned to shortcuts.
+- **Use your Windows setup.** The popup follows the taskbar edge and scaling on each monitor. It uses the system language (English, Russian, or Ukrainian), accent color, light or dark theme, transparency, and contrast settings.
+- **Startup and updates.** Enable background startup for faster opening after sign-in. Check for updates manually or automatically and choose when to install an available version.
 
 ## Quick file previews
 
