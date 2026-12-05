@@ -11,9 +11,9 @@ internal static class WindowsCloudFiles
 {
     // CF_SYNC_ROOT_STANDARD_INFO starts with a file ID, two four-byte policy
     // structs and three four-byte enum values, then the two WCHAR[256] fields.
-    private const int NameOffset = sizeof(long) + 5 * sizeof(uint);
+    private const int NameOffset = sizeof(long) + (5 * sizeof(uint));
     private const int NameBytes = 256 * sizeof(char);
-    private const int RootBufferSize = NameOffset + 2 * NameBytes + sizeof(uint) + 65536 + 8;
+    private const int RootBufferSize = NameOffset + (2 * NameBytes) + sizeof(uint) + 65536 + 8;
     private const int StandardRootInfo = 1;
 
     public static CloudRootRegistration? ReadRegistration(string path) => ReadRegistration(path, null);
