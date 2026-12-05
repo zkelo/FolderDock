@@ -80,7 +80,7 @@ public sealed partial class PopupWindow : Window
         _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue, _preview,
             () => RequestDismiss(PopupDismissalReason.Deactivated));
         Root.AddHandler(UIElement.PointerPressedEvent,
-            new PointerEventHandler((_, _) => _previewFocus.Reset()), true);
+            new PointerEventHandler((_, _) => _previewFocus.Reset("folder pointer press")), true);
         SearchBox.AddHandler(UIElement.PointerPressedEvent,
             new PointerEventHandler((_, _) => RememberSearchCursor()), true);
         _share = new ShareCoordinator(_chrome, shareFinished: OnShareCompleted);

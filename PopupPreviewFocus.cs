@@ -14,7 +14,6 @@ internal sealed class PopupPreviewFocus : IDisposable
     private readonly PopupChrome _popup;
     private readonly PreviewIntegration _preview;
     private PreviewSettings? _requestedViewer;
-    private bool _acceptUnidentifiedWindow;
     private readonly OverlappedPresenter _presenter;
     private readonly DispatcherQueueTimer _timer;
     private readonly Action _dismiss;
@@ -45,6 +44,7 @@ internal sealed class PopupPreviewFocus : IDisposable
         _viewerIdentified = false;
         _foregroundChangedAt = null;
         _launchDeadline = Environment.TickCount64 + (long)HandoffTimeout.TotalMilliseconds;
+        Trace("BeginHandoff");
         _timer.Start();
         _presenter.IsAlwaysOnTop = false;
     }
@@ -55,17 +55,17 @@ internal sealed class PopupPreviewFocus : IDisposable
         if (_requestedViewer is null) return false;
 
         var now = Environment.TickCount64;
-        _acceptUnidentifiedWindow = now < _launchDeadline && !IsUserSwitchingAwayFromFolder();
         var foreground = Native.GetForegroundWindow();
         if (foreground != 0 && foreground != _popup.Hwnd)
         {
             var belongsToViewer = IsViewerWindow(foreground);
-            if (!(belongsToViewer ?? _acceptUnidentifiedWindow))
+            var change = PreviewForeground.OnLaunch(belongsToViewer, now < _launchDeadline, IsUserSwitchingAwayFromFolder());
+            if (change == PreviewForegroundChange.Dismiss)
             {
-                Reset();
+                Reset("outside activation");
                 return false;
             }
-            TrackWindow(foreground, belongsToViewer);
+            if (change == PreviewForegroundChange.FollowViewer) TrackWindow(foreground, belongsToViewer);
         }
 
         // If Windows has not finished switching windows, resolve the owner on
@@ -88,7 +88,8 @@ internal sealed class PopupPreviewFocus : IDisposable
 
     public void ReturnToPopup()
     {
-        if (!_followingViewer) return;
+        if (!_followingViewer || Native.GetForegroundWindow() != _popup.Hwnd) return;
+        Trace("ReturnToPopup");
         // A launcher can briefly return focus between its bootstrap window and
         // the actual preview. Keep the requested viewer identity across that return.
         _followingViewer = false;
@@ -130,17 +131,18 @@ internal sealed class PopupPreviewFocus : IDisposable
             if (foreground != _returnWindow && IsViewerWindow(foreground) == true)
                 TrackWindow(foreground, true);
             else if (foreground != _returnWindow || IsUserSwitchingAwayFromFolder())
-                Dismiss();
+                Dismiss("left return window");
             return;
         }
 
         if (_viewer == 0)
         {
             var belongsToViewer = IsViewerWindow(foreground);
-            if (belongsToViewer ?? _acceptUnidentifiedWindow)
+            var change = PreviewForeground.OnLaunch(belongsToViewer, now < _launchDeadline, IsUserSwitchingAwayFromFolder());
+            if (change == PreviewForegroundChange.FollowViewer)
                 TrackWindow(foreground, belongsToViewer);
-            else if (now >= _activationDeadline)
-                Dismiss();
+            else if (change == PreviewForegroundChange.Dismiss)
+                Dismiss("outside foreground before viewer");
             return;
         }
 
@@ -157,22 +159,24 @@ internal sealed class PopupPreviewFocus : IDisposable
         // Once its known HWND is hidden, the next physical click can already
         // arrive at the folder, so restore its position without that delay.
         _foregroundChangedAt ??= now;
-        if ((viewerVisible || !_viewerIdentified) && now - _foregroundChangedAt < ActivationGrace.TotalMilliseconds)
+        var switching = IsUserSwitchingAwayFromFolder();
+        if (!switching && (viewerVisible || !_viewerIdentified) && now - _foregroundChangedAt < ActivationGrace.TotalMilliseconds)
             return;
         if (foreground == _viewer) foreground = 0;
         var belongs = foreground == 0 ? null : IsViewerWindow(foreground);
         switch (PreviewForeground.Evaluate(foreground != 0, belongs, viewerVisible,
-            _viewerIdentified, now < _launchDeadline, IsUserSwitchingAwayFromFolder()))
+            _viewerIdentified, now < _launchDeadline, switching))
         {
             case PreviewForegroundChange.FollowViewer:
                 TrackWindow(foreground, belongs);
                 break;
             case PreviewForegroundChange.KeepFolder:
+                if (_returnWindow != foreground || !_presenter.IsAlwaysOnTop) Trace("KeepFolder");
                 _returnWindow = foreground;
                 if (!_presenter.IsAlwaysOnTop) _presenter.IsAlwaysOnTop = true;
                 break;
             case PreviewForegroundChange.Dismiss:
-                Dismiss();
+                Dismiss("left viewer");
                 break;
         }
     }
@@ -183,12 +187,13 @@ internal sealed class PopupPreviewFocus : IDisposable
         _viewerIdentified = belongsToViewer == true;
         _foregroundChangedAt = null;
         _returnWindow = 0;
+        Trace("TrackWindow");
         if (_presenter.IsAlwaysOnTop) _presenter.IsAlwaysOnTop = false;
     }
 
-    private void Dismiss()
+    private void Dismiss(string reason)
     {
-        Reset();
+        Reset(reason);
         _dismiss();
     }
 
@@ -204,8 +209,20 @@ internal sealed class PopupPreviewFocus : IDisposable
 
     private static bool IsPressed(VirtualKey key) => Native.GetAsyncKeyState((int)key) < 0;
 
-    public void Reset()
+    private void Trace(string stage)
     {
+        if (!PopupDiagnostics.IsEnabled) return;
+        var foreground = Native.GetForegroundWindow();
+        Native.GetWindowThreadProcessId(foreground, out var processId);
+        PopupDiagnostics.Write(_popup.Hwnd, "Preview " + stage,
+            $"mode={_requestedViewer?.Mode} foreground=0x{foreground:X} foregroundPid={processId} " +
+            $"viewer=0x{_viewer:X} identified={_viewerIdentified} returnWindow=0x{_returnWindow:X} " +
+            $"following={_followingViewer} launchRemainingMs={_launchDeadline - Environment.TickCount64}");
+    }
+
+    public void Reset([System.Runtime.CompilerServices.CallerMemberName] string reason = "")
+    {
+        if (_requestedViewer is not null) Trace("Reset: " + reason);
         _timer.Stop();
         _requestedViewer = null;
         _followingViewer = false;

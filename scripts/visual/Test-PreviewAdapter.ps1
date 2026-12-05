@@ -73,6 +73,7 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
             Find-VisualElement $dialog -Name $contents
         }
         if ($viewerProcessId -eq $script:AppProcess.Id) { throw 'Expected a separate viewer process.' }
+        Write-Host "Preview $ItemName in $([DesktopProbe]::DescribeWindow($viewerHandle)), foreground=$([DesktopProbe]::DescribeWindow([DesktopProbe]::GetForegroundWindow()))"
         Assert-PreviewFolderVisible $folderHandle "While previewing $ItemName"
         Save-VisualFrame "External adapter displaying $ItemName"
     } finally { $dialog.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() }
@@ -124,8 +125,11 @@ function Test-PreviewAdapter([string] $SettingsFile) {
 
     Stop-VisualApp
     $savedSettings = [IO.File]::ReadAllBytes($SettingsFile)
+    $previousLog = [Environment]::GetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', 'Process')
+    $previewLog = Join-Path $OutputPath 'external-preview-adapter.log'
     $popup = $null
     try {
+        [Environment]::SetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', $previewLog, 'Process')
         Select-VisualPreviewProgram $SettingsFile
 
         # Exercise hover with the default keyboard focus, without clicking the file.
@@ -154,12 +158,21 @@ function Test-PreviewAdapter([string] $SettingsFile) {
         $null = Wait-FolderControl $list -Name $relativePath
         Save-VisualFrame 'The original search results remain visible after preview closes'
     } catch {
+        if (Test-Path -LiteralPath $previewLog) {
+            try {
+                Write-Host 'Recent FolderDock popup events:'
+                Get-Content -LiteralPath $previewLog -Tail 100 | ForEach-Object { Write-Host $_ }
+            } catch { Write-Warning "Could not read the popup log: $($_.Exception.Message)" }
+        } else { Write-Warning 'The FolderDock child process did not write a popup log.' }
         if ($popup) {
             try { Write-PreviewPopupState $popup } catch { Write-Warning "Could not inspect popup: $($_.Exception.Message)" }
             try { Save-VisualFrame 'Preview scenario failure before cleanup' } catch { Write-Warning "Could not capture popup: $($_.Exception.Message)" }
         }
         throw
     } finally {
-        try { Stop-VisualApp } finally { [IO.File]::WriteAllBytes($SettingsFile, $savedSettings) }
+        try { Stop-VisualApp } finally {
+            [Environment]::SetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', $previousLog, 'Process')
+            [IO.File]::WriteAllBytes($SettingsFile, $savedSettings)
+        }
     }
 }
