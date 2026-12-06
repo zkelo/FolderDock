@@ -25,66 +25,72 @@ public sealed class FileSystemFolderSearch : IFolderSearch
         if (search.Length == 0)
             return new RecursiveSearchResult([], false, false, false);
 
-        var matches = new List<FolderSnapshotEntry>();
-        var folders = new Stack<(string Path, bool IsRoot)>();
-        folders.Push((folder, true));
-        var failed = false;
-        var incomplete = false;
+        return new Traversal(search, sortOrder, cancellationToken).Run(folder, foldersFirst);
+    }
 
-        while (folders.TryPop(out var current))
+    private sealed class Traversal(string query, FolderSortOrder sortOrder, CancellationToken cancellationToken)
+    {
+        private readonly Stack<string> _pending = new();
+        private readonly List<FolderSnapshotEntry> _matches = new();
+        private bool _failed;
+        private bool _incomplete;
+
+        private bool LimitReached => _matches.Count == FolderSearch.MaxResults;
+
+        public RecursiveSearchResult Run(string root, bool foldersFirst)
+        {
+            ScanDirectory(root, isRoot: true);
+            while (!LimitReached && _pending.TryPop(out var folder))
+                ScanDirectory(folder, isRoot: false);
+
+            _matches.Sort((left, right) => FolderSnapshotEntry.Compare(left, right, sortOrder, foldersFirst));
+            return new RecursiveSearchResult(_matches.ToArray(), _failed, _incomplete, LimitReached);
+        }
+
+        private void ScanDirectory(string folder, bool isRoot)
         {
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                // Enumerate lazily so cancellation and the result limit also bound work
-                // in very large individual directories.
-                foreach (var entry in new DirectoryInfo(current.Path)
-                             .EnumerateFileSystemInfos("*", SearchOptions))
+                // Enumerate lazily so cancellation and the limit also bound work in a single directory.
+                foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", SearchOptions))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    FileAttributes attributes;
-                    try
-                    {
-                        attributes = entry.Attributes;
-                    }
-                    catch (Exception exception) when (FileSystemFolderEntry.IsFileSystemError(exception))
-                    {
-                        incomplete = true;
-                        continue;
-                    }
-
-                    if ((attributes & FileAttributes.Hidden) != 0)
-                        continue;
-
-                    var isDirectory = (attributes & FileAttributes.Directory) != 0;
-                    if (entry.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        matches.Add(FileSystemFolderEntry.Read(entry, isDirectory, sortOrder));
-                        if (matches.Count == FolderSearch.MaxResults)
-                            return Result(limitReached: true);
-                    }
-
-                    // A matching directory is still searched. Links and junctions are
-                    // returned as matches but never followed outside the selected tree.
-                    if (isDirectory && (attributes & FileAttributes.ReparsePoint) == 0)
-                        folders.Push((entry.FullName, false));
+                    VisitEntry(entry);
+                    if (LimitReached) return;
                 }
             }
             catch (Exception exception) when (FileSystemFolderEntry.IsFileSystemError(exception))
             {
-                if (current.IsRoot)
-                    failed = true;
+                if (isRoot)
+                    _failed = true;
                 else
-                    incomplete = true;
+                    _incomplete = true;
             }
         }
 
-        return Result(limitReached: false);
-
-        RecursiveSearchResult Result(bool limitReached)
+        private void VisitEntry(FileSystemInfo entry)
         {
-            matches.Sort((left, right) => FolderSnapshotEntry.Compare(left, right, sortOrder, foldersFirst));
-            return new RecursiveSearchResult(matches.ToArray(), failed, incomplete, limitReached);
+            FileAttributes attributes;
+            try
+            {
+                attributes = entry.Attributes;
+            }
+            catch (Exception exception) when (FileSystemFolderEntry.IsFileSystemError(exception))
+            {
+                _incomplete = true;
+                return;
+            }
+
+            if ((attributes & FileAttributes.Hidden) != 0) return;
+
+            var isDirectory = (attributes & FileAttributes.Directory) != 0;
+            if (entry.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                _matches.Add(FileSystemFolderEntry.Read(entry, isDirectory, sortOrder));
+
+            // Matching directories are searched too, but links and junctions are never followed.
+            if (isDirectory && !LimitReached && (attributes & FileAttributes.ReparsePoint) == 0)
+                _pending.Push(entry.FullName);
         }
     }
 }

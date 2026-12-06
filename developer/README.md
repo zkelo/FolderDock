@@ -154,7 +154,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `PopupWindow.xaml(.cs)` | Popup presentation, input handling, adaptive search header and session integration |
 | `FolderDock.Core/` | Application rules, request sessions, contracts and results (`net8.0`) |
 | `FolderDock.Infrastructure/` | Filesystem, registry, settings, update and activation adapters (`net8.0`) |
-| `FolderDock.Infrastructure/FileSystemFolderSearch.cs` | Cancellable recursive name search, inaccessible-folder handling, 500-result limit |
+| `FolderDock.Infrastructure/FileSystemFolderSearch.cs` | Each search keeps its own stack of folders, skips inaccessible subfolders and checks for cancellation. It collects up to 500 matches across the tree, then sorts them. |
 | `tests/FolderDock.Core.Tests/` | Application-rule tests and dependency guards |
 | `tests/FolderDock.Infrastructure.Tests/` | Adapter integration tests and activation tests |
 | `PopupChrome.cs` | Window chrome: presenter, DWM, positioning, Share interop |
