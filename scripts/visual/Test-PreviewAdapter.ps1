@@ -59,6 +59,9 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
     Assert-PreviewFolderVisible $folderHandle "Before previewing $ItemName"
     Move-ToPreviewFile $View $ItemName
     Save-VisualFrame "Pointer over $ItemName before pressing Space"
+    $null = Wait-VisualCondition 'the original folder to receive the Space key' {
+        [DesktopProbe]::GetForegroundWindow() -eq $folderHandle
+    }
     Send-VisualKeys ' '
 
     $title = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $Sample)
@@ -75,6 +78,8 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
         }
         if ($viewerProcessId -eq $script:AppProcess.Id) { throw 'Expected a separate viewer process.' }
         Write-Host "Preview $ItemName in $([DesktopProbe]::DescribeWindow($viewerHandle)), foreground=$([DesktopProbe]::DescribeWindow([DesktopProbe]::GetForegroundWindow()))"
+        # Keep the verified contents on screen long enough to read in the video.
+        Start-Sleep -Seconds 1
         Assert-PreviewFolderVisible $folderHandle "While previewing $ItemName"
         Save-VisualFrame "External adapter displaying $ItemName"
     } finally { $dialog.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() }
