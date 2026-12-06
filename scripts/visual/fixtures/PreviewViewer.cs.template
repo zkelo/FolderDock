@@ -10,14 +10,16 @@ internal static class PreviewViewer
     {
         if (args.Length != 1 || !File.Exists(args[0])) return 2;
         Application.EnableVisualStyles();
+        using (var font = new Font("Segoe UI", 12))
         using (var window = new Form())
         using (var timeout = new Timer())
         {
-            window.Text = args[0];
+            window.Text = Path.GetFileName(args[0]) + " - " + args[0];
             window.ClientSize = new Size(480, 120);
             window.StartPosition = FormStartPosition.CenterScreen;
             window.Controls.Add(new Label {
                 Dock = DockStyle.Fill,
+                Font = font,
                 Padding = new Padding(16),
                 Text = File.ReadAllText(args[0])
             });

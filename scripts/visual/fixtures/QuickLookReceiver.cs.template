@@ -79,12 +79,18 @@ internal static class QuickLookReceiver
 
     private static void ShowSample(string sample)
     {
+        using (var font = new Font("Segoe UI", 12))
         using (var view = new Form())
         {
-            view.Text = sample;
+            view.Text = Path.GetFileName(sample) + " - " + sample;
             view.StartPosition = FormStartPosition.CenterScreen;
             view.ClientSize = new Size(480, 120);
-            view.Controls.Add(new Label { Dock = DockStyle.Fill, Padding = new Padding(16), Text = File.ReadAllText(sample) });
+            view.Controls.Add(new Label {
+                Dock = DockStyle.Fill,
+                Font = font,
+                Padding = new Padding(16),
+                Text = File.ReadAllText(sample)
+            });
             Application.Run(view);
         }
     }

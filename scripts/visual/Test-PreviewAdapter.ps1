@@ -64,7 +64,9 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
     }
     Send-VisualKeys ' '
 
-    $title = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $Sample)
+    # Keep the file name readable in the recording and still match the complete path.
+    $expectedTitle = [IO.Path]::GetFileName($Sample) + ' - ' + $Sample
+    $title = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $expectedTitle)
     $dialog = Wait-VisualCondition "the external preview for $ItemName" {
         $candidate = [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children, $title)
         if ($candidate -and (!$ExpectedViewerPid -or $candidate.Current.ProcessId -eq $ExpectedViewerPid)) { $candidate }
