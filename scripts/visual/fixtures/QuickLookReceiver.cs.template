@@ -1,0 +1,71 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.IO.Pipes;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using System.Windows.Forms;
+
+// Test-only receiver for QuickLook's per-user Toggle command.
+internal static class QuickLookReceiver
+{
+    [STAThread]
+    private static int Main()
+    {
+        var sample = Path.GetFullPath("QuickLook sample \u03a9.txt");
+        if (!File.Exists(sample)) return 2;
+        using (var deadline = new System.Threading.Timer(delegate { Environment.Exit(3); }, null, 90000, -1))
+        using (var identity = WindowsIdentity.GetCurrent())
+        {
+            try
+            {
+                using (var pipe = CreatePipe(identity.User))
+                {
+                    File.WriteAllText(Path.ChangeExtension(Application.ExecutablePath, ".ready"),
+                        Process.GetCurrentProcess().Id.ToString());
+                    pipe.WaitForConnection();
+                    var expected = "QuickLook.App.PipeMessages.Toggle|" + sample + "\n";
+                    if (!ReadRequest(pipe, expected)) return 4;
+                    ShowSample(sample);
+                }
+            }
+            catch (IOException) { return 5; }
+            catch (UnauthorizedAccessException) { return 5; }
+        }
+        return 0;
+    }
+
+    private static NamedPipeServerStream CreatePipe(SecurityIdentifier owner)
+    {
+        var access = new PipeSecurity();
+        access.SetOwner(owner);
+        access.SetAccessRuleProtection(true, false);
+        access.AddAccessRule(new PipeAccessRule(owner, PipeAccessRights.FullControl, AccessControlType.Allow));
+        // On Windows a single permitted instance requests first-instance ownership.
+        // If another process already owns this name, fail before the test presses Space.
+        return new NamedPipeServerStream("QuickLook.App.Pipe." + owner.Value, PipeDirection.In, 1,
+            PipeTransmissionMode.Byte, PipeOptions.None, 4096, 4096, access);
+    }
+
+    private static bool ReadRequest(Stream pipe, string expected)
+    {
+        foreach (byte octet in Encoding.UTF8.GetBytes(expected))
+            if (pipe.ReadByte() != octet) return false;
+        return pipe.ReadByte() == -1;
+    }
+
+    private static void ShowSample(string sample)
+    {
+        Application.EnableVisualStyles();
+        using (var view = new Form())
+        {
+            view.Text = sample;
+            view.StartPosition = FormStartPosition.CenterScreen;
+            view.ClientSize = new Size(480, 120);
+            view.Controls.Add(new Label { Dock = DockStyle.Fill, Padding = new Padding(16), Text = File.ReadAllText(sample) });
+            Application.Run(view);
+        }
+    }
+}

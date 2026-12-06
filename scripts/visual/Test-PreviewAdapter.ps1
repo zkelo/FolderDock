@@ -54,7 +54,7 @@ function Write-PreviewPopupState($Popup) {
     }
 }
 
-function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sample) {
+function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sample, [int] $ExpectedViewerPid = 0) {
     $folderHandle = [IntPtr]$Popup.Current.NativeWindowHandle
     Assert-PreviewFolderVisible $folderHandle "Before previewing $ItemName"
     Move-ToPreviewFile $View $ItemName
@@ -63,7 +63,8 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
 
     $title = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $Sample)
     $dialog = Wait-VisualCondition "the external preview for $ItemName" {
-        [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children, $title)
+        $candidate = [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children, $title)
+        if ($candidate -and (!$ExpectedViewerPid -or $candidate.Current.ProcessId -eq $ExpectedViewerPid)) { $candidate }
     }
     try {
         $viewerHandle = [IntPtr]$dialog.Current.NativeWindowHandle

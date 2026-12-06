@@ -91,7 +91,6 @@
   <data name="TestPreview.Content" xml:space="preserve"><value>Проверить на файле…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Быстрый просмотр</value></data>
   <data name="Preview_UnavailableQuickLook" xml:space="preserve"><value>Запустите QuickLook и попробуйте ещё раз. Если QuickLook не установлен, сначала установите его.</value></data>
-  <data name="Preview_UnavailablePeek" xml:space="preserve"><value>Для просмотра в Peek установите PowerToys версии 0.96 или новее.</value></data>
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Подробности: {0}</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>Не удалось найти файл для просмотра.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Выберите программу просмотра в настройках FolderDock.</value></data>

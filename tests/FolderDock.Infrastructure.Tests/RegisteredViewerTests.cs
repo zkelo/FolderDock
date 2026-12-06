@@ -46,6 +46,15 @@ public sealed class RegisteredViewerTests : IDisposable
         Assert.False(restored.CanToggleFromViewer(restored.Settings, viewerPid + 1));
     }
 
+    [Theory]
+    [InlineData(PreviewSettings.DisabledId)]
+    [InlineData(PreviewSettings.ExecutableId)]
+    public void NamedAdaptersCannotClaimTheIdsForOffOrTheInstalledApplication(string reservedId)
+    {
+        var viewer = new RecordingViewer(reservedId, "Unrelated viewer", null, false);
+        Assert.Throws<ArgumentException>(() => new BuiltInPreviewCatalog([viewer]));
+    }
+
     [Fact]
     public void RepeatRequiresAKnownOwningProcessEvenWhenTheAdapterCanToggle()
     {
@@ -78,26 +87,27 @@ public sealed class RegisteredViewerTests : IDisposable
         Assert.Empty(replacement.Shown);
     }
 
-    [Theory]
-    [InlineData("QuickLook", "Peek")]
-    [InlineData("Peek", "QuickLook")]
-    public void ExistingSelectionsKeepTheirIdentifiersWhenOpenedAndSavedAgain(string oldId, string nextId)
+    [Fact]
+    public async Task SavedPeekSelectionStaysDisabledUntilTheUserChoosesAnotherViewer()
     {
-        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new
-        {
-            autoCheckUpdates = false,
-            preview = new { mode = oldId }
-        }));
-        var restored = Open(new BuiltInPreviewCatalog());
-        Assert.Equal(oldId, restored.Settings.ViewerId);
-
-        restored.Configure(nextId);
+        var targetPath = Path.Combine(_folder.FullName, "file.txt");
+        File.WriteAllText(targetPath, "preview target");
+        var settingsJson = """{"autoCheckUpdates":false,"futureSetting":"preserve","preview":{"mode":"Peek"}}""";
+        File.WriteAllText(SettingsPath, settingsJson);
 
         var restarted = Open(new BuiltInPreviewCatalog());
-        Assert.Equal(nextId, restarted.Settings.ViewerId);
+        Assert.False(restarted.IsConfigured);
+        var failure = await Assert.ThrowsAsync<PreviewException>(() => restarted.ShowAsync(targetPath));
+        Assert.Equal(PreviewFailure.NotConfigured, failure.Reason);
+        Assert.Equal(settingsJson, File.ReadAllText(SettingsPath));
+
+        restarted.Configure("QuickLook");
+
+        Assert.Equal(new PreviewSettings("QuickLook"), Open(new BuiltInPreviewCatalog()).Settings);
         using var saved = JsonDocument.Parse(File.ReadAllText(SettingsPath));
-        Assert.Equal(nextId, saved.RootElement.GetProperty("preview").GetProperty("mode").GetString());
+        Assert.Equal("QuickLook", saved.RootElement.GetProperty("preview").GetProperty("mode").GetString());
         Assert.False(saved.RootElement.GetProperty("autoCheckUpdates").GetBoolean());
+        Assert.Equal("preserve", saved.RootElement.GetProperty("futureSetting").GetString());
     }
 
     private PreviewIntegration Open(BuiltInPreviewCatalog catalog)

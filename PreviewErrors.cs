@@ -13,7 +13,6 @@ internal static class PreviewErrors
         PreviewException { Reason: PreviewFailure.NotConfigured } => Loc.Get("Preview_ConfigMissing"),
         PreviewException { Reason: PreviewFailure.FileMissing } => Loc.Get("Preview_FileMissing"),
         PreviewException { Reason: PreviewFailure.QuickLookUnavailable } => Loc.Get("Preview_UnavailableQuickLook"),
-        PreviewException { Reason: PreviewFailure.PeekUnavailable } => Loc.Get("Preview_UnavailablePeek"),
         SettingsStoreException => Loc.Format("Preview_SaveFailed", error.Message),
         _ => Loc.Format("Preview_FailureDetails", error.Message)
     };

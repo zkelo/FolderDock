@@ -1,17 +1,16 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using FolderDock.Core;
 
-namespace FolderDock.BuiltInAdapters;
+namespace FolderDock.Infrastructure;
 
-internal sealed class ExecutableAdapter : IBuiltInPreviewAdapter
+public sealed class InstalledApplicationPreview : IPreviewTarget
 {
     private sealed record Launch(string Program, int ProcessId);
     private volatile Launch? _lastLaunch;
-    public string Id => PreviewSettings.ExecutableId;
-    public string Name => string.Empty;
 
     public static PreviewSettings Inspect(string programPath)
     {
@@ -29,7 +28,7 @@ internal sealed class ExecutableAdapter : IBuiltInPreviewAdapter
         if (_lastLaunch is { } launch && launch.ProcessId == processId &&
             string.Equals(launch.Program, settings.Path, StringComparison.OrdinalIgnoreCase))
             return true;
-        return ViewerProcess.MatchesExecutable(processId, settings.Path) ? true : null;
+        return MatchesExecutable(processId, settings.Path) ? true : null;
     }
 
     public Task ShowAsync(PreviewSettings settings, string file)
@@ -50,5 +49,20 @@ internal sealed class ExecutableAdapter : IBuiltInPreviewAdapter
         };
         info.ArgumentList.Add(file);
         return info;
+    }
+
+    private static bool MatchesExecutable(int processId, string? executable)
+    {
+        if (processId <= 0 || executable is null) return false;
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return string.Equals(executable, process.MainModule?.FileName, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or ArgumentException or
+                                       UnauthorizedAccessException or NotSupportedException)
+        {
+            return false;
+        }
     }
 }

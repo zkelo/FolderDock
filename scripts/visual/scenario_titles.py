@@ -5,6 +5,7 @@ TITLES = {
     "secondary-popup-placement": "Open the folder on the secondary monitor",
     "primary-popup-placement": "Open a folder on the primary monitor",
     "outside-click-dismisses-popup": "Click outside to close the popup",
+    "quicklook-preview-adapter": "Preview a file through the QuickLook adapter",
     "external-preview-adapter": "Hover over a file and press Space to preview it",
     "grid-list": "Switch between grid and list views",
     "shortcut-icon-grid": "Check default and custom shortcut icons in grid view",

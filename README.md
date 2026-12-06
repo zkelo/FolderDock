@@ -29,13 +29,9 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 
 ## Quick file previews
 
-Point to a file in the grid, list, or search results and press **Space**. The selected application opens its own preview window.
-
-1. Open **Quick preview with Space** in the FolderDock manager. The default is **Off**.
-2. Select **QuickLook**, **PowerToys Peek**, or **Choose an installed application…**. For the last option, pick a viewer whose `.exe` accepts a file path.
-3. Choose **Test with a file…** and select a file the viewer supports.
-
-Start QuickLook before using it. For Peek, install PowerToys 0.96 or later. [QuickLook](https://github.com/QL-Win/QuickLook) · [PowerToys Peek](https://learn.microsoft.com/en-us/windows/powertoys/peek)
+1. In the FolderDock manager, find **Quick preview with Space**. Preview is off by default.
+2. For **QuickLook**, start [QuickLook for Windows](https://github.com/QL-Win/QuickLook). For a different viewer, select **Choose an installed application…** and pick an `.exe` that opens a file passed to it. Try the choice with **Test with a file…**.
+3. In a folder, point to a file in the grid, list, or search results and press **Space**. Your viewer opens the preview.
 
 ## For developers
 

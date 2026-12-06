@@ -1,57 +1,215 @@
-# Разработка встроенного адаптера FolderDock
+# Как написать адаптер быстрого просмотра с нуля
 
 [English](preview-plugins.md) · **Русский**
 
-Встроенный адаптер связывает FolderDock с программой просмотра. FolderDock передаёт программе полный путь к файлу под указателем, когда пользователь нажимает **Пробел**. Программа сама читает файл, определяет поддерживаемые форматы и показывает окно просмотра.
+В этом руководстве вы соберёте [адаптер QuickLook](../BuiltInAdapters/QuickLook/QuickLookAdapter.cs). Это единственный встроенный пример для конкретной программы. В конце можно будет навести указатель на файл и нажать **Пробел** в FolderDock. QuickLook откроет именно этот файл в своём окне. Форматы и содержимое окна определяет сам QuickLook.
 
-Прежде чем писать адаптер, попробуйте пункт **Выбрать установленную программу…** в окне управления. Открывает ли программа просмотр, если при запуске передать ей путь к одному файлу? Если да, этой возможности уже достаточно. Для программы с собственной командой просмотра или каналом связи можно написать адаптер на C#.
+## 1. Выясните, нужен ли программе адаптер
 
-## Как FolderDock выбирает адаптер
+Может ли программа открыть файл, если передать ей путь через командную строку? Нажмите **Быстрый просмотр по пробелу → Выбрать установленную программу…**, укажите её и нажмите **Проверить на файле…**. Если нужный файл открылся, программой уже можно пользоваться. [FolderDock передаёт полный путь одним аргументом](../FolderDock.Infrastructure/InstalledApplicationPreview.cs), в том числе когда в нём есть пробелы.
+
+QuickLook показывает, зачем может понадобиться отдельный адаптер. Запущенная программа слушает именованный канал Windows. По одному и тому же каналу FolderDock может передать файл для просмотра и попросить закрыть его повторной командой.
 
 ```mermaid
 flowchart TD
-    Hover["Пробел над файлом"] --> Select{"Выбрана программа?"}
-    Test["Проверить на файле"] --> Select
-    Select -->|Нет| Off["Просмотр выключен"]
-    Select -->|Да| Adapter["Найти адаптер по сохранённому Id"]
-    Adapter -->|Запрос принят| Viewer["Внешняя программа показывает файл"]
-    Adapter -->|Ошибка| Error["FolderDock сообщает причину"]
+    Hover["Пробел над файлом"] --> Choice{"Что выбрано?"}
+    Test["Проверить на файле"] --> Choice
+    Choice -->|Выключен| Stop["Просмотр выключен"]
+    Choice -->|QuickLook| Toggle["Передать путь через канал"]
+    Choice -->|Указанная программа| Launch["Запустить с путём к файлу"]
+    Toggle --> Display["Программа показывает файл"]
+    Launch --> Display
+    Toggle -->|Нет связи| Error["FolderDock сообщает об ошибке"]
 ```
 
-| Код адаптера | Возможность |
+## 2. Подготовьте рабочую копию в Windows
+
+Понадобятся Windows 11, Git, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) и [QuickLook для Windows](https://github.com/QL-Win/QuickLook). Откройте PowerShell в папке, где хотите выполнить упражнение. Команды создадут новую рабочую копию. Исходные файлы в вашей основной папке останутся на месте.
+
+```powershell
+git clone https://github.com/zkelo/FolderDock.git FolderDock-lab
+Set-Location FolderDock-lab
+git switch -c learn-quicklook
+```
+
+Проверьте наличие интерфейса командой `Test-Path .\BuiltInAdapters\IBuiltInPreviewAdapter.cs`. Результат `False` означает, что в текущей версии механизм ещё отсутствует. Пока открыт [PR № 28](https://github.com/zkelo/FolderDock/pull/28), в новой копии выполните `git fetch origin pull/28/head`, а затем `git switch -c learn-quicklook-pr FETCH_HEAD`. Интерфейс должен появиться.
+
+## 3. Определите, что должен уметь адаптер
+
+Откройте [IBuiltInPreviewAdapter](../BuiltInAdapters/IBuiltInPreviewAdapter.cs) и базовый интерфейс [IPreviewTarget](../FolderDock.Core/IPreviewTarget.cs). Для QuickLook нужно определить пять вещей.
+
+| Член интерфейса | Для чего нужен в QuickLook |
 | --- | --- |
-| [QuickLook](../BuiltInAdapters/QuickLook/) | Передаёт команду переключения и путь к файлу через канал QuickLook текущего пользователя Windows. Повторный запрос того же файла закрывает его просмотр. Перед проверкой запустите QuickLook. |
-| [Peek](../BuiltInAdapters/Peek/) | Находит установленный PowerToys Peek и передаёт ему путь через командную строку. Нужен PowerToys 0.96 или новее. |
-| [Выбранная программа](../BuiltInAdapters/Executable/) | Запускает программу, которую пользователь выбрал в окне управления, и передаёт ей полный путь одним аргументом. Пробелы и знаки препинания остаются частью пути. |
+| `Id` | Строка `"QuickLook"` сохраняется в поле `preview.mode`. Для нового адаптера выберите постоянный уникальный идентификатор с учётом регистра. Значения `Disabled` и `Executable` зарезервированы. Неизвестный идентификатор отключает просмотр. |
+| `Name` | Название `"QuickLook"` видит пользователь. Его можно менять независимо от идентификатора. |
+| `ShowAsync(settings, file)` | Получает проверенный каталогом полный путь и передаёт команду переключения просмотра. QuickLook не нужны дополнительные настройки для конкретного файла. |
+| `IsViewerProcess(settings, processId)` | Сравнивает идентификатор процесса активного окна с идентификатором сервера, полученным при подключении к каналу. В другом адаптере допустимо вернуть `null`, если программа могла передать запрос неизвестному процессу. |
+| `TogglesOnRepeat` | Возвращает `true`, поскольку повторная передача того же файла переключает просмотр. Для программ без такого поведения оставьте значение по умолчанию `false`. |
 
-## Как написать и зарегистрировать адаптер
+Имя канала состоит из `QuickLook.App.Pipe.` и идентификатора пользователя Windows (SID). Сообщение — одна строка в UTF-8. Например, для файла `C:\Мои файлы\отчёт.txt` передайте `QuickLook.App.PipeMessages.Toggle|C:\Мои файлы\отчёт.txt` и завершите строку переводом строки. Путь передаётся целиком, без дополнительных кавычек. Формат сообщения можно сверить с [кодом сервера QuickLook](https://github.com/QL-Win/QuickLook/blob/688478dc9beb38c1136510d2b1284454656718d4/QuickLook/PipeServerManager.cs). Успешная запись подтверждает отправку запроса. Способность QuickLook показать конкретный формат проверяется отдельно.
 
-1. Создайте ветку и поместите исходный код адаптера на C# в отдельную папку внутри `BuiltInAdapters/`. Основной проект компилирует его в `FolderDock.exe`. [Проект приложения](../FolderDock.csproj)
-2. Реализуйте [IBuiltInPreviewAdapter](../BuiltInAdapters/IBuiltInPreviewAdapter.cs). Задайте отображаемое `Name` и постоянный `Id` с учётом регистра, например `"ExampleViewer"`. FolderDock сохраняет этот идентификатор, поэтому отображаемое название можно менять. [Настройки просмотра](../FolderDock.Core/PreviewSettings.cs)
-3. Зарегистрируйте экземпляр адаптера в [BuiltInPreviewCatalog](../BuiltInAdapters/BuiltInPreviewCatalog.cs). Окно управления получит новый пункт выбора программы из каталога.
-4. Проверьте выбор адаптера, его восстановление из настроек и открытие файла. Для обычного просмотрщика достаточно его реализации и одной записи в каталоге. Обновите обе языковые версии этого руководства. Откройте запрос на слияние в репозитории FolderDock и направьте его владельцу на проверку. После слияния адаптер войдёт в следующую сборку с этим изменением.
+## 4. Создайте файл с полной реализацией
 
-### Открытие окна просмотра
+Откройте `BuiltInAdapters/QuickLook/QuickLookAdapter.cs` в учебной копии. Здесь вы воспроизводите существующий пример, поэтому замените содержимое **этого файла** кодом ниже. В проекте должен остаться один класс `QuickLookAdapter`. Команды ниже создают папку и открывают файл из корня репозитория.
+
+```powershell
+New-Item -ItemType Directory -Force .\BuiltInAdapters\QuickLook | Out-Null
+notepad .\BuiltInAdapters\QuickLook\QuickLookAdapter.cs
+```
 
 ```csharp
-internal interface IBuiltInPreviewAdapter
+using System.IO.Pipes;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using System.Security.Principal;
+using System.Text;
+using System.Threading.Tasks;
+using System.Threading;
+using System;
+using FolderDock.Core;
+using Microsoft.Win32.SafeHandles;
+
+namespace FolderDock.BuiltInAdapters;
+
+internal sealed class QuickLookAdapter : IBuiltInPreviewAdapter
 {
-    string Name { get; }
-    string Id { get; }
-    bool TogglesOnRepeat => false;
-    Task ShowAsync(PreviewSettings settings, string file);
-    bool? IsViewerProcess(PreviewSettings settings, int processId);
+    private const string QuickLookToggle = "QuickLook.App.PipeMessages.Toggle";
+
+    private volatile uint _serverProcessId;
+
+    public string Id => "QuickLook";
+    public bool TogglesOnRepeat => true;
+    public string Name => "QuickLook";
+    public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
+        processId > 0 && (uint)processId == _serverProcessId;
+
+    public async Task ShowAsync(PreviewSettings settings, string file)
+    {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+        try
+        {
+            await SendToCurrentUserAsync(file, pid => _serverProcessId = pid).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException)
+        {
+            throw new PreviewException(PreviewFailure.QuickLookUnavailable, ex);
+        }
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static async Task SendToCurrentUserAsync(string path, Action<uint> connected)
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        var sid = identity.User?.Value ?? throw new InvalidOperationException("The current Windows user has no SID.");
+        await SendToggleAsync("QuickLook.App.Pipe." + sid, path, connected).ConfigureAwait(false);
+    }
+
+    internal static async Task SendToggleAsync(string pipeName, string path, Action<uint>? connected = null)
+    {
+        using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.Out,
+            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly, TokenImpersonationLevel.Anonymous);
+        await pipe.ConnectAsync(1000).ConfigureAwait(false);
+        if (connected is not null && OperatingSystem.IsWindows() &&
+            GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var processId))
+            connected(processId);
+
+        var message = Encoding.UTF8.GetBytes($"{QuickLookToggle}|{path}\n");
+        using var writeDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+        try
+        {
+            await pipe.WriteAsync(message, writeDeadline.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (writeDeadline.IsCancellationRequested)
+        {
+            throw new TimeoutException("QuickLook connected but did not read the preview request in time.");
+        }
+    }
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetNamedPipeServerProcessId(SafePipeHandle pipe, out uint processId);
 }
 ```
 
-Поле настроек `preview.mode` хранит точное значение `Id`. Каждому адаптеру нужен уникальный идентификатор. Значения `Disabled` и `Executable` зарезервированы для отключения просмотра и выбора исполняемого файла. Если сохранённый адаптер больше не зарегистрирован, просмотр при запуске будет выключен. `Name` содержит название программы для показа пользователю. В `ShowAsync` приходит полный путь к файлу. Передайте его способом, который поддерживает программа. Если это командная строка, добавьте путь отдельным аргументом в `ProcessStartInfo.ArgumentList`. Если программа недоступна, передайте ошибку вызывающему коду, чтобы FolderDock мог сообщить об этом пользователю.
+Зачем ограничивать время ожидания? QuickLook может быть закрыт, а запущенная программа может не прочитать запрос. Адаптер ждёт подключения одну секунду и даёт до трёх секунд на запись. Канал ограничен текущим пользователем, клиент использует анонимный уровень олицетворения, а идентификатор процесса QuickLook берётся у уже подключённого канала. При ожидаемой ошибке связи адаптер сообщает `QuickLookUnavailable`. По этому значению [PreviewErrors](../PreviewErrors.cs) подбирает сообщение на языке пользователя. Сам файл читает QuickLook.
 
-`IsViewerProcess` помогает сохранить окно папки, когда программа просмотра получает фокус. Верните `true`, если процесс принадлежит просмотрщику, и `false`, если удалось установить, что это другая программа. Значение `null` подходит, когда запрос мог перейти к неизвестному процессу. Например, адаптер QuickLook определяет процесс на другом конце своего канала Windows. Если повторная передача того же файла закрывает окно просмотра, укажите `TogglesOnRepeat` равным `true`. Тогда FolderDock сможет повторить запрос, когда указатель находится над окном с подтверждённым процессом этого просмотрщика.
+## 5. Зарегистрируйте адаптер
+
+В [BuiltInAdapters/BuiltInPreviewCatalog.cs](../BuiltInAdapters/BuiltInPreviewCatalog.cs) найдите конструктор без параметров. Регистрация QuickLook занимает в нём одну строку.
+
+```csharp
+public BuiltInPreviewCatalog() : this([new QuickLookAdapter()]) { }
+```
+
+В учебной копии эта строка уже есть. Оставьте QuickLook в списке один раз. Когда будете добавлять поддержку другой программы, впишите экземпляр её адаптера в этот список рядом с QuickLook. Окно управления получит новые пункты из каталога, поэтому менять его XAML не потребуется. Пункты **Выключен** и **Выбрать установленную программу…** FolderDock добавляет отдельно. [Основной проект](../FolderDock.csproj) компилирует адаптер в `FolderDock.exe`.
+
+## 6. Соберите, протестируйте и запустите
+
+Выполните команды из корня репозитория в PowerShell. Выберите архитектуру компьютера, на котором будете запускать FolderDock. Первая строка подходит для x64. На ARM64 используйте вместо неё закомментированную пару значений.
+
+```powershell
+$platform, $rid = 'x64', 'win-x64'
+# $platform, $rid = 'ARM64', 'win-arm64'
+$out = Join-Path $env:TEMP "FolderDock-adapter-lab-$rid"
+dotnet restore .\FolderDock.csproj -r $rid -p:Platform=$platform -p:Configuration=Release
+dotnet build .\FolderDock.csproj -c Release -r $rid -p:Platform=$platform --no-restore
+dotnet test .\tests\FolderDock.Core.Tests\FolderDock.Core.Tests.csproj -c Release
+dotnet test .\tests\FolderDock.Infrastructure.Tests\FolderDock.Infrastructure.Tests.csproj -c Release
+dotnet publish .\FolderDock.csproj -c Release -r $rid -p:Platform=$platform --no-restore -o $out
+```
+
+Когда тесты пройдут, закончите текущие операции в FolderDock и закройте установленную копию. Команда `Get-Process FolderDock -ErrorAction SilentlyContinue | Select-Object Id, Path` покажет оставшийся фоновый процесс и путь к нему. Если нужно, завершите в Диспетчере задач именно прежнюю копию FolderDock. Затем запустите приложение из папки сборки. Иначе запрос может получить уже запущенная версия.
+
+```powershell
+& (Join-Path $out FolderDock.exe)
+```
+
+**Что должно получиться.** В окне управления в разделе **Быстрый просмотр по пробелу** есть пункт **QuickLook**. Выберите его и перезапустите FolderDock. Выбор должен сохраниться. Если сохранённый адаптер больше не зарегистрирован, появится **Выключен**. [Формат настроек](../FolderDock.Core/PreviewSettings.cs)
 
 ## Как проверить изменение в Windows
 
-- Выберите программу в разделе **Быстрый просмотр по пробелу**. Нажмите **Проверить на файле…** и укажите поддерживаемый файл с пробелами или кириллицей в названии. Проверьте, что программа показывает именно этот файл.
-- Откройте папку и нажмите **Пробел** над файлом по очереди в сетке, списке и результатах поиска. Закройте просмотр и проверьте, что можете продолжить работу в той же папке. Проверьте повторное открытие и поведение, когда программа недоступна.
-- Запустите тесты и изучите результаты сборки Windows и визуальных проверок в запросе на слияние. Укажите версию программы, способ её вызова и что вы проверили в Windows. [Команды сборки и тестирования](architecture.md#changes-and-validation) · [Визуальные проверки Windows](../.github/workflows/visual.yml)
+Открыть папку в только что собранной версии можно командой `& (Join-Path $out FolderDock.exe) --folder (Get-Location).Path` из корня репозитория. В окне FolderDock появится ваша учебная папка.
+
+1. Запустите QuickLook и выберите его в FolderDock. Нажмите **Проверить на файле…** и укажите текстовый файл с пробелами или кириллицей в имени. Видите ли вы именно его текст?
+2. Откройте закреплённую папку. Наведите указатель на файл и нажмите **Пробел** в сетке, затем повторите в списке. Закройте просмотр и продолжите работу в той же папке. Проверьте файл в результатах поиска. Если создать в разных подпапках два одноимённых файла с разным текстом, ошибку в пути будет легко заметить.
+3. Повторите запрос просмотра для того же файла и проверьте, что окно QuickLook закрылось. Завершите QuickLook и повторите **Проверить на файле…**. FolderDock должен предложить запустить QuickLook. Запустите программу снова и повторите проверку.
+4. Изучите [запись визуальной проверки Windows](../.github/workflows/visual.yml) в PR. Тест использует настоящие окна управления и папки. При выборе установленной программы отдельный тестовый просмотрщик получает путь как аргумент. Для QuickLook тестовый процесс принимает сообщение штатного адаптера через именованный канал. Поддержку форматов и поведение окна установленного QuickLook проверьте вручную по шагам выше.
+
+## Как предложить поддержку другой программы
+
+Сначала проверьте, как программа принимает файл. Если достаточно передать один путь, пользователи уже могут выбрать установленную программу в FolderDock. Если нужен особый запрос, переделайте пример по шагам ниже.
+
+| Шаг | Что изменить | Как проверить |
+| --- | --- | --- |
+| 1. Файл | Создайте `BuiltInAdapters/<Name>/<Name>Adapter.cs`. Подставьте имя своей программы вместо обоих `<Name>`. В пространстве имён `FolderDock.BuiltInAdapters` реализуйте `IBuiltInPreviewAdapter`. | Задайте собственные имя класса, отображаемое `Name` и постоянный `Id`. Не занимайте существующие идентификаторы и зарезервированные значения настроек. |
+| 2. Запрос | Вместо кода для канала QuickLook в `ShowAsync` используйте команду программы для открытия файла. Установленный просмотрщик найдите по документированному пути или через его API. | Передайте файл поддерживаемого формата с пробелами в имени. Если программе невозможно отправить файл или запрос просмотра через доступный интерфейс, гарантировать интеграцию нельзя. |
+| 3. Фокус | В `IsViewerProcess` используйте информацию, по которой можно установить принадлежность процесса. Сохраняйте `TogglesOnRepeat` равным `false`, пока не проверите, что повторный запрос закрывает просмотр. | Проверьте запуск с нуля и передачу в уже запущенную программу. Для подтверждённого просмотрщика верните `true`, для заведомо чужого процесса — `false`. Если запрос перенаправлен неизвестному процессу, верните `null`. |
+| 4. Регистрация | В каталоге добавьте `new <Name>Adapter()` рядом с `new QuickLookAdapter()`. Обновите ожидаемый список и название теста `OffersQuickLookAsTheOnlyBuiltInViewer` в [BuiltInPreviewAdaptersTests.cs](../tests/FolderDock.Infrastructure.Tests/BuiltInPreviewAdaptersTests.cs). | Пересоберите приложение и выберите просмотрщик в окне управления. Проверьте, что и выбор программы, и отключение просмотра сохраняются после перезапуска. |
+| 5. Ошибки и тесты | Добавьте тесты для полного пути и недоступного или зависшего просмотрщика. Для собственной подсказки добавьте причину в [PreviewException.cs](../FolderDock.Core/PreviewException.cs), подберите сообщение в [PreviewErrors.cs](../PreviewErrors.cs) и внесите переводы в [Strings/](../Strings/). | Если программа недоступна, пользователь должен понять, что делать дальше. Сообщение `QuickLookUnavailable` предлагает запустить именно QuickLook. Проверьте пробел над файлом и возврат в окно папки. |
+
+Если по документации просмотрщику нужен флаг, а затем путь, можно использовать в адаптере такой вспомогательный метод. Подключите `System`, `System.IO` и `System.Threading.Tasks`. В `ShowAsync` верните результат `LaunchPreviewAsync(installedPath, previewFlag, file, pid => _startedPid = pid)`, где `_startedPid` — поле `private volatile int`. Берите полный путь к установленному приложению и точное значение флага из документации программы. Если флаг не нужен, передайте `null`. При другом порядке аргументов переставьте их согласно документации.
+
+```csharp
+private static Task LaunchPreviewAsync(string executable, string? previewFlag,
+    string file, Action<int> rememberStartedProcess)
+{
+    if (!Path.IsPathFullyQualified(executable) || !File.Exists(executable))
+        throw new FileNotFoundException("Could not find the installed viewer.", executable);
+
+    var start = new System.Diagnostics.ProcessStartInfo(executable) { UseShellExecute = false };
+    if (!string.IsNullOrEmpty(previewFlag)) start.ArgumentList.Add(previewFlag);
+    start.ArgumentList.Add(file);
+
+    using var process = System.Diagnostics.Process.Start(start)
+        ?? throw new InvalidOperationException("The viewer did not start.");
+    rememberStartedProcess(process.Id);
+    return Task.CompletedTask;
+}
+```
+
+Благодаря `ArgumentList` путь с пробелами остаётся одним аргументом. Освобождение дескриптора процесса оставляет просмотрщик работать. Его PID относится к запущенному процессу. Если он передаёт запрос уже открытому окну, установите процесс этого окна через интерфейс программы либо оставьте его неизвестным. При последующих событиях фокуса проверьте, что процесс по-прежнему принадлежит просмотрщику. Эти проверки можно посмотреть в [коде запуска выбранного приложения](../FolderDock.Infrastructure/InstalledApplicationPreview.cs).
+
+Обновите обе языковые версии руководства. В запросе на слияние укажите владельцу репозитория версию просмотрщика, поддерживаемые действия и выполненные проверки. После принятия изменения адаптер войдёт в сборку FolderDock. Импорт внешних файлов адаптеров во время работы не предусмотрен.
 
 [Руководство разработчика](README.ru.md) · [Руководство пользователя](../README.ru.md)

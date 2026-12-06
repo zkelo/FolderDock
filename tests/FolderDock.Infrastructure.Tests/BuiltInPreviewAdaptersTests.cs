@@ -9,14 +9,10 @@ namespace FolderDock.Infrastructure.Tests;
 public sealed class BuiltInPreviewAdaptersTests
 {
     [Fact]
-    public void OffersOnlyCompiledNamedViewersAndLeavesTheProgramPickerSeparate()
+    public void OffersQuickLookAsTheOnlyBuiltInViewer()
     {
-        var catalog = new BuiltInPreviewCatalog();
-        var viewers = catalog.AvailableViewers;
-        Assert.Contains(new PreviewViewer("QuickLook", "QuickLook"), viewers);
-        Assert.Contains(new PreviewViewer("Peek", "PowerToys Peek"), viewers);
-        Assert.DoesNotContain(viewers, viewer => viewer.Id is PreviewSettings.DisabledId or PreviewSettings.ExecutableId);
-        Assert.Equal(viewers.Count, viewers.Select(viewer => viewer.Id).Distinct().Count());
+        var viewer = Assert.Single(new BuiltInPreviewCatalog().AvailableViewers);
+        Assert.Equal(new PreviewViewer("QuickLook", "QuickLook"), viewer);
     }
 
     [WindowsPipeFact]
@@ -56,25 +52,6 @@ public sealed class BuiltInPreviewAdaptersTests
         await Assert.ThrowsAsync<TimeoutException>(() =>
             QuickLookAdapter.SendToggleAsync(pipeName, "picture.png")
                 .WaitAsync(deadline.Token));
-    }
-
-    [Fact]
-    public void ReadsCustomPowerToysInstallFolderFromTheRegisteredExecutable()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), "Custom PowerToys");
-        var executable = Path.Combine(folder, "PowerToys.exe");
-        var command = $"\"{executable}\" \"%1\"";
-        Assert.Equal(folder, PeekAdapter.GetRegisteredPowerToysFolder(command));
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("PowerToys.exe \"%1\"")]
-    [InlineData("\"PowerToys.exe\" \"%1\"")]
-    [InlineData("\"/unrelated/app.exe\" \"%1\"")]
-    public void IgnoresUnrelatedAndRelativeCommandPaths(string? command)
-    {
-        Assert.Null(PeekAdapter.GetRegisteredPowerToysFolder(command));
     }
 
     private sealed class WindowsPipeFactAttribute : FactAttribute

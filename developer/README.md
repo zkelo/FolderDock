@@ -91,7 +91,7 @@ dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Test
 
 Core tests reference only `FolderDock.Core`; infrastructure tests reference `FolderDock.Infrastructure`. Architecture tests inspect compiled dependencies and guard Core against filesystem, registry, network, process, serialization, and native/COM dependencies. They also reject references from Infrastructure back to the UI. [CI](../.github/workflows/tests.yml) runs these tests on Ubuntu and Windows and publishes the WinUI app with ReadyToRun for x64 and ARM64 on Windows. Windows x64 also runs the native Shell test project. Both Windows jobs build an installer. Their unsigned installers and portable builds are available for up to three days on PRs. The [security workflow](../.github/workflows/security-scanning.yml) scans the C# sources and GitHub Actions with Semgrep and publishes a report for each.
 
-The infrastructure test project also compiles the preview adapter source files directly. The Windows tests exercise the QuickLook exchange with a local named pipe. To exercise a real viewer, install it and follow the [adapter test steps](preview-plugins.md#verify-the-change-on-windows).
+Windows integration tests exercise the QuickLook named-pipe exchange. Desktop checks cover launching a user-selected executable and sending a preview to a separate test process through the QuickLook pipe. For a check with the installed QuickLook application, follow the [manual test steps](preview-plugins.md#verify-the-change-on-windows).
 
 ## Built-in adapters
 
@@ -99,7 +99,7 @@ A preview adapter connects an installed viewer to FolderDock. Place its C# sourc
 
 ## Usage
 
-Quick preview is off by default. Choose QuickLook, PowerToys Peek or an installed executable under **Quick preview with Space** in the manager. Use **Test with a file…** to check the choice. In the popup, point to a file in the grid, list or search results and press **Space**. The selected application displays the file. The C# adapters ship in `FolderDock.exe`. To contribute support for another viewer, submit a pull request to the repository owner. [Preview adapter development](preview-plugins.md)
+Quick preview is off by default. Select QuickLook or choose an installed application that accepts a file path under **Quick preview with Space** in the manager. Use **Test with a file…** to try the choice. In a folder, point to a file in the grid, list or search results and press **Space**. QuickLook is the sole program-specific adapter shipped with FolderDock. To contribute another, submit a pull request to the repository owner. [Preview adapter development](preview-plugins.md)
 
 1. Run `FolderDock.exe` with no arguments → the manager window.
 2. "Add folder" → pick a folder → a shortcut is created in `%LOCALAPPDATA%\FolderDock\Shortcuts`.

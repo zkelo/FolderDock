@@ -91,7 +91,6 @@ Download and install? The app will restart.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Test with a file…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Quick preview</value></data>
   <data name="Preview_UnavailableQuickLook" xml:space="preserve"><value>Start QuickLook and try again. If it is not installed, install QuickLook first.</value></data>
-  <data name="Preview_UnavailablePeek" xml:space="preserve"><value>Install PowerToys 0.96 or later to preview files with Peek.</value></data>
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Details: {0}</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>The file to preview could not be found.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Choose a preview application in FolderDock settings.</value></data>
