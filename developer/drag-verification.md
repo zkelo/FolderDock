@@ -2,6 +2,8 @@
 
 Use a separate test account or disposable Windows desktop and temporary source and destination folders. Unit and native Shell tests cover gesture policy, dismissal policy, file-change notifications and the data transferred to drop targets. The [visual checks](../scripts/visual/Test-ShellInteractions.ps1) exercise Explorer copy, move, link, cancel, group-copy, folder-copy, shortcut-copy and recursive-search drops. The following manual checks cover additional applications and input conditions.
 
+The cancellation check holds the mouse button over Explorer and presses Esc with no modifiers. It waits for FolderDock to report drag completion before releasing the mouse, verifies that the destination is empty and the source file is intact, then checks that a new drag can copy the file.
+
 Check both grid and list views, including a nested recursive search result:
 
 - Click without moving, and move less than the drag threshold: open the item once.

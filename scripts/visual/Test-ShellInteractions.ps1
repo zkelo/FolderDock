@@ -184,13 +184,25 @@ function Select-ShellGroup($Popup, $First, $Last) {
     } finally { [VisualShellGesture]::Press($true, $false) }
 }
 
-function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operation) {
+function Open-ShellTransferPopup([string]$Folder, [string]$CompletionLog) {
+    if (!$CompletionLog) { return Open-VisualPopup -Folder $Folder }
+
+    $previous = $env:FOLDERDOCK_POPUP_LOG
+    try {
+        $env:FOLDERDOCK_POPUP_LOG = $CompletionLog
+        Open-VisualPopup -Folder $Folder
+    } finally { $env:FOLDERDOCK_POPUP_LOG = $previous }
+}
+
+function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operation, [string]$CompletionLog) {
     $keys = @(switch ($Operation) {
+        'cancel' { }
         'move' { 0xa0 }
         'link' { 0xa2; 0xa0 }
         default { 0xa2 }
     })
     $held = $false
+    $escapeDown = $false
     try {
         [VisualShellGesture]::Move($From.X, $From.Y)
         Start-Sleep -Milliseconds 120
@@ -211,12 +223,18 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
         Start-Sleep -Milliseconds 250
         Save-VisualFrame "Pointer over Explorer during $Operation"
         if ($Window.Document.Folder.Self.Path -ne $Folder) { throw 'The Explorer folder changed.' }
-        if ($Operation -eq 'cancel') {
-            [VisualShellGesture]::Key(0x1b, $true)
-            [VisualShellGesture]::Key(0x1b, $false)
-            Start-Sleep -Milliseconds 150
-        } elseif ([VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
+        if ([VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
             throw "Explorer drop surface obscured by $([VisualShellGesture]::ClassAt($To.X, $To.Y)) at $To."
+        }
+        if ($Operation -eq 'cancel') {
+            # Ctrl+Esc opens Start. Hold plain Escape until FolderDock's native drag returns.
+            if ([VisualShellGesture]::KeyDown(0x11)) { throw 'Ctrl is still pressed before cancelling the drag.' }
+            [VisualShellGesture]::Key(0x1b, $true)
+            $escapeDown = $true
+            $null = Wait-VisualCondition 'FolderDock to finish the drag while Escape and the mouse are held' {
+                [IO.File]::Exists($CompletionLog) -and
+                    [IO.File]::ReadAllText($CompletionLog) -match 'RequestDismiss .*reason=DragCompleted\b'
+            }
         }
         foreach ($key in $keys) {
             if (![VisualShellGesture]::KeyDown($key)) { throw "Modifier $key was released before the drop." }
@@ -232,12 +250,18 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
             }
         }
     } finally {
-        if ($held) {
-            [VisualShellGesture]::Key(0x1b, $true)
-            [VisualShellGesture]::Key(0x1b, $false)
-            [VisualShellGesture]::Press($true, $false)
-        }
         foreach ($key in $keys) { [VisualShellGesture]::Key($key, $false) }
+        try {
+            if ($held) {
+                if (!$escapeDown) {
+                    [VisualShellGesture]::Key(0x1b, $true)
+                    $escapeDown = $true
+                }
+                [VisualShellGesture]::Press($true, $false)
+            }
+        } finally {
+            if ($escapeDown) { [VisualShellGesture]::Key(0x1b, $false) }
+        }
     }
 }
 
@@ -286,7 +310,10 @@ function Test-ShellTransfer([string]$Operation) {
     }
     $explorer = Open-TestExplorer $destination
     try {
-        $popup = Open-VisualPopup -Folder $source
+        $completionLog = if ($Operation -eq 'cancel') {
+            Join-Path $script:WorkPath ("drag-{0}.log" -f [Guid]::NewGuid().ToString('N'))
+        }
+        $popup = Open-ShellTransferPopup $source $completionLog
         # Explorer can still be activating as the new popup is created. Start only
         # after FolderDock owns foreground and its filesystem entry has appeared.
         $null = Wait-VisualCondition 'The fixture folder popup owns the foreground' {
@@ -314,14 +341,13 @@ function Test-ShellTransfer([string]$Operation) {
         Write-Host ("Shell transfer {0}: popup {1} at {2}; Explorer {3} at {4} ({5})" -f $Operation,
             $popup.Current.NativeWindowHandle, $start, $explorer.HWND, $target, [VisualShellGesture]::ClassAt($target.X, $target.Y))
         Save-VisualFrame 'Popup source and empty Explorer destination'
-        Invoke-ShellDrag $start $target $explorer $destination $Operation
+        Invoke-ShellDrag $start $target $explorer $destination $Operation $completionLog
         switch ($Operation) {
             'cancel' {
-                # A successful repeat of the same gesture is the positive control for cancellation.
-                Start-Sleep -Milliseconds 750
                 if (@(Get-ChildItem -LiteralPath $destination -Force).Count -ne 0) { throw 'Esc allowed a drop.' }
                 if ((Get-FileHash -LiteralPath $fixture).Hash -ne $hashes[$name]) { throw 'Esc changed the source.' }
                 Save-VisualFrame 'Esc left the destination empty'
+                # Verify that a subsequent Ctrl-drag can copy the same source into the same folder.
                 $popup = Open-VisualPopup -Folder $source
                 $start = Get-ShellElementCenter (Get-ShellFixtureItem $popup $displayName)
                 $target = Wait-VisualCondition 'Locating Explorer for the control copy' { Get-ShellDestinationPoint $explorer $destination }
