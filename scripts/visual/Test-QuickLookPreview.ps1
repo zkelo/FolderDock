@@ -46,7 +46,7 @@ function Test-QuickLookPreview([string] $SettingsFile) {
 
         $manager = Open-VisualManager
         Select-ManagerPreviewOption $manager 'QuickLookOption'
-        $null = Wait-VisualCondition 'the manager to save the selected QuickLook adapter' {
+        $null = Wait-VisualCondition 'the manager to save the selected QuickLook plugin' {
             ([IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json).preview.mode -ceq 'QuickLook'
         }
         $popup = Open-VisualPopup -Folder $folder

@@ -20,7 +20,7 @@ function Get-CheckboxState($Checkbox) {
     return $pattern.Current.ToggleState
 }
 
-function Select-ManagerPreviewOption($Window, [string]$OptionId) {
+function Select-ManagerPreviewOption($Window, [string]$OptionId, [string]$ExpectedName) {
     $selector = Wait-ManagerControl $Window 'PreviewSelector'
     $selector.SetFocus()
     Send-VisualKeys ' '
@@ -35,6 +35,9 @@ function Select-ManagerPreviewOption($Window, [string]$OptionId) {
             if ($menu) { Find-VisualElement $menu -Id $OptionId }
         }
     }
+    if ($ExpectedName -and $option.Current.Name -cne $ExpectedName) {
+        throw "Expected preview option '$ExpectedName', found '$($option.Current.Name)'."
+    }
     Save-VisualFrame "Preview menu - $($option.Current.Name)"
     Click-VisualElement $option
 }
@@ -46,16 +49,25 @@ function Test-ManagerPreviewPreference([string]$SettingsFile) {
         $window = Open-VisualManager
         $test = Wait-ManagerControl $window 'TestPreview'
         if ($test.Current.IsEnabled) { throw 'Preview should be off in the initial test settings.' }
-        Select-ManagerPreviewOption $window 'QuickLookOption'
-        $null = Wait-VisualCondition 'QuickLook to be saved and the test button enabled' {
+        $selector = Wait-ManagerControl $window 'PreviewSelector'
+        $pluginNames = @{ 'Off' = 'QuickLook plugin'; 'Выключен' = 'Плагин QuickLook'; 'Вимкнено' = 'Плагін QuickLook' }
+        $pluginName = Wait-VisualCondition 'the initial preview selection in the current UI language' {
+            $pluginNames[$selector.Current.ItemStatus]
+        }
+        Select-ManagerPreviewOption $window 'QuickLookOption' -ExpectedName $pluginName
+        $null = Wait-VisualCondition 'the manager to display and save the selected QuickLook plugin' {
             $settings = [IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json
-            $settings.preview.mode -ceq 'QuickLook' -and $test.Current.IsEnabled
+            $settings.preview.mode -ceq 'QuickLook' -and $test.Current.IsEnabled -and
+                $selector.Current.ItemStatus -ceq $pluginName
         }
         Save-VisualFrame 'QuickLook selected in the folder manager'
 
         $window = Open-VisualManager
         $test = Wait-ManagerControl $window 'TestPreview'
-        $null = Wait-VisualCondition 'the restarted manager to enable testing the saved viewer' { $test.Current.IsEnabled }
+        $selector = Wait-ManagerControl $window 'PreviewSelector'
+        $null = Wait-VisualCondition 'the restarted manager to show the same QuickLook plugin and enable testing' {
+            $selector.Current.ItemStatus -ceq $pluginName -and $test.Current.IsEnabled
+        }
         Save-VisualFrame 'QuickLook remains selected after restarting FolderDock'
 
         Select-ManagerPreviewOption $window 'PreviewOff'

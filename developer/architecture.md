@@ -8,7 +8,7 @@ point toward `FolderDock.Core`; the application creates and connects adapters in
 | --- | --- | --- |
 | `FolderDock.Core` | Folder navigation, load/search lifetimes, sort/view preferences, available shortcuts, login startup and update selection | .NET base types and interfaces owned by Core |
 | `FolderDock.Infrastructure` | Filesystem access, JSON preferences, GitHub releases, installer downloads and login registration | Core and platform/framework APIs |
-| WinUI application | Composition, rendering, input, localization, Windows Shell/WinRT integration, built-in preview adapters | Core, Infrastructure and Windows UI APIs |
+| WinUI application | Composition, rendering, input, localization, Windows Shell/WinRT integration, built-in preview plugins | Core, Infrastructure and Windows UI APIs |
 
 Windows Shell helpers remain in the outer application assembly because they share
 COM/WinRT integration and window handles. They do not become dependencies of Core.
@@ -40,7 +40,7 @@ icons and localization remain presentation concerns.
 
 The popup resolves the file under the pointer in the grid, list or search results. Space in an active text field remains available for typing. The manager’s **Test with a file…** action obtains a path from the file picker. Both call `PreviewIntegration.ShowAsync` with that path and use the same saved viewer choice.
 
-The [preview catalog](../BuiltInAdapters/BuiltInPreviewCatalog.cs) dispatches requests using the saved viewer ID. [QuickLook](../BuiltInAdapters/QuickLook/QuickLookAdapter.cs) is the only program-specific adapter. It sends the path to the running QuickLook process. The **Choose an installed application…** option uses the stored executable path and passes the file path as a single argument. In both cases, the external viewer reads the file and controls its window. The popup uses process identification to follow focus. The manager and settings store use the same registry of viewer IDs as the dispatcher. [Registration and adapter contract](preview-plugins.md)
+The [preview catalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs) dispatches requests using the saved viewer ID. [QuickLook](../BuiltInPlugins/QuickLook/QuickLookPlugin.cs) is the only program-specific plugin. It sends the path to the running QuickLook process. The **Choose an installed application…** option uses the stored executable path and passes the file path as a single argument. In both cases, the external viewer reads the file and controls its window. The popup uses process identification to follow focus. The manager and settings store use the same registry of viewer IDs as the dispatcher. [Registration and plugin contract](preview-plugins.md)
 
 ## Folder loading
 

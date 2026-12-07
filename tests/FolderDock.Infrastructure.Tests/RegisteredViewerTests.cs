@@ -1,5 +1,5 @@
 using System.Text.Json;
-using FolderDock.BuiltInAdapters;
+using FolderDock.BuiltInPlugins;
 using FolderDock.Core;
 using Xunit;
 
@@ -17,31 +17,31 @@ public sealed class RegisteredViewerTests : IDisposable
     {
         const string id = "StudioPreview";
         const int viewerPid = 132;
-        var originalAdapter = new RecordingViewer(id, "Studio Preview", viewerPid, supportsRepeat);
-        var original = Open(new BuiltInPreviewCatalog([originalAdapter]));
+        var originalPlugin = new RecordingViewer(id, "Studio Preview", viewerPid, supportsRepeat);
+        var original = Open(new BuiltInPreviewCatalog([originalPlugin]));
         var choice = Assert.Single(original.AvailableViewers);
         Assert.Equal(id, choice.Id);
-        Assert.Equal(originalAdapter.Name, choice.Name);
+        Assert.Equal(originalPlugin.Name, choice.Name);
         original.Configure(choice.Id);
 
         using var saved = JsonDocument.Parse(File.ReadAllText(SettingsPath));
         Assert.Equal(id, saved.RootElement.GetProperty("preview").GetProperty("mode").GetString());
 
-        // The second process constructs a fresh adapter. Its translated display name may have changed.
-        var restoredAdapter = new RecordingViewer(id, "Просмотр в студии", viewerPid, supportsRepeat);
-        var restored = Open(new BuiltInPreviewCatalog([restoredAdapter]));
+        // The second process constructs a fresh plugin. Its translated display name may have changed.
+        var restoredPlugin = new RecordingViewer(id, "Просмотр в студии", viewerPid, supportsRepeat);
+        var restored = Open(new BuiltInPreviewCatalog([restoredPlugin]));
         Assert.True(restored.IsConfigured);
         Assert.Equal(id, restored.Settings.ViewerId);
-        Assert.Equal(restoredAdapter.Name, Assert.Single(restored.AvailableViewers).Name);
+        Assert.Equal(restoredPlugin.Name, Assert.Single(restored.AvailableViewers).Name);
         var target = Path.Combine(_folder.FullName, "летний отчёт (1) & фото.pdf");
         File.WriteAllText(target, "example");
 
         await restored.ShowAsync(target);
 
-        var request = Assert.Single(restoredAdapter.Shown);
+        var request = Assert.Single(restoredPlugin.Shown);
         Assert.Equal(restored.Settings, request.Selection);
         Assert.Equal(target, request.File);
-        Assert.Empty(originalAdapter.Shown);
+        Assert.Empty(originalPlugin.Shown);
         Assert.Equal(supportsRepeat, restored.CanToggleFromViewer(restored.Settings, viewerPid));
         Assert.False(restored.CanToggleFromViewer(restored.Settings, viewerPid + 1));
     }
@@ -49,14 +49,14 @@ public sealed class RegisteredViewerTests : IDisposable
     [Theory]
     [InlineData(PreviewSettings.DisabledId)]
     [InlineData(PreviewSettings.ExecutableId)]
-    public void NamedAdaptersCannotClaimTheIdsForOffOrTheInstalledApplication(string reservedId)
+    public void NamedPluginsCannotClaimTheIdsForOffOrTheInstalledApplication(string reservedId)
     {
         var viewer = new RecordingViewer(reservedId, "Unrelated viewer", null, false);
         Assert.Throws<ArgumentException>(() => new BuiltInPreviewCatalog([viewer]));
     }
 
     [Fact]
-    public void RepeatRequiresAKnownOwningProcessEvenWhenTheAdapterCanToggle()
+    public void RepeatRequiresAKnownOwningProcessEvenWhenThePluginCanToggle()
     {
         var viewer = new RecordingViewer("ForwardingViewer", "Forwarding viewer", null, true);
         var integration = Open(new BuiltInPreviewCatalog([viewer]));
@@ -117,7 +117,7 @@ public sealed class RegisteredViewerTests : IDisposable
         return new PreviewIntegration(settings, catalog);
     }
 
-    private sealed class RecordingViewer(string id, string name, int? processId, bool togglesOnRepeat) : IBuiltInPreviewAdapter
+    private sealed class RecordingViewer(string id, string name, int? processId, bool togglesOnRepeat) : IBuiltInPreviewPlugin
     {
         public string Id => id;
         public string Name => name;

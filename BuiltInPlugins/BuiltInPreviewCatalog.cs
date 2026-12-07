@@ -6,22 +6,22 @@ using System.Threading.Tasks;
 using FolderDock.Core;
 using FolderDock.Infrastructure;
 
-namespace FolderDock.BuiltInAdapters;
+namespace FolderDock.BuiltInPlugins;
 
 internal sealed class BuiltInPreviewCatalog : IFilePreviewLauncher
 {
     private readonly InstalledApplicationPreview _installedApplication = new();
-    private readonly Dictionary<string, IBuiltInPreviewAdapter> _adapters;
+    private readonly Dictionary<string, IBuiltInPreviewPlugin> _plugins;
     public IReadOnlyList<PreviewViewer> AvailableViewers { get; }
 
-    public BuiltInPreviewCatalog() : this([new QuickLookAdapter()]) { }
+    public BuiltInPreviewCatalog() : this([new QuickLookPlugin()]) { }
 
-    internal BuiltInPreviewCatalog(IBuiltInPreviewAdapter[] adapters)
+    internal BuiltInPreviewCatalog(IBuiltInPreviewPlugin[] plugins)
     {
-        _adapters = adapters.ToDictionary(adapter => adapter.Id, StringComparer.Ordinal);
-        if (_adapters.Keys.Any(id => string.IsNullOrWhiteSpace(id) || id is PreviewSettings.DisabledId or PreviewSettings.ExecutableId))
-            throw new ArgumentException("Each preview adapter must have a nonempty ID distinct from Disabled and Executable.", nameof(adapters));
-        AvailableViewers = _adapters.Values.Select(adapter => new PreviewViewer(adapter.Id, adapter.Name)).ToArray();
+        _plugins = plugins.ToDictionary(plugin => plugin.Id, StringComparer.Ordinal);
+        if (_plugins.Keys.Any(id => string.IsNullOrWhiteSpace(id) || id is PreviewSettings.DisabledId or PreviewSettings.ExecutableId))
+            throw new ArgumentException("Each preview plugin must have a nonempty ID distinct from Disabled and Executable.", nameof(plugins));
+        AvailableViewers = _plugins.Values.Select(plugin => new PreviewViewer(plugin.Id, plugin.Name)).ToArray();
     }
 
     public PreviewSettings InspectExecutable(string path) => InstalledApplicationPreview.Inspect(path);
@@ -30,8 +30,8 @@ internal sealed class BuiltInPreviewCatalog : IFilePreviewLauncher
         FindTarget(settings.ViewerId) is { } target ? target.IsViewerProcess(settings, processId) : false;
 
     public bool CanToggleFromViewer(PreviewSettings settings, int processId) =>
-        _adapters.TryGetValue(settings.ViewerId, out var adapter) && adapter.TogglesOnRepeat &&
-        adapter.IsViewerProcess(settings, processId) == true;
+        _plugins.TryGetValue(settings.ViewerId, out var plugin) && plugin.TogglesOnRepeat &&
+        plugin.IsViewerProcess(settings, processId) == true;
 
     public Task ShowAsync(PreviewSettings settings, string file) => Task.Run(async () =>
     {
@@ -43,5 +43,5 @@ internal sealed class BuiltInPreviewCatalog : IFilePreviewLauncher
     });
 
     private IPreviewTarget? FindTarget(string id) =>
-        id == PreviewSettings.ExecutableId ? _installedApplication : _adapters.GetValueOrDefault(id);
+        id == PreviewSettings.ExecutableId ? _installedApplication : _plugins.GetValueOrDefault(id);
 }

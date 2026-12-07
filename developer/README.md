@@ -4,7 +4,7 @@
 
 **English** | [Русский](README.ru.md)
 
-Back to the [user guide](../README.md). See the [adapter guide](preview-plugins.md) for the C# interfaces, registration, tests and pull request workflow. The [architecture](architecture.md) and [drag verification](drag-verification.md) guides cover application boundaries and Windows integration.
+Back to the [user guide](../README.md). See the [plugin guide](preview-plugins.md) for the C# interfaces, registration, tests and pull request workflow. The [architecture](architecture.md) and [drag verification](drag-verification.md) guides cover application boundaries and Windows integration.
 
 Folders on the Windows 11 taskbar — like the macOS Dock. Click a pinned folder icon to open its contents in a grid or list beside the taskbar on that monitor.
 
@@ -95,13 +95,13 @@ Windows integration tests exercise the QuickLook named-pipe exchange. Desktop ch
 
 Both test viewers show the file name first in the title so it stays readable in the recording. The checks match the full path and contents, including for files with identical names. For a check with the installed QuickLook application, follow the [manual test steps](preview-plugins.md#verify-the-change-on-windows).
 
-## Built-in adapters
+## Built-in plugins
 
-A preview adapter connects an installed viewer to FolderDock. Place its C# source under `BuiltInAdapters/`, give it a stable ID, and register it in [BuiltInPreviewCatalog](../BuiltInAdapters/BuiltInPreviewCatalog.cs). Users can select the viewer in the manager and open a preview with **Space**. [Adapter interface, registration and tests](preview-plugins.md)
+A preview plugin connects an installed viewer to FolderDock. Place its C# source under `BuiltInPlugins/`, give it a stable ID, and register it in [BuiltInPreviewCatalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs). Users can select the viewer in the manager and open a preview with **Space**. [Plugin interface, registration and tests](preview-plugins.md)
 
 ## Usage
 
-Quick preview is off by default. Select QuickLook or choose an installed application that accepts a file path under **Quick preview with Space** in the manager. Use **Test with a file…** to try the choice. In a folder, point to a file in the grid, list or search results and press **Space**. QuickLook is the sole program-specific adapter shipped with FolderDock. To contribute another, submit a pull request to the repository owner. [Preview adapter development](preview-plugins.md)
+Quick preview is off by default. Select **QuickLook plugin** or choose an installed application that accepts a file path under **Quick preview with Space** in the manager. Use **Test with a file…** to try the choice. In a folder, point to a file in the grid, list or search results and press **Space**. QuickLook is the sole program-specific plugin shipped with FolderDock. To contribute another, submit a pull request to the repository owner. [Preview plugin development](preview-plugins.md)
 
 1. Run `FolderDock.exe` with no arguments → the manager window.
 2. "Add folder" → pick a folder → a shortcut is created in `%LOCALAPPDATA%\FolderDock\Shortcuts`.
@@ -169,7 +169,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `FolderDock.Core/FolderNavigation.cs` | Root folder, navigation history and search query state |
 | `FolderDock.Core/PreviewIntegration.cs` | Selection, validation through the launcher's port, and shared preview requests |
 | `ManagerWindow.Preview.cs` / `PopupWindow.Preview.cs` | Manager configuration and file picker, popup hit testing and Space handling |
-| [BuiltInAdapters/](../BuiltInAdapters/) | C# preview adapters compiled into FolderDock.exe |
+| [BuiltInPlugins/](../BuiltInPlugins/) | C# preview plugins compiled into FolderDock.exe |
 | `ShellIcon.cs` / `InternetShortcutIcon.cs` | Per-item Shell icons and local internet shortcut icon resources |
 | `tests/FolderDock.Shell.Tests/` | Native Windows Shell data and drop-target tests |
 | `ThumbnailLoader.cs` | Async Explorer thumbnails (cancellable) |

@@ -15,7 +15,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../BuiltInAdapters/**/*.cs" Exclude="../../BuiltInAdapters/bin/**;../../BuiltInAdapters/obj/**" Link="BuiltInAdapters/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../BuiltInPlugins/**/*.cs" Exclude="../../BuiltInPlugins/bin/**;../../BuiltInPlugins/obj/**" Link="BuiltInPlugins/%(RecursiveDir)%(Filename)%(Extension)" />
     <ProjectReference Include="../../FolderDock.Infrastructure/FolderDock.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

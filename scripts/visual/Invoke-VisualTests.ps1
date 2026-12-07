@@ -149,14 +149,14 @@ try {
             }
         }
         . "$PSScriptRoot/Test-FolderInteractions.ps1"
-        . "$PSScriptRoot/Test-PreviewAdapter.ps1"
+        . "$PSScriptRoot/Test-PreviewExecutable.ps1"
         . "$PSScriptRoot/Test-QuickLookPreview.ps1"
         . "$PSScriptRoot/ShortcutIconFixtures.ps1"
         . "$PSScriptRoot/Test-ShortcutIcons.ps1"
         . "$PSScriptRoot/Test-ShellInteractions.ps1"
         . "$PSScriptRoot/Test-ManagerInteractions.ps1"
-        Invoke-VisualScenario 'external-preview-adapter' { Test-PreviewAdapter $settingsFile }
-        Invoke-VisualScenario 'quicklook-preview-adapter' { Test-QuickLookPreview $settingsFile }
+        Invoke-VisualScenario 'preview-executable' { Test-PreviewExecutable $settingsFile }
+        Invoke-VisualScenario 'quicklook-preview-plugin' { Test-QuickLookPreview $settingsFile }
         Invoke-FolderInteractions
         Invoke-ShellInteractions
         Invoke-ManagerInteractions -AppPath $AppPath -FixturePath $script:FixturePath -SettingsFile $settingsFile

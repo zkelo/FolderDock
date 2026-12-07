@@ -87,7 +87,8 @@ Download and install? The app will restart.</value></data>
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Quick preview with Space</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Off</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Choose an installed application…</value></data>
-  <data name="Preview_Help" xml:space="preserve"><value>FolderDock sends the viewer one file path to open. Developers add new preview methods through reviewed pull requests in FolderDock.</value></data>
+  <data name="Preview_PluginName" xml:space="preserve"><value>{0} plugin</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Choose a built-in plugin or an installed application. When you point to a file and press Space, FolderDock sends its path to the selected viewer.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Test with a file…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Quick preview</value></data>
   <data name="Preview_UnavailableQuickLook" xml:space="preserve"><value>Start QuickLook and try again. If it is not installed, install QuickLook first.</value></data>

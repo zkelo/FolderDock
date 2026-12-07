@@ -10,9 +10,9 @@ using System;
 using FolderDock.Core;
 using Microsoft.Win32.SafeHandles;
 
-namespace FolderDock.BuiltInAdapters;
+namespace FolderDock.BuiltInPlugins;
 
-internal sealed class QuickLookAdapter : IBuiltInPreviewAdapter
+internal sealed class QuickLookPlugin : IBuiltInPreviewPlugin
 {
     private const string QuickLookToggle = "QuickLook.App.PipeMessages.Toggle";
 

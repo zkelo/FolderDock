@@ -1,4 +1,4 @@
-using FolderDock.BuiltInAdapters;
+using FolderDock.BuiltInPlugins;
 using FolderDock.Core;
 using FolderDock.Infrastructure;
 using Xunit;
@@ -48,7 +48,7 @@ public sealed class FilePreviewLauncherTests : IDisposable
     }
 
     [Theory]
-    [InlineData("adapter.json")]
+    [InlineData("viewer.json")]
     [InlineData("preview.cmd")]
     public void SelectingANonExecutableFileLeavesTheCurrentSelectionUnchanged(string file)
     {

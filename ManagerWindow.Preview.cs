@@ -17,7 +17,7 @@ public sealed partial class ManagerWindow
         var index = PreviewMenu.Items.IndexOf(PreviewOff) + 1;
         foreach (var viewer in _preview.AvailableViewers)
         {
-            var item = new MenuFlyoutItem { Text = viewer.Name, Tag = viewer.Id };
+            var item = new MenuFlyoutItem { Text = Loc.Format("Preview_PluginName", viewer.Name), Tag = viewer.Id };
             AutomationProperties.SetAutomationId(item, $"{viewer.Id}Option");
             item.Click += OnChoosePreview;
             PreviewMenu.Items.Insert(index++, item);
@@ -33,11 +33,12 @@ public sealed partial class ManagerWindow
         var path = settings.Path;
         PreviewChoiceText.Text = settings.ViewerId switch
         {
-            PreviewSettings.DisabledId => PreviewOff.Text,
             PreviewSettings.ExecutableId =>
                 settings.Name ?? Path.GetFileName(path) ?? Loc.Get("Preview_ConfigMissing"),
-            _ => _preview.AvailableViewers.FirstOrDefault(viewer => viewer.Id == settings.ViewerId)?.Name ?? PreviewOff.Text
+            _ => PreviewMenu.Items.OfType<MenuFlyoutItem>()
+                .FirstOrDefault(item => Equals(item.Tag, settings.ViewerId))?.Text ?? PreviewOff.Text
         };
+        AutomationProperties.SetItemStatus(PreviewSelector, PreviewChoiceText.Text);
         PreviewPath.Text = path ?? string.Empty;
         PreviewPath.Visibility = string.IsNullOrEmpty(path) ? Visibility.Collapsed : Visibility.Visible;
         ToolTipService.SetToolTip(PreviewPath, path);

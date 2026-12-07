@@ -87,7 +87,8 @@
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Швидкий перегляд клавішею пробілу</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Вимкнено</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Вибрати встановлену програму…</value></data>
-  <data name="Preview_Help" xml:space="preserve"><value>FolderDock передає програмі шлях до одного файлу, і вона відкриває його для перегляду. Нові способи перегляду додають розробники після перевірки коду в репозиторії FolderDock.</value></data>
+  <data name="Preview_PluginName" xml:space="preserve"><value>Плагін {0}</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Виберіть вбудований плагін або встановлену програму. Коли ви наведете вказівник на файл і натиснете пробіл, FolderDock передасть шлях до файлу вибраній програмі.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Перевірити на файлі…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Швидкий перегляд</value></data>
   <data name="Preview_UnavailableQuickLook" xml:space="preserve"><value>Запустіть QuickLook і спробуйте ще раз. Якщо QuickLook не встановлено, спочатку встановіть його.</value></data>

@@ -1,14 +1,14 @@
-# Build a FolderDock preview adapter from scratch
+# Build a FolderDock preview plugin from scratch
 
 **English** · [Русский](preview-plugins.ru.md)
 
-This walkthrough builds the [QuickLook adapter](../BuiltInAdapters/QuickLook/QuickLookAdapter.cs), the one program-specific adapter included in FolderDock. By the end, pressing **Space** over a file in FolderDock will open that exact file in the running QuickLook application. QuickLook reads the file, decides which formats it supports and owns the preview window.
+This walkthrough builds the [QuickLook plugin](../BuiltInPlugins/QuickLook/QuickLookPlugin.cs), the one program-specific plugin included in FolderDock. By the end, pressing **Space** over a file in FolderDock will open that exact file in the running QuickLook application. QuickLook reads the file, decides which formats it supports and owns the preview window.
 
-## 1. Decide whether the viewer needs an adapter
+## 1. Decide whether the viewer needs a plugin
 
 Does the program already open the right file when launched with a single path? Try **Quick preview with Space → Choose an installed application…** and then **Test with a file…**. If that works, users can select it today. [FolderDock’s executable launcher](../FolderDock.Infrastructure/InstalledApplicationPreview.cs) supplies the full path as one argument, including spaces.
 
-QuickLook illustrates when an adapter helps. Its running process listens for a toggle command on a Windows named pipe. The same file can be previewed and then closed through that command.
+QuickLook illustrates when a plugin helps. Its running process listens for a toggle command on a Windows named pipe. The same file can be previewed and then closed through that command.
 
 ```mermaid
 flowchart TD
@@ -32,29 +32,29 @@ Set-Location FolderDock-lab
 git switch -c learn-quicklook
 ```
 
-If `Test-Path .\BuiltInAdapters\IBuiltInPreviewAdapter.cs` prints `False`, the checkout predates the adapter feature. While [PR #28](https://github.com/zkelo/FolderDock/pull/28) is open, run `git fetch origin pull/28/head` followed by `git switch -c learn-quicklook-pr FETCH_HEAD` in this fresh clone.
+If `Test-Path .\BuiltInPlugins\IBuiltInPreviewPlugin.cs` prints `False`, the checkout predates the plugin feature. While [PR #28](https://github.com/zkelo/FolderDock/pull/28) is open, run `git fetch origin pull/28/head` followed by `git switch -c learn-quicklook-pr FETCH_HEAD` in this fresh clone.
 
 ## 3. Define the request and the identity
 
-Open [IBuiltInPreviewAdapter](../BuiltInAdapters/IBuiltInPreviewAdapter.cs) and its base interface [IPreviewTarget](../FolderDock.Core/IPreviewTarget.cs). The reference adapter makes five decisions.
+Open [IBuiltInPreviewPlugin](../BuiltInPlugins/IBuiltInPreviewPlugin.cs) and its base interface [IPreviewTarget](../FolderDock.Core/IPreviewTarget.cs). The reference plugin makes five decisions.
 
 | Member | What QuickLook needs |
 | --- | --- |
-| `Id` | Save `"QuickLook"` as a stable, case-sensitive identifier in `preview.mode`. A new adapter needs a unique ID. `Disabled` and `Executable` are reserved. Unregistered IDs turn preview off. |
-| `Name` | Show `"QuickLook"` in the manager. This label can change independently of the ID. |
+| `Id` | Save `"QuickLook"` as a stable, case-sensitive identifier in `preview.mode`. A new plugin needs a unique ID. `Disabled` and `Executable` are reserved. Unregistered IDs turn preview off. |
+| `Name` | Return the viewer name `"QuickLook"`. The manager formats it as **QuickLook plugin** in English. You can change the name independently of the saved ID. |
 | `ShowAsync(settings, file)` | Take the full path validated by the catalog and send a toggle message. QuickLook needs no additional per-viewer settings. |
-| `IsViewerProcess(settings, processId)` | Compare the foreground process ID with the server PID recorded on connection. Other adapters can return `null` when a viewer may forward the request to an unidentified process. |
-| `TogglesOnRepeat` | Return `true` because sending the same file again toggles the preview. Other adapters inherit `false` unless their protocol provides this behavior. |
+| `IsViewerProcess(settings, processId)` | Compare the foreground process ID with the server PID recorded on connection. Other plugins can return `null` when a viewer may forward the request to an unidentified process. |
+| `TogglesOnRepeat` | Return `true` because sending the same file again toggles the preview. Other plugins inherit `false` unless their protocol provides this behavior. |
 
 The pipe name is `QuickLook.App.Pipe.` followed by the Windows user's SID. Its message is one UTF-8 line. For a file called `C:\My files\report.txt`, send `QuickLook.App.PipeMessages.Toggle|C:\My files\report.txt` followed by a newline. Keep the path unchanged, without surrounding quotes. See the [QuickLook pipe server source](https://github.com/QL-Win/QuickLook/blob/688478dc9beb38c1136510d2b1284454656718d4/QuickLook/PipeServerManager.cs) for the message format. A successful write means that FolderDock sent the request. It does not confirm that QuickLook can render that format.
 
-## 4. Create the complete adapter
+## 4. Create the complete plugin
 
-Open `BuiltInAdapters/QuickLook/QuickLookAdapter.cs` in your working copy. The exercise reproduces the existing example, so replace the contents of **that file** with the block below. Do not add another copy of the class or register the same ID twice. These PowerShell commands open the target file from the repository root.
+Open `BuiltInPlugins/QuickLook/QuickLookPlugin.cs` in your working copy. The exercise reproduces the existing example, so replace the contents of **that file** with the block below. Do not add another copy of the class or register the same ID twice. These PowerShell commands open the target file from the repository root.
 
 ```powershell
-New-Item -ItemType Directory -Force .\BuiltInAdapters\QuickLook | Out-Null
-notepad .\BuiltInAdapters\QuickLook\QuickLookAdapter.cs
+New-Item -ItemType Directory -Force .\BuiltInPlugins\QuickLook | Out-Null
+notepad .\BuiltInPlugins\QuickLook\QuickLookPlugin.cs
 ```
 
 ```csharp
@@ -70,9 +70,9 @@ using System;
 using FolderDock.Core;
 using Microsoft.Win32.SafeHandles;
 
-namespace FolderDock.BuiltInAdapters;
+namespace FolderDock.BuiltInPlugins;
 
-internal sealed class QuickLookAdapter : IBuiltInPreviewAdapter
+internal sealed class QuickLookPlugin : IBuiltInPreviewPlugin
 {
     private const string QuickLookToggle = "QuickLook.App.PipeMessages.Toggle";
 
@@ -132,17 +132,17 @@ internal sealed class QuickLookAdapter : IBuiltInPreviewAdapter
 }
 ```
 
-The reader on the other end may be absent or unresponsive. This implementation limits connection time to one second and write time to three seconds. It restricts the connection to the current user, requests anonymous impersonation, and obtains the server PID from the connected pipe. If opening or writing the pipe fails with an expected error, the adapter reports `QuickLookUnavailable`. [PreviewErrors](../PreviewErrors.cs) supplies the localized message. The external program opens the file itself. FolderDock does not render or copy its contents.
+The reader on the other end may be absent or unresponsive. This implementation limits connection time to one second and write time to three seconds. It restricts the connection to the current user, requests anonymous impersonation, and obtains the server PID from the connected pipe. If opening or writing the pipe fails with an expected error, the plugin reports `QuickLookUnavailable`. [PreviewErrors](../PreviewErrors.cs) supplies the localized message. The external program opens the file itself. FolderDock does not render or copy its contents.
 
-## 5. Register the adapter
+## 5. Register the plugin
 
-In [BuiltInAdapters/BuiltInPreviewCatalog.cs](../BuiltInAdapters/BuiltInPreviewCatalog.cs), find the parameterless constructor. The constructor registers QuickLook in a single line.
+In [BuiltInPlugins/BuiltInPreviewCatalog.cs](../BuiltInPlugins/BuiltInPreviewCatalog.cs), find the parameterless constructor. The constructor registers QuickLook in a single line.
 
 ```csharp
-public BuiltInPreviewCatalog() : this([new QuickLookAdapter()]) { }
+public BuiltInPreviewCatalog() : this([new QuickLookPlugin()]) { }
 ```
 
-This line is already present in the exercise checkout. Keep a single entry. For an actual contribution, add the new adapter instance to this list next to QuickLook. The manager builds its program-specific menu entries from the catalog. You do not have to edit its XAML to add one. FolderDock also offers **Off** and **Choose an installed application…** separately. The [main project](../FolderDock.csproj) compiles the source directly into `FolderDock.exe`.
+This line is already present in the exercise checkout. Keep a single entry. For an actual contribution, add the new plugin instance to this list next to QuickLook. The manager builds its program-specific menu entries from the catalog. You do not have to edit its XAML to add one. FolderDock also offers **Off** and **Choose an installed application…** separately. The [main project](../FolderDock.csproj) compiles the source directly into `FolderDock.exe`.
 
 ## 6. Build, test and run
 
@@ -151,7 +151,7 @@ From the repository root in PowerShell, choose the architecture of the Windows m
 ```powershell
 $platform, $rid = 'x64', 'win-x64'
 # $platform, $rid = 'ARM64', 'win-arm64'
-$out = Join-Path $env:TEMP "FolderDock-adapter-lab-$rid"
+$out = Join-Path $env:TEMP "FolderDock-plugin-lab-$rid"
 dotnet restore .\FolderDock.csproj -r $rid -p:Platform=$platform -p:Configuration=Release
 dotnet build .\FolderDock.csproj -c Release -r $rid -p:Platform=$platform --no-restore
 dotnet test .\tests\FolderDock.Core.Tests\FolderDock.Core.Tests.csproj -c Release
@@ -165,16 +165,16 @@ After the tests pass, finish any active FolderDock operation and close the insta
 & (Join-Path $out FolderDock.exe)
 ```
 
-**Expected result.** In the manager, **Quick preview with Space** includes **QuickLook**. Choosing it, closing FolderDock and reopening it preserves that selection. If a saved viewer ID is no longer registered, the manager shows **Off**. See [saved settings](../FolderDock.Core/PreviewSettings.cs).
+**Expected result.** In the manager, **Quick preview with Space** includes **QuickLook plugin**. Choosing it, closing FolderDock and reopening it preserves that selection. If a saved viewer ID is no longer registered, the manager shows **Off**. See [saved settings](../FolderDock.Core/PreviewSettings.cs).
 
 ## Verify the change on Windows
 
 To open a folder with the build you just published, run `& (Join-Path $out FolderDock.exe) --folder (Get-Location).Path` in the repository root. This opens the current checkout in the popup.
 
-1. Start QuickLook. Select **QuickLook** in FolderDock. Click **Test with a file…** and choose a plain text file with a space or non-ASCII characters in its name. Does the displayed text come from the selected file?
+1. Start QuickLook. Select **QuickLook plugin** in FolderDock. Click **Test with a file…** and choose a plain text file with a space or non-ASCII characters in its name. Does the displayed text come from the selected file?
 2. Open a pinned folder. Point to the file and press **Space** in the grid, then repeat in the list. Close each preview and continue in the original folder. Repeat over a search result. Two files with identical names but different contents make it easy to spot a wrong path.
 3. Send a second preview request for the same file and check that QuickLook closes its preview. Exit QuickLook and repeat **Test with a file…**. FolderDock should explain that QuickLook needs to be running. Restart QuickLook and try again.
-4. Check the pull request’s [Windows desktop recording](../.github/workflows/visual.yml). The tests use the real manager and popup. A selected test executable receives the file as an argument. A separate test process receives the production QuickLook adapter’s named-pipe request. The genuine QuickLook application and its format plugins still need the manual check above.
+4. Check the pull request’s [Windows desktop recording](../.github/workflows/visual.yml). The tests use the real manager and popup. A selected test executable receives the file as an argument. A separate test process receives the production QuickLook plugin’s named-pipe request. The genuine QuickLook application and its format plugins still need the manual check above.
 
 ## Contribute another viewer
 
@@ -182,13 +182,13 @@ First, test how the program accepts a file. If a single path is enough, users ca
 
 | Step | What to change | How to check it |
 | --- | --- | --- |
-| 1. Source | Create `BuiltInAdapters/<Name>/<Name>Adapter.cs`, replacing both placeholders with your viewer’s name. Implement `IBuiltInPreviewAdapter` in the `FolderDock.BuiltInAdapters` namespace. | Give the class a distinct name, visible `Name` and stable `Id`. Keep existing IDs and the reserved settings values unchanged. |
+| 1. Source | Create `BuiltInPlugins/<Name>/<Name>Plugin.cs`, replacing both placeholders with your viewer’s name. Implement `IBuiltInPreviewPlugin` in the `FolderDock.BuiltInPlugins` namespace. | Give the class a distinct name, visible `Name` and stable `Id`. Keep existing IDs and the reserved settings values unchanged. |
 | 2. Request | Replace the QuickLook pipe code in `ShowAsync` with the viewer’s documented file-open request. Locate the installed viewer through its documented installation path or API. | Try a known supported file with spaces. If no usable file-open or preview interface exists, FolderDock cannot guarantee a working integration. |
 | 3. Focus | Implement `IsViewerProcess` using identity the viewer can actually establish. Leave `TogglesOnRepeat` at its default until repeated requests demonstrably toggle the preview. | Try an already running viewer as well as a fresh launch. Return `null` for an unidentified recipient after forwarding, `true` for a known viewer and `false` for a known unrelated process. |
-| 4. Registration | Add `new <Name>Adapter()` beside `new QuickLookAdapter()` in the catalog. In [BuiltInPreviewAdaptersTests.cs](../tests/FolderDock.Infrastructure.Tests/BuiltInPreviewAdaptersTests.cs), update the expected list and the test name `OffersQuickLookAsTheOnlyBuiltInViewer` to reflect the new entry. | Rebuild, choose the viewer in the manager and restart FolderDock. Check that its choice and the **Off** setting both persist. |
+| 4. Registration | Add `new <Name>Plugin()` beside `new QuickLookPlugin()` in the catalog. In [BuiltInPreviewPluginsTests.cs](../tests/FolderDock.Infrastructure.Tests/BuiltInPreviewPluginsTests.cs), update the expected list and the test name `OffersQuickLookAsTheOnlyBuiltInViewer` to reflect the new entry. | Rebuild, choose the viewer in the manager and restart FolderDock. Check that its choice and the **Off** setting both persist. |
 | 5. Errors and tests | Add protocol tests for the exact transmitted path and unavailable or unresponsive viewer. For a viewer-specific user message, add a reason in [PreviewException.cs](../FolderDock.Core/PreviewException.cs), map it in [PreviewErrors.cs](../PreviewErrors.cs) and provide translations under [Strings/](../Strings/). | An unavailable viewer should give the user a useful next step. `QuickLookUnavailable` specifically tells the user to start QuickLook. Test Space in the popup and check that focus can return. |
 
-For a viewer whose documented command takes a flag followed by a path, you can use this method inside your adapter. It needs `System`, `System.IO` and `System.Threading.Tasks`. From `ShowAsync`, return `LaunchPreviewAsync(installedPath, previewFlag, file, pid => _startedPid = pid)`, where `_startedPid` is a `private volatile int` field. Supply the absolute executable path and the exact flag that the viewer documents, or `null` for a command without a flag. If the command expects a different argument order, follow its specification.
+For a viewer whose documented command takes a flag followed by a path, you can use this method inside your plugin. It needs `System`, `System.IO` and `System.Threading.Tasks`. From `ShowAsync`, return `LaunchPreviewAsync(installedPath, previewFlag, file, pid => _startedPid = pid)`, where `_startedPid` is a `private volatile int` field. Supply the absolute executable path and the exact flag that the viewer documents, or `null` for a command without a flag. If the command expects a different argument order, follow its specification.
 
 ```csharp
 private static Task LaunchPreviewAsync(string executable, string? previewFlag,
@@ -210,6 +210,6 @@ private static Task LaunchPreviewAsync(string executable, string? previewFlag,
 
 `ArgumentList` preserves the whole path as one argument, even when it contains spaces. Disposing the process handle leaves the viewer running. Its PID identifies the process that was launched. If it delegates to an existing process, identify that process through the viewer’s own interface or leave its identity unknown. For later focus checks, verify the process still belongs to the viewer before claiming a match. See the [installed-application launcher](../FolderDock.Infrastructure/InstalledApplicationPreview.cs) for FolderDock’s process checks.
 
-Update both versions of this guide. Open a pull request for the repository owner’s review and describe the viewer version, supported actions and tests you ran. After the PR is merged, the adapter ships in a FolderDock build. External adapter files are not loaded at runtime.
+Update both versions of this guide. Open a pull request for the repository owner’s review and describe the viewer version, supported actions and tests you ran. After the PR is merged, the plugin ships in a FolderDock build. External plugin files are not loaded at runtime.
 
 [Developer guide](README.md) · [User guide](../README.md)

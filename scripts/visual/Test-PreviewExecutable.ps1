@@ -75,7 +75,7 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
         $viewerHandle = [IntPtr]$dialog.Current.NativeWindowHandle
         $viewerProcessId = $dialog.Current.ProcessId
         $contents = [IO.File]::ReadAllText($Sample)
-        $null = Wait-VisualCondition "the adapter to display the contents of $ItemName" {
+        $null = Wait-VisualCondition "the viewer to display the contents of $ItemName" {
             Find-VisualElement $dialog -Name $contents
         }
         if ($viewerProcessId -eq $script:AppProcess.Id) { throw 'Expected a separate viewer process.' }
@@ -83,7 +83,7 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
         # Keep the verified contents on screen long enough to read in the video.
         Start-Sleep -Seconds 1
         Assert-PreviewFolderVisible $folderHandle "While previewing $ItemName"
-        Save-VisualFrame "External adapter displaying $ItemName"
+        Save-VisualFrame "Viewer displaying $ItemName"
     } finally { $dialog.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() }
 
     $null = Wait-VisualCondition 'the external preview to close and release foreground input' {
@@ -119,7 +119,7 @@ function Select-VisualPreviewProgram([string] $SettingsFile) {
     Save-VisualFrame 'External viewer selected in the folder manager'
 }
 
-function Test-PreviewAdapter([string] $SettingsFile) {
+function Test-PreviewExecutable([string] $SettingsFile) {
     Initialize-ShellGesture
     $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Preview samples')).FullName
     $fileName = 'Weekly report.txt'
@@ -134,7 +134,7 @@ function Test-PreviewAdapter([string] $SettingsFile) {
     Stop-VisualApp
     $savedSettings = [IO.File]::ReadAllBytes($SettingsFile)
     $previousLog = [Environment]::GetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', 'Process')
-    $previewLog = Join-Path $OutputPath 'external-preview-adapter.log'
+    $previewLog = Join-Path $OutputPath 'preview-executable.log'
     $popup = $null
     try {
         [Environment]::SetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', $previewLog, 'Process')

@@ -1,12 +1,12 @@
 using System.IO.Pipes;
 using System.Text;
-using FolderDock.BuiltInAdapters;
+using FolderDock.BuiltInPlugins;
 using FolderDock.Core;
 using Xunit;
 
 namespace FolderDock.Infrastructure.Tests;
 
-public sealed class BuiltInPreviewAdaptersTests
+public sealed class BuiltInPreviewPluginsTests
 {
     [Fact]
     public void OffersQuickLookAsTheOnlyBuiltInViewer()
@@ -28,7 +28,7 @@ public sealed class BuiltInPreviewAdaptersTests
         // with no input buffer can keep the client's write pending until that read.
         var received = ReadMessageAsync(server, deadline.Token);
         uint serverProcessId = 0;
-        var sent = QuickLookAdapter.SendToggleAsync(pipeName, path, pid => serverProcessId = pid);
+        var sent = QuickLookPlugin.SendToggleAsync(pipeName, path, pid => serverProcessId = pid);
         await Task.WhenAll(sent, received).WaitAsync(deadline.Token);
 
         Assert.Equal((uint)Environment.ProcessId, serverProcessId);
@@ -50,7 +50,7 @@ public sealed class BuiltInPreviewAdaptersTests
         var pipeName = "FolderDock-QuickLook-Test-" + Guid.NewGuid().ToString("N");
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         await Assert.ThrowsAsync<TimeoutException>(() =>
-            QuickLookAdapter.SendToggleAsync(pipeName, "picture.png")
+            QuickLookPlugin.SendToggleAsync(pipeName, "picture.png")
                 .WaitAsync(deadline.Token));
     }
 

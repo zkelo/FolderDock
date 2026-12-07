@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Runtime.InteropServices;
-using FolderDock.BuiltInAdapters;
+using FolderDock.BuiltInPlugins;
 using FolderDock.Core;
 using FolderDock.Infrastructure;
 using Microsoft.UI.Dispatching;

@@ -1,8 +1,8 @@
 using FolderDock.Core;
 
-namespace FolderDock.BuiltInAdapters;
+namespace FolderDock.BuiltInPlugins;
 
-internal interface IBuiltInPreviewAdapter : IPreviewTarget
+internal interface IBuiltInPreviewPlugin : IPreviewTarget
 {
     string Id { get; }
     string Name { get; }

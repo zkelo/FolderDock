@@ -87,7 +87,8 @@
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Быстрый просмотр по пробелу</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Выключен</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Выбрать установленную программу…</value></data>
-  <data name="Preview_Help" xml:space="preserve"><value>FolderDock передаёт программе путь к одному файлу, и она открывает его для просмотра. Новые способы просмотра добавляют разработчики после проверки кода в репозитории FolderDock.</value></data>
+  <data name="Preview_PluginName" xml:space="preserve"><value>Плагин {0}</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Выберите встроенный плагин или установленную программу. Когда вы нажмёте пробел над файлом, FolderDock передаст выбранной программе путь к нему.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Проверить на файле…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Быстрый просмотр</value></data>
   <data name="Preview_UnavailableQuickLook" xml:space="preserve"><value>Запустите QuickLook и попробуйте ещё раз. Если QuickLook не установлен, сначала установите его.</value></data>

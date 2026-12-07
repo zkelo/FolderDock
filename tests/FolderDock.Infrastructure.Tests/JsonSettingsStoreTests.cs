@@ -232,7 +232,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     private static JsonSettingsStore OpenStore(string path) =>
-        new(path, new FolderDock.BuiltInAdapters.BuiltInPreviewCatalog().AvailableViewers);
+        new(path, new FolderDock.BuiltInPlugins.BuiltInPreviewCatalog().AvailableViewers);
 
     private string WriteSettings(string json)
     {
