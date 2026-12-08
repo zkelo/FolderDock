@@ -11,6 +11,8 @@ public static class DesktopProbe
 
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc callback, IntPtr data);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32.dll", ExactSpelling=true)] private static extern bool PostMessageW(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
     [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll", SetLastError=true)] public static extern bool GetWindowRect(IntPtr hwnd, out Rect rect);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int id);
@@ -73,6 +75,12 @@ public static class DesktopProbe
         return id;
     }
 
+    public static bool RequestClose(IntPtr hwnd)
+    {
+        const uint WM_CLOSE = 0x0010;
+        return PostMessageW(hwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+    }
+
     public static IntPtr VisibleAppWindow(int processId)
     {
         IntPtr found = IntPtr.Zero;
@@ -120,6 +128,12 @@ function Get-PopupElement {
     $windowHandle = [DesktopProbe]::VisibleAppWindow($script:AppProcess.Id)
     if ($windowHandle -eq [IntPtr]::Zero) { throw 'No visible FolderDock window.' }
     [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
+}
+
+function Get-VisualAppWindows {
+    $resident = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::ProcessIdProperty, $script:AppProcess.Id)
+    [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $resident)
 }
 
 function Get-VisualForegroundElement {

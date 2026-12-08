@@ -16,6 +16,7 @@ TITLES = {
     "pinned-popup": "Keep a pinned popup open after clicking outside",
     "live-folder-refresh": "Refresh the file list when files change",
     "close-button-and-escape": "Close the popup with the Close button or Esc",
+    "reopen-after-window-close": "Reopen a folder after Windows closes its window",
     "adaptive-search-header": "Check the search box layout in each view",
     "sort-by-date-added": "Sort by date added",
     "open-current-folder-in-explorer": "Open the current folder in File Explorer",

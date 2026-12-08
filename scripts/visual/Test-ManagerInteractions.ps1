@@ -20,6 +20,13 @@ function Get-CheckboxState($Checkbox) {
     return $pattern.Current.ToggleState
 }
 
+function New-VisualManagerShortcut($Shell, [string]$Path, [string]$Target) {
+    $shortcut = $Shell.CreateShortcut($Path)
+    $shortcut.TargetPath = $AppPath
+    $shortcut.Arguments = '--folder "{0}"' -f $Target
+    $shortcut.Save()
+}
+
 function Select-ManagerPreviewOption($Window, [string]$OptionId, [string]$ExpectedName) {
     $selector = Wait-ManagerControl $Window 'PreviewSelector'
     $selector.SetFocus()
@@ -303,14 +310,15 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
     $targetPath = Join-Path $FixturePath 'Manager shortcut target'
     $shortcutDirectory = Join-Path $env:LOCALAPPDATA 'FolderDock/Shortcuts'
     $shortcutPath = Join-Path $shortcutDirectory ('Visual shortcut ' + [guid]::NewGuid().ToString('N') + '.lnk')
+    $controlPath = Join-Path $FixturePath 'Manager persistent target'
+    $controlShortcut = Join-Path $shortcutDirectory ('Visual control ' + [guid]::NewGuid().ToString('N') + '.lnk')
     $null = New-Item -Path $targetPath -ItemType Directory
     try {
+        $null = New-Item -Path $controlPath -ItemType Directory
         $null = [IO.Directory]::CreateDirectory($shortcutDirectory)
         $shell = New-Object -ComObject WScript.Shell
-        $shortcut = $shell.CreateShortcut($shortcutPath)
-        $shortcut.TargetPath = $AppPath
-        $shortcut.Arguments = '--folder "{0}"' -f $targetPath
-        $shortcut.Save()
+        New-VisualManagerShortcut $shell $shortcutPath $targetPath
+        New-VisualManagerShortcut $shell $controlShortcut $controlPath
 
         Invoke-VisualScenario -Name 'shortcut-context-menu' -Action {
             $window = Open-VisualManager
@@ -333,13 +341,17 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
             Save-VisualFrame 'Existing shortcut target'
             [IO.Directory]::Delete($targetPath)
             $window = Open-VisualManager
-            $null = Wait-ManagerControl $window 'PinsList'
-            $null = Wait-VisualCondition 'missing target filtered' { -not (Find-VisualElement $window -Name $targetPath) }
+            $null = Wait-VisualCondition 'completed listing contains the remaining shortcut' {
+                Find-VisualElement $window -Name $controlPath
+            }
+            if (Find-VisualElement $window -Name $targetPath) { throw 'The deleted target is still listed.' }
             Save-VisualFrame 'Missing target removed from list'
         }
     }
     finally {
         if (Test-Path -LiteralPath $shortcutPath) { Remove-Item -LiteralPath $shortcutPath }
+        if (Test-Path -LiteralPath $controlShortcut) { Remove-Item -LiteralPath $controlShortcut }
         if ([IO.Directory]::Exists($targetPath)) { [IO.Directory]::Delete($targetPath) }
+        if ([IO.Directory]::Exists($controlPath)) { [IO.Directory]::Delete($controlPath) }
     }
 }

@@ -27,11 +27,11 @@ public sealed class BuiltInPreviewPluginsTests
         // QuickLook reads as soon as the connection is accepted. A Windows pipe
         // with no input buffer can keep the client's write pending until that read.
         var received = ReadMessageAsync(server, deadline.Token);
-        uint serverProcessId = 0;
-        var sent = QuickLookPlugin.SendToggleAsync(pipeName, path, pid => serverProcessId = pid);
+        var plugin = new QuickLookPlugin();
+        var sent = plugin.SendToggleAsync(pipeName, path);
         await Task.WhenAll(sent, received).WaitAsync(deadline.Token);
 
-        Assert.Equal((uint)Environment.ProcessId, serverProcessId);
+        Assert.True(plugin.IsViewerProcess(new PreviewSettings(plugin.Id), Environment.ProcessId));
         Assert.Equal($"QuickLook.App.PipeMessages.Toggle|{path}", await received);
     }
 
@@ -49,9 +49,11 @@ public sealed class BuiltInPreviewPluginsTests
     {
         var pipeName = "FolderDock-QuickLook-Test-" + Guid.NewGuid().ToString("N");
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        await Assert.ThrowsAsync<TimeoutException>(() =>
-            QuickLookPlugin.SendToggleAsync(pipeName, "picture.png")
-                .WaitAsync(deadline.Token));
+        var plugin = new QuickLookPlugin();
+        var error = await Assert.ThrowsAsync<ViewerUnavailableException>(() =>
+            plugin.SendToggleAsync(pipeName, "picture.png").WaitAsync(deadline.Token));
+        Assert.Equal(plugin.Name, error.ViewerName);
+        Assert.IsType<TimeoutException>(error.InnerException);
     }
 
     private sealed class WindowsPipeFactAttribute : FactAttribute

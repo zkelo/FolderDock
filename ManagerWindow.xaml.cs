@@ -1,5 +1,4 @@
 using System;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -9,9 +8,7 @@ using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Windows.Storage.Pickers;
 using Windows.UI.ViewManagement;
 using WinRT.Interop;
 
@@ -22,7 +19,6 @@ public sealed partial class ManagerWindow : Window
     private const int DefaultWidth = 720;
     private const int DefaultHeight = 620;
 
-    private readonly ObservableCollection<PinInfo> _pins = new();
     private readonly SettingsService _settings;
     private readonly PinnedFolderService _pinnedFolders;
     private readonly UpdateService _updates;
@@ -63,12 +59,10 @@ public sealed partial class ManagerWindow : Window
         InitializePreviewOptions();
         ApplySettings();
         PinsList.ItemsSource = _pins;
-        LoadExistingShortcuts();
         AppWindow.Resize(new Windows.Graphics.SizeInt32(DefaultWidth, DefaultHeight));
         Activated += OnActivated;
 
-        if (_settings.Current.AutoCheckUpdates)
-            _ = CheckForUpdatesAsync(silentWhenUpToDate: true);
+        ManagerRoot.Loaded += OnManagerLoaded;
     }
 
     private void InitializeTitleBar()
@@ -116,6 +110,7 @@ public sealed partial class ManagerWindow : Window
     {
         _isClosed = true;
         Activated -= OnActivated;
+        ManagerRoot.Loaded -= OnManagerLoaded;
         _uiSettings.ColorValuesChanged -= OnSystemColorsChanged;
         ManagerRoot.Loaded -= OnTitleBarLoaded;
         ManagerRoot.ActualThemeChanged -= OnTitleBarThemeChanged;
@@ -199,105 +194,7 @@ public sealed partial class ManagerWindow : Window
     private void OnAutoUpdateToggled(object sender, RoutedEventArgs e)
     {
         if (_isClosed) return;
-        App.ReportSettingsError(_settings.SetAutoCheckUpdates(AutoUpdateCheck.IsChecked == true).Error);
-    }
-
-    private async void OnCheckUpdates(object sender, RoutedEventArgs e) =>
-        await CheckForUpdatesAsync(silentWhenUpToDate: false);
-
-    private async Task CheckForUpdatesAsync(bool silentWhenUpToDate)
-    {
-        if (_isClosed || _updateCheckRunning) return;
-        var cancellationToken = _lifetimeToken;
-        _updateCheckRunning = true;
-        CheckUpdatesButton.IsEnabled = false;
-        ShowUpdateStatus(Loc.Get("Update_Checking"));
-        try
-        {
-            var result = await _updates.CheckAsync(cancellationToken);
-            await ShowUpdateCheckResultAsync(result, silentWhenUpToDate, cancellationToken);
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            // Closing the manager abandons its update workflow.
-        }
-        finally
-        {
-            _updateCheckRunning = false;
-            if (!_isClosed) CheckUpdatesButton.IsEnabled = true;
-        }
-    }
-
-    private async Task ShowUpdateCheckResultAsync(UpdateCheckResult result,
-        bool silentWhenUpToDate, CancellationToken cancellationToken)
-    {
-        if (_isClosed) return;
-
-        switch (result)
-        {
-            case UpdateCheckResult.Failure failure:
-                var message = UpdateCheckMessages.Format(failure);
-                ShowUpdateStatus(message);
-                if (!silentWhenUpToDate)
-                    await ShowDialogAsync(Loc.Get("Update_CheckTitle"), message);
-                break;
-
-            case UpdateCheckResult.UpToDate:
-                ShowUpdateStatus(Loc.Format("Update_UpToDateStatus", AppInfo.Version));
-                if (!silentWhenUpToDate)
-                    await ShowDialogAsync(Loc.Get("Update_CheckTitle"),
-                        Loc.Format("Update_UpToDateDialog", AppInfo.Version));
-                break;
-
-            case UpdateCheckResult.Available available:
-                ShowUpdateStatus(Loc.Format("Update_AvailableStatus", available.LatestVersion));
-                await OfferUpdateAsync(available, cancellationToken);
-                break;
-        }
-    }
-
-    private async Task OfferUpdateAsync(UpdateCheckResult.Available update,
-        CancellationToken cancellationToken)
-    {
-        if (_isClosed) return;
-        var dialog = new ContentDialog
-        {
-            Title = Loc.Get("Update_DialogTitle"),
-            Content = Loc.Format("Update_DialogBody", update.LatestVersion, AppInfo.Version),
-            PrimaryButtonText = Loc.Get("Update_Now"),
-            CloseButtonText = Loc.Get("Update_Later"),
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = Content.XamlRoot
-        };
-        var choice = await ShowDialogAsync(dialog);
-        if (_isClosed || cancellationToken.IsCancellationRequested || choice != ContentDialogResult.Primary)
-            return;
-
-        ShowUpdateStatus(Loc.Format("Update_Downloading", update.LatestVersion));
-        try
-        {
-            await _updates.InstallAsync(update, cancellationToken);
-            if (_isClosed) return;
-            // Установщик убьёт процесс сам (taskkill в PrepareToInstall)
-            ShowUpdateStatus(Loc.Get("Update_Installing"));
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            // A cancelled download must not start the installer or show an error.
-        }
-        catch (Exception ex)
-        {
-            if (_isClosed) return;
-            ShowUpdateStatus(Loc.Get("Update_DownloadFailed"));
-            await ShowDialogAsync(Loc.Get("Update_ErrorTitle"), ex.Message);
-        }
-    }
-
-    private void ShowUpdateStatus(string text)
-    {
-        if (_isClosed) return;
-        UpdateStatusText.Text = text;
-        UpdateStatusText.Visibility = Visibility.Visible;
+        SettingsDiagnostics.Report(_settings.SetAutoCheckUpdates(AutoUpdateCheck.IsChecked == true).Error);
     }
 
     private void ApplyAppInfo()
@@ -344,53 +241,8 @@ public sealed partial class ManagerWindow : Window
         if (e.WindowActivationState != WindowActivationState.Deactivated)
         {
             RefreshStartupSetting();
-            LoadExistingShortcuts();
+            _ = RefreshShortcutsAsync();
         }
-    }
-
-    private void LoadExistingShortcuts()
-    {
-        if (_isClosed) return;
-        _pins.Clear();
-        try
-        {
-            foreach (var shortcut in _pinnedFolders.GetAvailable())
-                _pins.Add(PinInfo.FromShortcut(shortcut));
-        }
-        catch (FolderShortcutException exception)
-        {
-            Trace.WriteLine($"FolderDock: shortcuts could not be loaded: {exception}");
-        }
-    }
-
-    private async void OnAddFolder(object sender, RoutedEventArgs e)
-    {
-        if (_isClosed) return;
-        try
-        {
-            var folder = await PickFolderAsync();
-            if (_isClosed || folder is null) return;
-
-            _pins.Add(PinInfo.FromShortcut(_pinnedFolders.Create(folder)));
-            // Проводник больше не открываем: закрепление доступно прямо здесь —
-            // ПКМ по строке списка → системное меню шелла → «Закрепить на панели задач»
-            await ShowDialogAsync(Loc.Get("Dialog_ShortcutCreatedTitle"),
-                Loc.Get("Dialog_ShortcutCreatedBody"));
-        }
-        catch (Exception ex)
-        {
-            await ShowDialogAsync(Loc.Get("Dialog_ErrorTitle"), ex.Message);
-        }
-    }
-
-    private async Task<string?> PickFolderAsync()
-    {
-        var picker = new FolderPicker();
-        picker.FileTypeFilter.Add("*");
-        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
-
-        var folder = await picker.PickSingleFolderAsync();
-        return folder?.Path;
     }
 
     private async Task ShowDialogAsync(string title, string message)
@@ -437,30 +289,4 @@ public sealed partial class ManagerWindow : Window
         }
     }
 
-    private void OnRevealShortcut(object sender, RoutedEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.Tag is string lnk)
-            Shell.RevealInExplorer(lnk);
-    }
-
-    private void OnPinRightTapped(object sender, RightTappedRoutedEventArgs e)
-    {
-        e.Handled = true;
-        if ((sender as FrameworkElement)?.DataContext is not PinInfo pin) return;
-
-        try
-        {
-            // Настоящее меню Проводника для .lnk: «Закрепить на панели задач»,
-            // переименование, удаление, свойства — без перехода в Проводник
-            ShellContextMenu.Show(WindowNative.GetWindowHandle(this), pin.Lnk);
-        }
-        catch
-        {
-            // Сломанное shell-расширение или исчезнувший ярлык — окно важнее меню
-        }
-
-        // Команда могла удалить/переименовать ярлык; InvokeCommand асинхронен
-        // на стороне шелла, но обновиться дёшево
-        LoadExistingShortcuts();
-    }
 }

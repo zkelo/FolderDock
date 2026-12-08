@@ -96,9 +96,12 @@ function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sa
 
 function Select-VisualPreviewProgram([string] $SettingsFile) {
     $viewer = Join-Path $script:WorkPath 'Visual preview viewer.exe'
+    $compiledViewer = Join-Path $script:WorkPath 'Compiled preview fixture.exe'
     $source = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'fixtures/PreviewViewer.cs.template'))
-    Add-Type -TypeDefinition $source -OutputType WindowsApplication -OutputAssembly $viewer `
+    Add-Type -TypeDefinition $source -OutputType WindowsApplication -OutputAssembly $compiledViewer `
         -ReferencedAssemblies 'System.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll'
+    # Keep the installed copy movable even if the compiler holds the generated assembly open.
+    [IO.File]::Copy($compiledViewer, $viewer)
 
     $manager = Open-VisualManager
     Select-ManagerPreviewOption $manager 'PreviewExecutable'
@@ -117,6 +120,55 @@ function Select-VisualPreviewProgram([string] $SettingsFile) {
         $selection.mode -ceq 'Executable' -and $selection.path -eq $viewer -and $label -and $label.Current.Name -eq $viewer
     }
     Save-VisualFrame 'External viewer selected in the folder manager'
+}
+
+function Find-PreviewErrorDialog {
+    foreach ($window in Get-VisualAppWindows) {
+        if ($window.Current.AutomationId -eq 'PreviewErrorDialog' -and !$window.Current.IsOffscreen) { return $window }
+        $dialog = Find-VisibleFolderControl $window -Id 'PreviewErrorDialog'
+        if ($dialog) { return $dialog }
+    }
+}
+
+function Show-MissingViewerError($Popup, $View, [string] $FileName) {
+    Move-ToPreviewFile $View $FileName
+    $null = Wait-VisualCondition 'the folder to receive the Space key' {
+        [DesktopProbe]::GetForegroundWindow() -eq [IntPtr]$Popup.Current.NativeWindowHandle
+    }
+    Send-VisualKeys ' '
+    Wait-VisualCondition "the missing viewer error for $FileName" { Find-PreviewErrorDialog }
+}
+
+function Test-PreviewErrorOnFolderSwitch([string] $SettingsFile, [string] $FirstFolder, [string] $NextFolder) {
+    $viewer = ([IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json).preview.path
+    $uninstalled = "$viewer.unavailable"
+    $popup = Open-VisualPopup -Folder $FirstFolder
+    $firstView = Set-FolderTestView $popup 'ItemsGrid'
+    $viewerName = [IO.Path]::GetFileNameWithoutExtension($viewer)
+    $null = Wait-VisualCondition 'the previous viewer to exit before moving its executable' {
+        -not (Get-Process -Name $viewerName -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $viewer })
+    }
+    [IO.File]::Move($viewer, $uninstalled)
+    try {
+        $null = Show-MissingViewerError $popup $firstView 'Weekly report.txt'
+        Save-VisualFrame 'Preview error before switching to another pinned folder'
+
+        # A second launch redirects to the resident window while its error dialog is open.
+        Start-Process -FilePath $AppPath -ArgumentList ('--folder "{0}"' -f $NextFolder)
+        $null = Wait-FolderControl $popup -Name 'Meeting notes.txt'
+        $null = Wait-VisualCondition 'the old preview error to leave the reused folder window' {
+            -not (Find-PreviewErrorDialog)
+        }
+        Save-VisualFrame 'Second folder visible without the first folder error'
+
+        $nextView = Set-FolderTestView $popup 'ItemsList'
+        $dialog = Show-MissingViewerError $popup $nextView 'Meeting notes.txt'
+        Click-VisualElement (Wait-FolderControl $dialog -Name 'OK')
+        $null = Wait-VisualCondition 'the user to dismiss the second folder error' { -not (Find-PreviewErrorDialog) }
+    } finally { [IO.File]::Move($uninstalled, $viewer) }
+
+    Click-ExposedPreviewControl $popup 'SearchBox'
+    Test-HoveredFilePreview $popup $nextView 'Meeting notes.txt' (Join-Path $NextFolder 'Meeting notes.txt')
 }
 
 function Test-PreviewExecutable([string] $SettingsFile) {
@@ -165,6 +217,7 @@ function Test-PreviewExecutable([string] $SettingsFile) {
         Test-HoveredFilePreview $popup $list $relativePath $archivedReport
         $null = Wait-FolderControl $list -Name $relativePath
         Save-VisualFrame 'The original search results remain visible after preview closes'
+        Test-PreviewErrorOnFolderSwitch $SettingsFile $archive $folder
     } catch {
         if (Test-Path -LiteralPath $previewLog) {
             try {

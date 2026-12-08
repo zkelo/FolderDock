@@ -122,6 +122,39 @@ public sealed class FilePreviewLauncherTests : IDisposable
         Assert.Equal(new[] { "1", target }, File.ReadAllLines(receipt));
     }
 
+    [LinuxFact]
+    public async Task ExitedViewerProcessIsNoLongerRecognized()
+    {
+        if (!OperatingSystem.IsLinux()) return;
+        var viewer = CreateFile("Short-lived viewer.exe", """
+            #!/bin/sh
+            echo $$ > pid.tmp
+            mv pid.tmp pid.txt
+            """);
+        File.SetUnixFileMode(viewer, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        var target = CreateFile("sample.txt");
+        var preview = LoadIntegration();
+        preview.Configure(PreviewSettings.ExecutableId, viewer);
+
+        await preview.ShowAsync(target);
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var receipt = Path.Combine(_directory, "pid.txt");
+        while (!File.Exists(receipt)) await Task.Delay(20, timeout.Token);
+        var pid = int.Parse(File.ReadAllText(receipt));
+        while (Directory.Exists($"/proc/{pid}")) await Task.Delay(20, timeout.Token);
+        Assert.Null(preview.IsViewerProcess(preview.Settings, pid));
+    }
+
+    [Fact]
+    public void RecognizesAnAlreadyRunningViewerByItsExecutable()
+    {
+        var viewer = new InstalledApplicationPreview();
+        var settings = new PreviewSettings(PreviewSettings.ExecutableId, Environment.ProcessPath);
+
+        Assert.True(viewer.IsViewerProcess(settings, Environment.ProcessId));
+    }
+
     private sealed class LinuxFactAttribute : FactAttribute
     {
         public LinuxFactAttribute()

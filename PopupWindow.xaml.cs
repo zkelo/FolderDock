@@ -28,7 +28,6 @@ public sealed partial class PopupWindow : Window
     private const int InlineSearchGap = 8;
 
     private readonly PopupChrome _chrome;
-    private readonly ShareCoordinator _share;
     private readonly PopupSession _session = new();
     private readonly ThumbnailLoader _thumbnails = new();
     private readonly FolderLoadSession _folderLoads;
@@ -81,7 +80,6 @@ public sealed partial class PopupWindow : Window
             new PointerEventHandler((_, _) => _previewFocus.Reset("folder pointer press")), true);
         SearchBox.AddHandler(UIElement.PointerPressedEvent,
             new PointerEventHandler((_, _) => RememberSearchCursor()), true);
-        _share = new ShareCoordinator(_chrome, shareFinished: OnShareCompleted);
         _gridDragSource = new FileDragSource(ItemsGrid, _chrome.Hwnd, DragEntry);
         _listDragSource = new FileDragSource(ItemsList, _chrome.Hwnd, DragEntry);
         _marquee = new MarqueeSelection(ItemsHost, () => IsGridView ? ItemsGrid : ItemsList,
@@ -171,7 +169,6 @@ public sealed partial class PopupWindow : Window
         var context = new PopupDismissalContext(
             IsActive: _isActive,
             IsVisible: _chrome.IsVisible,
-            IsShareInProgress: _share.IsShareInProgress,
             IsShellMenuOpen: _shellMenuOpen,
             TimeSinceShown: DateTime.UtcNow - _shownAt,
             IsDragInProgress: _dragInProgress);
@@ -243,7 +240,7 @@ public sealed partial class PopupWindow : Window
 
     private void PrepareContentsLoad(string folder)
     {
-        App.ReportSettingsError(_preferences.Open(folder));
+        SettingsDiagnostics.Report(_preferences.Open(folder));
         RenderSortMenu();
         RenderFolderView();
         _folderLoads.Cancel();
@@ -360,13 +357,7 @@ public sealed partial class PopupWindow : Window
 
     private void ShowSearchResults(string folder, RecursiveSearchResult result, bool preserveView)
     {
-        var matches = result.Entries.Select(entry => new FolderEntry
-        {
-            Name = entry.Name,
-            FullPath = entry.FullPath,
-            IsDirectory = entry.IsDirectory,
-            RelativePath = Path.GetRelativePath(folder, entry.FullPath)
-        }).ToArray();
+        var matches = result.Entries.Select(entry => FolderEntry.FromSnapshot(entry, folder)).ToArray();
         ShowEntries(matches, refreshThumbnails: preserveView);
         EmptyText.Text = Loc.Get(result.Failed ? "Folder_AccessDenied" : "Search_NoResults");
         EmptyText.Visibility = matches.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -495,7 +486,6 @@ public sealed partial class PopupWindow : Window
         if (_isActive)
         {
             _previewFocus.ReturnToPopup();
-            _share.Reset();
             return;
         }
 
@@ -503,19 +493,6 @@ public sealed partial class PopupWindow : Window
         _marquee.Cancel();
         if (!_previewFocus.TryFollowViewer())
             RequestDismiss(PopupDismissalReason.Deactivated);
-    }
-
-    private void OnShareCompleted()
-    {
-        // Состояние читается на UI-потоке после очереди: фокус или закрепление
-        // могли измениться с момента завершения Share.
-        DispatchToUi(() => RequestDismiss(PopupDismissalReason.ShareCompleted));
-    }
-
-    private void DispatchToUi(Action action)
-    {
-        if (DispatcherQueue.HasThreadAccess) action();
-        else DispatcherQueue.TryEnqueue(() => action());
     }
 
     private async void OnItemClick(object sender, ItemClickEventArgs e)
@@ -612,6 +589,7 @@ public sealed partial class PopupWindow : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         _popupGeneration++;
+        DismissPreviewError();
         _previewFocus.Dispose();
         _folderRefresh.Dispose();
         _marquee.Dispose();
@@ -637,9 +615,9 @@ public sealed partial class PopupWindow : Window
         {
             ShellContextMenu.Show(_chrome.Hwnd, _selection.PathsFor(entry.FullPath, _displayedEntries));
         }
-        catch
+        catch (Exception exception)
         {
-            // Сломанное shell-расширение или файл исчез — попап важнее меню
+            Trace.WriteLine($"FolderDock: item context menu failed: {exception}");
         }
         finally
         {
@@ -668,15 +646,16 @@ public sealed partial class PopupWindow : Window
 
     private void SetSortOrder(FolderSortOrder order)
     {
-        if (_navigation.CurrentFolder is null || _preferences.Current.Sort == order) return;
-        App.ReportSettingsError(_preferences.SetSort(order));
-        RefreshContents();
+        if (_navigation.CurrentFolder is null) return;
+        var previous = _preferences.Current.Sort;
+        SettingsDiagnostics.Report(_preferences.SetSort(order));
+        if (previous != _preferences.Current.Sort) RefreshContents();
     }
 
     private void OnToggleFoldersFirst(object sender, RoutedEventArgs e)
     {
         if (_navigation.CurrentFolder is null) return;
-        App.ReportSettingsError(_preferences.SetFoldersFirst(FoldersFirstMenuItem.IsChecked));
+        SettingsDiagnostics.Report(_preferences.SetFoldersFirst(FoldersFirstMenuItem.IsChecked));
         RefreshContents();
     }
 
@@ -684,7 +663,7 @@ public sealed partial class PopupWindow : Window
     {
         if (_navigation.CurrentFolder is null) return;
         ResetDragGestures();
-        App.ReportSettingsError(_preferences.SetView(IsGridView ? FolderViewMode.List : FolderViewMode.Grid));
+        SettingsDiagnostics.Report(_preferences.SetView(IsGridView ? FolderViewMode.List : FolderViewMode.Grid));
         RenderFolderView();
         ResizeToFit();
     }

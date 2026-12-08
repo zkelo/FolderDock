@@ -129,30 +129,33 @@ begin
   end;
 end;
 
-function GetUninstallString(): String;
-begin
-  Result := '';
-  if not RegQueryStringValue(HKLM, UninstallKey, 'UninstallString', Result) then
-    RegQueryStringValue(HKCU, UninstallKey, 'UninstallString', Result);
-end;
-
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Uninst: String;
   ResultCode, Waited: Integer;
 begin
   Result := '';
-  Uninst := GetUninstallString();
-  if Uninst = '' then
-    Exit; // предыдущей установки нет
+  // HKA selects the registration for the chosen installation scope.
+  if not RegQueryStringValue(HKA, UninstallKey, 'UninstallString', Uninst) then
+    Exit;
+  if not IsAdminInstallMode and IsAdmin then
+  begin
+    Result := 'Launch Setup without elevation to upgrade the current-user installation.';
+    Exit;
+  end;
+  Uninst := RemoveQuotes(Uninst);
+  if (Uninst = '') or not FileExists(Uninst) then
+  begin
+    Result := 'The registered FolderDock uninstaller could not be found.';
+    Exit;
+  end;
 
   // Закрыть работающее приложение, иначе файлы будут заняты
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM {#MyAppExe}', '',
     SW_HIDE, ewWaitUntilTerminated, ResultCode);
 
-  Uninst := RemoveQuotes(Uninst);
   if not Exec(Uninst, '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /KEEPSTARTUP', '',
-    SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
   begin
     Result := 'Failed to remove the previous version (exit code ' + IntToStr(ResultCode) + ').';
     Exit;
@@ -166,4 +169,6 @@ begin
     Sleep(250);
     Waited := Waited + 250;
   end;
+  if FileExists(Uninst) then
+    Result := 'The previous FolderDock uninstall did not finish in time.';
 end;

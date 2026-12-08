@@ -45,6 +45,7 @@ internal static class ShellContextMenu
         try
         {
             menu = CreatePopupMenu();
+            if (menu == IntPtr.Zero) return false;
             var shiftHeld = (Native.GetKeyState(VK_SHIFT) & 0x8000) != 0;
             var queryHr = contextMenu.QueryContextMenu(menu, 0, CmdFirst, CmdLast,
                 shiftHeld ? CMF_NORMAL | CMF_EXTENDEDVERBS : CMF_NORMAL);
@@ -120,6 +121,7 @@ internal static class ShellContextMenu
 
         public void Dispose()
         {
+            if (_previousProc == IntPtr.Zero) return;
             SetWindowLongPtr(_hwnd, GWLP_WNDPROC, _previousProc);
             // The native window procedure points at this delegate until restored.
             GC.KeepAlive(_hook);

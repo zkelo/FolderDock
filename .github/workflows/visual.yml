@@ -54,6 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ needs.revisions.outputs.after }}
           path: checks
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -127,11 +128,12 @@ jobs:
   review:
     name: Compare scenario results
     if: ${{ !cancelled() && needs.capture.result != 'skipped' }}
-    needs: capture
+    needs: [revisions, capture]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: ${{ needs.revisions.outputs.after }}
           persist-credentials: false
       - name: Show results and video timestamps
         env:

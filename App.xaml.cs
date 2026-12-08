@@ -37,7 +37,7 @@ public partial class App : Application
         var viewers = new BuiltInPreviewCatalog();
         var settingsPath = Path.Combine(_dataDirectory, "settings.json");
         _settings = new SettingsService(new JsonSettingsStore(settingsPath, viewers.AvailableViewers));
-        ReportSettingsError(_settings.Load().Error);
+        SettingsDiagnostics.Report(_settings.Load().Error);
         _preview = new PreviewIntegration(_settings, viewers);
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();
@@ -108,10 +108,15 @@ public partial class App : Application
         _popup.PrepareForFirstShow();
     }
 
-    private PopupWindow CreatePopup() => new(
-        new FolderLoadSession(new FileSystemFolderSnapshotReader()),
-        new FolderSearchSession(new FileSystemFolderSearch()),
-        new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences, _preview);
+    private PopupWindow CreatePopup()
+    {
+        var popup = new PopupWindow(
+            new FolderLoadSession(new FileSystemFolderSnapshotReader()),
+            new FolderSearchSession(new FileSystemFolderSearch()),
+            new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences, _preview);
+        popup.Closed += (_, _) => _popup = null;
+        return popup;
+    }
 
     private void TogglePopup(string folder)
     {
@@ -143,7 +148,8 @@ public partial class App : Application
     {
         _updateHttp ??= new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var pinnedFolders = new PinnedFolderService(
-            new WindowsFolderShortcutStore(Path.Combine(_dataDirectory, "Shortcuts")));
+            new WindowsFolderShortcutStore(Path.Combine(_dataDirectory, "Shortcuts"),
+                ShortcutFactory.CreateFolderShortcut));
         var updates = new UpdateService(
             new GitHubReleaseSource(_updateHttp, AppInfo.Version),
             new DownloadedUpdateInstaller(_updateHttp, new ProcessUpdateInstallerLauncher(),
@@ -151,11 +157,5 @@ public partial class App : Application
             AppInfo.Version,
             RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64");
         return new ManagerWindow(_loginStartup, _settings, pinnedFolders, updates, _preview);
-    }
-
-    internal static void ReportSettingsError(string? error)
-    {
-        if (error is not null)
-            Trace.WriteLine($"FolderDock: settings persistence failed: {error}");
     }
 }

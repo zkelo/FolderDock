@@ -3,8 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace FolderDock;
 
-// Общие COM-типы для записи свойств shell property store
-// (используются ShortcutFactory для .lnk и WindowAumid для HWND).
+// ShellFolderLink and WindowAumid share the Windows property-store ABI.
 
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
 internal struct PropertyKey
@@ -19,7 +18,7 @@ internal struct PropertyKey
     };
 }
 
-[StructLayout(LayoutKind.Explicit)]
+[StructLayout(LayoutKind.Explicit, Size = 24)] // Native PROPVARIANT size on the supported x64 and ARM64 targets.
 internal sealed class PropVariant : IDisposable
 {
     [FieldOffset(0)] private ushort vt;

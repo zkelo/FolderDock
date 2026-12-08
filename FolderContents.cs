@@ -11,10 +11,6 @@ public sealed record FolderContents(IReadOnlyList<FolderEntry> Entries, bool Fai
     public static FolderContents FromSnapshot(FolderSnapshot snapshot) => new(
         // Reuse the display limit before allocating view entries on the UI thread.
         // Directory enumeration/sorting remains complete in the reader.
-        FolderSearch.Filter(snapshot.Entries, null, entry => entry.Name).Select(entry => new FolderEntry
-        {
-            Name = entry.Name,
-            FullPath = entry.FullPath,
-            IsDirectory = entry.IsDirectory
-        }).ToArray(), snapshot.Failed);
+        snapshot.Entries.Take(FolderSearch.MaxResults).Select(entry => FolderEntry.FromSnapshot(entry)).ToArray(),
+        snapshot.Failed);
 }

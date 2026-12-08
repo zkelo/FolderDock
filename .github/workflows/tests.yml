@@ -69,6 +69,10 @@ jobs:
           iscc installer\FolderDock.iss /DVersion=0.0.0
           /DArch=${{ matrix.platform == 'ARM64' && 'arm64' || 'x64' }}
           /DSourceDir="${{ runner.temp }}/FolderDock-${{ matrix.runtime }}"
+      - name: Check install, upgrade and uninstall
+        if: matrix.platform == 'x64' && runner.environment == 'github-hosted'
+        shell: pwsh
+        run: ./scripts/Test-InstallerUpgrade.ps1 -Installer ./FolderDock-Setup-0.0.0-x64.exe
       - name: Upload portable PR build
         if: github.event_name == 'pull_request'
         id: portable

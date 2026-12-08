@@ -46,10 +46,6 @@
   <data name="Folder_Empty" xml:space="preserve"><value>Папка пуста</value></data>
   <data name="Folder_AccessDenied" xml:space="preserve"><value>Нет доступа к папке</value></data>
 
-  <!-- Отправка / пакет данных -->
-  <data name="Share_NoItem" xml:space="preserve"><value>Нет элемента для отправки</value></data>
-  <data name="Items_Count" xml:space="preserve"><value>Элементы: {0}</value></data>
-
   <!-- Ярлыки -->
   <data name="Drive_Name" xml:space="preserve"><value>Диск {0}</value></data>
   <data name="Exe_PathError" xml:space="preserve"><value>Не удалось определить путь к исполняемому файлу</value></data>
@@ -91,7 +87,7 @@
   <data name="Preview_Help" xml:space="preserve"><value>Выберите встроенный плагин или установленную программу. Когда вы нажмёте пробел над файлом, FolderDock передаст выбранной программе путь к нему.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Проверить на файле…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Быстрый просмотр</value></data>
-  <data name="Preview_UnavailableQuickLook" xml:space="preserve"><value>Запустите QuickLook и попробуйте ещё раз. Если QuickLook не установлен, сначала установите его.</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Запустите {0} и попробуйте ещё раз. При необходимости сначала установите программу.</value></data>
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Подробности: {0}</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>Не удалось найти файл для просмотра.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Выберите программу просмотра в настройках FolderDock.</value></data>

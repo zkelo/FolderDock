@@ -26,7 +26,7 @@ public static class Loc
         }
     }
 
-    /// Форматная строка по ключу: Loc.Format("Items_Count", 5).
+    /// Formats a localized string with the current culture.
     public static string Format(string key, params object[] args) =>
         string.Format(CultureInfo.CurrentCulture, Get(key), args);
 }

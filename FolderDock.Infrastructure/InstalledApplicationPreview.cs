@@ -9,7 +9,7 @@ namespace FolderDock.Infrastructure;
 
 public sealed class InstalledApplicationPreview : IPreviewTarget
 {
-    private sealed record Launch(string Program, int ProcessId);
+    private sealed record Launch(string Program, ProcessIdentity Identity);
     private volatile Launch? _lastLaunch;
 
     public static PreviewSettings Inspect(string programPath)
@@ -25,8 +25,8 @@ public sealed class InstalledApplicationPreview : IPreviewTarget
 
     public bool? IsViewerProcess(PreviewSettings settings, int processId)
     {
-        if (_lastLaunch is { } launch && launch.ProcessId == processId &&
-            string.Equals(launch.Program, settings.Path, StringComparison.OrdinalIgnoreCase))
+        if (_lastLaunch is { } launch && string.Equals(launch.Program, settings.Path, StringComparison.OrdinalIgnoreCase)
+            && launch.Identity.Matches(processId))
             return true;
         return MatchesExecutable(processId, settings.Path) ? true : null;
     }
@@ -36,7 +36,7 @@ public sealed class InstalledApplicationPreview : IPreviewTarget
         var program = Inspect(settings.Path!).Path!;
         using var process = Process.Start(CreateStartInfo(program, file))
             ?? throw new InvalidOperationException("The preview program could not be started.");
-        _lastLaunch = new(program, process.Id);
+        _lastLaunch = ProcessIdentity.Capture(process) is { } identity ? new Launch(program, identity) : null;
         return Task.CompletedTask;
     }
 

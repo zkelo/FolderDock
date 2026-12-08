@@ -43,7 +43,7 @@ Open [IBuiltInPreviewPlugin](../BuiltInPlugins/IBuiltInPreviewPlugin.cs) and its
 | `Id` | Save `"QuickLook"` as a stable, case-sensitive identifier in `preview.mode`. A new plugin needs a unique ID. `Disabled` and `Executable` are reserved. Unregistered IDs turn preview off. |
 | `Name` | Return the viewer name `"QuickLook"`. The manager formats it as **QuickLook plugin** in English. You can change the name independently of the saved ID. |
 | `ShowAsync(settings, file)` | Take the full path validated by the catalog and send a toggle message. QuickLook needs no additional per-viewer settings. |
-| `IsViewerProcess(settings, processId)` | Compare the foreground process ID with the server PID recorded on connection. Other plugins can return `null` when a viewer may forward the request to an unidentified process. |
+| `IsViewerProcess(settings, processId)` | Compare the foreground PID and process start time with the server observed on connection. When a viewer forwards the request to an unidentified process, a plugin can return `null`. |
 | `TogglesOnRepeat` | Return `true` because sending the same file again toggles the preview. Other plugins inherit `false` unless their protocol provides this behavior. |
 
 The pipe name is `QuickLook.App.Pipe.` followed by the Windows user's SID. Its message is one UTF-8 line. For a file called `C:\My files\report.txt`, send `QuickLook.App.PipeMessages.Toggle|C:\My files\report.txt` followed by a newline. Keep the path unchanged, without surrounding quotes. See the [QuickLook pipe server source](https://github.com/QL-Win/QuickLook/blob/688478dc9beb38c1136510d2b1284454656718d4/QuickLook/PipeServerManager.cs) for the message format. A successful write means that FolderDock sent the request. It does not confirm that QuickLook can render that format.
@@ -58,16 +58,16 @@ notepad .\BuiltInPlugins\QuickLook\QuickLookPlugin.cs
 ```
 
 ```csharp
-using System.IO.Pipes;
+using System;
 using System.IO;
+using System.IO.Pipes;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using System.Security.Principal;
 using System.Text;
-using System.Threading.Tasks;
 using System.Threading;
-using System;
+using System.Threading.Tasks;
 using FolderDock.Core;
+using FolderDock.Infrastructure;
 using Microsoft.Win32.SafeHandles;
 
 namespace FolderDock.BuiltInPlugins;
@@ -75,54 +75,49 @@ namespace FolderDock.BuiltInPlugins;
 internal sealed class QuickLookPlugin : IBuiltInPreviewPlugin
 {
     private const string QuickLookToggle = "QuickLook.App.PipeMessages.Toggle";
-
-    private volatile uint _serverProcessId;
+    private volatile ProcessIdentity? _server;
 
     public string Id => "QuickLook";
     public bool TogglesOnRepeat => true;
     public string Name => "QuickLook";
-    public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
-        processId > 0 && (uint)processId == _serverProcessId;
+    public bool? IsViewerProcess(PreviewSettings settings, int processId) => _server?.Matches(processId) == true;
 
-    public async Task ShowAsync(PreviewSettings settings, string file)
+    public Task ShowAsync(PreviewSettings settings, string file)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+        using var identity = WindowsIdentity.GetCurrent();
+        var sid = identity.User?.Value ?? throw new InvalidOperationException("The current Windows user has no SID.");
+        return SendToggleAsync("QuickLook.App.Pipe." + sid, file);
+    }
+
+    internal async Task SendToggleAsync(string pipeName, string path)
+    {
         try
         {
-            await SendToCurrentUserAsync(file, pid => _serverProcessId = pid).ConfigureAwait(false);
+            using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.Out,
+                PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly, TokenImpersonationLevel.Anonymous);
+            await pipe.ConnectAsync(1000).ConfigureAwait(false);
+            _server = GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var processId)
+                ? ProcessIdentity.Capture((int)processId) : null;
+            await WriteToggleAsync(pipe, path).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException)
         {
-            throw new PreviewException(PreviewFailure.QuickLookUnavailable, ex);
+            throw new ViewerUnavailableException(Name, ex);
         }
     }
 
-    [SupportedOSPlatform("windows")]
-    private static async Task SendToCurrentUserAsync(string path, Action<uint> connected)
+    private static async Task WriteToggleAsync(Stream pipe, string path)
     {
-        using var identity = WindowsIdentity.GetCurrent();
-        var sid = identity.User?.Value ?? throw new InvalidOperationException("The current Windows user has no SID.");
-        await SendToggleAsync("QuickLook.App.Pipe." + sid, path, connected).ConfigureAwait(false);
-    }
-
-    internal static async Task SendToggleAsync(string pipeName, string path, Action<uint>? connected = null)
-    {
-        using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.Out,
-            PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly, TokenImpersonationLevel.Anonymous);
-        await pipe.ConnectAsync(1000).ConfigureAwait(false);
-        if (connected is not null && OperatingSystem.IsWindows() &&
-            GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var processId))
-            connected(processId);
-
         var message = Encoding.UTF8.GetBytes($"{QuickLookToggle}|{path}\n");
         using var writeDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(3));
         try
         {
             await pipe.WriteAsync(message, writeDeadline.Token).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (writeDeadline.IsCancellationRequested)
+        catch (OperationCanceledException ex) when (writeDeadline.IsCancellationRequested)
         {
-            throw new TimeoutException("QuickLook connected but did not read the preview request in time.");
+            throw new TimeoutException("QuickLook connected but did not read the preview request in time.", ex);
         }
     }
 
@@ -132,7 +127,7 @@ internal sealed class QuickLookPlugin : IBuiltInPreviewPlugin
 }
 ```
 
-The reader on the other end may be absent or unresponsive. This implementation limits connection time to one second and write time to three seconds. It restricts the connection to the current user, requests anonymous impersonation, and obtains the server PID from the connected pipe. If opening or writing the pipe fails with an expected error, the plugin reports `QuickLookUnavailable`. [PreviewErrors](../PreviewErrors.cs) supplies the localized message. The external program opens the file itself. FolderDock does not render or copy its contents.
+The plugin waits up to one second to connect and three seconds to write. It restricts the connection to the current user, requests anonymous impersonation and records the connected server’s PID and start time. Windows may reuse that PID after the server exits. If the pipe is unavailable, the plugin throws `ViewerUnavailableException` with its viewer name and the original error. FolderDock uses the name in a localized recovery message. The external program reads and displays the file.
 
 ## 5. Register the plugin
 
@@ -186,13 +181,17 @@ First, test how the program accepts a file. If a single path is enough, users ca
 | 2. Request | Replace the QuickLook pipe code in `ShowAsync` with the viewer’s documented file-open request. Locate the installed viewer through its documented installation path or API. | Try a known supported file with spaces. If no usable file-open or preview interface exists, FolderDock cannot guarantee a working integration. |
 | 3. Focus | Implement `IsViewerProcess` using identity the viewer can actually establish. Leave `TogglesOnRepeat` at its default until repeated requests demonstrably toggle the preview. | Try an already running viewer as well as a fresh launch. Return `null` for an unidentified recipient after forwarding, `true` for a known viewer and `false` for a known unrelated process. |
 | 4. Registration | Add `new <Name>Plugin()` beside `new QuickLookPlugin()` in the catalog. In [BuiltInPreviewPluginsTests.cs](../tests/FolderDock.Infrastructure.Tests/BuiltInPreviewPluginsTests.cs), update the expected list and the test name `OffersQuickLookAsTheOnlyBuiltInViewer` to reflect the new entry. | Rebuild, choose the viewer in the manager and restart FolderDock. Check that its choice and the **Off** setting both persist. |
-| 5. Errors and tests | Add protocol tests for the exact transmitted path and unavailable or unresponsive viewer. For a viewer-specific user message, add a reason in [PreviewException.cs](../FolderDock.Core/PreviewException.cs), map it in [PreviewErrors.cs](../PreviewErrors.cs) and provide translations under [Strings/](../Strings/). | An unavailable viewer should give the user a useful next step. `QuickLookUnavailable` specifically tells the user to start QuickLook. Test Space in the popup and check that focus can return. |
+| 5. Errors and tests | Test the exact path sent and an unavailable viewer. For a viewer that must already be running, throw `new ViewerUnavailableException(Name, cause)` when the expected connection fails. | Close the viewer, try a preview and check that the localized message names the program to start. Launch it and repeat. |
 
-For a viewer whose documented command takes a flag followed by a path, you can use this method inside your plugin. It needs `System`, `System.IO` and `System.Threading.Tasks`. From `ShowAsync`, return `LaunchPreviewAsync(installedPath, previewFlag, file, pid => _startedPid = pid)`, where `_startedPid` is a `private volatile int` field. Supply the absolute executable path and the exact flag that the viewer documents, or `null` for a command without a flag. If the command expects a different argument order, follow its specification.
+For a viewer that takes a flag followed by a path, add the following field and methods to the plugin. Import `System`, `System.IO`, `System.Threading.Tasks`, `FolderDock.Core` and `FolderDock.Infrastructure`. From `ShowAsync`, return `LaunchPreviewAsync(installedPath, previewFlag, file)`. Use the absolute executable path and the viewer’s documented flag, or `null` for a command without a flag. Follow the argument order required by that viewer.
 
 ```csharp
-private static Task LaunchPreviewAsync(string executable, string? previewFlag,
-    string file, Action<int> rememberStartedProcess)
+private volatile ProcessIdentity? _startedViewer;
+
+public bool? IsViewerProcess(PreviewSettings settings, int processId) =>
+    _startedViewer?.Matches(processId) == true ? true : null;
+
+private Task LaunchPreviewAsync(string executable, string? previewFlag, string file)
 {
     if (!Path.IsPathFullyQualified(executable) || !File.Exists(executable))
         throw new FileNotFoundException("Could not find the installed viewer.", executable);
@@ -203,12 +202,12 @@ private static Task LaunchPreviewAsync(string executable, string? previewFlag,
 
     using var process = System.Diagnostics.Process.Start(start)
         ?? throw new InvalidOperationException("The viewer did not start.");
-    rememberStartedProcess(process.Id);
+    _startedViewer = ProcessIdentity.Capture(process.Id);
     return Task.CompletedTask;
 }
 ```
 
-`ArgumentList` preserves the whole path as one argument, even when it contains spaces. Disposing the process handle leaves the viewer running. Its PID identifies the process that was launched. If it delegates to an existing process, identify that process through the viewer’s own interface or leave its identity unknown. For later focus checks, verify the process still belongs to the viewer before claiming a match. See the [installed-application launcher](../FolderDock.Infrastructure/InstalledApplicationPreview.cs) for FolderDock’s process checks.
+`ArgumentList` keeps a path containing spaces in one argument. FolderDock records the PID and start time immediately after launching the viewer. If it forwards the request to another process, identify the recipient through the viewer’s own interface or return `null`. The built-in executable launcher also checks the running executable’s path for existing viewer instances. [Installed-application launcher](../FolderDock.Infrastructure/InstalledApplicationPreview.cs)
 
 Update both versions of this guide. Open a pull request for the repository owner’s review and describe the viewer version, supported actions and tests you ran. After the PR is merged, the plugin ships in a FolderDock build. External plugin files are not loaded at runtime.
 

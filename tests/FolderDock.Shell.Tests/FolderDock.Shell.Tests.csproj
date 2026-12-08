@@ -17,6 +17,12 @@
   <ItemGroup>
     <!-- Exercise the production Windows integration without launching WinUI. -->
     <ProjectReference Include="../../FolderDock.Core/FolderDock.Core.csproj" />
+    <Compile Include="../../FolderRefreshDispatcher.cs" Link="FolderRefreshDispatcher.cs" />
+    <ProjectReference Include="../../FolderDock.Infrastructure/FolderDock.Infrastructure.csproj" />
+    <Compile Include="../../FolderAumid.cs" Link="FolderAumid.cs" />
+    <Compile Include="../../PropertyStoreInterop.cs" Link="PropertyStoreInterop.cs" />
+    <Compile Include="../../WindowsFolderShortcutStore.cs" Link="WindowsFolderShortcutStore.cs" />
+    <Compile Include="../../ShellFolderLink.cs" Link="ShellFolderLink.cs" />
     <Compile Include="../../PopupAnchor.cs" Link="PopupAnchor.cs" />
     <Compile Include="../../InternetShortcutIcon.cs" Link="InternetShortcutIcon.cs" />
     <EmbeddedResource Include="../../scripts/visual/fixtures/shortcut-icon.ico" LogicalName="CustomShortcut.ico" />

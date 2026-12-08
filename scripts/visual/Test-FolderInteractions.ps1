@@ -100,6 +100,15 @@ function Wait-ClosedFolderPopup {
     }
 }
 
+function Open-FolderInResidentProcess {
+    Start-Process -FilePath $AppPath -ArgumentList ('--folder "{0}"' -f $script:FixturePath)
+    Wait-VisualCondition 'the resident FolderDock process to show the sample folder' {
+        foreach ($window in Get-VisualAppWindows) {
+            if (Find-VisibleFolderControl $window -Name 'Alpha.txt') { return $window }
+        }
+    }
+}
+
 function Wait-EmptyFolderMessage($Popup) {
     # Allow local runs to use any UI language shipped by the application.
     $resources = Join-Path $PSScriptRoot '../../Strings'
@@ -412,6 +421,22 @@ function Invoke-FolderInteractions {
         Send-VisualKeys '{ESC}'
         Wait-ClosedFolderPopup
         Save-VisualFrame 'closed-by-escape'
+    }
+
+    Invoke-VisualScenario 'reopen-after-window-close' {
+        $manager = Open-VisualManager
+        $null = Wait-FolderControl $manager -Id 'StartAtLoginCheck'
+        $popup = Open-FolderInResidentProcess
+        $handle = [IntPtr]$popup.Current.NativeWindowHandle
+        Save-VisualFrame 'folder-before-native-close'
+        if (![DesktopProbe]::RequestClose($handle)) { throw 'Windows rejected the folder window close request.' }
+        $null = Wait-VisualCondition 'Windows to destroy the folder window while the manager stays open' {
+            ![DesktopProbe]::IsWindow($handle) -and
+                (Find-VisibleFolderControl $manager -Id 'StartAtLoginCheck')
+        }
+        Save-VisualFrame 'manager-after-native-close'
+        $null = Open-FolderInResidentProcess
+        Save-VisualFrame 'folder-reopened-in-the-same-process'
     }
 
     Invoke-VisualScenario 'adaptive-search-header' {

@@ -4,14 +4,6 @@ namespace FolderDock.Infrastructure;
 
 public sealed class FileSystemFolderSearch : IFolderSearch
 {
-    private static readonly EnumerationOptions SearchOptions = new()
-    {
-        AttributesToSkip = 0,
-        IgnoreInaccessible = false,
-        RecurseSubdirectories = false,
-        ReturnSpecialDirectories = false
-    };
-
     public Task<RecursiveSearchResult> SearchAsync(
         string folder, string? query, FolderSortOrder sortOrder = FolderSortOrder.Name,
         bool foldersFirst = true, CancellationToken cancellationToken = default) =>
@@ -21,7 +13,7 @@ public sealed class FileSystemFolderSearch : IFolderSearch
         string folder, string? query, FolderSortOrder sortOrder, bool foldersFirst, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var search = query?.Trim() ?? "";
+        var search = FolderSearch.NormalizeQuery(query);
         if (search.Length == 0)
             return new RecursiveSearchResult([], false, false, false);
 
@@ -43,6 +35,7 @@ public sealed class FileSystemFolderSearch : IFolderSearch
             while (!LimitReached && _pending.TryPop(out var folder))
                 ScanDirectory(folder, isRoot: false);
 
+            cancellationToken.ThrowIfCancellationRequested();
             _matches.Sort((left, right) => FolderSnapshotEntry.Compare(left, right, sortOrder, foldersFirst));
             return new RecursiveSearchResult(_matches.ToArray(), _failed, _incomplete, LimitReached);
         }
@@ -53,7 +46,7 @@ public sealed class FileSystemFolderSearch : IFolderSearch
             try
             {
                 // Enumerate lazily so cancellation and the limit also bound work in a single directory.
-                foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", SearchOptions))
+                foreach (var entry in FileSystemFolderEntry.Enumerate(folder))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     VisitEntry(entry);
@@ -71,12 +64,7 @@ public sealed class FileSystemFolderSearch : IFolderSearch
 
         private void VisitEntry(FileSystemInfo entry)
         {
-            FileAttributes attributes;
-            try
-            {
-                attributes = entry.Attributes;
-            }
-            catch (Exception exception) when (FileSystemFolderEntry.IsFileSystemError(exception))
+            if (FileSystemFolderEntry.ReadAttributes(entry) is not { } attributes)
             {
                 _incomplete = true;
                 return;
@@ -85,7 +73,7 @@ public sealed class FileSystemFolderSearch : IFolderSearch
             if ((attributes & FileAttributes.Hidden) != 0) return;
 
             var isDirectory = (attributes & FileAttributes.Directory) != 0;
-            if (entry.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+            if (FolderSearch.MatchesName(entry.Name, query))
                 _matches.Add(FileSystemFolderEntry.Read(entry, isDirectory, sortOrder));
 
             // Matching directories are searched too, but links and junctions are never followed.

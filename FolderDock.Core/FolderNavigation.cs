@@ -42,7 +42,7 @@ public sealed class FolderNavigation
     public bool SetSearchQuery(string query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var trimmed = query.Trim();
+        var trimmed = FolderSearch.NormalizeQuery(query);
         if (SearchQuery == trimmed) return false;
         SearchQuery = trimmed;
         return true;

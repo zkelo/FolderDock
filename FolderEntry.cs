@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.IO;
+using FolderDock.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -39,17 +40,11 @@ public sealed class FolderEntry : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public static FolderEntry Directory(string path) => new()
+    internal static FolderEntry FromSnapshot(FolderSnapshotEntry entry, string? searchRoot = null) => new()
     {
-        Name = Path.GetFileName(path),
-        FullPath = path,
-        IsDirectory = true
-    };
-
-    public static FolderEntry File(string path) => new()
-    {
-        Name = Path.GetFileName(path),
-        FullPath = path,
-        IsDirectory = false
+        Name = entry.Name,
+        FullPath = entry.FullPath,
+        IsDirectory = entry.IsDirectory,
+        RelativePath = searchRoot is null ? null : Path.GetRelativePath(searchRoot, entry.FullPath)
     };
 }

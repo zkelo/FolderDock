@@ -22,11 +22,11 @@ icons and localization remain presentation concerns.
   `JsonSettingsStore` persists `autoCheckUpdates` and the optional `preview` object together. It preserves unrelated JSON fields and replaces the settings file atomically. A failed save retains the active session value.
 - `FolderPreferencesService` loads sort order, folders-first grouping and view for the current folder on
   navigation. `JsonFolderPreferencesStore` resolves that folder's individual file
-  by hashing its normalized path. Refreshing the listing reuses the active values.
+  by hashing its normalized path. Refreshing the listing reuses the active values. After a write failure, choosing the same value again retries the write.
 - `PinnedFolderService` selects shortcuts whose destination folders still exist.
-  The Windows adapter reads and writes `.lnk` files and owns COM resources.
+  The manager reads a snapshot on a worker, keeps the previous list when the store fails and coalesces overlapping refreshes. The Windows store opens and releases each Shell link on the same thread. New links are written to a staging file before publication. Explorer supplies the Share command in its native context menu.
 - `UpdateService` compares versions and selects the installer for the injected
-  architecture. Release parsing, HTTP requests, downloading and process execution
+  architecture and release version. The manager starts its automatic check after its root loads so it can present an immediate update offer. Release parsing, HTTP requests, downloading and process execution
   are separate adapters. Only a user-confirmed update invokes installation.
   Typed update failures are localized by the presentation layer.
 - `FolderNavigation` owns root/current folder identity, back history and query
@@ -40,11 +40,11 @@ icons and localization remain presentation concerns.
 
 The popup resolves the file under the pointer in the grid, list or search results. Space in an active text field remains available for typing. The manager’s **Test with a file…** action obtains a path from the file picker. Both call `PreviewIntegration.ShowAsync` with that path and use the same saved viewer choice.
 
-The [preview catalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs) dispatches requests using the saved viewer ID. [QuickLook](../BuiltInPlugins/QuickLook/QuickLookPlugin.cs) is the only program-specific plugin. It sends the path to the running QuickLook process. The **Choose an installed application…** option uses the stored executable path and passes the file path as a single argument. In both cases, the external viewer reads the file and controls its window. The popup uses process identification to follow focus. The manager and settings store use the same registry of viewer IDs as the dispatcher. [Registration and plugin contract](preview-plugins.md)
+The [preview catalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs) dispatches requests using the saved viewer ID. [QuickLook](../BuiltInPlugins/QuickLook/QuickLookPlugin.cs) is the only program-specific plugin. It sends the path to the running QuickLook process. The **Choose an installed application…** option uses the stored executable path and passes the file path as a single argument. In both cases, the external viewer reads the file and controls its window. The popup uses process identification to follow focus. Saved process identities combine the process ID with the start time so a recycled ID cannot identify a previous viewer. A plugin that cannot reach its viewer reports the viewer name for the localized recovery message. The popup dismisses its current error dialog when switching folders or closing the window. The manager and settings store use the same registry of viewer IDs as the dispatcher. [Registration and plugin contract](preview-plugins.md)
 
 ## Folder loading
 
-The application loads global settings at startup. Warming the popup does not
+The application owns the manager and reusable folder window. A native close releases the folder window so a later activation creates a fresh one. The application loads global settings at startup. Warming the popup does not
 read per-folder preferences. Listing and thumbnail requests start after the
 popup is shown. Grid and list entries use Windows Storage thumbnails or per-item Shell icons. Shortcut formats such as `.lnk` go directly to the Shell icon lookup. A local `.url` may also provide a custom icon through `IconFile` and `IconIndex`.
 
@@ -79,7 +79,7 @@ file formats and real filesystem drop-target operations without launching WinUI.
 `PopupSession` owns dismissal policy, including keeping an unpinned popup alive
 during a drag. The window invalidates stale drag completions when it is reopened
 or hidden. `IFolderChangeSource` belongs to Core; its filesystem adapter reports
-changes, while `FolderRefreshController` marshals and coalesces notifications on
+changes, while `FolderRefreshController` coalesces notifications before posting work to
 the UI queue. Watcher registration runs off the UI thread and stale registrations
 are disposed. Unhealthy subscriptions are replaced on the next refresh; failed
 registration remains a graceful fallback. Recursive observation is enabled for
@@ -106,4 +106,4 @@ dotnet publish FolderDock.csproj -c Release -r win-x64 -p:Platform=x64
 dotnet publish FolderDock.csproj -c Release -r win-arm64 -p:Platform=ARM64
 ```
 
-The [test workflow](../.github/workflows/tests.yml) runs Core and Infrastructure tests on Ubuntu and Windows x64, runs native Shell tests on Windows x64, and publishes both Windows architectures and their installers. The [visual workflow](../.github/workflows/visual.yml) exercises the desktop on Windows, including popup placement, shortcut icons, menus and drag-and-drop. Use the [drag verification guide](drag-verification.md) for additional destinations and input devices. Verify viewer-specific formats and behavior with the external app installed.
+The [test workflow](../.github/workflows/tests.yml) runs Core and Infrastructure tests on Ubuntu and Windows x64, runs native Shell tests on Windows x64, and publishes both Windows architectures and their installers. A disposable x64 runner installs the candidate package, upgrades it into a second directory and uninstalls it. The [visual workflow](../.github/workflows/visual.yml) exercises the desktop on Windows, including popup placement, shortcut icons, menus and drag-and-drop. Use the [repository architecture review](architecture-review.md) for findings and coverage and the [drag verification guide](drag-verification.md) for additional destinations and input devices. Verify viewer-specific formats and behavior with the external app installed.

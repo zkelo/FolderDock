@@ -1,9 +1,9 @@
 namespace FolderDock.Core;
 
-/// <summary>Состояние закрепления и правила закрытия одного сеанса попапа.</summary>
+/// <summary>Pin state and dismissal rules for a single popup session.</summary>
 public sealed class PopupSession
 {
-    // Новый попап может кратковременно потерять активацию во время показа.
+    // A newly opened popup may briefly lose activation while being shown.
     private static readonly TimeSpan DismissGracePeriod = TimeSpan.FromMilliseconds(300);
 
     public bool IsPinned { get; private set; }
@@ -19,10 +19,8 @@ public sealed class PopupSession
             PopupDismissalReason.Explicit => true,
             PopupDismissalReason.Deactivated =>
                 !context.IsActive &&
-                !context.IsShareInProgress &&
                 !context.IsShellMenuOpen &&
                 context.TimeSinceShown > DismissGracePeriod,
-            PopupDismissalReason.ShareCompleted => !context.IsActive && context.IsVisible,
             PopupDismissalReason.DragCompleted => !context.IsActive && context.IsVisible,
             PopupDismissalReason.ExternalLaunch => true,
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null)

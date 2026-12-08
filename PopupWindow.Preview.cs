@@ -1,7 +1,11 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using FolderDock.Core;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
@@ -15,6 +19,8 @@ public sealed partial class PopupWindow
 {
     private readonly PreviewIntegration _preview;
     private readonly PopupPreviewFocus _previewFocus;
+    private readonly SemaphoreSlim _previewErrorGate = new(1, 1);
+    private ContentDialog? _previewErrorDialog;
     private Native.POINT? _searchCursor;
     private string? _previewKeyPath;
     private string? _lastPreviewPath;
@@ -110,7 +116,7 @@ public sealed partial class PopupWindow
             if (generation == _popupGeneration && _chrome.IsVisible)
             {
                 _previewFocus.Reset();
-                await PreviewErrors.ShowAsync(Root.XamlRoot, ex);
+                await ShowPreviewErrorAsync(ex, generation);
             }
         }
         finally
@@ -119,8 +125,50 @@ public sealed partial class PopupWindow
         }
     }
 
+    private async Task ShowPreviewErrorAsync(Exception error, int generation)
+    {
+        // WinUI allows one dialog at a time, including its closing animation.
+        await _previewErrorGate.WaitAsync();
+        try
+        {
+            if (generation != _popupGeneration) return;
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Root.XamlRoot,
+                Title = Loc.Get("Preview_ErrorTitle"),
+                Content = PreviewErrors.Format(error),
+                CloseButtonText = "OK"
+            };
+            AutomationProperties.SetAutomationId(dialog, "PreviewErrorDialog");
+            _previewErrorDialog = dialog;
+            await dialog.ShowAsync();
+        }
+        catch (Exception exception)
+        {
+            Trace.WriteLine($"FolderDock: displaying preview error failed: {exception}");
+        }
+        finally
+        {
+            _previewErrorDialog = null;
+            _previewErrorGate.Release();
+        }
+    }
+
+    private void DismissPreviewError()
+    {
+        try
+        {
+            _previewErrorDialog?.Hide();
+        }
+        catch (Exception exception)
+        {
+            Trace.WriteLine($"FolderDock: closing preview error failed: {exception}");
+        }
+    }
+
     private void ResetPreview()
     {
+        DismissPreviewError();
         _previewFocus.Reset();
         _lastPreviewPath = null;
         _previewKeyPath = null;
