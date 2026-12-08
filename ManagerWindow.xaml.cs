@@ -288,5 +288,4 @@ public sealed partial class ManagerWindow : Window
             _dialogGate.Release();
         }
     }
-
 }
