@@ -73,6 +73,7 @@
   <data name="UpdateErr_Network" xml:space="preserve"><value>Не вдалося перевірити оновлення: {0}</value></data>
 
   <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Вибрано</value></data>
   <data name="Folder_Loading" xml:space="preserve"><value>Завантаження папки…</value></data>
   <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Запускати у фоні під час входу у Windows</value></data>
   <data name="Startup_Help" xml:space="preserve"><value>Заздалегідь готує вікно папки до першого кліку. Автозапуск також можна вимкнути в параметрах Windows.</value></data>
@@ -84,7 +85,7 @@
   <data name="PreviewOff.Text" xml:space="preserve"><value>Вимкнено</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Вибрати встановлену програму…</value></data>
   <data name="Preview_PluginName" xml:space="preserve"><value>Плагін {0}</value></data>
-  <data name="Preview_Help" xml:space="preserve"><value>Виберіть вбудований плагін або встановлену програму. Коли ви наведете вказівник на файл і натиснете пробіл, FolderDock передасть шлях до файлу вибраній програмі.</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Виберіть вбудований плагін або встановлену програму. Наведіть вказівник на файл або виберіть його клавішами зі стрілками й натисніть пробіл для перегляду.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Перевірити на файлі…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Швидкий перегляд</value></data>
   <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Запустіть {0} та спробуйте ще раз. За потреби спочатку встановіть програму.</value></data>

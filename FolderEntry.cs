@@ -15,6 +15,8 @@ public sealed class FolderEntry : INotifyPropertyChanged
     public string DisplayPath => RelativePath ?? FullPath;
     public Visibility PathVisibility => RelativePath is null ? Visibility.Collapsed : Visibility.Visible;
 
+    public string SelectionStatus => IsSelected ? Loc.Get("Folder_Selected") : string.Empty;
+
     private bool _isSelected;
     public bool IsSelected
     {
@@ -24,6 +26,7 @@ public sealed class FolderEntry : INotifyPropertyChanged
             if (_isSelected == value) return;
             _isSelected = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectionStatus)));
         }
     }
 

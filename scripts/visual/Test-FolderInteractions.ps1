@@ -109,6 +109,19 @@ function Open-FolderInResidentProcess {
     }
 }
 
+function Wait-FolderSelection($View, [string] $Name, [bool] $Selected = $true) {
+    $null = Wait-VisualCondition "selection on $Name to be $Selected" {
+        $element = Find-VisibleFolderControl $View -Name $Name
+        while ($element -and $element -ne $View) {
+            if ($element.Current.ClassName -in 'ListViewItem', 'GridViewItem' -or
+                $element.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem) {
+                return [bool]$element.Current.ItemStatus -eq $Selected
+            }
+            $element = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($element)
+        }
+    }
+}
+
 function Assert-FolderOpensOutsideSearch($Popup, [string] $FileName) {
     $null = Wait-FolderControl $Popup -Name $FileName
     $search = Wait-FolderControl $Popup -Id 'SearchBox'
@@ -137,7 +150,7 @@ function Wait-EmptyFolderMessage($Popup) {
 
 function Wait-FolderHeaderLayout($Popup, [bool]$Inline) {
     $null = Wait-VisualCondition "Search field and title inline = $Inline" {
-        $title = Find-VisibleFolderControl $Popup -Name 'Header layout samples'
+        $title = Find-VisibleFolderControl $Popup -Id 'TitleText'
         $search = Find-VisibleFolderControl $Popup -Id 'SearchBox'
         if (!$title -or !$search) { return $false }
         $label = $title.Current.BoundingRectangle
@@ -334,6 +347,55 @@ function Invoke-FolderInteractions {
         $popup = Open-FolderInResidentProcess
         Assert-FolderOpensOutsideSearch $popup 'Alpha.txt'
         Save-VisualFrame 'Reopening the resident window clears the previous search focus'
+    }
+
+    Invoke-VisualScenario 'keyboard-folder-selection' {
+        $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Keyboard selection samples')).FullName
+        $names = 1..12 | ForEach-Object { 'Folder {0:D2}' -f $_ }
+        foreach ($name in $names) {
+            $child = [IO.Directory]::CreateDirectory((Join-Path $folder $name)).FullName
+            [IO.File]::WriteAllText((Join-Path $child "$name marker.txt"), 'Opened using Enter.')
+        }
+        $popup = Open-VisualPopup -Folder $folder
+        $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
+        $first = (Wait-FolderControl $grid -Name $names[0]).Current.BoundingRectangle
+        $below = $names | Where-Object {
+            $bounds = (Wait-FolderControl $grid -Name $_).Current.BoundingRectangle
+            [Math]::Abs($bounds.Left - $first.Left) -lt 3 -and $bounds.Top -gt ($first.Top + 3)
+        } | Select-Object -First 1
+        if (!$below) { throw 'The fixture needs a second row in the grid.' }
+
+        Send-VisualKeys '{RIGHT}'
+        Wait-FolderSelection $grid $names[0]
+        Send-VisualKeys '{DOWN}'
+        Wait-FolderSelection $grid $below
+        Wait-FolderSelection $grid $names[0] $false
+        Send-VisualKeys '{UP}{RIGHT}'
+        Wait-FolderSelection $grid $names[1]
+        Save-VisualFrame 'Arrow keys select a tile in each direction'
+
+        $null = Set-FolderTestView $popup 'ItemsList'
+        $popup = Open-VisualPopup -Folder $folder
+        $list = Wait-FolderControl $popup -Id 'ItemsList'
+        $null = Wait-FolderControl $list -Name $names[0]
+        Send-VisualKeys '{DOWN}{DOWN}'
+        Wait-FolderSelection $list $names[1]
+        Send-VisualKeys '+{DOWN}'
+        Wait-FolderSelection $list $names[1]
+        Wait-FolderSelection $list $names[2]
+        Save-VisualFrame 'Shift and Down select two adjacent rows'
+        Send-VisualKeys '+{UP}'
+        Wait-FolderSelection $list $names[2] $false
+        Send-VisualKeys '{ENTER}'
+        $null = Wait-FolderControl $popup -Name "$($names[1]) marker.txt"
+        Save-VisualFrame 'Enter opens the folder selected by keyboard'
+
+        $search = Wait-FolderControl $popup -Id 'SearchBox'
+        Click-VisualElement $search
+        Send-VisualKeys 'ac{LEFT}b'
+        $null = Wait-VisualCondition 'Left to move the text caret in search' {
+            $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq 'abc'
+        }
     }
 
     Invoke-VisualScenario 'recursive-search' {

@@ -20,6 +20,16 @@ internal sealed class FolderItemSelection
         _selected = next;
     }
 
+    public void Toggle(FolderEntry entry)
+    {
+        if (_selected.Remove(entry)) entry.IsSelected = false;
+        else
+        {
+            _selected.Add(entry);
+            entry.IsSelected = true;
+        }
+    }
+
     public void KeepDisplayed(IReadOnlyList<FolderEntry> entries)
     {
         if (_selected.Count > 0) Replace(entries.Where(_selected.Contains));

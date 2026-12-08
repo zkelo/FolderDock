@@ -73,6 +73,7 @@ Download and install? The app will restart.</value></data>
   <data name="UpdateErr_Network" xml:space="preserve"><value>Could not check for updates: {0}</value></data>
 
   <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Selected</value></data>
   <data name="Folder_Loading" xml:space="preserve"><value>Loading folder…</value></data>
   <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Start in the background when I sign in</value></data>
   <data name="Startup_Help" xml:space="preserve"><value>Prepares the folder popup for your first click. Windows Startup Apps can also disable background startup.</value></data>
@@ -84,7 +85,7 @@ Download and install? The app will restart.</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Off</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Choose an installed application…</value></data>
   <data name="Preview_PluginName" xml:space="preserve"><value>{0} plugin</value></data>
-  <data name="Preview_Help" xml:space="preserve"><value>Choose a built-in plugin or an installed application. When you point to a file and press Space, FolderDock sends its path to the selected viewer.</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Choose a built-in plugin or an installed application. Point to a file or select it with the arrow keys, then press Space to preview it.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Test with a file…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Quick preview</value></data>
   <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Start {0} and try again. If needed, install it first.</value></data>

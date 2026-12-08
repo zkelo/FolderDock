@@ -76,8 +76,12 @@ public sealed partial class PopupWindow : Window
         _chrome = new PopupChrome(this);
         _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue, _preview,
             () => RequestDismiss(PopupDismissalReason.Deactivated));
-        Root.AddHandler(UIElement.PointerPressedEvent,
-            new PointerEventHandler((_, _) => _previewFocus.Reset("folder pointer press")), true);
+        Root.PreviewKeyDown += OnFolderNavigationKeyDown;
+        Root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) =>
+        {
+            ResetKeyboardSelection();
+            _previewFocus.Reset("folder pointer press");
+        }), true);
         SearchBox.AddHandler(UIElement.PointerPressedEvent,
             new PointerEventHandler((_, _) => RememberSearchCursor()), true);
         _gridDragSource = new FileDragSource(ItemsGrid, _chrome.Hwnd, DragEntry);
@@ -234,6 +238,7 @@ public sealed partial class PopupWindow : Window
     private void ResetSearch()
     {
         // Change the query first so TextChanged does not start a duplicate search.
+        ResetKeyboardSelection();
         _navigation.ClearSearch();
         SearchBox.Text = string.Empty;
     }

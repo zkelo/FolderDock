@@ -25,6 +25,7 @@ public sealed partial class PopupWindow
     private string? _previewKeyPath;
     private string? _lastPreviewPath;
     private bool _previewPending;
+    private bool _selectionHandledSpace;
 
     private void OnSearchFocus(object sender, RoutedEventArgs args)
     {
@@ -36,12 +37,19 @@ public sealed partial class PopupWindow
         if (Native.GetCursorPos(out var cursor)) _searchCursor = cursor;
     }
 
-    private string? HoveredPreviewPath()
+    private string? PreviewPathForSpace()
     {
         if (!Native.GetCursorPos(out var cursor)) return null;
 
         var scale = Root.XamlRoot.RasterizationScale;
         if (SearchOwnsSpace(cursor, scale)) return null;
+
+        if (_keyboardSelectionCursor is { } anchor)
+        {
+            if (FocusedFolderEntry() is { } entry && CursorStayedNear(cursor, anchor, scale))
+                return entry.IsDirectory ? null : entry.FullPath;
+            _keyboardSelectionCursor = null;
+        }
 
         var window = Native.GetAncestor(Native.WindowFromPoint(cursor), Native.GA_ROOT);
         if (window == _chrome.Hwnd) return FilePathAtCursor(cursor, scale);
@@ -52,10 +60,14 @@ public sealed partial class PopupWindow
     {
         if (SearchBox.FocusState == FocusState.Unfocused || _searchCursor is not { } search) return false;
 
-        // Keep spaces in the query until the pointer deliberately moves to a file.
+        return CursorStayedNear(cursor, search, scale);
+    }
+
+    private bool CursorStayedNear(Native.POINT cursor, Native.POINT anchor, double scale)
+    {
         var threshold = MouseDragThreshold.ForWindow(_chrome.Hwnd);
-        return Math.Abs(cursor.X - search.X) <= threshold.Horizontal * scale &&
-            Math.Abs(cursor.Y - search.Y) <= threshold.Vertical * scale;
+        return Math.Abs(cursor.X - anchor.X) <= threshold.Horizontal * scale &&
+            Math.Abs(cursor.Y - anchor.Y) <= threshold.Vertical * scale;
     }
 
     private string? FilePathAtCursor(Native.POINT cursor, double scale)
@@ -82,26 +94,29 @@ public sealed partial class PopupWindow
     private void OnPreviewSpaceDown(object sender, KeyRoutedEventArgs args)
     {
         if (args.Key != VirtualKey.Space) return;
-        if (_previewKeyPath is not null)
+        if (!args.KeyStatus.WasKeyDown)
         {
-            args.Handled = true;
-            return;
+            if (CanStartPreview() && !IsModifierDown() &&
+                FocusManager.GetFocusedElement(Root.XamlRoot) is not ButtonBase { FocusState: FocusState.Keyboard })
+                _previewKeyPath = PreviewPathForSpace();
+            _selectionHandledSpace = _previewKeyPath is null && HandleSelectionSpace();
         }
-        if (args.KeyStatus.WasKeyDown || !CanStartPreview() || IsModifierDown()) return;
-
-        if (FocusManager.GetFocusedElement(Root.XamlRoot) is ButtonBase { FocusState: FocusState.Keyboard })
-            return;
-
-        _previewKeyPath = HoveredPreviewPath();
-        args.Handled = _previewKeyPath is not null;
+        args.Handled = _previewKeyPath is not null || _selectionHandledSpace;
     }
 
     private async void OnPreviewSpaceUp(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key != VirtualKey.Space || _previewKeyPath is not { } path) return;
+        if (args.Key != VirtualKey.Space) return;
+        if (_selectionHandledSpace)
+        {
+            _selectionHandledSpace = false;
+            args.Handled = true;
+            return;
+        }
+        if (_previewKeyPath is not { } path) return;
         _previewKeyPath = null;
         args.Handled = true;
-        if (_previewPending || !string.Equals(path, HoveredPreviewPath(), StringComparison.Ordinal)) return;
+        if (_previewPending || !string.Equals(path, PreviewPathForSpace(), StringComparison.Ordinal)) return;
 
         var generation = _popupGeneration;
         _previewPending = true;
@@ -172,6 +187,7 @@ public sealed partial class PopupWindow
         _previewFocus.Reset();
         _lastPreviewPath = null;
         _previewKeyPath = null;
+        _selectionHandledSpace = false;
         _previewPending = false;
         _searchCursor = null;
     }

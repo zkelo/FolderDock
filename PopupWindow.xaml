@@ -111,7 +111,8 @@
                           Padding="0,0,3,3"
                           SelectionMode="None"
                           IsItemClickEnabled="True"
-                          ItemClick="OnItemClick"
+                          ItemClick="OnItemClick" GotFocus="OnFolderItemGotFocus"
+                          ContainerContentChanging="OnFolderContainerContentChanging"
                           CanDragItems="False"
                           Visibility="Visible">
                     <GridView.ItemTemplate>
@@ -137,7 +138,8 @@
                           Padding="0,0,3,3"
                           SelectionMode="None"
                           IsItemClickEnabled="True"
-                          ItemClick="OnItemClick"
+                          ItemClick="OnItemClick" GotFocus="OnFolderItemGotFocus"
+                          ContainerContentChanging="OnFolderContainerContentChanging"
                           CanDragItems="False"
                           Visibility="Collapsed">
                     <ListView.ItemContainerStyle>

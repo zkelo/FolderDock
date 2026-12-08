@@ -51,10 +51,10 @@ function Test-QuickLookPreview([string] $SettingsFile) {
         }
         $popup = Open-VisualPopup -Folder $folder
         $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
-        Test-HoveredFilePreview $popup $grid $name $sample $listener.Id
+        Test-FilePreview $popup $grid $name $sample $listener.Id
         Click-ExposedPreviewControl $popup 'ViewToggle'
         $list = Wait-FolderControl $popup -Id 'ItemsList'
-        Test-HoveredFilePreview $popup $list $secondName $second $listener.Id
+        Test-FilePreview $popup $list $secondName $second $listener.Id
         if (!$listener.WaitForExit(5000) -or $listener.ExitCode -ne 0) { throw 'The QuickLook test receiver did not exit cleanly.' }
     } catch {
         Write-VisualFailureContext

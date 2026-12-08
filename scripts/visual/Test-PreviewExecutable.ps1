@@ -54,11 +54,15 @@ function Write-PreviewPopupState($Popup) {
     }
 }
 
-function Test-HoveredFilePreview($Popup, $View, [string] $ItemName, [string] $Sample, [int] $ExpectedViewerPid = 0) {
+function Test-FilePreview($Popup, $View, [string] $ItemName, [string] $Sample, [int] $ExpectedViewerPid = 0, [switch] $FromKeyboard) {
     $folderHandle = [IntPtr]$Popup.Current.NativeWindowHandle
     Assert-PreviewFolderVisible $folderHandle "Before previewing $ItemName"
-    Move-ToPreviewFile $View $ItemName
-    Save-VisualFrame "Pointer over $ItemName before pressing Space"
+    if ($FromKeyboard) {
+        Save-VisualFrame "Keyboard selection on $ItemName before pressing Space"
+    } else {
+        Move-ToPreviewFile $View $ItemName
+        Save-VisualFrame "Pointer over $ItemName before pressing Space"
+    }
     $null = Wait-VisualCondition 'the original folder to receive the Space key' {
         [DesktopProbe]::GetForegroundWindow() -eq $folderHandle
     }
@@ -168,7 +172,7 @@ function Test-PreviewErrorOnFolderSwitch([string] $SettingsFile, [string] $First
     } finally { [IO.File]::Move($uninstalled, $viewer) }
 
     Click-ExposedPreviewControl $popup 'SearchBox'
-    Test-HoveredFilePreview $popup $nextView 'Meeting notes.txt' (Join-Path $NextFolder 'Meeting notes.txt')
+    Test-FilePreview $popup $nextView 'Meeting notes.txt' (Join-Path $NextFolder 'Meeting notes.txt')
 }
 
 function Test-PreviewExecutable([string] $SettingsFile) {
@@ -195,12 +199,17 @@ function Test-PreviewExecutable([string] $SettingsFile) {
         # Exercise hover with the default keyboard focus, without clicking the file.
         $popup = Open-VisualPopup -Folder $folder
         $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
-        Test-HoveredFilePreview $popup $grid $fileName $sample
+        Test-FilePreview $popup $grid $fileName $sample
+
+        # Keep the pointer over Weekly report while selecting Meeting notes with the keyboard.
+        Send-VisualKeys '{RIGHT}{RIGHT}'
+        Wait-FolderSelection $grid 'Meeting notes.txt'
+        Test-FilePreview $popup $grid 'Meeting notes.txt' $notes -FromKeyboard
 
         # Continue in the same popup so reopening it cannot hide a focus regression.
         Click-ExposedPreviewControl $popup 'ViewToggle'
         $list = Wait-FolderControl $popup -Id 'ItemsList'
-        Test-HoveredFilePreview $popup $list 'Meeting notes.txt' $notes
+        Test-FilePreview $popup $list 'Meeting notes.txt' $notes
 
         $search = Wait-FolderControl $popup -Id 'SearchBox'
         Click-ExposedPreviewControl $popup 'SearchBox'
@@ -214,7 +223,7 @@ function Test-PreviewExecutable([string] $SettingsFile) {
         $relativePath = Join-Path 'Archive' $fileName
         $null = Wait-FolderControl $list -Name $relativePath
         Click-ExposedPreviewControl $popup 'SearchBox'
-        Test-HoveredFilePreview $popup $list $relativePath $archivedReport
+        Test-FilePreview $popup $list $relativePath $archivedReport
         $null = Wait-FolderControl $list -Name $relativePath
         Save-VisualFrame 'The original search results remain visible after preview closes'
         Test-PreviewErrorOnFolderSwitch $SettingsFile $archive $folder
