@@ -109,6 +109,19 @@ function Open-FolderInResidentProcess {
     }
 }
 
+function Assert-FolderOpensOutsideSearch($Popup, [string] $FileName) {
+    $null = Wait-FolderControl $Popup -Name $FileName
+    $search = Wait-FolderControl $Popup -Id 'SearchBox'
+    $null = Wait-VisualCondition 'the folder to receive keyboard input' {
+        [DesktopProbe]::GetForegroundWindow() -eq [IntPtr]$Popup.Current.NativeWindowHandle
+    }
+    if ($search.Current.HasKeyboardFocus) { throw 'Opening the folder focused its search box.' }
+    Send-VisualKeys 'z'
+    if ($search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne '') {
+        throw 'Typing before choosing search changed the query.'
+    }
+}
+
 function Wait-EmptyFolderMessage($Popup) {
     # Allow local runs to use any UI language shipped by the application.
     $resources = Join-Path $PSScriptRoot '../../Strings'
@@ -296,6 +309,31 @@ function Invoke-FolderInteractions {
         $null = Wait-VisualCondition 'Back returned to the root folder' {
             -not (Find-VisibleFolderControl $popup -Id 'BackButton')
         }
+    }
+
+    Invoke-VisualScenario 'folder-search-focus' {
+        $popup = Open-VisualPopup -Folder (Join-Path $script:FixturePath 'Documents')
+        Assert-FolderOpensOutsideSearch $popup 'Project notes.txt'
+        Save-VisualFrame 'Folder opens without a search caret'
+
+        $search = Wait-FolderControl $popup -Id 'SearchBox'
+        Click-VisualElement $search
+        Send-VisualKeys 'Project notes'
+        $null = Wait-VisualCondition 'clicking search allows typing a multiword query' {
+            $search.Current.HasKeyboardFocus -and
+                $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq 'Project notes'
+        }
+        Save-VisualFrame 'Search takes focus after a click'
+        Send-VisualKeys '{ESC}'
+        $null = Wait-VisualCondition 'Esc to clear the query' {
+            $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -eq ''
+        }
+        Send-VisualKeys '{ESC}'
+        Wait-ClosedFolderPopup
+
+        $popup = Open-FolderInResidentProcess
+        Assert-FolderOpensOutsideSearch $popup 'Alpha.txt'
+        Save-VisualFrame 'Reopening the resident window clears the previous search focus'
     }
 
     Invoke-VisualScenario 'recursive-search' {

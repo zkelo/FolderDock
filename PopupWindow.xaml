@@ -5,7 +5,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FolderDock">
 
-    <Grid x:Name="Root" RequestedTheme="Default"
+    <Grid x:Name="Root" RequestedTheme="Default" IsTabStop="True"
+          AutomationProperties.LabeledBy="{Binding ElementName=TitleText}"
           CornerRadius="8"
           PreviewKeyDown="OnPreviewSpaceDown" PreviewKeyUp="OnPreviewSpaceUp"
           BorderThickness="1"

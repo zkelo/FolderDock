@@ -11,6 +11,7 @@ TITLES = {
     "shortcut-icon-grid": "Check default and custom shortcut icons in grid view",
     "shortcut-icon-list": "Check default and custom shortcut icons in list view",
     "folder-navigation": "Open a subfolder and go back",
+    "folder-search-focus": "Open a folder and click to start searching",
     "recursive-search": "Search a folder and its subfolders",
     "sort-order": "Sort by name or date modified",
     "pinned-popup": "Keep a pinned popup open after clicking outside",

@@ -20,7 +20,7 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 ## What you can do
 
 - **Browse folders.** Switch between thumbnails and a compact list, enter subfolders, go back, or open the current folder in File Explorer. Files open in their default apps, and supported viewers can browse neighboring files.
-- **Search and sort.** Press **Ctrl+F** to search names across subfolders. Results show relative paths. Each folder remembers its view and sort order by name, date added, or date modified, with folders first or mixed with files.
+- **Search and sort.** Click the search box or press **Ctrl+F** to search names across subfolders. Results show relative paths. Each folder remembers its view and sort order by name, date added, or date modified, with folders first or mixed with files.
 - **Work with files.** Drag a selection box around several items and hold **Ctrl** to add more. Drag files, folders, or shortcuts to Explorer, the desktop, the Recycle Bin, or another app to copy, move, or create shortcuts. Right-click for Explorer commands, sharing, and installed extensions. The folder refreshes after changes.
 - **Control the popup.** Pin it to keep it on top. An unpinned popup closes when you click outside. Click its taskbar button or **×** to close it. **Esc** clears a search first, then closes the popup.
 - **Manage shortcuts.** In the manager, reveal, rename, or delete a folder shortcut. Shortcuts to missing folders drop from the list. Grid and list views show the Windows icons assigned to shortcuts.

@@ -238,6 +238,13 @@ public sealed partial class PopupWindow : Window
         SearchBox.Text = string.Empty;
     }
 
+    private void ReloadAfterNavigation()
+    {
+        Root.Focus(FocusState.Programmatic);
+        ResetSearch();
+        Reload();
+    }
+
     private void PrepareContentsLoad(string folder)
     {
         SettingsDiagnostics.Report(_preferences.Open(folder));
@@ -261,11 +268,10 @@ public sealed partial class PopupWindow : Window
         _chrome.Show();
         Activate();
         _chrome.LogState("Window.Activate returned");
-        // Keyboard accelerators need a focused XAML control.
-        var searchFocused = SearchBox.Focus(FocusState.Programmatic);
-        _searchCursor = null;
+        // Keep keyboard shortcuts active without putting a caret in the search box.
+        var focused = Root.Focus(FocusState.Programmatic);
         if (PopupDiagnostics.IsEnabled)
-            _chrome.LogState("SearchBox.Focus returned", $"success={searchFocused}");
+            _chrome.LogState("Root.Focus returned", $"success={focused}");
     }
 
     private void StartContentsLoad(bool preserveView = false)
@@ -512,8 +518,7 @@ public sealed partial class PopupWindow : Window
         {
             _navigation.NavigateTo(entry.FullPath);
             TitleText.Text = entry.Name;
-            ResetSearch();
-            Reload();
+            ReloadAfterNavigation();
             return;
         }
 
@@ -532,8 +537,7 @@ public sealed partial class PopupWindow : Window
     {
         if (!_navigation.TryNavigateBack() || _navigation.CurrentFolder is not { } folder) return;
         SetTitle(folder);
-        ResetSearch();
-        Reload();
+        ReloadAfterNavigation();
     }
 
     private async Task DragEntry(UIElement source, PointerPoint pointer, string path)
@@ -695,7 +699,6 @@ public sealed partial class PopupWindow : Window
         if (SearchBox.Text.Length > 0)
         {
             SearchBox.Text = string.Empty;
-            SearchBox.Focus(FocusState.Programmatic);
             return;
         }
         Dismiss();
