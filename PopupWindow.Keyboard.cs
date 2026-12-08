@@ -21,18 +21,28 @@ public sealed partial class PopupWindow
         if (_dragInProgress || _marquee.IsTracking || _shellMenuOpen || IsKeyDown(VirtualKey.Menu)) return;
 
         var view = ActiveItemView;
-        var focused = FocusManager.GetFocusedElement(Root.XamlRoot);
-        if (focused is DependencyObject element && focused != Root && focused != view)
-        {
-            // Search and header controls own their arrows. A newly realized item
-            // can already be focused before the user has selected anything.
-            var container = FolderItemContainer.FromChild(view, element);
-            if (container is null || _selection.Items.Count > 0) return;
-        }
-        if (_displayedEntries.Count == 0) return;
+        if (_displayedEntries.Count == 0 || !CanEnterItemView(view)) return;
+        if (!FocusFirstItem(view)) return;
 
-        // Enter the item view on the first arrow. WinUI then handles row geometry,
-        // scrolling and virtualization for subsequent movements in either view.
+        // The first item may already hold logical focus, in which case WinUI
+        // does not raise GotFocus again for this explicit navigation request.
+        SelectKeyboardItem(0);
+        args.Handled = true;
+    }
+
+    private bool CanEnterItemView(ListViewBase view)
+    {
+        var focused = FocusManager.GetFocusedElement(Root.XamlRoot);
+        if (focused is not DependencyObject element || focused == Root || focused == view) return true;
+        // Search and header controls own their arrows. A newly realized item can
+        // already be focused before any selection or keyboard navigation exists.
+        return _selection.Items.Count == 0 && _keyboardSelectionCursor is null &&
+            FolderItemContainer.FromChild(view, element) is not null;
+    }
+
+    private bool FocusFirstItem(ListViewBase view)
+    {
+        // WinUI handles row geometry, scrolling and virtualization on subsequent arrows.
         var first = view.ContainerFromIndex(0) as UIElement;
         if (first is null)
         {
@@ -40,11 +50,7 @@ public sealed partial class PopupWindow
             view.UpdateLayout();
             first = view.ContainerFromIndex(0) as UIElement;
         }
-        if (first?.Focus(FocusState.Keyboard) != true) return;
-        // The first item may already hold logical focus, in which case WinUI
-        // does not raise GotFocus again for this explicit navigation request.
-        SelectKeyboardItem(0);
-        args.Handled = true;
+        return first?.Focus(FocusState.Keyboard) == true;
     }
 
     private void OnFolderItemGotFocus(object sender, RoutedEventArgs args)
