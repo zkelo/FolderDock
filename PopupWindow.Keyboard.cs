@@ -22,7 +22,13 @@ public sealed partial class PopupWindow
 
         var view = ActiveItemView;
         var focused = FocusManager.GetFocusedElement(Root.XamlRoot);
-        if (focused != Root && focused != view) return;
+        if (focused is DependencyObject element && focused != Root && focused != view)
+        {
+            // Search and header controls own their arrows. A newly realized item
+            // can already be focused before the user has selected anything.
+            var container = FolderItemContainer.FromChild(view, element);
+            if (container is null || _selection.Items.Count > 0) return;
+        }
         if (_displayedEntries.Count == 0) return;
 
         // Enter the item view on the first arrow. WinUI then handles row geometry,
@@ -34,7 +40,11 @@ public sealed partial class PopupWindow
             view.UpdateLayout();
             first = view.ContainerFromIndex(0) as UIElement;
         }
-        args.Handled = first?.Focus(FocusState.Keyboard) == true;
+        if (first?.Focus(FocusState.Keyboard) != true) return;
+        // The first item may already hold logical focus, in which case WinUI
+        // does not raise GotFocus again for this explicit navigation request.
+        SelectKeyboardItem(0);
+        args.Handled = true;
     }
 
     private void OnFolderItemGotFocus(object sender, RoutedEventArgs args)
@@ -43,8 +53,11 @@ public sealed partial class PopupWindow
         var container = FolderItemContainer.FromChild(view, args.OriginalSource as DependencyObject);
         if (container?.FocusState != FocusState.Keyboard || view != ActiveItemView) return;
         var index = view.IndexFromContainer(container);
-        if ((uint)index >= (uint)_displayedEntries.Count) return;
+        if ((uint)index < (uint)_displayedEntries.Count) SelectKeyboardItem(index);
+    }
 
+    private void SelectKeyboardItem(int index)
+    {
         _selection.Replace(_keyboardSelection.Move(_displayedEntries, index, _selection.Items,
             extend: IsKeyDown(VirtualKey.Shift), preserve: IsKeyDown(VirtualKey.Control)));
         _keyboardSelectionCursor = Native.GetCursorPos(out var cursor) ? cursor : null;

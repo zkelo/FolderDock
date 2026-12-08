@@ -110,15 +110,21 @@ function Open-FolderInResidentProcess {
 }
 
 function Wait-FolderSelection($View, [string] $Name, [bool] $Selected = $true) {
-    $null = Wait-VisualCondition "selection on $Name to be $Selected" {
-        $element = Find-VisibleFolderControl $View -Name $Name
-        while ($element -and $element -ne $View) {
-            if ($element.Current.ClassName -in 'ListViewItem', 'GridViewItem' -or
-                $element.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem) {
-                return [bool]$element.Current.ItemStatus -eq $Selected
+    try {
+        $null = Wait-VisualCondition "selection on $Name to be $Selected" {
+            $element = Find-VisibleFolderControl $View -Name $Name
+            while ($element -and $element -ne $View) {
+                if ($element.Current.ClassName -in 'ListViewItem', 'GridViewItem' -or
+                    $element.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem) {
+                    return [bool]$element.Current.ItemStatus -eq $Selected
+                }
+                $element = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($element)
             }
-            $element = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($element)
         }
+    } catch {
+        $focused = [Windows.Automation.AutomationElement]::FocusedElement
+        Write-Host "Keyboard focus: $($focused.Current.ClassName) '$($focused.Current.Name)' [$($focused.Current.AutomationId)]"
+        throw
     }
 }
 
@@ -365,6 +371,10 @@ function Invoke-FolderInteractions {
         } | Select-Object -First 1
         if (!$below) { throw 'The fixture needs a second row in the grid.' }
 
+        $null = Wait-VisualCondition 'the keyboard to target the new folder window' {
+            [DesktopProbe]::GetForegroundWindow() -eq [IntPtr]$popup.Current.NativeWindowHandle -and
+                [Windows.Automation.AutomationElement]::FocusedElement.Current.ProcessId -eq $script:AppProcess.Id
+        }
         Send-VisualKeys '{RIGHT}'
         Wait-FolderSelection $grid $names[0]
         Send-VisualKeys '{DOWN}'
