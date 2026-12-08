@@ -128,6 +128,13 @@ function Wait-FolderSelection($View, [string] $Name, [bool] $Selected = $true) {
     }
 }
 
+function Click-FolderSearch($Popup) {
+    $search = Wait-FolderControl $Popup -Id 'SearchBox'
+    Click-VisualElement $search
+    $null = Wait-VisualCondition 'the search box to receive keyboard focus' { $search.Current.HasKeyboardFocus }
+    return $search
+}
+
 function Assert-FolderOpensOutsideSearch($Popup, [string] $FileName) {
     $null = Wait-FolderControl $Popup -Name $FileName
     $search = Wait-FolderControl $Popup -Id 'SearchBox'
@@ -335,8 +342,7 @@ function Invoke-FolderInteractions {
         Assert-FolderOpensOutsideSearch $popup 'Project notes.txt'
         Save-VisualFrame 'Folder opens without a search caret'
 
-        $search = Wait-FolderControl $popup -Id 'SearchBox'
-        Click-VisualElement $search
+        $search = Click-FolderSearch $popup
         Send-VisualKeys 'Project notes'
         $null = Wait-VisualCondition 'clicking search allows typing a multiword query' {
             $search.Current.HasKeyboardFocus -and
@@ -383,6 +389,7 @@ function Invoke-FolderInteractions {
         Send-VisualKeys '{UP}{RIGHT}'
         Wait-FolderSelection $grid $names[1]
         Save-VisualFrame 'Arrow keys select a tile in each direction'
+        Start-Sleep -Milliseconds 650 # Keep the selected tile visible in the recording.
 
         $null = Set-FolderTestView $popup 'ItemsList'
         $popup = Open-VisualPopup -Folder $folder
@@ -394,18 +401,28 @@ function Invoke-FolderInteractions {
         Wait-FolderSelection $list $names[1]
         Wait-FolderSelection $list $names[2]
         Save-VisualFrame 'Shift and Down select two adjacent rows'
+        Start-Sleep -Milliseconds 650 # Show the range before the next key shrinks it.
         Send-VisualKeys '+{UP}'
         Wait-FolderSelection $list $names[2] $false
         Send-VisualKeys '{ENTER}'
         $null = Wait-FolderControl $popup -Name "$($names[1]) marker.txt"
         Save-VisualFrame 'Enter opens the folder selected by keyboard'
 
-        $search = Wait-FolderControl $popup -Id 'SearchBox'
-        Click-VisualElement $search
-        Send-VisualKeys 'ac{LEFT}b'
-        $null = Wait-VisualCondition 'Left to move the text caret in search' {
-            $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq 'abc'
+        $search = Click-FolderSearch $popup
+        $query = $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+        Send-VisualKeys 'marker'
+        $null = Wait-VisualCondition 'the complete search query' {
+            if ($query.Current.Value -cne 'marker') { throw "Search contains '$($query.Current.Value)'." }
+            $true
         }
+        $null = Wait-FolderControl $list -Name "$($names[1]) marker.txt"
+        Send-VisualKeys '{LEFT}'
+        Send-VisualKeys 'x'
+        $null = Wait-VisualCondition 'Left to let the user insert a character before the final letter' {
+            if ($query.Current.Value -cne 'markexr') { throw "Search contains '$($query.Current.Value)'." }
+            $true
+        }
+        Save-VisualFrame 'Left moves the caret within the search query'
     }
 
     Invoke-VisualScenario 'recursive-search' {
