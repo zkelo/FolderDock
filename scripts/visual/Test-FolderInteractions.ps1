@@ -415,7 +415,7 @@ function Invoke-FolderInteractions {
             if ($query.Current.Value -cne 'marker') { throw "Search contains '$($query.Current.Value)'." }
             $true
         }
-        $null = Wait-FolderControl $list -Name "$($names[1]) marker.txt"
+        $null = Wait-FolderControl $popup -Name "$($names[1]) marker.txt"
         Send-VisualKeys '{LEFT}'
         Send-VisualKeys 'x'
         $null = Wait-VisualCondition 'Left to let the user insert a character before the final letter' {
