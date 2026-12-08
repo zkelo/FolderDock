@@ -78,6 +78,8 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Comment: "FolderDoc
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 
 [Run]
+; Only the initiating user can safely migrate their login preference after a move.
+Filename: "{app}\{#MyAppExe}"; Parameters: "--migrate-startup-from ""{code:GetPreviousExecutable}"""; Flags: runasoriginaluser waituntilterminated; Check: InstallationMoved
 Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
 ; A silent in-app update terminates the resident process. Restore it without
 ; showing the manager or changing the user's startup preference.
@@ -89,6 +91,20 @@ Filename: "{app}\{#MyAppExe}"; Parameters: "--background"; Flags: nowait runasor
 const
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B7C2A4E-6F1D-4A0B-9E64-3C55D1A9F0DC}_is1';
   StartupRunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+
+var
+  PreviousExecutable: String;
+
+function GetPreviousExecutable(Param: String): String;
+begin
+  Result := PreviousExecutable;
+end;
+
+function InstallationMoved(): Boolean;
+begin
+  Result := (PreviousExecutable <> '') and
+    (CompareText(PreviousExecutable, ExpandConstant('{app}\{#MyAppExe}')) <> 0);
+end;
 
 function KeepStartupRegistration(): Boolean;
 var
@@ -170,5 +186,7 @@ begin
     Waited := Waited + 250;
   end;
   if FileExists(Uninst) then
-    Result := 'The previous FolderDock uninstall did not finish in time.';
+    Result := 'The previous FolderDock uninstall did not finish in time.'
+  else
+    PreviousExecutable := AddBackslash(ExtractFileDir(Uninst)) + '{#MyAppExe}';
 end;

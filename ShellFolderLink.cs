@@ -11,10 +11,9 @@ namespace FolderDock;
 
 internal static class ShellFolderLink
 {
-    // Windows accepts up to 32767 characters in a Unicode process command line, including its terminator.
-    private const int ArgumentBufferSize = 32768;
     private const int FolderIconIndex = 3;
-    private const int MaxDescriptionLength = 1023; // INFOTIPSIZE, excluding the terminator.
+    // The persisted Shell link NAME_STRING is limited to MAX_PATH, unlike COMMAND_LINE_ARGUMENTS.
+    private const int MaxDescriptionLength = 259;
 
     internal static string Create(string folderPath, string outputDirectory, string executable,
         Func<string, string> formatDriveName)
@@ -99,9 +98,10 @@ internal static class ShellFolderLink
         {
             link = (IShellLinkW)new CShellLink();
             ((IPersistFile)link).Load(path, 0 /* STGM_READ */);
-            var arguments = new StringBuilder(ArgumentBufferSize);
-            link.GetArguments(arguments, arguments.Capacity);
-            return CommandLine.FolderFrom(arguments.ToString());
+            var key = PropertyKey.LinkArguments;
+            using var arguments = new PropVariant();
+            ((IPropertyStore)link).GetValue(ref key, arguments);
+            return arguments.StringValue is { } text ? CommandLine.FolderFrom(text) : null;
         }
         catch (Exception exception) when (exception is COMException or IOException or
             UnauthorizedAccessException or ArgumentException or SecurityException)

@@ -16,6 +16,12 @@ internal struct PropertyKey
         fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"),
         pid = 5
     };
+
+    public static PropertyKey LinkArguments => new()
+    {
+        fmtid = new Guid("436F2667-14E2-4FEB-B30A-146C53B5B674"),
+        pid = 100
+    };
 }
 
 [StructLayout(LayoutKind.Explicit, Size = 24)] // Native PROPVARIANT size on the supported x64 and ARM64 targets.
@@ -23,22 +29,20 @@ internal sealed class PropVariant : IDisposable
 {
     [FieldOffset(0)] private ushort vt;
     [FieldOffset(8)] private IntPtr ptr;
+    private const ushort UnicodeString = 31; // VT_LPWSTR
+
+    public string? StringValue => vt == UnicodeString ? Marshal.PtrToStringUni(ptr) : null;
 
     public static PropVariant FromString(string value) => new()
     {
-        vt = 31, // VT_LPWSTR
+        vt = UnicodeString,
         ptr = Marshal.StringToCoTaskMemUni(value)
     };
 
-    public void Dispose()
-    {
-        if (ptr != IntPtr.Zero)
-        {
-            Marshal.FreeCoTaskMem(ptr);
-            ptr = IntPtr.Zero;
-        }
-        vt = 0;
-    }
+    public void Dispose() => PropVariantClear(this);
+
+    [DllImport("ole32.dll", ExactSpelling = true)]
+    private static extern int PropVariantClear([In, Out] PropVariant value);
 }
 
 [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown),

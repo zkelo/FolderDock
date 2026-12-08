@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 using Xunit;
 
 namespace FolderDock.Shell.Tests;
@@ -17,6 +18,9 @@ public sealed class ShellFolderLinkTests : IDisposable
         Assert.True(folder.Length > 1024);
 
         var path = Create(folder);
+        var savedArguments = Encoding.Unicode.GetBytes($"--folder \"{folder}\"");
+        Assert.True(File.ReadAllBytes(path).AsSpan().IndexOf(savedArguments) >= 0,
+            "The saved .lnk does not contain the complete Unicode command line.");
 
         var restored = await Task.Run(() =>
         {
@@ -42,6 +46,15 @@ public sealed class ShellFolderLinkTests : IDisposable
         Assert.Equal("first", File.ReadAllText(occupied));
         Assert.Equal("second", File.ReadAllText(occupiedWithHash));
         Assert.Equal(3, _pins.GetFileSystemInfos().Length);
+    }
+
+    [Fact]
+    public void OrdinaryShellLinkWithoutArgumentsIsNotAPin()
+    {
+        using var files = new ShellIconTestFolder();
+        var link = files.CreateShortcut("Plain.lnk");
+
+        Assert.Null(ShellFolderLink.ReadFolder(link));
     }
 
     [Fact]

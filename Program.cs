@@ -17,6 +17,10 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        var migration = StartupMigrationCommand.TryRun(args, previousExecutable =>
+            new WindowsLoginStartupStore(Environment.ProcessPath ?? string.Empty).MigrateFrom(previousExecutable));
+        if (migration is int exitCode) return exitCode;
+
         WinRT.ComWrappersSupport.InitializeComWrappers();
         var launch = CommandLine.Parse(args);
         ApplyTaskbarIdentity(launch.FolderPath);
