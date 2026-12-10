@@ -23,7 +23,8 @@
                 <Setter Property="IsHitTestVisible" Value="False"/>
             </Style>
             <Style x:Key="ItemOutlineStyle" TargetType="Border">
-                <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}"/>
+                <!-- This accent resolves to the window text color in Windows contrast themes. -->
+                <Setter Property="BorderBrush" Value="{ThemeResource AccentTextFillColorTertiaryBrush}"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="CornerRadius" Value="4"/>
                 <Setter Property="IsHitTestVisible" Value="False"/>
