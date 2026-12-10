@@ -77,13 +77,7 @@ public sealed partial class PopupWindow : Window
         _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue, _preview,
             () => RequestDismiss(PopupDismissalReason.Deactivated));
         Root.PreviewKeyDown += OnFolderNavigationKeyDown;
-        Root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) =>
-        {
-            ResetKeyboardSelection();
-            _previewFocus.Reset("folder pointer press");
-        }), true);
-        SearchBox.AddHandler(UIElement.PointerPressedEvent,
-            new PointerEventHandler((_, _) => RememberSearchCursor()), true);
+        Root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnFolderPointerPressed), true);
         _gridDragSource = new FileDragSource(ItemsGrid, _chrome.Hwnd, DragEntry);
         _listDragSource = new FileDragSource(ItemsList, _chrome.Hwnd, DragEntry);
         _marquee = new MarqueeSelection(ItemsHost, () => IsGridView ? ItemsGrid : ItemsList,
@@ -93,6 +87,31 @@ public sealed partial class PopupWindow : Window
         Closed += OnClosed;
         InitializeHeaderLabels();
         Activated += OnActivationChanged;
+    }
+
+    private void OnFolderPointerPressed(object sender, PointerRoutedEventArgs args)
+    {
+        _previewFocus.Reset("folder pointer press");
+        if (IsPointerWithin(args, PinToggle))
+        {
+            // Toggling the window's pin keeps the active item and its range anchor.
+            if (FocusedFolderEntry() is null) Root.Focus(FocusState.Pointer);
+            return;
+        }
+
+        ResetKeyboardSelection();
+        if (IsPointerWithin(args, SearchBox)) RememberSearchCursor();
+        else if (SearchBox.FocusState != FocusState.Unfocused) Root.Focus(FocusState.Pointer);
+    }
+
+    private static bool IsPointerWithin(PointerRoutedEventArgs args, UIElement target)
+    {
+        for (var element = args.OriginalSource as DependencyObject; element is not null;
+             element = VisualTreeHelper.GetParent(element))
+        {
+            if (element == target) return true;
+        }
+        return false;
     }
 
     /// Prepare control templates while resident in the background. This never

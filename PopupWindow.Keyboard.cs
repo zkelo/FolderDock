@@ -12,6 +12,7 @@ public sealed partial class PopupWindow
 {
     private readonly KeyboardSelection<FolderEntry> _keyboardSelection = new();
     private Native.POINT? _keyboardSelectionCursor;
+    private FolderEntry? _keyboardFocusEntry;
 
     private ListViewBase ActiveItemView => IsGridView ? ItemsGrid : ItemsList;
 
@@ -64,9 +65,20 @@ public sealed partial class PopupWindow
 
     private void SelectKeyboardItem(int index)
     {
+        SetItemFocus(_displayedEntries[index]);
         _selection.Replace(_keyboardSelection.Move(_displayedEntries, index, _selection.Items,
             extend: IsKeyDown(VirtualKey.Shift), preserve: IsKeyDown(VirtualKey.Control)));
         _keyboardSelectionCursor = Native.GetCursorPos(out var cursor) ? cursor : null;
+    }
+
+    private void OnFolderItemLostFocus(object sender, RoutedEventArgs args) => SetItemFocus(null);
+
+    private void SetItemFocus(FolderEntry? entry)
+    {
+        if (ReferenceEquals(_keyboardFocusEntry, entry)) return;
+        _keyboardFocusEntry?.SetKeyboardFocus(false);
+        _keyboardFocusEntry = entry;
+        entry?.SetKeyboardFocus(true);
     }
 
     private FolderEntry? FocusedFolderEntry()
@@ -101,6 +113,7 @@ public sealed partial class PopupWindow
 
     private void ResetKeyboardSelection()
     {
+        SetItemFocus(null);
         _keyboardSelection.Reset();
         _keyboardSelectionCursor = null;
     }

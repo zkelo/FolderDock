@@ -49,6 +49,20 @@ public static class VisualShellGesture
     [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)]
     static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
+    public static IntPtr DesktopItems()
+    {
+        foreach (string host in new[] { "Progman", "WorkerW" }) {
+            IntPtr window = IntPtr.Zero;
+            while ((window = FindWindowEx(IntPtr.Zero, window, host, null)) != IntPtr.Zero) {
+                var view = FindWindowEx(window, IntPtr.Zero, "SHELLDLL_DefView", null);
+                if (view == IntPtr.Zero) continue;
+                var items = FindWindowEx(view, IntPtr.Zero, "SysListView32", null);
+                if (items != IntPtr.Zero && IsWindowVisible(items)) return items;
+            }
+        }
+        return IntPtr.Zero;
+    }
+    public static IntPtr WindowAt(int x, int y) { return WindowFromPoint(new Point { X = x, Y = y }); }
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
     public static IntPtr RootAt(int x, int y)
@@ -194,9 +208,11 @@ function Open-ShellTransferPopup([string]$Folder, [string]$CompletionLog) {
     } finally { $env:FOLDERDOCK_POPUP_LOG = $previous }
 }
 
-function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operation, [string]$CompletionLog) {
+function Invoke-ShellDrag($From, $To, [string]$Operation, [scriptblock]$CheckTarget,
+                          [scriptblock]$TransferCompleted, [string]$CompletionLog) {
     $keys = @(switch ($Operation) {
         'cancel' { }
+        'recycle' { }
         'move' { 0xa0 }
         'link' { 0xa2; 0xa0 }
         default { 0xa2 }
@@ -221,11 +237,8 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
         Start-Sleep -Milliseconds 200
         [VisualShellGesture]::Sweep($From.X + 20, $From.Y, $To.X, $To.Y)
         Start-Sleep -Milliseconds 250
-        Save-VisualFrame "Pointer over Explorer during $Operation"
-        if ($Window.Document.Folder.Self.Path -ne $Folder) { throw 'The Explorer folder changed.' }
-        if ([VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
-            throw "Explorer drop surface obscured by $([VisualShellGesture]::ClassAt($To.X, $To.Y)) at $To."
-        }
+        Save-VisualFrame "Pointer over the drop target during $Operation"
+        & $CheckTarget
         if ($Operation -eq 'cancel') {
             # Ctrl+Esc opens Start. Hold plain Escape until FolderDock's native drag returns.
             if ([VisualShellGesture]::KeyDown(0x11)) { throw 'Ctrl is still pressed before cancelling the drag.' }
@@ -245,9 +258,7 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
         if ($Operation -ne 'cancel') {
             # Input and the Shell drop callback run asynchronously. Keep the keys held
             # until Explorer has committed an operation, then verify its exact effect.
-            $null = Wait-VisualCondition 'Explorer to create the dropped item' {
-                @(Get-ChildItem -LiteralPath $Folder -Force).Count -gt 0
-            }
+            $null = Wait-VisualCondition 'the destination to complete the transfer' $TransferCompleted
         }
     } finally {
         foreach ($key in $keys) { [VisualShellGesture]::Key($key, $false) }
@@ -263,6 +274,15 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
             if ($escapeDown) { [VisualShellGesture]::Key(0x1b, $false) }
         }
     }
+}
+
+function Invoke-ExplorerDrag($From, $To, $Window, [string]$Folder, [string]$Operation, [string]$CompletionLog) {
+    Invoke-ShellDrag $From $To $Operation {
+        if ($Window.Document.Folder.Self.Path -ne $Folder) { throw 'The Explorer folder changed.' }
+        if ([VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
+            throw "Explorer drop surface obscured by $([VisualShellGesture]::ClassAt($To.X, $To.Y)) at $To."
+        }
+    } { @(Get-ChildItem -LiteralPath $Folder -Force).Count -gt 0 } $CompletionLog
 }
 
 function Test-ShellTransfer([string]$Operation) {
@@ -341,7 +361,7 @@ function Test-ShellTransfer([string]$Operation) {
         Write-Host ("Shell transfer {0}: popup {1} at {2}; Explorer {3} at {4} ({5})" -f $Operation,
             $popup.Current.NativeWindowHandle, $start, $explorer.HWND, $target, [VisualShellGesture]::ClassAt($target.X, $target.Y))
         Save-VisualFrame 'Popup source and empty Explorer destination'
-        Invoke-ShellDrag $start $target $explorer $destination $Operation $completionLog
+        Invoke-ExplorerDrag $start $target $explorer $destination $Operation $completionLog
         switch ($Operation) {
             'cancel' {
                 if (@(Get-ChildItem -LiteralPath $destination -Force).Count -ne 0) { throw 'Esc allowed a drop.' }
@@ -351,7 +371,7 @@ function Test-ShellTransfer([string]$Operation) {
                 $popup = Open-VisualPopup -Folder $source
                 $start = Get-ShellElementCenter (Get-ShellFixtureItem $popup $displayName)
                 $target = Wait-VisualCondition 'Locating Explorer for the control copy' { Get-ShellDestinationPoint $explorer $destination }
-                Invoke-ShellDrag $start $target $explorer $destination 'copy'
+                Invoke-ExplorerDrag $start $target $explorer $destination 'copy'
             }
             'link' {
                 $link = Wait-VisualCondition 'Waiting for the shortcut in Explorer' {
@@ -383,6 +403,99 @@ function Test-ShellTransfer([string]$Operation) {
         Save-VisualFrame 'Verified transfer in Explorer'
     } finally {
         if ($explorer.Document.Folder.Self.Path -eq $destination) { $explorer.Quit() }
+    }
+}
+
+function Get-DesktopBackgroundPoint([IntPtr]$ItemsHandle) {
+    foreach ($screen in [Windows.Forms.Screen]::AllScreens) {
+        $area = $screen.WorkingArea
+        foreach ($fraction in @(0.75, 0.25, 0.5)) {
+            $point = [Windows.Point]::new([int]($area.Left + $area.Width * $fraction), [int]($area.Top + $area.Height / 3))
+            if ([VisualShellGesture]::WindowAt($point.X, $point.Y) -ne $ItemsHandle) { continue }
+            $hit = [Windows.Automation.AutomationElement]::FromPoint($point)
+            if ([IntPtr]$hit.Current.NativeWindowHandle -eq $ItemsHandle) { return $point }
+        }
+    }
+}
+
+function Find-RecycledFixture($Bin, [string]$SourceDirectory, [string]$FileName) {
+    $displayNames = @($FileName, [IO.Path]::GetFileNameWithoutExtension($FileName))
+    foreach ($item in $Bin.Items()) {
+        if ($item.ExtendedProperty('System.Recycle.DeletedFrom') -eq $SourceDirectory -and
+            $item.Name -in $displayNames) { return $item }
+    }
+}
+
+function Test-DesktopTransfer([switch]$Recycle) {
+    $folder = New-ShellTestFolder 'Desktop transfer'
+    $name = 'FolderDock-' + [Guid]::NewGuid().ToString('N') + '.txt'
+    $source = Join-Path $folder $name
+    $desktopCopy = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) $name
+    $message = 'Disposable FolderDock transfer ' + [Guid]::NewGuid().ToString('N')
+    [IO.File]::WriteAllText($source, $message)
+    if ([IO.File]::Exists($desktopCopy)) { throw 'The disposable desktop name already exists.' }
+
+    $shell = New-Object -ComObject Shell.Application
+    $bin = $shell.NameSpace(10)
+    $shell.MinimizeAll()
+    try {
+        $items = Wait-VisualCondition 'the Windows desktop icon view' {
+            $handle = [VisualShellGesture]::DesktopItems()
+            if ($handle -ne [IntPtr]::Zero) { return $handle }
+        }
+        $view = [Windows.Automation.AutomationElement]::FromHandle($items)
+        if ($Recycle) {
+            $icon = Find-VisualElement $view -Name $bin.Self.Name
+            if (!$icon) { Skip-VisualScenario 'The Recycle Bin icon is hidden on this desktop.' }
+        }
+        $popup = Open-VisualPopup -Folder $folder
+        $from = Get-ShellElementCenter (Get-ShellFixtureItem $popup $name)
+        if ([VisualShellGesture]::RootAt($from.X, $from.Y) -ne [IntPtr]$popup.Current.NativeWindowHandle) {
+            throw 'The disposable source is not exposed.'
+        }
+        if ($Recycle) {
+            $to = Get-ShellElementCenter $icon
+            $operation = 'recycle'
+        } else {
+            $to = Wait-VisualCondition 'an exposed empty part of the Windows desktop' { Get-DesktopBackgroundPoint $items }
+            $operation = 'copy'
+        }
+        Invoke-ShellDrag $from $to $operation {
+            if ([VisualShellGesture]::WindowAt($to.X, $to.Y) -ne $items) { throw 'Desktop drop point is obscured.' }
+            if ($Recycle) {
+                if (!$icon.Current.BoundingRectangle.Contains($to)) { throw 'The Recycle Bin icon moved.' }
+            } elseif ([IntPtr]([Windows.Automation.AutomationElement]::FromPoint($to)).Current.NativeWindowHandle -ne $items) {
+                throw 'The desktop drop point is no longer empty.'
+            }
+        } {
+            if ($Recycle) { return ![IO.File]::Exists($source) }
+            [IO.File]::Exists($desktopCopy)
+        }
+        if ($Recycle) {
+            $recycled = Wait-VisualCondition 'the unique test file and its original directory in the Recycle Bin' {
+                Find-RecycledFixture $bin $folder $name
+            }
+            Save-VisualFrame 'The desktop Recycle Bin received the disposable file'
+            $recycled.InvokeVerb('undelete')
+            $null = Wait-VisualCondition 'restoring that file with its original contents' {
+                [IO.File]::Exists($source) -and [IO.File]::ReadAllText($source) -ceq $message
+            }
+        } else {
+            if ([IO.File]::ReadAllText($source) -cne $message -or [IO.File]::ReadAllText($desktopCopy) -cne $message) {
+                throw 'Copying to the desktop did not preserve the file contents.'
+            }
+            Save-VisualFrame 'Verified the copy on the Windows desktop'
+        }
+    } finally {
+        try {
+            if ($Recycle -and ![IO.File]::Exists($source)) {
+                $remaining = Find-RecycledFixture $bin $folder $name
+                if ($remaining) { $remaining.InvokeVerb('undelete') }
+            }
+            if ([IO.File]::Exists($desktopCopy) -and [IO.File]::ReadAllText($desktopCopy) -ceq $message) {
+                [IO.File]::Delete($desktopCopy)
+            }
+        } finally { $shell.UndoMinimizeALL() }
     }
 }
 
@@ -431,4 +544,6 @@ function Invoke-ShellInteractions {
     foreach ($operation in @('copy', 'move', 'link', 'cancel', 'group-copy', 'folder-copy', 'shortcut-copy', 'search-copy')) {
         Invoke-VisualScenario "explorer-drag-$operation" { Test-ShellTransfer $operation }
     }
+    Invoke-VisualScenario 'desktop-drag-copy' { Test-DesktopTransfer }
+    Invoke-VisualScenario 'desktop-recycle-bin-drop' { Test-DesktopTransfer -Recycle }
 }

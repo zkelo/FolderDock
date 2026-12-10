@@ -14,7 +14,7 @@ $script:AppProcess = $null
 
 . "$PSScriptRoot/VisualEvidence.ps1"
 
-function Save-StartupValue([string] $KeyPath, [string] $Name) {
+function Save-RegistryValue([string] $KeyPath, [string] $Name) {
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($KeyPath)
     $entry = [pscustomobject]@{ KeyPath = $KeyPath; Name = $Name; Existed = $false; Kind = $null; Value = $null }
     if ($key) {
@@ -29,7 +29,7 @@ function Save-StartupValue([string] $KeyPath, [string] $Name) {
     $entry
 }
 
-function Restore-StartupValue($Entry) {
+function Restore-RegistryValue($Entry) {
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($Entry.KeyPath, $true)
     if (!$key -and $Entry.Existed) { $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($Entry.KeyPath) }
     if (!$key) { return }
@@ -128,8 +128,8 @@ try {
     [IO.File]::WriteAllText($settingsFile, '{"autoCheckUpdates":false}')
     $restoreSettings = $true
     $startupValues = @(
-        Save-StartupValue 'Software\Microsoft\Windows\CurrentVersion\Run' 'FolderDock'
-        Save-StartupValue 'Software\FolderDock' 'StartupConfigured'
+        Save-RegistryValue 'Software\Microsoft\Windows\CurrentVersion\Run' 'FolderDock'
+        Save-RegistryValue 'Software\FolderDock' 'StartupConfigured'
     )
 
     Invoke-PlacementChecks
@@ -167,6 +167,8 @@ try {
             Test-QuickLookApplication $settingsFile $env:FOLDERDOCK_TEST_QUICKLOOK
         }
         Invoke-FolderInteractions
+        . "$PSScriptRoot/Test-SystemAppearance.ps1"
+        Invoke-SystemAppearanceChecks
         Invoke-ShellInteractions
         Invoke-ManagerInteractions -AppPath $AppPath -FixturePath $script:FixturePath -SettingsFile $settingsFile
         Invoke-DesktopActivationChecks
@@ -177,7 +179,7 @@ try {
 } finally {
     try {
         if ($script:AppProcess) { Stop-VisualApp }
-        foreach ($entry in $startupValues) { Restore-StartupValue $entry }
+        foreach ($entry in $startupValues) { Restore-RegistryValue $entry }
         if ($restoreSettings) {
             if ($null -ne $originalSettings) { [IO.File]::WriteAllBytes($settingsFile, $originalSettings) }
             else { [IO.File]::Delete($settingsFile) }

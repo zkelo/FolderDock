@@ -40,6 +40,7 @@ function Test-AssociatedDocument {
         $null = Wait-FolderControl $document -Name $message
         Wait-ClosedFolderPopup
         Save-VisualFrame 'The default application displays the clicked file and the unpinned folder is closed'
+        Start-Sleep -Milliseconds 750 # Keep the opened document readable in the recording.
     } finally {
         if ($document) { $null = [DesktopProbe]::RequestClose([IntPtr]$document.Current.NativeWindowHandle) }
         try {
@@ -101,6 +102,7 @@ function Test-RevealManagerShortcut {
             }
         }
         Save-VisualFrame 'Show shortcut selects the matching .lnk file in File Explorer'
+        Start-Sleep -Milliseconds 750 # Record the selection before closing Explorer.
     } finally {
         if ($opened -and $opened.HWND -notin $previous -and $opened.Document.Folder.Self.Path -eq $shortcutDirectory) {
             $opened.Quit()
