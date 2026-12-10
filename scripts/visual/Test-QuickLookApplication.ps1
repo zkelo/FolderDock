@@ -52,7 +52,7 @@ function Test-QuickLookApplication([string] $SettingsFile, [string] $Executable)
         $null = Wait-VisualCondition 'QuickLook to render the blue and amber image from FolderDock' {
             Test-QuickLookImagePixels $viewer.Id
         } 25
-        Assert-PreviewFolderVisible $hwnd 'While the real QuickLook image is visible'
+        Assert-PreviewOwnerVisible $hwnd 'While the real QuickLook image is visible'
         Save-VisualFrame 'The QuickLook image plugin displays the selected image'
         Start-Sleep -Seconds 1 # Make the verified image readable in the recording.
         $previewHandle = [DesktopProbe]::VisibleAppWindow($viewer.Id)
@@ -60,7 +60,7 @@ function Test-QuickLookApplication([string] $SettingsFile, [string] $Executable)
         $null = Wait-VisualCondition 'a second Space to close the same QuickLook preview' {
             ![DesktopProbe]::IsWindowVisible($previewHandle)
         }
-        Assert-PreviewFolderVisible $hwnd 'After closing the real QuickLook preview'
+        Assert-PreviewOwnerVisible $hwnd 'After closing the real QuickLook preview'
         Save-VisualFrame 'The second Space returns to the original folder'
     } catch {
         Write-VisualFailureContext

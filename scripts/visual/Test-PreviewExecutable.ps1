@@ -6,12 +6,12 @@ function Move-ToPreviewFile($View, [string] $ItemName) {
     }
 }
 
-function Assert-PreviewFolderVisible([IntPtr] $FolderHandle, [string] $Stage) {
+function Assert-PreviewOwnerVisible([IntPtr] $OwnerHandle, [string] $Stage) {
     $foreground = [DesktopProbe]::GetForegroundWindow()
-    if ($FolderHandle -eq [IntPtr]::Zero -or
-        [DesktopProbe]::Owner($FolderHandle) -ne $script:AppProcess.Id -or
-        ![DesktopProbe]::IsWindowVisible($FolderHandle)) {
-        throw "$Stage. The folder window ($FolderHandle) is no longer visible. Foreground window: $foreground, process: $([DesktopProbe]::Owner($foreground))."
+    if ($OwnerHandle -eq [IntPtr]::Zero -or
+        [DesktopProbe]::Owner($OwnerHandle) -ne $script:AppProcess.Id -or
+        ![DesktopProbe]::IsWindowVisible($OwnerHandle)) {
+        throw "$Stage. The FolderDock window ($OwnerHandle) is no longer visible. Foreground window: $foreground, process: $([DesktopProbe]::Owner($foreground))."
     }
 }
 
@@ -56,7 +56,7 @@ function Write-PreviewPopupState($Popup) {
 
 function Test-FilePreview($Popup, $View, [string] $ItemName, [string] $Sample, [int] $ExpectedViewerPid = 0, [switch] $FromKeyboard) {
     $folderHandle = [IntPtr]$Popup.Current.NativeWindowHandle
-    Assert-PreviewFolderVisible $folderHandle "Before previewing $ItemName"
+    Assert-PreviewOwnerVisible $folderHandle "Before previewing $ItemName"
     if ($FromKeyboard) {
         Save-VisualFrame "Keyboard selection on $ItemName before pressing Space"
     } else {
@@ -67,7 +67,11 @@ function Test-FilePreview($Popup, $View, [string] $ItemName, [string] $Sample, [
         [DesktopProbe]::GetForegroundWindow() -eq $folderHandle
     }
     Send-VisualKeys ' '
+    Assert-ExternalFilePreview $folderHandle $Sample $ExpectedViewerPid
+}
 
+function Assert-ExternalFilePreview([IntPtr] $OwnerHandle, [string] $Sample, [int] $ExpectedViewerPid = 0) {
+    $itemName = [IO.Path]::GetFileName($Sample)
     # Keep the file name readable in the recording and still match the complete path.
     $expectedTitle = [IO.Path]::GetFileName($Sample) + ' - ' + $Sample
     $title = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty, $expectedTitle)
@@ -86,7 +90,7 @@ function Test-FilePreview($Popup, $View, [string] $ItemName, [string] $Sample, [
         Write-Host "Preview $ItemName in $([DesktopProbe]::DescribeWindow($viewerHandle)), foreground=$([DesktopProbe]::DescribeWindow([DesktopProbe]::GetForegroundWindow()))"
         # Keep the verified contents on screen long enough to read in the video.
         Start-Sleep -Seconds 1
-        Assert-PreviewFolderVisible $folderHandle "While previewing $ItemName"
+        Assert-PreviewOwnerVisible $OwnerHandle "While previewing $ItemName"
         Save-VisualFrame "Viewer displaying $ItemName"
     } finally { $dialog.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() }
 
@@ -95,29 +99,37 @@ function Test-FilePreview($Popup, $View, [string] $ItemName, [string] $Sample, [
         ![DesktopProbe]::IsWindowVisible($viewerHandle) -and
             ($foreground -eq [IntPtr]::Zero -or [DesktopProbe]::Owner($foreground) -ne $viewerProcessId)
     }
-    Assert-PreviewFolderVisible $folderHandle "After closing the preview for $ItemName"
+    Assert-PreviewOwnerVisible $OwnerHandle "After closing the preview for $ItemName"
 }
 
-function Select-VisualPreviewProgram([string] $SettingsFile) {
-    $viewer = New-VisualDocumentViewer 'Visual preview viewer.exe'
-
-    $manager = Open-VisualManager
-    Select-ManagerPreviewOption $manager 'PreviewExecutable'
-    $picker = Wait-VisualCondition 'the executable file picker' {
+function Submit-PreviewPicker([string] $Path, [string] $Caption) {
+    $picker = Wait-VisualCondition "the file picker for $Caption" {
         $window = Get-VisualForegroundElement
         if ($window -and $window.Current.ClassName -eq '#32770' -and (Find-VisualElement $window -Id '1')) { $window }
     }
     $handles = Get-VisualPickerHandles $picker
-    [VisualFolderPicker]::SetFolder($handles.Edit, $viewer)
-    if ([VisualFolderPicker]::GetFolder($handles.Edit) -cne $viewer) { throw 'The viewer picker rejected the test executable path.' }
-    Save-VisualFrame 'Choose the external viewer executable'
+    [VisualFolderPicker]::SetFolder($handles.Edit, $Path)
+    if ([VisualFolderPicker]::GetFolder($handles.Edit) -cne $Path) { throw "The picker rejected '$Path'." }
+    Save-VisualFrame $Caption
     [VisualFolderPicker]::Confirm($handles.Button)
+}
+
+function Test-ManagerPreviewWithExecutable([string] $SettingsFile, [string] $Sample) {
+    $viewer = New-VisualDocumentViewer 'Visual preview viewer.exe'
+    $manager = Open-VisualManager
+    Select-ManagerPreviewOption $manager 'PreviewExecutable'
+    Submit-PreviewPicker $viewer 'Choose the external viewer executable'
     $null = Wait-VisualCondition 'the manager to select and save the exact external viewer' {
         $selection = ([IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json).preview
         $label = Find-VisualElement $manager -Id 'PreviewPath'
         $selection.mode -ceq 'Executable' -and $selection.path -eq $viewer -and $label -and $label.Current.Name -eq $viewer
     }
     Save-VisualFrame 'External viewer selected in the folder manager'
+    $test = Wait-ManagerControl $manager 'TestPreview'
+    $null = Wait-VisualCondition 'the manager to enable Test with a file' { $test.Current.IsEnabled }
+    $test.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Submit-PreviewPicker $Sample 'Choose a document using Test with a file'
+    Assert-ExternalFilePreview ([IntPtr]$manager.Current.NativeWindowHandle) $Sample
 }
 
 function Find-PreviewErrorDialog {
@@ -188,7 +200,7 @@ function Test-PreviewExecutable([string] $SettingsFile) {
     $popup = $null
     try {
         [Environment]::SetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', $previewLog, 'Process')
-        Select-VisualPreviewProgram $SettingsFile
+        Test-ManagerPreviewWithExecutable $SettingsFile $sample
 
         # Exercise hover with the default keyboard focus, without clicking the file.
         $popup = Open-VisualPopup -Folder $folder
