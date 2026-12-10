@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using FolderDock.Core;
 using Microsoft.UI.Xaml;
@@ -116,6 +117,15 @@ public sealed partial class PopupWindow
             Path = new PropertyPath(nameof(FolderEntry.SelectionStatus)),
             Mode = BindingMode.OneWay
         });
+    }
+
+    private IReadOnlySet<string> RetainedDisplayPaths()
+    {
+        var paths = _selection.Items.Select(entry => entry.FullPath).ToHashSet(StringComparer.Ordinal);
+        if (_keyboardSelection.Current is { } focused) paths.Add(focused.FullPath);
+        if (FolderViewport.Capture(ActiveItemView, _keyboardSelection.Current).Anchor is { } anchor)
+            paths.Add(anchor.Path);
+        return paths;
     }
 
     private FolderEntry? RetainedItem()

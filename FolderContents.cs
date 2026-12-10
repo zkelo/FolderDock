@@ -8,9 +8,9 @@ namespace FolderDock;
 /// Позволяет UI отличать «папка пуста» от «нет доступа / диск отключён».
 public sealed record FolderContents(IReadOnlyList<FolderEntry> Entries, bool Failed)
 {
-    public static FolderContents FromSnapshot(FolderSnapshot snapshot) => new(
+    public static FolderContents FromSnapshot(FolderSnapshot snapshot, IReadOnlySet<string>? retainedPaths = null) => new(
         // Reuse the display limit before allocating view entries on the UI thread.
         // Directory enumeration/sorting remains complete in the reader.
-        snapshot.Entries.Take(FolderSearch.MaxResults).Select(entry => FolderEntry.FromSnapshot(entry)).ToArray(),
+        snapshot.DisplayEntries(retainedPaths).Select(entry => FolderEntry.FromSnapshot(entry)).ToArray(),
         snapshot.Failed);
 }

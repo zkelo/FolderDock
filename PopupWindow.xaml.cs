@@ -316,7 +316,9 @@ public sealed partial class PopupWindow : Window
         if (completion is null || !_folderLoads.IsCurrent(completion) || !_chrome.IsVisible)
             return;
 
-        _contents = FolderContents.FromSnapshot(completion.Snapshot);
+        var snapshot = completion.Snapshot;
+        var retain = preserveView && !_navigation.HasSearchQuery && snapshot.Entries.Count > FolderSearch.MaxResults;
+        _contents = FolderContents.FromSnapshot(snapshot, retain ? RetainedDisplayPaths() : null);
         // Search owns the visible results until its query is cleared. Keep the
         // new folder snapshot ready without restarting or replacing that search.
         if (!_navigation.HasSearchQuery) ApplySearch(preserveView);

@@ -33,6 +33,20 @@ public sealed class FolderViewportAnchorTests
         Assert.Equal(121, tile.OffsetAfterLayout(100, 0, 30, 200, 500));
     }
 
+    [Fact]
+    public void ReorderingALargeFolderIncludesSelectedAndVisiblePathsBeyondTheLimit()
+    {
+        var entries = Enumerable.Range(0, FolderSearch.MaxResults + 20)
+            .Select(i => new FolderSnapshotEntry($"item-{i}", $"/root/item-{i}", false)).ToArray();
+        var sorted = new FolderSnapshot(entries, false);
+        var retained = new HashSet<string> { entries[1].FullPath, entries[^2].FullPath, entries[^1].FullPath, "/missing/deleted" };
+        var visible = sorted.DisplayEntries(retained).ToArray();
+
+        Assert.Equal(FolderSearch.MaxResults, visible.Length);
+        Assert.Equal(entries.Take(FolderSearch.MaxResults - 2).Concat(entries.TakeLast(2)), visible);
+        Assert.Equal(entries.Take(FolderSearch.MaxResults), sorted.DisplayEntries());
+    }
+
     [Theory]
     [InlineData(120, 35, 162)]
     [InlineData(0, -25, 0)]
