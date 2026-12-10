@@ -32,10 +32,7 @@ still determine whether a particular drop is accepted.
 
 The results below describe the Windows build and checks run on that date. See the [current test workflow](../.github/workflows/tests.yml) and [PR visual checks](../.github/workflows/visual.yml) for coverage on later revisions.
 
-The mouse adapter now handles an uninitialized `UIElement.PointerCaptures`
-collection. WinUI creates it lazily; enumerating it without a null check can
-throw during the first press, before the adapter obtains capture. The fix treats
-that state as no existing capture and preserves the item control's click handling.
+The November fix handled WinUI's lazily initialized `UIElement.PointerCaptures` collection. The current item gesture observes pointer movement and leaves pointer capture to WinUI, which handles single clicks and takes ownership when a drag starts.
 
 The first click and first drag must be checked on newly realized GridViewItem
 and ListViewItem containers, before any previous successful capture. Repeat after

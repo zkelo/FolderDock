@@ -44,6 +44,8 @@ jobs:
     needs: revisions
     runs-on: ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER || 'windows-latest' }}
     timeout-minutes: 40
+    env:
+      EVIDENCE_NAME: evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.version }}
     outputs:
       before: ${{ steps.summary.outputs.before }}
       after: ${{ steps.summary.outputs.after }}
@@ -94,7 +96,7 @@ jobs:
         env:
           REQUIRE_TEST_QUICKLOOK: ${{ runner.environment == 'github-hosted' }}
         run: |
-          $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/evidence").FullName
+          $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/$env:EVIDENCE_NAME").FullName
           powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory -RequireTwoMonitors
           exit $LASTEXITCODE
         continue-on-error: ${{ matrix.version == 'before' }}
@@ -105,7 +107,16 @@ jobs:
         env:
           VERSION: ${{ matrix.version }}
         run: |
-          $directory = "$env:RUNNER_TEMP/evidence"
+          $directory = "$env:RUNNER_TEMP/$env:EVIDENCE_NAME"
+          $checkpoint = Join-Path $directory 'scenarios.checkpoint.json'
+          if (Test-Path -LiteralPath $checkpoint) {
+            Copy-Item -LiteralPath $checkpoint -Destination "$directory/scenarios.json" -Force
+            "The $env:VERSION desktop run stopped early. Only finished scenarios are included." >> $env:GITHUB_STEP_SUMMARY
+            if (!(Test-Path "$directory/recordings.mp4") -and (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue)) {
+              python checks/scripts/visual/recordings.py $directory
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          }
           if (Test-Path "$directory/recordings.mp4") {
             Copy-Item -LiteralPath "$directory/recordings.mp4" -Destination "$env:RUNNER_TEMP/FolderDock-$env:VERSION.mp4"
             "available=true" >> $env:GITHUB_OUTPUT
@@ -131,7 +142,7 @@ jobs:
         id: summary
         if: ${{ !cancelled() && steps.scenarios.outcome != 'skipped' }}
         shell: pwsh
-        run: python checks/scripts/visual/compare.py collect "$env:RUNNER_TEMP/evidence" ${{ matrix.version }}
+        run: python checks/scripts/visual/compare.py collect "$env:RUNNER_TEMP/$env:EVIDENCE_NAME" ${{ matrix.version }}
 
   review:
     name: Compare scenario results

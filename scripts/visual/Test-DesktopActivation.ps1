@@ -70,11 +70,8 @@ public static class VisualDocumentAssociation {
         }
         [VisualShellGesture]::Move($point.X, $point.Y)
         Write-Host "Open '$fileName' at $point in $([DesktopProbe]::DescribeWindow($handle)); registered program='$viewer'."
-        [VisualShellGesture]::Press($true, $true)
-        try {
-            $null = Wait-VisualCondition 'the primary button to be held over the file' { [VisualShellGesture]::PrimaryDown() }
-            Save-VisualFrame 'Press the file label in the unpinned folder'
-        } finally { [VisualShellGesture]::Press($true, $false) }
+        Save-VisualFrame 'The document to open in the unpinned folder'
+        Click-VisualPoint $point.X $point.Y
         Wait-ClosedFolderPopup
         $title = [Windows.Automation.PropertyCondition]::new(
             [Windows.Automation.AutomationElement]::NameProperty, "$fileName - $file")

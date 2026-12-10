@@ -90,10 +90,10 @@ public sealed partial class ManagerWindow
         return folder?.Path;
     }
 
-    private void OnRevealShortcut(object sender, RoutedEventArgs e)
+    private async void OnRevealShortcut(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.Tag is string lnk)
-            Shell.RevealInExplorer(lnk);
+            await Shell.RevealInExplorerAsync(lnk, _lifetimeToken);
     }
 
     private void OnPinRightTapped(object sender, RightTappedRoutedEventArgs e)

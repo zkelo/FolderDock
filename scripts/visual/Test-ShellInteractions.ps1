@@ -143,6 +143,16 @@ public static class VisualShellGesture
         if (SendInput(1, new[] { packet }, Marshal.SizeOf(typeof(Input))) != 1)
             throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot deliver keyboard input.");
     }
+    public static void TypeCharacter(char character)
+    {
+        const uint unicode = 4, keyUp = 2;
+        var down = new Input { Kind = 1, Data = new InputData {
+            Keyboard = new KeyboardInput { ScanCode = character, Flags = unicode } } };
+        var up = down;
+        up.Data.Keyboard.Flags |= keyUp;
+        if (SendInput(2, new[] { down, up }, Marshal.SizeOf(typeof(Input))) != 2)
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot deliver text input.");
+    }
 }
 '@
 }

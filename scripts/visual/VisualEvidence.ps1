@@ -75,11 +75,27 @@ function Invoke-VisualScenario([ValidatePattern('^[a-z0-9-]+$')] [string] $Name,
             try { Stop-VisualRecording $recording }
             catch { Write-Warning "Could not finalize recording for $Name. $($_.Exception.Message)" }
         }
+        Save-CompletedVisualScenarios
         Write-Host "$Name - $($script:Scenario.Status) $($script:Scenario.Detail)"
     }
 }
 
+function Save-CompletedVisualScenarios {
+    $checkpoint = Join-Path $OutputPath 'scenarios.checkpoint.json'
+    $temporary = $checkpoint + '.' + [guid]::NewGuid().ToString('N')
+    try {
+        $json = ConvertTo-Json -InputObject $script:Results.ToArray() -Depth 5
+        [IO.File]::WriteAllText($temporary, $json)
+        if ([IO.File]::Exists($checkpoint)) {
+            [IO.File]::Replace($temporary, $checkpoint, [System.Management.Automation.Language.NullString]::Value)
+        } else {
+            [IO.File]::Move($temporary, $checkpoint)
+        }
+    } finally { [IO.File]::Delete($temporary) }
+}
+
 function Write-VisualReport {
+    Copy-Item -LiteralPath (Join-Path $OutputPath 'scenarios.checkpoint.json') -Destination (Join-Path $OutputPath 'scenarios.json') -Force
     $path = Join-Path $OutputPath 'report.html'
     $writer = [IO.StreamWriter]::new($path, $false, [Text.UTF8Encoding]::new($false))
     try {
@@ -101,5 +117,4 @@ function Write-VisualReport {
         $writer.WriteLine('</html>')
     } finally { $writer.Dispose() }
     ConvertTo-Json -InputObject @($script:Topology) | Set-Content -LiteralPath (Join-Path $OutputPath 'displays.json') -Encoding UTF8
-    ConvertTo-Json -InputObject $script:Results.ToArray() -Depth 5 | Set-Content -LiteralPath (Join-Path $OutputPath 'scenarios.json') -Encoding UTF8
 }

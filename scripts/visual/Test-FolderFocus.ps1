@@ -21,10 +21,30 @@ function Test-ClickOutsideSearch {
     $folder = Open-KeyboardTestFolder 'Search focus' 'Grid'
     $search = Click-FolderSearch $folder.Popup
     $query = $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
-    Send-VisualKeys 'Bravo'
-    $null = Wait-VisualCondition 'one filtered file' {
-        $query.Current.Value -ceq 'Bravo' -and (Find-VisibleFolderControl $folder.View -Name 'Bravo.txt') -and
-            !(Find-VisibleFolderControl $folder.View -Name 'Alpha.txt')
+    $null = Wait-VisualCondition 'the empty search editor to have foreground keyboard input' {
+        [DesktopProbe]::GetForegroundWindow() -eq [IntPtr]$folder.Popup.Current.NativeWindowHandle -and
+            [Windows.Automation.AutomationElement]::FocusedElement.Current.AutomationId -ceq 'SearchBox' -and
+            !$query.Current.IsReadOnly -and $query.Current.Value -ceq ''
+    }
+    Initialize-ShellGesture
+    $expected = ''
+    foreach ($character in 'Bravo'.ToCharArray()) {
+        # Acknowledge native text input before sending the next character, including across popup resizes.
+        [VisualShellGesture]::TypeCharacter($character)
+        $expected += $character
+        $null = Wait-VisualCondition "the focused search field to contain '$expected'" {
+            $actual = $query.Current.Value
+            if (!$search.Current.HasKeyboardFocus -or $actual -cne $expected) {
+                throw "Search contains '$actual', keyboard focus=$($search.Current.HasKeyboardFocus)."
+            }
+            $true
+        }
+    }
+    $listItem = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)
+    $null = Wait-VisualCondition 'Bravo.txt to be the only search result' {
+        $folder.View.FindAll([Windows.Automation.TreeScope]::Descendants, $listItem).Count -eq 1 -and
+            (Find-VisibleFolderControl $folder.View -Name 'Bravo.txt')
     }
 
     $tile = (Find-FolderItemContainer $folder.View 'Bravo.txt').Current.BoundingRectangle

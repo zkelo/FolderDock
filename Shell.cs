@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Storage;
 using Windows.Storage.Search;
@@ -76,12 +77,13 @@ public static class Shell
     public static void OpenFolder(string folder) =>
         StartExplorer($"\"{folder}\"");
 
-    public static void RevealInExplorer(string path)
+    public static async Task RevealInExplorerAsync(string path, CancellationToken cancellation)
     {
         try
         {
-            ShellSelection.RevealInExplorer(path);
+            await ExplorerSelection.RevealAsync(path, cancellation);
         }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         catch (Exception exception)
         {
             Debug.WriteLine($"FolderDock: selecting the shortcut in Explorer failed: {exception}");

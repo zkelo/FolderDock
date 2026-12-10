@@ -24,7 +24,7 @@ icons and localization remain presentation concerns.
   navigation. `JsonFolderPreferencesStore` resolves that folder's individual file
   by hashing its normalized path. Refreshing the listing reuses the active values. After a write failure, choosing the same value again retries the write.
 - `PinnedFolderService` selects shortcuts whose destination folders still exist.
-  The manager reads a snapshot on a worker, keeps the previous list when the store fails and coalesces overlapping refreshes. The Windows store opens and releases each Shell link on the same thread. New links are written to a staging file before publication. **Show shortcut** asks the Shell to open the parent folder and select the shortcut by its item identifier within that folder. Explorer supplies the Share command in its native context menu.
+  The manager reads a snapshot on a worker, keeps the previous list when the store fails and coalesces overlapping refreshes. The Windows store opens and releases each Shell link on the same thread. New links are written to a staging file before publication. **Show shortcut** asks the Shell to open the parent folder and select the shortcut by its item identifier within that folder. If Explorer opens an empty selection while it is still populating its view, FolderDock selects the exact shortcut in the foreground tab once it appears. New input or closing the manager ends this operation. Explorer supplies the Share command in its native context menu.
 - `UpdateService` compares versions and selects the installer for the injected
   architecture and release version. The manager starts its automatic check after its root loads so it can present an immediate update offer. Release parsing, HTTP requests, downloading and process execution
   are separate adapters. Only a user-confirmed update invokes installation.
@@ -56,7 +56,7 @@ popup is shown. Grid and list entries use Windows Storage thumbnails or per-item
 pointer identity, the drag threshold and cancellation. `FileDragSource` translates
 WinUI mouse events and Windows DPI metrics into that policy. Automatic item
 dragging is disabled for both item hosts; the recognized mouse gesture starts
-WinUI's asynchronous drag operation on the pressed item container.
+WinUI's asynchronous drag operation on the pressed item container. Until the drag threshold is crossed, the item keeps its normal pointer capture and click behavior.
 Ordinary clicks remain single-click actions; the release after a drag cannot
 open the source item.
 

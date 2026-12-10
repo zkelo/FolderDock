@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using FolderDock.Core;
 using Microsoft.UI.Input;
@@ -24,9 +23,7 @@ internal sealed class FileDragSource : IDisposable
     private readonly KeyEventHandler _keyDown;
     private UIElement? _pressContainer;
     private Pointer? _pressedPointer;
-    private bool _ownsCapture;
     private bool _dragInProgress;
-    private bool _changingCapture;
     private bool _disposed;
     private int _interactionVersion;
 
@@ -44,6 +41,7 @@ internal sealed class FileDragSource : IDisposable
         _keyDown = OnPreviewKeyDown;
         _view.AddHandler(UIElement.PointerPressedEvent, _pressed, true);
         _view.AddHandler(UIElement.PointerMovedEvent, _moved, true);
+        _view.AddHandler(UIElement.PointerExitedEvent, _moved, true);
         _view.AddHandler(UIElement.PointerReleasedEvent, _ended, true);
         _view.AddHandler(UIElement.PointerCanceledEvent, _ended, true);
         _view.AddHandler(UIElement.PointerCaptureLostEvent, _ended, true);
@@ -55,7 +53,6 @@ internal sealed class FileDragSource : IDisposable
     public void Reset()
     {
         _gesture.Reset();
-        ReleaseOwnedCapture();
         _pressContainer = null;
         _pressedPointer = null;
     }
@@ -82,9 +79,10 @@ internal sealed class FileDragSource : IDisposable
             point.Position.X, point.Position.Y, horizontal, vertical);
         _pressContainer = container;
         _pressedPointer = e.Pointer;
-        // Reuse the item control's capture. If its template did not capture,
-        // capture on that same item, keeping ordinary item clicks intact.
-        CaptureIfNeeded(container, e.Pointer);
+        // The item handles the press and release for a click. StartDragAsync takes
+        // ownership only after the pointer has crossed the system drag threshold.
+        if (PopupDiagnostics.IsEnabled)
+            PopupDiagnostics.Write(_owner, "Item pointer pressed", $"view={_view.Name} id={e.Pointer.PointerId} type={container.GetType().Name}");
     }
 
     private async void OnPointerMoved(object sender, PointerRoutedEventArgs e)
@@ -133,8 +131,7 @@ internal sealed class FileDragSource : IDisposable
 
     private void OnPointerEnded(object sender, PointerRoutedEventArgs e)
     {
-        if (_dragInProgress || _changingCapture ||
-            _pressedPointer?.PointerId != e.Pointer.PointerId) return;
+        if (_dragInProgress || _pressedPointer?.PointerId != e.Pointer.PointerId) return;
         _gesture.Cancel(e.Pointer.PointerId);
         Reset();
     }
@@ -151,30 +148,6 @@ internal sealed class FileDragSource : IDisposable
         }
     }
 
-    private void CaptureIfNeeded(UIElement container, Pointer pointer)
-    {
-        // WinUI creates this collection lazily, after the first capture.
-        if (container.PointerCaptures?.Any(captured => captured.PointerId == pointer.PointerId) == true)
-            return;
-        _changingCapture = true;
-        try
-        {
-            _ownsCapture = container.CapturePointer(pointer);
-        }
-        finally
-        {
-            _changingCapture = false;
-        }
-    }
-
-    private void ReleaseOwnedCapture()
-    {
-        if (!_ownsCapture) return;
-        _ownsCapture = false;
-        if (_pressedPointer is { } pointer)
-            _pressContainer?.ReleasePointerCapture(pointer);
-    }
-
     public void Dispose()
     {
         if (_disposed) return;
@@ -182,6 +155,7 @@ internal sealed class FileDragSource : IDisposable
         Reset();
         _view.RemoveHandler(UIElement.PointerPressedEvent, _pressed);
         _view.RemoveHandler(UIElement.PointerMovedEvent, _moved);
+        _view.RemoveHandler(UIElement.PointerExitedEvent, _moved);
         _view.RemoveHandler(UIElement.PointerReleasedEvent, _ended);
         _view.RemoveHandler(UIElement.PointerCanceledEvent, _ended);
         _view.RemoveHandler(UIElement.PointerCaptureLostEvent, _ended);

@@ -194,6 +194,7 @@ try {
             & python "$PSScriptRoot/recordings.py" $OutputPath
             if ($LASTEXITCODE -ne 0) { throw 'Could not assemble the scenario recordings and timeline.' }
         }
+        [IO.File]::Delete((Join-Path $OutputPath 'scenarios.checkpoint.json'))
     }
 }
 
