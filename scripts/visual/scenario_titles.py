@@ -16,6 +16,7 @@ TITLES = {
     "folder-search-focus": "Open a folder and click to start searching",
     "popup-theme-light": "Select an item in the Windows light theme",
     "popup-theme-dark": "Select an item in the Windows dark theme",
+    "popup-high-contrast": "Distinguish keyboard focus and selection in a Windows contrast theme",
     "popup-language-ru": "Open a folder with Russian interface text",
     "popup-language-uk": "Open a folder with Ukrainian interface text",
     "search-click-outside": "Click outside Search to return to the files",
