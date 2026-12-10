@@ -339,6 +339,7 @@ public sealed partial class PopupWindow : Window
         var wasSearching = _navigation.HasSearchQuery;
         if (!_navigation.SetSearchQuery(SearchBox.Text)) return;
         ResetKeyboardSelection();
+        _selection.Replace(Array.Empty<FolderEntry>());
         UpdateFolderMonitor();
         ApplySearch();
         if (wasSearching != _navigation.HasSearchQuery)
@@ -372,7 +373,7 @@ public sealed partial class PopupWindow : Window
         }
 
         var matches = _contents.Entries;
-        ShowEntries(matches, refreshThumbnails: preserveView);
+        ShowEntries(matches, preserveView);
         EmptyText.Text = Loc.Get(_contents.Failed ? "Folder_AccessDenied" : "Folder_Empty");
         EmptyText.Visibility = matches.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -394,7 +395,7 @@ public sealed partial class PopupWindow : Window
     private void ShowSearchResults(string folder, RecursiveSearchResult result, bool preserveView)
     {
         var matches = result.Entries.Select(entry => FolderEntry.FromSnapshot(entry, folder)).ToArray();
-        ShowEntries(matches, refreshThumbnails: preserveView);
+        ShowEntries(matches, preserveView);
         EmptyText.Text = Loc.Get(result.Failed ? "Folder_AccessDenied" : "Search_NoResults");
         EmptyText.Visibility = matches.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -406,13 +407,14 @@ public sealed partial class PopupWindow : Window
         SearchStatus.Visibility = status.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void ShowEntries(IReadOnlyList<FolderEntry> matches, bool refreshThumbnails)
+    private void ShowEntries(IReadOnlyList<FolderEntry> matches, bool preserveView)
     {
         var entries = ReuseDisplayedEntries(matches);
         if (ReferenceEquals(entries, _displayedEntries)) CancelThumbnails();
-        else if (_displayedEntries.Count == 0) ReplaceEntries(entries);
-        else ChangePresentation(() => ReplaceEntries(entries), returnFocus: false);
-        _refreshThumbnails = refreshThumbnails;
+        else if (preserveView && _displayedEntries.Count > 0)
+            ChangePresentation(() => ReplaceEntries(entries), returnFocus: false);
+        else ReplaceEntries(entries);
+        _refreshThumbnails = preserveView;
         if (matches.Count > 0)
             CompositionTarget.Rendering += OnContentsRendering;
     }

@@ -63,6 +63,16 @@ function Test-ClickOutsideSearch {
     Click-VisualElement (Wait-FolderControl $folder.Popup -Id 'TitleText')
     $null = Wait-VisualCondition 'a title click to release search focus' { !$search.Current.HasKeyboardFocus }
     Save-VisualFrame 'Clicking the folder title also removes the search caret'
+
+    Wait-FolderSelection $folder.View 'Bravo.txt'
+    Send-VisualKeys '^f'
+    $null = Wait-VisualCondition 'Ctrl+F to select the current query in the search box' { $search.Current.HasKeyboardFocus }
+    Send-VisualKeys '{BACKSPACE}'
+    $null = Wait-VisualCondition 'clearing search to return to the original folder' {
+        $query.Current.Value -ceq '' -and (Find-VisibleFolderControl $folder.View -Name 'Alpha.txt')
+    }
+    Wait-FolderSelection $folder.View 'Bravo.txt' $false
+    Save-VisualFrame 'Clearing the query drops the selection from the previous search results'
 }
 
 function Test-PinArrowSelection([string] $Layout, [string] $Arrow) {

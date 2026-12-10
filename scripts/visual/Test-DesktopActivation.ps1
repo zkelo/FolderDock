@@ -160,17 +160,16 @@ function Test-RevealManagerShortcut {
                 $selected.Count -eq 1 -and $selected.Item(0).Path -eq $link
         }
         Send-VisualKeys '{F2}'
-        $edit = Wait-VisualCondition 'the temporary shortcut name editor' {
-            $focused = [Windows.Automation.AutomationElement]::FocusedElement
-            if ($focused.Current.ControlType -ne [Windows.Automation.ControlType]::Edit -or
-                $focused.Current.ProcessId -ne [DesktopProbe]::Owner([IntPtr]$opened.HWND)) { return }
-            $pattern = $focused.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
-            if ($pattern.Current.Value -in @([IO.Path]::GetFileNameWithoutExtension($link), [IO.Path]::GetFileName($link))) {
-                return $pattern
-            }
+        Save-VisualFrame 'File Explorer opens the inline filename editor'
+        if ([DesktopProbe]::GetForegroundWindow() -ne [IntPtr]$opened.HWND) {
+            throw 'The target Explorer window lost focus before typing the new shortcut name.'
         }
-        $name = if ($edit.Current.Value.EndsWith('.lnk')) { $newName + '.lnk' } else { $newName }
-        $edit.SetValue($name)
+        # F2 selects the base name, including when Explorer shows extensions. Type just like a user.
+        Send-VisualKeys $newName
+        Save-VisualFrame 'Type the new name into the selected shortcut'
+        if ([DesktopProbe]::GetForegroundWindow() -ne [IntPtr]$opened.HWND) {
+            throw 'The target Explorer window lost focus before confirming the rename.'
+        }
         Send-VisualKeys '{ENTER}'
         $null = Wait-VisualCondition 'Explorer to rename just that shortcut' {
             [IO.File]::Exists($renamedLink) -and ![IO.File]::Exists($link)
