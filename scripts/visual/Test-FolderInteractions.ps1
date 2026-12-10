@@ -273,9 +273,9 @@ function Test-DefaultIconPixels($TargetBounds, $ShortcutBounds) {
 
 function Invoke-FolderInteractions {
     Invoke-FolderFocusChecks
-    Invoke-VisualScenario 'keep-single-selection' { Test-PresentationSelection }
-    Invoke-VisualScenario 'keep-group-selection' { Test-PresentationSelection -Multiple }
-    Invoke-VisualScenario 'keep-scroll-position' { Test-PresentationScroll }
+    Invoke-PresentationScenario 'keep-single-selection' { Test-PresentationSelection }
+    Invoke-PresentationScenario 'keep-group-selection' { Test-PresentationSelection -Multiple }
+    Invoke-PresentationScenario 'keep-scroll-position' { Test-PresentationScroll }
     Invoke-VisualScenario 'grid-list' {
         $popup = Open-VisualPopup
         $grid = Set-FolderTestView $popup 'ItemsGrid'

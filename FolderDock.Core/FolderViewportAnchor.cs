@@ -16,12 +16,12 @@ public sealed record FolderViewportAnchor(string Path, double Top, double Height
         return selected ?? first;
     }
 
-    public double OffsetAfterLayout(double currentOffset, double newTop, double newHeight,
+    public double OffsetAfterLayout(double contentTop, double newHeight,
         double viewportHeight, double scrollableHeight)
     {
         // A partly clipped tile can be taller than an entire list row.
         var top = Top < 0 ? Top / Height * newHeight : Top;
         var visibleTop = Math.Clamp(top, Math.Min(0, 1 - newHeight), Math.Max(0, viewportHeight - 1));
-        return Math.Clamp(currentOffset + newTop - visibleTop, 0, scrollableHeight);
+        return Math.Clamp(contentTop - visibleTop, 0, scrollableHeight);
     }
 }

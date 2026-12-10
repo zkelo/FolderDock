@@ -1,3 +1,20 @@
+function Invoke-PresentationScenario([string] $Name, [scriptblock] $RunChecks) {
+    Invoke-VisualScenario $Name {
+        $previousLog = $env:FOLDERDOCK_POPUP_LOG
+        $log = Join-Path $script:WorkPath "$Name.log"
+        try {
+            $env:FOLDERDOCK_POPUP_LOG = $log
+            & $RunChecks
+        } catch {
+            if ([IO.File]::Exists($log)) {
+                Get-Content -LiteralPath $log | Select-String 'viewport|presentation|selection|focus' |
+                    Select-Object -Last 25 | ForEach-Object { Write-Host $_.Line }
+            }
+            throw
+        } finally { $env:FOLDERDOCK_POPUP_LOG = $previousLog }
+    }
+}
+
 function Switch-PresentationView($Popup, [string] $Id) {
     Click-ExposedPreviewControl $Popup 'ViewToggle'
     Wait-FolderControl $Popup -Id $Id

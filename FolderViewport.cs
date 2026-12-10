@@ -15,22 +15,30 @@ internal sealed record FolderViewport(FolderViewportAnchor? Anchor, double Offse
     public static FolderViewport Capture(ListViewBase view, FolderEntry? focused)
     {
         var scroller = Scroller(view);
-        if (scroller is null || view.ItemsPanelRoot is not { } panel) return new(null, 0);
+        if (scroller?.Content is not UIElement content || view.ItemsPanelRoot is not { } panel) return new(null, 0);
+        (int First, int Last) visibleRange = panel switch
+        {
+            ItemsStackPanel list => (list.FirstVisibleIndex, list.LastVisibleIndex),
+            ItemsWrapGrid grid => (grid.FirstVisibleIndex, grid.LastVisibleIndex),
+            _ => (-1, -1)
+        };
         var visible = panel.Children.OfType<SelectorItem>()
             .Select(container => (Item: view.ItemFromContainer(container) as FolderEntry,
-                Bounds: Bounds(container, scroller), Index: view.IndexFromContainer(container)))
+                Bounds: ContentBounds(container, content), Index: view.IndexFromContainer(container)))
             .Where(row => row.Index >= 0 && row.Item is not null && row.Bounds.Height > 0 &&
-                row.Bounds.Bottom > 0 && row.Bounds.Top < scroller.ViewportHeight)
+                (visibleRange.First >= 0
+                    ? row.Index >= visibleRange.First && row.Index <= visibleRange.Last
+                    : row.Bounds.Bottom > scroller.VerticalOffset && row.Bounds.Top < scroller.VerticalOffset + scroller.ViewportHeight))
             .OrderBy(row => row.Index)
-            .Select(row => new FolderViewportAnchor(row.Item!.FullPath, row.Bounds.Top, row.Bounds.Height, row.Item.IsSelected));
+            .Select(row => new FolderViewportAnchor(row.Item!.FullPath, row.Bounds.Top - scroller.VerticalOffset, row.Bounds.Height, row.Item.IsSelected));
         return new(FolderViewportAnchor.Choose(visible, focused?.FullPath), scroller.VerticalOffset);
     }
 
-    public bool TryRestore(ListViewBase view, IReadOnlyList<FolderEntry> entries)
+    public bool TryRestore(ListViewBase view, IReadOnlyList<FolderEntry> entries, nint owner)
     {
         view.UpdateLayout();
         var scroller = Scroller(view);
-        if (scroller is null) return Anchor is null;
+        if (scroller?.Content is not UIElement content) return Anchor is null;
         var offset = Offset;
         var item = Anchor is null ? null : entries.FirstOrDefault(entry => entry.FullPath == Anchor.Path);
         if (item is not null)
@@ -42,16 +50,21 @@ internal sealed record FolderViewport(FolderViewportAnchor? Anchor, double Offse
             }
             if (view.ContainerFromItem(item) is not SelectorItem container || container.ActualHeight <= 0)
                 return false;
-            var bounds = Bounds(container, scroller);
-            offset = Anchor!.OffsetAfterLayout(scroller.VerticalOffset, bounds.Top, bounds.Height,
+            // The scroll offset can change before the compositor applies its translation.
+            // Measure in the unscrolled content so that offset is never counted twice.
+            var bounds = ContentBounds(container, content);
+            offset = Anchor!.OffsetAfterLayout(bounds.Top, bounds.Height,
                 scroller.ViewportHeight, scroller.ScrollableHeight);
+            if (PopupDiagnostics.IsEnabled)
+                PopupDiagnostics.Write(owner, "Restore viewport", $"panel={view.ItemsPanelRoot?.GetType().Name} " +
+                    $"path={item.FullPath} anchorTop={Anchor.Top} contentTop={bounds.Top} current={scroller.VerticalOffset} target={offset}");
         }
         scroller.ChangeView(null, Math.Clamp(offset, 0, scroller.ScrollableHeight), null, true);
         return true;
     }
 
-    private static Rect Bounds(FrameworkElement element, ScrollViewer scroller) =>
-        element.TransformToVisual(scroller).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+    private static Rect ContentBounds(FrameworkElement element, UIElement content) =>
+        element.TransformToVisual(content).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
 
     private static ScrollViewer? Scroller(ListViewBase view)
     {

@@ -30,7 +30,7 @@ public sealed class FolderViewportAnchorTests
     public void AClippedTileRemainsVisibleWhenItBecomesAShorterListRow()
     {
         var tile = new FolderViewportAnchor("file", -70, 100, false);
-        Assert.Equal(121, tile.OffsetAfterLayout(100, 0, 30, 200, 500));
+        Assert.Equal(121, tile.OffsetAfterLayout(100, 30, 200, 500));
     }
 
     [Fact]
@@ -48,9 +48,9 @@ public sealed class FolderViewportAnchorTests
     }
 
     [Theory]
-    [InlineData(120, 35, 162)]
-    [InlineData(0, -25, 0)]
-    [InlineData(380, 65, 400)]
-    public void NewOffsetKeepsTheSameRowPositionWithinTheAvailableScrollRange(double current, double newTop, double expected) =>
-        Assert.Equal(expected, _visible[0].OffsetAfterLayout(current, newTop, 32, 200, 400));
+    [InlineData(155, 162)]
+    [InlineData(-25, 0)]
+    [InlineData(445, 400)]
+    public void NewOffsetKeepsTheSameRowPositionWithinTheAvailableScrollRange(double contentTop, double expected) =>
+        Assert.Equal(expected, _visible[0].OffsetAfterLayout(contentTop, 32, 200, 400));
 }
