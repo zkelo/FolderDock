@@ -60,6 +60,8 @@ internal sealed class FileDragSource : IDisposable
     private void OnPointerPressed(object sender, PointerRoutedEventArgs e)
     {
         if (_disposed || _dragInProgress) return;
+        if (PopupDiagnostics.IsEnabled)
+            PopupDiagnostics.Write(_owner, "Item pointer pressed", $"view={_view.Name} id={e.Pointer.PointerId} source={e.OriginalSource?.GetType().Name}");
         _interactionVersion++;
         Reset();
         _gesture.Begin(e.Pointer.PointerId, null, 0, 0, 0, 0);
@@ -74,15 +76,13 @@ internal sealed class FileDragSource : IDisposable
             _view.ItemFromContainer(container) is not FolderEntry entry)
             return;
 
+        // The item handles the press and release for a click. StartDragAsync takes
+        // ownership only after the pointer has crossed the system drag threshold.
         var (horizontal, vertical) = MouseDragThreshold.ForWindow(_owner);
         _gesture.Begin(e.Pointer.PointerId, entry.FullPath,
             point.Position.X, point.Position.Y, horizontal, vertical);
         _pressContainer = container;
         _pressedPointer = e.Pointer;
-        // The item handles the press and release for a click. StartDragAsync takes
-        // ownership only after the pointer has crossed the system drag threshold.
-        if (PopupDiagnostics.IsEnabled)
-            PopupDiagnostics.Write(_owner, "Item pointer pressed", $"view={_view.Name} id={e.Pointer.PointerId} type={container.GetType().Name}");
     }
 
     private async void OnPointerMoved(object sender, PointerRoutedEventArgs e)

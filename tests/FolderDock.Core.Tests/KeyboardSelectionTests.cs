@@ -38,6 +38,18 @@ public sealed class KeyboardSelectionTests
         Assert.Equal(["a"], Move(0, extend: true));
     }
 
+    [Fact]
+    public void RestoringFocusedItemAfterReorderingPreservesTheOriginalRangeAnchor()
+    {
+        Move(1);
+        Move(3, extend: true);
+        _keyboard.RestoreFocus("d");
+        Assert.Equal("d", _keyboard.Current);
+        Assert.Equal(["d", "c", "b"], _keyboard.Move(["e", "d", "c", "b", "a"], 1, [], true, false));
+        _keyboard.Reset();
+        Assert.Null(_keyboard.Current);
+    }
+
     private string[] Move(int index, bool extend = false) =>
         _keyboard.Move(_items, index, [], extend, preserve: false).ToArray();
 }

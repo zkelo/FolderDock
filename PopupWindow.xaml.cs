@@ -77,6 +77,8 @@ public sealed partial class PopupWindow : Window
         _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue, _preview,
             () => RequestDismiss(PopupDismissalReason.Deactivated));
         Root.PreviewKeyDown += OnFolderNavigationKeyDown;
+        Root.AddHandler(UIElement.PointerWheelChangedEvent,
+            new PointerEventHandler((_, _) => _presentationVersion++), true);
         Root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnFolderPointerPressed), true);
         _gridDragSource = new FileDragSource(ItemsGrid, _chrome.Hwnd, DragEntry);
         _listDragSource = new FileDragSource(ItemsList, _chrome.Hwnd, DragEntry);
@@ -91,10 +93,11 @@ public sealed partial class PopupWindow : Window
 
     private void OnFolderPointerPressed(object sender, PointerRoutedEventArgs args)
     {
+        _presentationVersion++;
         _previewFocus.Reset("folder pointer press");
-        if (IsPointerWithin(args, PinToggle))
+        if (IsPointerWithin(args, PinToggle) || IsPointerWithin(args, ViewToggle) || IsPointerWithin(args, SortButton))
         {
-            // Toggling the window's pin keeps the active item and its range anchor.
+            // Display controls keep the active item and the start of its selection range.
             if (FocusedFolderEntry() is null) Root.Focus(FocusState.Pointer);
             return;
         }
@@ -403,8 +406,9 @@ public sealed partial class PopupWindow : Window
     private void ShowEntries(IReadOnlyList<FolderEntry> matches, bool refreshThumbnails)
     {
         var entries = ReuseDisplayedEntries(matches);
-        if (!ReferenceEquals(entries, _displayedEntries)) ReplaceEntries(entries);
-        else CancelThumbnails();
+        if (ReferenceEquals(entries, _displayedEntries)) CancelThumbnails();
+        else if (_displayedEntries.Count == 0) ReplaceEntries(entries);
+        else ChangePresentation(() => ReplaceEntries(entries), returnFocus: false);
         _refreshThumbnails = refreshThumbnails;
         if (matches.Count > 0)
             CompositionTarget.Rendering += OnContentsRendering;
@@ -677,13 +681,19 @@ public sealed partial class PopupWindow : Window
         if (_navigation.CurrentFolder is null) return;
         var previous = _preferences.Current.Sort;
         SettingsDiagnostics.Report(_preferences.SetSort(order));
-        if (previous != _preferences.Current.Sort) RefreshContents();
+        if (previous != _preferences.Current.Sort) RefreshSortedContents();
     }
 
     private void OnToggleFoldersFirst(object sender, RoutedEventArgs e)
     {
         if (_navigation.CurrentFolder is null) return;
         SettingsDiagnostics.Report(_preferences.SetFoldersFirst(FoldersFirstMenuItem.IsChecked));
+        RefreshSortedContents();
+    }
+
+    private void RefreshSortedContents()
+    {
+        _returnFocusAfterSort = RetainedItem() is not null;
         RefreshContents();
     }
 
@@ -691,9 +701,12 @@ public sealed partial class PopupWindow : Window
     {
         if (_navigation.CurrentFolder is null) return;
         ResetDragGestures();
-        SettingsDiagnostics.Report(_preferences.SetView(IsGridView ? FolderViewMode.List : FolderViewMode.Grid));
-        RenderFolderView();
-        ResizeToFit();
+        ChangePresentation(() =>
+        {
+            SettingsDiagnostics.Report(_preferences.SetView(IsGridView ? FolderViewMode.List : FolderViewMode.Grid));
+            RenderFolderView();
+            ResizeToFit();
+        }, returnFocus: true);
     }
 
     private void RenderFolderView()

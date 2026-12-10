@@ -32,7 +32,9 @@ internal sealed class FolderItemSelection
 
     public void KeepDisplayed(IReadOnlyList<FolderEntry> entries)
     {
-        if (_selected.Count > 0) Replace(entries.Where(_selected.Contains));
+        if (_selected.Count == 0) return;
+        var selectedPaths = _selected.Select(entry => entry.FullPath).ToHashSet(StringComparer.Ordinal);
+        Replace(entries.Where(entry => selectedPaths.Contains(entry.FullPath)));
     }
 
     public IReadOnlyList<string> PathsFor(string origin, IReadOnlyList<FolderEntry> displayed)

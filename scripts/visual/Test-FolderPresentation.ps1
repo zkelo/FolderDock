@@ -1,0 +1,148 @@
+function Switch-PresentationView($Popup, [string] $Id) {
+    Click-ExposedPreviewControl $Popup 'ViewToggle'
+    Wait-FolderControl $Popup -Id $Id
+}
+
+function Assert-PresentationSelection($View, [string[]] $Selected, [string] $Caption) {
+    foreach ($name in 'Documents', 'Alpha.txt', 'Bravo.txt') {
+        Wait-FolderSelection $View $name ($Selected -contains $name)
+    }
+    Save-VisualFrame $Caption
+}
+
+function Test-PresentationSelection([switch] $Multiple) {
+    $label = if ($Multiple) { 'Group selection' } else { 'Single selection' }
+    $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath $label)).FullName
+    $directory = [IO.Directory]::CreateDirectory((Join-Path $folder 'Documents'))
+    $directory.LastWriteTimeUtc = [DateTime]::new(2020, 1, 2)
+    foreach ($file in 'Alpha', 'Bravo') {
+        $path = Join-Path $folder "$file.txt"
+        [IO.File]::WriteAllText($path, $file)
+        $day = if ($file -eq 'Alpha') { 1 } else { 3 }
+        [IO.File]::SetLastWriteTimeUtc($path, [DateTime]::new(2020, 1, $day))
+    }
+
+    $popup = Open-VisualPopup -Folder $folder
+    $view = Wait-FolderControl $popup -Id 'ItemsGrid'
+    Assert-FolderOpensOutsideSearch $popup 'Alpha.txt'
+    Send-VisualKeys '{RIGHT}'
+    Wait-FolderSelection $view 'Documents'
+    if ($Multiple) {
+        Send-VisualKeys '+{RIGHT}'
+        $selected = @('Documents', 'Alpha.txt')
+    } else {
+        Send-VisualKeys '{RIGHT}'
+        $selected = @('Alpha.txt')
+    }
+    Assert-PresentationSelection $view $selected 'Initial selection in tiles'
+    $list = Switch-PresentationView $popup 'ItemsList'
+    Assert-PresentationSelection $list $selected 'The same items are selected in the list'
+    Set-FolderTestSort $popup 'SortByDateModified' 'Date modified'
+    Wait-FolderRowOrder $popup 'Documents' 'Bravo.txt' 'Alpha.txt'
+    Assert-PresentationSelection $list $selected 'Selection follows the files to their new rows'
+    Set-FolderTestSort $popup 'FoldersFirstMenuItem' 'Folders first' -ExpectedToggleState On
+    Wait-FolderRowOrder $popup 'Bravo.txt' 'Documents' 'Alpha.txt'
+    Assert-PresentationSelection $list $selected 'Folders and files retain their selection after mixing them'
+    $grid = Switch-PresentationView $popup 'ItemsGrid'
+    Assert-PresentationSelection $grid $selected 'Switching back to tiles keeps the same items selected'
+}
+
+function Get-TopPresentationItem($View) {
+    $viewport = $View.Current.BoundingRectangle
+    $type = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)
+    $items = $View.FindAll([Windows.Automation.TreeScope]::Descendants, $type)
+    # The grid can show several items at the same height. Its first visible column is the reading anchor.
+    $visible = foreach ($item in $items) {
+        $bounds = $item.Current.BoundingRectangle
+        if ($item.Current.IsOffscreen -or $bounds.IsEmpty -or $bounds.Bottom -le $viewport.Top -or $bounds.Top -ge $viewport.Bottom) { continue }
+        [pscustomobject]@{ Item = $item; Top = $bounds.Top; Left = $bounds.Left }
+    }
+    $first = $visible | Sort-Object Top, Left | Select-Object -First 1
+    if (!$first) { return }
+    $text = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Text)
+    $label = $first.Item.FindFirst([Windows.Automation.TreeScope]::Descendants, $text)
+    if ($label) { return $label.Current.Name }
+}
+
+function Assert-PresentationScroll($View, [string] $Name, [double] $PreviousOffset = 0) {
+    $null = Wait-VisualCondition "the previously visible $Name to stay at its reading position" {
+        $item = Find-FolderItemContainer $View $Name
+        if (!$item) { return }
+        $bounds = $item.Current.BoundingRectangle
+        $top = $View.Current.BoundingRectangle.Top
+        $bounds.Bottom -gt $top -and $bounds.Top -lt $View.Current.BoundingRectangle.Bottom -and
+            [Math]::Abs($bounds.Top - $top - $PreviousOffset) -le $bounds.Height
+    }
+    Save-VisualFrame "The reading position stays at $Name"
+}
+
+function Test-PresentationScroll {
+    $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Keep the reading position')).FullName
+    foreach ($number in 1..160) {
+        $path = Join-Path $folder ('File {0:D3}.txt' -f $number)
+        [IO.File]::WriteAllText($path, [string]$number)
+        [IO.File]::SetLastWriteTimeUtc($path, [DateTime]::new(2020, 1, 1).AddMinutes($number))
+    }
+    $popup = Open-VisualPopup -Folder $folder
+    $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
+    Assert-FolderOpensOutsideSearch $popup 'File 001.txt'
+    Send-VisualKeys '{RIGHT}'
+    Wait-FolderSelection $grid 'File 001.txt'
+    $scroll = $grid.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
+    $scroll.SetScrollPercent(-1, 28)
+    $anchor = Wait-VisualCondition 'a visible file well below the start of the folder' {
+        $name = Get-TopPresentationItem $grid
+        if ($name -match '^File (\d{3})\.txt$' -and [int]$Matches[1] -gt 15) { $name }
+    }
+    $null = Wait-VisualCondition 'the selected first file to leave the viewport' {
+        $first = Find-FolderItemContainer $grid 'File 001.txt'
+        !$first -or $first.Current.BoundingRectangle.Bottom -le $grid.Current.BoundingRectangle.Top
+    }
+    Save-VisualFrame "Scroll away from the selected first file to $anchor"
+    $list = Switch-PresentationView $popup 'ItemsList'
+    Assert-PresentationScroll $list $anchor
+    $anchor = Get-TopPresentationItem $list
+    Set-FolderTestSort $popup 'SortByDateModified' 'Date modified'
+    $null = Wait-VisualCondition 'the file names to appear in reverse order after sorting by date' {
+        $position = [int]([regex]::Match($anchor, '\d{3}').Value)
+        $previousName = 'File {0:D3}.txt' -f ($position - 1)
+        $a = Find-FolderItemContainer $list $anchor
+        $b = Find-FolderItemContainer $list $previousName
+        $a -and $b -and $b.Current.BoundingRectangle.Top -gt $a.Current.BoundingRectangle.Top
+    }
+    Assert-PresentationScroll $list $anchor
+    $anchor = Get-TopPresentationItem $list
+    $grid = Switch-PresentationView $popup 'ItemsGrid'
+    Assert-PresentationScroll $grid $anchor
+
+    # Reverse date order puts the still-selected File 001 at the end of the grid.
+    $grid.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern).SetScrollPercent(-1, 100)
+    Wait-FolderSelection $grid 'File 001.txt'
+    Save-VisualFrame 'The original offscreen file is still selected at its new position'
+    $list = Switch-PresentationView $popup 'ItemsList'
+    Wait-FolderSelection $list 'File 001.txt'
+    $list.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern).SetScrollPercent(-1, 28)
+    $anchor = Wait-VisualCondition 'a visible row deep in the reversed list' {
+        $name = Get-TopPresentationItem $list
+        if ($name -match '^File (\d{3})\.txt$' -and [int]$Matches[1] -gt 70 -and [int]$Matches[1] -lt 150) { $name }
+    }
+    $number = [int]([regex]::Match($anchor, '\d{3}').Value) - 3
+    $selected = 'File {0:D3}.txt' -f $number
+    $label = Wait-FolderControl $list -Name $selected
+    Initialize-ShellGesture
+    Select-ShellGroup $popup $label $label
+    Wait-FolderSelection $list $selected
+    $entry = Find-FolderItemContainer $list $selected
+    $offset = $entry.Current.BoundingRectangle.Top - $list.Current.BoundingRectangle.Top
+    Set-FolderTestSort $popup 'SortByName' 'Name'
+    $next = 'File {0:D3}.txt' -f ($number + 1)
+    $null = Wait-VisualCondition 'the next numbered file to be below the selected file' {
+        $a = Find-FolderItemContainer $list $selected
+        $b = Find-FolderItemContainer $list $next
+        $a -and $b -and $b.Current.BoundingRectangle.Top -gt $a.Current.BoundingRectangle.Top
+    }
+    Wait-FolderSelection $list $selected
+    Assert-PresentationScroll $list $selected $offset
+}

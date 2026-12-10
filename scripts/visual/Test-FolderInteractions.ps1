@@ -1,6 +1,7 @@
 # Exercise the real WinUI controls in a temporary fixture folder.
 
 . "$PSScriptRoot/Test-FolderFocus.ps1"
+. "$PSScriptRoot/Test-FolderPresentation.ps1"
 
 function Find-VisibleFolderControl {
     param($Root, [string]$Id, [string]$Name)
@@ -272,6 +273,9 @@ function Test-DefaultIconPixels($TargetBounds, $ShortcutBounds) {
 
 function Invoke-FolderInteractions {
     Invoke-FolderFocusChecks
+    Invoke-VisualScenario 'keep-single-selection' { Test-PresentationSelection }
+    Invoke-VisualScenario 'keep-group-selection' { Test-PresentationSelection -Multiple }
+    Invoke-VisualScenario 'keep-scroll-position' { Test-PresentationScroll }
     Invoke-VisualScenario 'grid-list' {
         $popup = Open-VisualPopup
         $grid = Set-FolderTestView $popup 'ItemsGrid'

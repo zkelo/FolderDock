@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using FolderDock.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -13,21 +15,26 @@ public sealed partial class PopupWindow
     private readonly KeyboardSelection<FolderEntry> _keyboardSelection = new();
     private Native.POINT? _keyboardSelectionCursor;
     private FolderEntry? _keyboardFocusEntry;
+    private bool _changingPresentation;
+    private long _presentationVersion;
+    private bool _returnFocusAfterSort;
 
     private ListViewBase ActiveItemView => IsGridView ? ItemsGrid : ItemsList;
 
     private void OnFolderNavigationKeyDown(object sender, KeyRoutedEventArgs args)
     {
+        _presentationVersion++;
         if (args.Key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)) return;
         if (_dragInProgress || _marquee.IsTracking || _shellMenuOpen || IsKeyDown(VirtualKey.Menu)) return;
 
         var view = ActiveItemView;
         if (_displayedEntries.Count == 0 || !CanEnterItemView(view)) return;
-        if (!FocusFirstItem(view)) return;
+        var entry = RetainedItem() ?? _displayedEntries[0];
+        if (!FocusItem(view, entry)) return;
 
         // The first item may already hold logical focus, in which case WinUI
         // does not raise GotFocus again for this explicit navigation request.
-        SelectKeyboardItem(0);
+        SelectKeyboardItem(view.Items.IndexOf(entry));
         args.Handled = true;
     }
 
@@ -41,24 +48,24 @@ public sealed partial class PopupWindow
             FolderItemContainer.FromChild(view, element) is not null;
     }
 
-    private bool FocusFirstItem(ListViewBase view)
+    private static bool FocusItem(ListViewBase view, FolderEntry entry)
     {
         // WinUI handles row geometry, scrolling and virtualization on subsequent arrows.
-        var first = view.ContainerFromIndex(0) as UIElement;
-        if (first is null)
+        var container = view.ContainerFromItem(entry) as UIElement;
+        if (container is null)
         {
-            view.ScrollIntoView(_displayedEntries[0]);
+            view.ScrollIntoView(entry);
             view.UpdateLayout();
-            first = view.ContainerFromIndex(0) as UIElement;
+            container = view.ContainerFromItem(entry) as UIElement;
         }
-        return first?.Focus(FocusState.Keyboard) == true;
+        return container?.Focus(FocusState.Keyboard) == true;
     }
 
     private void OnFolderItemGotFocus(object sender, RoutedEventArgs args)
     {
         var view = (ListViewBase)sender;
         var container = FolderItemContainer.FromChild(view, args.OriginalSource as DependencyObject);
-        if (container?.FocusState != FocusState.Keyboard || view != ActiveItemView) return;
+        if (_changingPresentation || container?.FocusState != FocusState.Keyboard || view != ActiveItemView) return;
         var index = view.IndexFromContainer(container);
         if ((uint)index < (uint)_displayedEntries.Count) SelectKeyboardItem(index);
     }
@@ -111,9 +118,77 @@ public sealed partial class PopupWindow
         });
     }
 
+    private FolderEntry? RetainedItem()
+    {
+        var path = _keyboardSelection.Current?.FullPath;
+        return _displayedEntries.FirstOrDefault(entry => entry.FullPath == path)
+            ?? _displayedEntries.FirstOrDefault(entry => entry.IsSelected);
+    }
+
+    private void ChangePresentation(Action update, bool returnFocus)
+    {
+        var viewport = FolderViewport.Capture(ActiveItemView, _keyboardSelection.Current);
+        var restoreFocus = returnFocus || FocusedFolderEntry() is not null;
+        var version = ++_presentationVersion;
+        _changingPresentation = true;
+        try
+        {
+            update();
+            var view = ActiveItemView;
+            if (viewport.TryRestore(view, _displayedEntries))
+            {
+                if (restoreFocus) RestoreVisibleItemFocus(view, viewport);
+                return;
+            }
+
+            // A virtualized grid may realize the requested item on the next layout pass.
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+            {
+                if (version != _presentationVersion || !_chrome.IsVisible || view != ActiveItemView) return;
+                _changingPresentation = true;
+                try
+                {
+                    if (viewport.TryRestore(view, _displayedEntries) && restoreFocus) RestoreVisibleItemFocus(view, viewport);
+                }
+                finally { _changingPresentation = false; }
+            });
+        }
+        finally { _changingPresentation = false; }
+    }
+
+    private void RestoreVisibleItemFocus(ListViewBase view, FolderViewport viewport)
+    {
+        if (RetainedItem() is not { } entry) return;
+        _keyboardSelection.RestoreFocus(entry);
+        // Focusing a virtualized item would scroll back to an offscreen selection.
+        if (entry.FullPath != viewport.Anchor?.Path)
+        {
+            Root.Focus(FocusState.Programmatic);
+            return;
+        }
+        if (view.ContainerFromItem(entry) is UIElement container && container.Focus(FocusState.Programmatic))
+        {
+            SetItemFocus(entry);
+            _keyboardSelectionCursor = Native.GetCursorPos(out var cursor) ? cursor : null;
+        }
+    }
+
+    private void OnSortMenuClosed(object sender, object args)
+    {
+        if (!_returnFocusAfterSort) return;
+        _returnFocusAfterSort = false;
+        var view = ActiveItemView;
+        var viewport = FolderViewport.Capture(view, _keyboardSelection.Current);
+        _changingPresentation = true;
+        try { RestoreVisibleItemFocus(view, viewport); }
+        finally { _changingPresentation = false; }
+    }
+
     private void ResetKeyboardSelection()
     {
+        _presentationVersion++;
         SetItemFocus(null);
+        _returnFocusAfterSort = false;
         _keyboardSelection.Reset();
         _keyboardSelectionCursor = null;
     }

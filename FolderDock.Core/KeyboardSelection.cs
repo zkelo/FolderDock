@@ -5,12 +5,25 @@ public sealed class KeyboardSelection<T> where T : class
 {
     private T? _anchor;
 
-    public void Reset() => _anchor = null;
+    public T? Current { get; private set; }
+
+    public void Reset()
+    {
+        Current = null;
+        _anchor = null;
+    }
+
+    public void RestoreFocus(T item)
+    {
+        Current = item;
+        _anchor ??= item;
+    }
 
     public IEnumerable<T> Move(IReadOnlyList<T> displayed, int index, IReadOnlyCollection<T> selected,
         bool extend, bool preserve)
     {
         var current = displayed[index];
+        Current = current;
         if (!extend)
         {
             if (preserve)
