@@ -76,6 +76,12 @@ jobs:
         timeout-minutes: 3
         continue-on-error: true
         run: ./checks/scripts/visual/Install-VisualRecorder.ps1
+      - name: Prepare the portable QuickLook viewer
+        if: ${{ runner.environment == 'github-hosted' }}
+        shell: pwsh
+        timeout-minutes: 5
+        continue-on-error: true
+        run: ./checks/scripts/visual/Install-TestQuickLook.ps1
       - name: Prepare a second monitor on the hosted desktop
         if: ${{ runner.environment == 'github-hosted' }}
         shell: powershell
@@ -85,6 +91,8 @@ jobs:
       - name: Exercise desktop scenarios
         id: scenarios
         shell: powershell
+        env:
+          REQUIRE_TEST_QUICKLOOK: ${{ runner.environment == 'github-hosted' }}
         run: |
           $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/evidence").FullName
           powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory -RequireTwoMonitors

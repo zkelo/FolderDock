@@ -93,7 +93,7 @@ Core tests reference only `FolderDock.Core`; infrastructure tests reference `Fol
 
 Windows integration tests exercise the QuickLook named-pipe exchange. Desktop checks cover launching a user-selected executable. The [QuickLook scenario](../scripts/visual/Test-QuickLookPreview.ps1) opens one file from the grid and another from the list in the same folder window. A separate test process verifies both commands and paths, then displays each file. Like QuickLook, it lets Windows assign the pipe owner. The log reports ownership checks, request progress and the exit code.
 
-Both test viewers show the file name first in the title so it stays readable in the recording. The checks match the full path and contents, including for files with identical names. For a check with the installed QuickLook application, follow the [manual test steps](preview-plugins.md#verify-the-change-on-windows).
+Both test viewers show the file name first in the title so it stays readable in the recording. The checks match the full path and contents, including for files with identical names. On GitHub-hosted Windows, a [separate scenario](../scripts/visual/Test-QuickLookApplication.ps1) launches the verified official portable QuickLook 4.6.0 release and checks the colors of the selected PNG in its own window. On an isolated local Windows desktop, set `FOLDERDOCK_TEST_QUICKLOOK` to the portable executable before running the visual suite. Use the [manual test steps](preview-plugins.md#verify-the-change-on-windows) to check other builds or file formats.
 
 ## Built-in plugins
 

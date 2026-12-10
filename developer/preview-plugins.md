@@ -169,7 +169,7 @@ To open a folder with the build you just published, run `& (Join-Path $out Folde
 1. Start QuickLook. Select **QuickLook plugin** in FolderDock. Click **Test with a file…** and choose a plain text file with a space or non-ASCII characters in its name. Does the displayed text come from the selected file?
 2. Open a pinned folder. Point to the file and press **Space** in the grid, then repeat in the list. Close each preview and continue in the original folder. Repeat over a search result. Two files with identical names but different contents make it easy to spot a wrong path.
 3. Send a second preview request for the same file and check that QuickLook closes its preview. Exit QuickLook and repeat **Test with a file…**. FolderDock should explain that QuickLook needs to be running. Restart QuickLook and try again.
-4. Check the pull request’s [Windows desktop recording](../.github/workflows/visual.yml). The tests use the real manager and popup. A selected test executable receives the file as an argument. A separate test process receives the production QuickLook plugin’s named-pipe request. The genuine QuickLook application and its format plugins still need the manual check above.
+4. Check the pull request’s [Windows desktop recording](../.github/workflows/visual.yml). The tests use the real manager and popup. A selected test executable receives the file as an argument. A separate test process receives the production QuickLook plugin’s named-pipe request. On GitHub-hosted Windows, a separate scenario runs the official portable QuickLook release and verifies the displayed PNG pixels in its own window. Use the manual steps above to check a different build or format plugin.
 
 ## Contribute another viewer
 

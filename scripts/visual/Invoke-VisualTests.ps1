@@ -151,15 +151,25 @@ try {
         . "$PSScriptRoot/Test-FolderInteractions.ps1"
         . "$PSScriptRoot/Test-PreviewExecutable.ps1"
         . "$PSScriptRoot/Test-QuickLookPreview.ps1"
+        . "$PSScriptRoot/Test-QuickLookApplication.ps1"
         . "$PSScriptRoot/ShortcutIconFixtures.ps1"
         . "$PSScriptRoot/Test-ShortcutIcons.ps1"
         . "$PSScriptRoot/Test-ShellInteractions.ps1"
         . "$PSScriptRoot/Test-ManagerInteractions.ps1"
+        . "$PSScriptRoot/Test-DesktopActivation.ps1"
         Invoke-VisualScenario 'preview-executable' { Test-PreviewExecutable $settingsFile }
         Invoke-VisualScenario 'quicklook-preview-plugin' { Test-QuickLookPreview $settingsFile }
+        Invoke-VisualScenario 'quicklook-application' {
+            if (!$env:FOLDERDOCK_TEST_QUICKLOOK) {
+                if ($env:REQUIRE_TEST_QUICKLOOK -eq 'true') { throw 'The verified portable QuickLook release was not prepared.' }
+                Skip-VisualScenario 'Set FOLDERDOCK_TEST_QUICKLOOK to a portable QuickLook executable on an isolated desktop.'
+            }
+            Test-QuickLookApplication $settingsFile $env:FOLDERDOCK_TEST_QUICKLOOK
+        }
         Invoke-FolderInteractions
         Invoke-ShellInteractions
         Invoke-ManagerInteractions -AppPath $AppPath -FixturePath $script:FixturePath -SettingsFile $settingsFile
+        Invoke-DesktopActivationChecks
     }
 } catch {
     $setupError = $_.Exception.Message

@@ -99,13 +99,7 @@ function Test-FilePreview($Popup, $View, [string] $ItemName, [string] $Sample, [
 }
 
 function Select-VisualPreviewProgram([string] $SettingsFile) {
-    $viewer = Join-Path $script:WorkPath 'Visual preview viewer.exe'
-    $compiledViewer = Join-Path $script:WorkPath 'Compiled preview fixture.exe'
-    $source = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'fixtures/PreviewViewer.cs.template'))
-    Add-Type -TypeDefinition $source -OutputType WindowsApplication -OutputAssembly $compiledViewer `
-        -ReferencedAssemblies 'System.dll', 'System.Drawing.dll', 'System.Windows.Forms.dll'
-    # Keep the installed copy movable even if the compiler holds the generated assembly open.
-    [IO.File]::Copy($compiledViewer, $viewer)
+    $viewer = New-VisualDocumentViewer 'Visual preview viewer.exe'
 
     $manager = Open-VisualManager
     Select-ManagerPreviewOption $manager 'PreviewExecutable'

@@ -1,5 +1,7 @@
 # Exercise the real WinUI controls in a temporary fixture folder.
 
+. "$PSScriptRoot/Test-FolderFocus.ps1"
+
 function Find-VisibleFolderControl {
     param($Root, [string]$Id, [string]$Name)
 
@@ -109,17 +111,20 @@ function Open-FolderInResidentProcess {
     }
 }
 
+function Find-FolderItemContainer($View, [string] $Name) {
+    $item = Find-VisibleFolderControl $View -Name $Name
+    while ($item -and $item -ne $View) {
+        if ($item.Current.ClassName -in 'ListViewItem', 'GridViewItem' -or
+            $item.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem) { return $item }
+        $item = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($item)
+    }
+}
+
 function Wait-FolderSelection($View, [string] $Name, [bool] $Selected = $true) {
     try {
         $null = Wait-VisualCondition "selection on $Name to be $Selected" {
-            $element = Find-VisibleFolderControl $View -Name $Name
-            while ($element -and $element -ne $View) {
-                if ($element.Current.ClassName -in 'ListViewItem', 'GridViewItem' -or
-                    $element.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem) {
-                    return [bool]$element.Current.ItemStatus -eq $Selected
-                }
-                $element = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($element)
-            }
+            $item = Find-FolderItemContainer $View $Name
+            $item -and ([bool]$item.Current.ItemStatus -eq $Selected)
         }
     } catch {
         $focused = [Windows.Automation.AutomationElement]::FocusedElement
@@ -266,6 +271,7 @@ function Test-DefaultIconPixels($TargetBounds, $ShortcutBounds) {
 }
 
 function Invoke-FolderInteractions {
+    Invoke-FolderFocusChecks
     Invoke-VisualScenario 'grid-list' {
         $popup = Open-VisualPopup
         $grid = Set-FolderTestView $popup 'ItemsGrid'
