@@ -113,11 +113,16 @@ and Windows Runtime `StorageItems`; the destination still controls acceptance.
 No general claim that every application or every area within an application
 accepts these drops follows from this matrix.
 
+The automated desktop scenarios copy a unique file onto the actual desktop and
+verify its contents. A separate drag targets the Recycle Bin icon when Windows
+exposes its location through accessibility, or the open Recycle Bin window
+otherwise. The test log names the target and checks that restoring the recycled
+file returns its original contents.
+
 ### Remaining environment-specific checks
 
 | Destination or behavior | Status / requirement |
 | --- | --- |
-| Desktop background and desktop Recycle Bin icon | Not exercised; Explorer and an open Recycle Bin window were verified separately |
 | Other text/image editors and media applications | Not exercised; Notepad++ results are recorded above |
 | Network upload areas and chat/email attachments | Not exercised; the browser check uses a local drop area without uploading |
 | Archive applications and virtual Shell folders | Not exercised; target-specific acceptance must be checked |

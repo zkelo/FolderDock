@@ -37,6 +37,7 @@ public static class VisualDocumentAssociation {
     }
     $classes = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Classes')
     $document = $null
+    $launchLog = Join-Path $script:WorkPath 'document-launch.log'
     try {
         # Both keys are unique to this run. Existing file types and user choices are untouched.
         [Microsoft.Win32.Registry]::SetValue("$($classes.Name)\$fileType", '', 'FolderDock test document')
@@ -53,21 +54,27 @@ public static class VisualDocumentAssociation {
             }
             $true
         }
-        $popup = Open-VisualPopup -Folder $folder
-        $itemPoint = Wait-VisualCondition 'the file tile to be ready under the pointer in the active folder' {
-            if ([DesktopProbe]::GetForegroundWindow() -ne [IntPtr]$popup.Current.NativeWindowHandle) { return }
-            $item = Find-FolderItemContainer $popup $fileName
-            if (!$item) { return }
-            $bounds = $item.Current.BoundingRectangle
-            $point = [Windows.Point]::new([int]($bounds.Left + $bounds.Width / 2), [int]($bounds.Top + $bounds.Height / 2))
-            if (![DesktopProbe]::SetCursorPos($point.X, $point.Y)) { return }
-            $hit = [Windows.Automation.AutomationElement]::FromPoint($point)
-            while ($hit) {
-                if ([Windows.Automation.Automation]::Compare($hit, $item)) { return $point }
-                $hit = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($hit)
+        Initialize-ShellGesture
+        $popup = Open-ShellTransferPopup $folder $launchLog
+        $handle = [IntPtr]$popup.Current.NativeWindowHandle
+        $point = Wait-VisualCondition 'the file label to be exposed in the active folder' {
+            $label = Find-VisibleFolderControl $popup -Name $fileName
+            if (!$label) { return }
+            $center = Get-ShellElementCenter $label
+            $foreground = [DesktopProbe]::GetForegroundWindow()
+            $target = [VisualShellGesture]::RootAt($center.X, $center.Y)
+            if ($handle -ne $target -or $handle -ne $foreground) {
+                throw "Point=$center, popup=$handle, foreground=$foreground, hit window=$target."
             }
+            return $center
         }
-        Click-VisualPoint $itemPoint.X $itemPoint.Y
+        [VisualShellGesture]::Move($point.X, $point.Y)
+        Write-Host "Open '$fileName' at $point in $([DesktopProbe]::DescribeWindow($handle)); registered program='$viewer'."
+        [VisualShellGesture]::Press($true, $true)
+        try {
+            $null = Wait-VisualCondition 'the primary button to be held over the file' { [VisualShellGesture]::PrimaryDown() }
+            Save-VisualFrame 'Press the file label in the unpinned folder'
+        } finally { [VisualShellGesture]::Press($true, $false) }
         Wait-ClosedFolderPopup
         $title = [Windows.Automation.PropertyCondition]::new(
             [Windows.Automation.AutomationElement]::NameProperty, "$fileName - $file")
@@ -77,6 +84,9 @@ public static class VisualDocumentAssociation {
         $null = Wait-FolderControl $document -Name $message
         Save-VisualFrame 'The default application displays the clicked file and the unpinned folder is closed'
         Start-Sleep -Milliseconds 750 # Keep the opened document readable in the recording.
+    } catch {
+        if ([IO.File]::Exists($launchLog)) { Get-Content -LiteralPath $launchLog -Tail 16 | Write-Host }
+        throw
     } finally {
         if ($document) { $null = [DesktopProbe]::RequestClose([IntPtr]$document.Current.NativeWindowHandle) }
         try {
@@ -88,15 +98,13 @@ public static class VisualDocumentAssociation {
 }
 
 function Test-ShortcutReactivation {
-    $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Same shortcut activation')).FullName
-    $marker = 'Resident folder.txt'
-    [IO.File]::WriteAllText((Join-Path $folder $marker), 'Open the same folder shortcut twice.')
-    $popup = Open-VisualPopup -Folder $folder
-    $null = Wait-FolderControl $popup -Name $marker
+    $test = Open-KeyboardTestFolder 'Same shortcut activation' 'Grid'
+    $popup = $test.Popup
     $pin = Wait-FolderControl $popup -Id 'PinToggle'
-    Click-VisualElement $pin
+    $toggle = $pin.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+    Click-ExposedPreviewControl $popup 'PinToggle'
     $null = Wait-VisualCondition 'the popup to be pinned before launching its shortcut again' {
-        (Get-CheckboxState $pin) -eq [Windows.Automation.ToggleState]::On
+        $toggle.Current.ToggleState -eq [Windows.Automation.ToggleState]::On
     }
     $shortcut = Join-Path $script:WorkPath 'Open sample folder.lnk'
     Start-Process -FilePath $shortcut
@@ -106,7 +114,7 @@ function Test-ShortcutReactivation {
     Start-Sleep -Seconds 1
     Start-Process -FilePath $shortcut
     $popup = Wait-VisualCondition 'the same resident process to reopen its folder' { Get-PopupElement }
-    $null = Wait-FolderControl $popup -Name $marker
+    $null = Wait-FolderControl $popup -Name 'Charlie.txt'
     $pin = Wait-FolderControl $popup -Id 'PinToggle'
     if ((Get-CheckboxState $pin) -ne [Windows.Automation.ToggleState]::Off) {
         throw 'A reopened folder kept the pin state of its previous session.'

@@ -47,7 +47,7 @@ TITLES = {
     "explorer-drag-shortcut-copy": "Copy a shortcut file",
     "explorer-drag-search-copy": "Copy a file from search results",
     "desktop-drag-copy": "Copy a file onto the Windows desktop",
-    "desktop-recycle-bin-drop": "Drop a disposable file on the desktop Recycle Bin and restore it",
+    "desktop-recycle-bin-drop": "Drop a disposable file into the Windows Recycle Bin and restore it",
     "manager-window": "Open the FolderDock manager",
     "automatic-update-preference": "Turn automatic update checks on or off",
     "sign-in-startup-preference": "Change whether FolderDock starts at sign-in",

@@ -1,7 +1,7 @@
 # Dot-sourced by the interactive visual test harness.
 function Initialize-ShellGesture {
     if ('VisualShellGesture' -as [type]) { return }
-    Add-Type -TypeDefinition @'
+    Add-Type -ReferencedAssemblies 'System.dll', 'Accessibility.dll' -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -63,6 +63,34 @@ public static class VisualShellGesture
         return IntPtr.Zero;
     }
     public static IntPtr WindowAt(int x, int y) { return WindowFromPoint(new Point { X = x, Y = y }); }
+    [DllImport("oleacc.dll")]
+    static extern int AccessibleObjectFromWindow(IntPtr window, uint objectId, ref Guid interfaceId,
+        [MarshalAs(UnmanagedType.Interface)] out Accessibility.IAccessible accessible);
+    public static Point? DesktopIconPoint(IntPtr window, string[] names)
+    {
+        Guid iid = typeof(Accessibility.IAccessible).GUID;
+        Accessibility.IAccessible list;
+        const uint clientObject = 0xfffffffc;
+        if (AccessibleObjectFromWindow(window, clientObject, ref iid, out list) != 0 || list == null) return null;
+        try {
+            for (int child = 1; child <= list.accChildCount; child++) {
+                string label = list.get_accName(child);
+                if (String.IsNullOrEmpty(label) || !Array.Exists(names, name =>
+                    String.Equals(label, name, StringComparison.OrdinalIgnoreCase) ||
+                    label.StartsWith(name + " (", StringComparison.OrdinalIgnoreCase))) continue;
+                int x, y, width, height;
+                list.accLocation(out x, out y, out width, out height, child);
+                if (width <= 0 || height <= 0) continue;
+                var point = new Point { X = x + width / 2, Y = y + height / 2 };
+                if (WindowFromPoint(point) == window) return point;
+            }
+            return null;
+        } catch (COMException) {
+            return null;
+        } catch (ArgumentException) {
+            return null;
+        } finally { Marshal.ReleaseComObject(list); }
+    }
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
     public static IntPtr RootAt(int x, int y)
@@ -134,10 +162,10 @@ function Get-ShellFixtureItem($Popup, [string]$Name) {
     return Wait-VisualCondition "Waiting for $Name in the folder popup" { Find-VisualElement $Popup -Name $Name }
 }
 
-function Open-TestExplorer([string]$Folder) {
+function Open-TestExplorer([string]$Folder, [string]$Address = $Folder) {
     $shell = New-Object -ComObject Shell.Application
     $previousHandles = @($shell.Windows() | ForEach-Object { $_.HWND })
-    Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList ('/n,"{0}"' -f $Folder)
+    Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList ('/n,"{0}"' -f $Address)
     $window = Wait-VisualCondition "A separate Explorer window must open at $Folder" {
         foreach ($candidate in $shell.Windows()) {
             if ($candidate.HWND -notin $previousHandles -and $candidate.Document.Folder.Self.Path -eq $Folder) {
@@ -154,7 +182,7 @@ function Open-TestExplorer([string]$Folder) {
     return $window
 }
 
-function Get-ShellDestinationPoint($Window, [string]$ExpectedFolder) {
+function Get-ShellDestinationPoint($Window, [string]$ExpectedFolder, [switch]$BackgroundOnly) {
     if ($Window.Document.Folder.Self.Path -ne $ExpectedFolder) { throw 'Explorer left the disposable destination.' }
     $handle = [IntPtr]$Window.HWND
     $root = [Windows.Automation.AutomationElement]::FromHandle($handle)
@@ -172,9 +200,22 @@ function Get-ShellDestinationPoint($Window, [string]$ExpectedFolder) {
         foreach ($horizontal in @(0.65, 0.25, 0.85)) {
             $x = [int]($rect.Left + $horizontal * $rect.Width)
             $y = [int]($rect.Top + $vertical * $rect.Height)
-            if ([VisualShellGesture]::RootAt($x, $y) -eq $handle) { return [Windows.Point]::new($x, $y) }
+            if ([VisualShellGesture]::RootAt($x, $y) -ne $handle) { continue }
+            $point = [Windows.Point]::new($x, $y)
+            if (!$BackgroundOnly -or (Test-ShellViewBackground $point $view)) { return $point }
         }
     }
+}
+
+function Test-ShellViewBackground($Point, $View) {
+    $item = [Windows.Automation.AutomationElement]::FromPoint($Point)
+    while ($item) {
+        if ([Windows.Automation.Automation]::Compare($item, $View)) { return $true }
+        if ($item.Current.ControlType -in [Windows.Automation.ControlType]::ListItem,
+            [Windows.Automation.ControlType]::DataItem) { return $false }
+        $item = [Windows.Automation.TreeWalker]::RawViewWalker.GetParent($item)
+    }
+    return $false
 }
 
 function Select-ShellGroup($Popup, $First, $Last) {
@@ -426,26 +467,22 @@ function Find-RecycledFixture($Bin, [string]$SourceDirectory, [string]$FileName)
     }
 }
 
-function Wait-DesktopRecycleIcon($View, $Bin) {
+function Get-DesktopRecyclePoint($View, $Bin) {
     $names = @($Bin.Self.Name, 'Recycle Bin') | Where-Object { $_ } | Select-Object -Unique
-    Wait-VisualCondition 'the Recycle Bin icon on the exposed Windows desktop' {
-        $entries = $View.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
-        foreach ($entry in $entries) {
-            $label = [string]$entry.Current.Name
-            foreach ($name in $names) {
-                # Explorer can append the bin's state to the accessible name.
-                if ($label -eq $name -or $label.StartsWith("$name (", [StringComparison]::OrdinalIgnoreCase)) {
-                    if (!$entry.Current.IsOffscreen -and !$entry.Current.BoundingRectangle.IsEmpty) {
-                        $point = Get-ShellElementCenter $entry
-                        if ([VisualShellGesture]::WindowAt($point.X, $point.Y) -eq [IntPtr]$View.Current.NativeWindowHandle) {
-                            return $entry
-                        }
-                    }
-                }
-            }
+    $handle = [IntPtr]$View.Current.NativeWindowHandle
+    # The classic desktop list may expose its children through MSAA only.
+    $native = [VisualShellGesture]::DesktopIconPoint($handle, [string[]]@($names))
+    if ($native) { return [Windows.Point]::new($native.X, $native.Y) }
+    $entries = $View.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+    foreach ($entry in $entries) {
+        if ($entry.Current.IsOffscreen -or $entry.Current.BoundingRectangle.IsEmpty) { continue }
+        $label = [string]$entry.Current.Name
+        foreach ($name in $names) {
+            # Explorer can append the bin's state to the accessible name.
+            if ($label -ne $name -and !$label.StartsWith("$name (", [StringComparison]::OrdinalIgnoreCase)) { continue }
+            $point = Get-ShellElementCenter $entry
+            if ([VisualShellGesture]::WindowAt($point.X, $point.Y) -eq $handle) { return $point }
         }
-        $labels = $entries | ForEach-Object { $_.Current.Name }
-        throw "Expected [$($names -join ', ')]. Desktop items: [$($labels -join ', ')]."
     }
 }
 
@@ -460,6 +497,7 @@ function Test-DesktopTransfer([switch]$Recycle) {
 
     $shell = New-Object -ComObject Shell.Application
     $bin = $shell.NameSpace(10)
+    $binWindow = $null
     $shell.MinimizeAll()
     try {
         $items = Wait-VisualCondition 'the Windows desktop icon view' {
@@ -468,7 +506,14 @@ function Test-DesktopTransfer([switch]$Recycle) {
         }
         $view = [Windows.Automation.AutomationElement]::FromHandle($items)
         if ($Recycle) {
-            $icon = Wait-DesktopRecycleIcon $view $bin
+            $iconPoint = Get-DesktopRecyclePoint $view $bin
+            if ($iconPoint) {
+                Write-Host 'Recycle Bin drop target: exposed desktop icon.'
+            } else {
+                Write-Host 'Recycle Bin drop target: open Recycle Bin window (the desktop icon has no accessible bounds).'
+                $binWindow = Open-TestExplorer $bin.Self.Path 'shell:RecycleBinFolder'
+                Save-VisualFrame 'The actual Windows Recycle Bin is open for the drop'
+            }
         }
         $popup = Open-VisualPopup -Folder $folder
         $from = Get-ShellElementCenter (Get-ShellFixtureItem $popup $name)
@@ -476,16 +521,27 @@ function Test-DesktopTransfer([switch]$Recycle) {
             throw 'The disposable source is not exposed.'
         }
         if ($Recycle) {
-            $to = Get-ShellElementCenter $icon
+            $to = if ($binWindow) {
+                Wait-VisualCondition 'an exposed empty part of the Recycle Bin window' {
+                    Get-ShellDestinationPoint $binWindow $bin.Self.Path -BackgroundOnly
+                }
+            } else { $iconPoint }
             $operation = 'recycle'
         } else {
             $to = Wait-VisualCondition 'an exposed empty part of the Windows desktop' { Get-DesktopBackgroundPoint $items }
             $operation = 'copy'
         }
         Invoke-ShellDrag $from $to $operation {
+            if ($binWindow) {
+                if ($binWindow.Document.Folder.Self.Path -ne $bin.Self.Path -or
+                    [VisualShellGesture]::RootAt($to.X, $to.Y) -ne [IntPtr]$binWindow.HWND) {
+                    throw 'The Recycle Bin window moved or was obscured before the drop.'
+                }
+                return
+            }
             if ([VisualShellGesture]::WindowAt($to.X, $to.Y) -ne $items) { throw 'Desktop drop point is obscured.' }
             if ($Recycle) {
-                if (!$icon.Current.BoundingRectangle.Contains($to)) { throw 'The Recycle Bin icon moved.' }
+                if ((Get-DesktopRecyclePoint $view $bin) -ne $to) { throw 'The Recycle Bin icon moved.' }
             } elseif ([IntPtr]([Windows.Automation.AutomationElement]::FromPoint($to)).Current.NativeWindowHandle -ne $items) {
                 throw 'The desktop drop point is no longer empty.'
             }
@@ -497,7 +553,7 @@ function Test-DesktopTransfer([switch]$Recycle) {
             $recycled = Wait-VisualCondition 'the unique test file and its original directory in the Recycle Bin' {
                 Find-RecycledFixture $bin $folder $name
             }
-            Save-VisualFrame 'The desktop Recycle Bin received the disposable file'
+            Save-VisualFrame 'The Windows Recycle Bin received the disposable file'
             $recycled.InvokeVerb('undelete')
             $null = Wait-VisualCondition 'restoring that file with its original contents' {
                 [IO.File]::Exists($source) -and [IO.File]::ReadAllText($source) -ceq $message
@@ -517,7 +573,10 @@ function Test-DesktopTransfer([switch]$Recycle) {
             if ([IO.File]::Exists($desktopCopy) -and [IO.File]::ReadAllText($desktopCopy) -ceq $message) {
                 [IO.File]::Delete($desktopCopy)
             }
-        } finally { $shell.UndoMinimizeALL() }
+        } finally {
+            if ($binWindow -and $binWindow.Document.Folder.Self.Path -eq $bin.Self.Path) { $binWindow.Quit() }
+            $shell.UndoMinimizeALL()
+        }
     }
 }
 

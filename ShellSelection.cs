@@ -12,13 +12,20 @@ internal static class ShellSelection
 {
     internal static void RevealInExplorer(string path)
     {
-        Marshal.ThrowExceptionForHR(SHParseDisplayName(path, 0, out var itemId, 0, out _));
+        var parent = Path.GetDirectoryName(path) ?? throw new ArgumentException("The selected item needs a parent folder.", nameof(path));
+        nint folderId = 0, itemId = 0;
         try
         {
-            // With a zero selection count, the absolute PIDL identifies the item to select in its parent.
-            Marshal.ThrowExceptionForHR(SHOpenFolderAndSelectItems(itemId, 0, 0, 0));
+            Marshal.ThrowExceptionForHR(SHParseDisplayName(parent, 0, out folderId, 0, out _));
+            Marshal.ThrowExceptionForHR(SHParseDisplayName(path, 0, out itemId, 0, out _));
+            var child = ILFindLastID(itemId);
+            Marshal.ThrowExceptionForHR(SHOpenFolderAndSelectItems(folderId, 1, ref child, 0));
         }
-        finally { Marshal.FreeCoTaskMem(itemId); }
+        finally
+        {
+            Marshal.FreeCoTaskMem(itemId);
+            Marshal.FreeCoTaskMem(folderId);
+        }
     }
 
     internal static IDataObject CreateDataObject(IReadOnlyList<string> paths) =>
@@ -128,7 +135,7 @@ internal static class ShellSelection
     private static extern int SHBindToParent(nint id, ref Guid iid, out IShellFolder folder, out nint child);
 
     [DllImport("shell32.dll", ExactSpelling = true)]
-    private static extern int SHOpenFolderAndSelectItems(nint absoluteItem, uint count, nint children, uint flags);
+    private static extern int SHOpenFolderAndSelectItems(nint folder, uint count, ref nint child, uint flags);
 
     [DllImport("shell32.dll", ExactSpelling = true)]
     private static extern int CIDLData_CreateFromIDArray(ref ushort desktop, uint count,
