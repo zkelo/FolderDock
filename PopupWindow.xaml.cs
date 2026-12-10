@@ -338,6 +338,7 @@ public sealed partial class PopupWindow : Window
         if (SearchBox.Text.Length > 0) RememberSearchCursor();
         var wasSearching = _navigation.HasSearchQuery;
         if (!_navigation.SetSearchQuery(SearchBox.Text)) return;
+        ResetKeyboardSelection();
         UpdateFolderMonitor();
         ApplySearch();
         if (wasSearching != _navigation.HasSearchQuery)

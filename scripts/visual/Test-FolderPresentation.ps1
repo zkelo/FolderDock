@@ -45,6 +45,18 @@ function Test-PresentationSelection([switch] $Multiple) {
     Assert-PresentationSelection $list $selected 'Folders and files retain their selection after mixing them'
     $grid = Switch-PresentationView $popup 'ItemsGrid'
     Assert-PresentationSelection $grid $selected 'Switching back to tiles keeps the same items selected'
+
+    $list = Switch-PresentationView $popup 'ItemsList'
+    Wait-FolderRowOrder $popup 'Bravo.txt' 'Documents' 'Alpha.txt'
+    if ($Multiple) {
+        Send-VisualKeys '+{UP}'
+        Assert-PresentationSelection $list @('Documents') 'Shift+Up shrinks the range back to its original anchor'
+        Send-VisualKeys '+{UP}'
+        Assert-PresentationSelection $list @('Documents', 'Bravo.txt') 'Shift+Up extends the same range in the new order'
+    } else {
+        Send-VisualKeys '{UP}'
+        Assert-PresentationSelection $list @('Documents') 'Up continues from Alpha to its new neighbor'
+    }
 }
 
 function Get-TopPresentationItem($View) {
