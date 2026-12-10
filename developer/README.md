@@ -21,7 +21,7 @@ This project is maintained entirely by AI models.
 - Click a subfolder → navigate inside right in the popup; a **Back** button returns to the previous folder in navigation history.
 - **Select several items with the mouse.** In the grid or list, hold the left mouse button on empty space (or the left margin) and drag a rectangle across the items. Hold **Ctrl** to add to the selection. Drag a selected item or right-click it to act on the whole group.
 - **Native file drag-and-drop**: drag an item with the mouse from the grid, list, or search results into Explorer, the desktop, the Recycle Bin, or applications that accept file drops. Files of any extension, folders, and shortcuts are transferred as actual Shell items; `.lnk` and `.url` files remain shortcuts. Windows selects the default operation and handles **Ctrl** (copy), **Shift** (move), **Ctrl+Shift** (shortcut), and **Esc** (cancel), including modifier changes during the drag. The popup stays open throughout the gesture and refreshes after file operations, including deferred moves. Each destination decides which items it accepts. In Notepad++, drop on the tab strip; the editor pane rejected file drops in verification. See the [tested targets and limitations](drag-verification.md).
-- **Explorer context menu** (right-click an item): the real system shell menu — Open with, Send to, Copy/Cut/Delete/Rename, third-party extensions (7-Zip, TortoiseGit, …) — exactly as in Explorer. Windows handles the Share command when the system menu offers it. The same menu is available on rows in the manager window: right-click a pinned folder to **pin its shortcut to the taskbar**, rename or delete it — no Explorer round-trip.
+- **Explorer context menu.** Windows supplies the available commands for the selected item, including installed extensions and sharing when available. Right-click a manager row to act on its shortcut, for example to delete it. **Show shortcut** selects the file in Explorer, where **F2** renames it.
 - "Open in Explorer" button.
 - **Pin the popup** with the button in its header to keep it open and on top when clicking outside, opening files, or choosing "Open in Explorer". Pinning survives navigation and grid/list changes, and resets each time a popup opens, including for another folder.
 - Click outside an unpinned window → popup closes (flyout behavior).
@@ -107,7 +107,7 @@ Quick preview is off by default. Select **QuickLook plugin** or choose an instal
 
 1. Run `FolderDock.exe` with no arguments → the manager window.
 2. "Add folder" → pick a folder → a shortcut is created in `%LOCALAPPDATA%\FolderDock\Shortcuts`.
-3. Right-click the folder in the list → **"Pin to taskbar"** (the real Explorer shell menu — pin, rename, delete, properties without leaving the manager).
+3. Right-click the folder and use **Pin to taskbar** when Windows offers it. Otherwise select **Show shortcut** and use the shortcut’s context menu in Explorer.
 4. Click the pinned icon → a popup with the folder contents.
 
 Pin as many folders as you like — each one gets its own icon.

@@ -15,7 +15,7 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 
 1. Download the **x64** or **ARM64** installer for your PC from [Releases](https://github.com/zkelo/FolderDock/releases).
 2. Open FolderDock, choose **Add folder**, and pick a folder.
-3. Right-click that folder in the manager and choose **Pin to taskbar**. Click its taskbar icon to see its contents.
+3. Right-click the folder and choose **Pin to taskbar** if Windows offers it. Otherwise, click **Show shortcut** and use the shortcut’s context menu in File Explorer. Click the pinned icon to see the folder’s contents.
 
 ## What you can do
 
@@ -23,7 +23,7 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 - **Search and sort.** Click the search box or press **Ctrl+F** to search names across subfolders. Results show relative paths. Each folder remembers its view and sort order by name, date added, or date modified, with folders first or mixed with files.
 - **Work with files.** Use the arrow keys to select items, **Shift+arrow** to extend the selection, and **Enter** to open the focused item. Drag a selection box around several items and hold **Ctrl** to add more. Drag files, folders, or shortcuts to Explorer, the desktop, the Recycle Bin, or another app to copy, move, or create shortcuts. Right-click for Explorer commands, sharing, and installed extensions. The folder refreshes after changes.
 - **Control the popup.** Pin it to keep it on top. An unpinned popup closes when you click outside. Click its taskbar button or **×** to close it. **Esc** clears a search first, then closes the popup.
-- **Manage shortcuts.** In the manager, reveal, rename, or delete a folder shortcut. Shortcuts to missing folders drop from the list. Grid and list views show the Windows icons assigned to shortcuts.
+- **Manage shortcuts.** Click **Show shortcut** to select it in File Explorer, where **F2** renames it. To remove the shortcut, right-click its row in the manager and choose **Delete**. Shortcuts to missing folders drop from the list. Grid and list views show the Windows icons assigned to shortcuts.
 - **Use your Windows setup.** The popup follows the taskbar edge and scaling on each monitor. It uses the system language (English, Russian, or Ukrainian), accent color, light or dark theme, transparency, and contrast settings.
 - **Startup and updates.** Enable background startup for faster opening after sign-in. Check for updates manually or automatically and choose when to install an available version.
 
