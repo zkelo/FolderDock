@@ -426,6 +426,29 @@ function Find-RecycledFixture($Bin, [string]$SourceDirectory, [string]$FileName)
     }
 }
 
+function Wait-DesktopRecycleIcon($View, $Bin) {
+    $names = @($Bin.Self.Name, 'Recycle Bin') | Where-Object { $_ } | Select-Object -Unique
+    Wait-VisualCondition 'the Recycle Bin icon on the exposed Windows desktop' {
+        $entries = $View.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+        foreach ($entry in $entries) {
+            $label = [string]$entry.Current.Name
+            foreach ($name in $names) {
+                # Explorer can append the bin's state to the accessible name.
+                if ($label -eq $name -or $label.StartsWith("$name (", [StringComparison]::OrdinalIgnoreCase)) {
+                    if (!$entry.Current.IsOffscreen -and !$entry.Current.BoundingRectangle.IsEmpty) {
+                        $point = Get-ShellElementCenter $entry
+                        if ([VisualShellGesture]::WindowAt($point.X, $point.Y) -eq [IntPtr]$View.Current.NativeWindowHandle) {
+                            return $entry
+                        }
+                    }
+                }
+            }
+        }
+        $labels = $entries | ForEach-Object { $_.Current.Name }
+        throw "Expected [$($names -join ', ')]. Desktop items: [$($labels -join ', ')]."
+    }
+}
+
 function Test-DesktopTransfer([switch]$Recycle) {
     $folder = New-ShellTestFolder 'Desktop transfer'
     $name = 'FolderDock-' + [Guid]::NewGuid().ToString('N') + '.txt'
@@ -445,8 +468,7 @@ function Test-DesktopTransfer([switch]$Recycle) {
         }
         $view = [Windows.Automation.AutomationElement]::FromHandle($items)
         if ($Recycle) {
-            $icon = Find-VisualElement $view -Name $bin.Self.Name
-            if (!$icon) { Skip-VisualScenario 'The Recycle Bin icon is hidden on this desktop.' }
+            $icon = Wait-DesktopRecycleIcon $view $bin
         }
         $popup = Open-VisualPopup -Folder $folder
         $from = Get-ShellElementCenter (Get-ShellFixtureItem $popup $name)

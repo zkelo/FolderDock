@@ -46,7 +46,9 @@ function Select-ManagerPreviewOption($Window, [string]$OptionId, [string]$Expect
         throw "Expected preview option '$ExpectedName', found '$($option.Current.Name)'."
     }
     Save-VisualFrame "Preview menu - $($option.Current.Name)"
-    Click-VisualElement $option
+    # The flyout animates its placement. Invoke the visible item itself so the
+    # executable picker cannot miss a click at the item's previous position.
+    $option.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
 function Test-ManagerPreviewPreference([string]$SettingsFile) {

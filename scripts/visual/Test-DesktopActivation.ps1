@@ -22,6 +22,19 @@ function Test-AssociatedDocument {
     [IO.File]::WriteAllText($file, $message)
     $viewer = New-VisualDocumentViewer 'Document viewer.exe'
 
+    if (!('VisualDocumentAssociation' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class VisualDocumentAssociation {
+    [DllImport("shell32.dll")]
+    public static extern void SHChangeNotify(int change, uint flags, IntPtr first, IntPtr second);
+    [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)]
+    public static extern int AssocQueryString(uint flags, int query, string extension, string verb, StringBuilder value, ref uint count);
+}
+'@
+    }
     $classes = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Classes')
     $document = $null
     try {
@@ -29,16 +42,39 @@ function Test-AssociatedDocument {
         [Microsoft.Win32.Registry]::SetValue("$($classes.Name)\$fileType", '', 'FolderDock test document')
         [Microsoft.Win32.Registry]::SetValue("$($classes.Name)\$fileType\shell\open\command", '', ('"{0}" "%1"' -f $viewer))
         [Microsoft.Win32.Registry]::SetValue("$($classes.Name)\$extension", '', $fileType)
+        [VisualDocumentAssociation]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
+        $null = Wait-VisualCondition 'Windows to resolve the test extension to its registered viewer' {
+            $resolved = [Text.StringBuilder]::new(32768)
+            [uint32]$capacity = $resolved.Capacity
+            # ASSOCSTR_EXECUTABLE for the open verb uses the effective shell association.
+            $result = [VisualDocumentAssociation]::AssocQueryString(0, 2, $extension, 'open', $resolved, [ref]$capacity)
+            if ($result -ne 0 -or $resolved.ToString() -ine $viewer) {
+                throw "Association query returned $result and '$resolved'."
+            }
+            $true
+        }
         $popup = Open-VisualPopup -Folder $folder
-        $item = Wait-FolderControl $popup -Name $fileName
-        Click-VisualElement $item
+        $itemPoint = Wait-VisualCondition 'the file tile to be ready under the pointer in the active folder' {
+            if ([DesktopProbe]::GetForegroundWindow() -ne [IntPtr]$popup.Current.NativeWindowHandle) { return }
+            $item = Find-FolderItemContainer $popup $fileName
+            if (!$item) { return }
+            $bounds = $item.Current.BoundingRectangle
+            $point = [Windows.Point]::new([int]($bounds.Left + $bounds.Width / 2), [int]($bounds.Top + $bounds.Height / 2))
+            if (![DesktopProbe]::SetCursorPos($point.X, $point.Y)) { return }
+            $hit = [Windows.Automation.AutomationElement]::FromPoint($point)
+            while ($hit) {
+                if ([Windows.Automation.Automation]::Compare($hit, $item)) { return $point }
+                $hit = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($hit)
+            }
+        }
+        Click-VisualPoint $itemPoint.X $itemPoint.Y
+        Wait-ClosedFolderPopup
         $title = [Windows.Automation.PropertyCondition]::new(
             [Windows.Automation.AutomationElement]::NameProperty, "$fileName - $file")
         $document = Wait-VisualCondition 'the application registered for this file type to show the document' {
             [Windows.Automation.AutomationElement]::RootElement.FindFirst([Windows.Automation.TreeScope]::Children, $title)
         }
         $null = Wait-FolderControl $document -Name $message
-        Wait-ClosedFolderPopup
         Save-VisualFrame 'The default application displays the clicked file and the unpinned folder is closed'
         Start-Sleep -Milliseconds 750 # Keep the opened document readable in the recording.
     } finally {
@@ -46,13 +82,17 @@ function Test-AssociatedDocument {
         try {
             $classes.DeleteSubKeyTree($extension, $false)
             $classes.DeleteSubKeyTree($fileType, $false)
+            [VisualDocumentAssociation]::SHChangeNotify(0x08000000, 0, [IntPtr]::Zero, [IntPtr]::Zero)
         } finally { $classes.Dispose() }
     }
 }
 
 function Test-ShortcutReactivation {
-    $popup = Open-VisualPopup
-    $null = Wait-FolderControl $popup -Name 'Alpha.txt'
+    $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Same shortcut activation')).FullName
+    $marker = 'Resident folder.txt'
+    [IO.File]::WriteAllText((Join-Path $folder $marker), 'Open the same folder shortcut twice.')
+    $popup = Open-VisualPopup -Folder $folder
+    $null = Wait-FolderControl $popup -Name $marker
     $pin = Wait-FolderControl $popup -Id 'PinToggle'
     Click-VisualElement $pin
     $null = Wait-VisualCondition 'the popup to be pinned before launching its shortcut again' {
@@ -66,7 +106,7 @@ function Test-ShortcutReactivation {
     Start-Sleep -Seconds 1
     Start-Process -FilePath $shortcut
     $popup = Wait-VisualCondition 'the same resident process to reopen its folder' { Get-PopupElement }
-    $null = Wait-FolderControl $popup -Name 'Alpha.txt'
+    $null = Wait-FolderControl $popup -Name $marker
     $pin = Wait-FolderControl $popup -Id 'PinToggle'
     if ((Get-CheckboxState $pin) -ne [Windows.Automation.ToggleState]::Off) {
         throw 'A reopened folder kept the pin state of its previous session.'
@@ -97,11 +137,15 @@ function Test-RevealManagerShortcut {
         $reveal = $row.FindFirst([Windows.Automation.TreeScope]::Descendants, $button)
         Click-VisualElement $reveal
         $opened = Wait-VisualCondition 'Explorer to select the exact shortcut from the clicked manager row' {
+            $observed = 'No matching Explorer window.'
             foreach ($window in $shell.Windows()) {
                 if ($window.Document.Folder.Self.Path -ne $shortcutDirectory) { continue }
                 $selected = $window.Document.SelectedItems()
                 if ($selected.Count -eq 1 -and $selected.Item(0).Path -eq $link) { return $window }
+                $observed = "Selected $($selected.Count) in $shortcutDirectory. Expected $link."
+                if ($selected.Count) { $observed += " First selected file: $($selected.Item(0).Path)." }
             }
+            throw $observed
         }
         Save-VisualFrame 'Show shortcut selects the matching .lnk file in File Explorer'
         Start-Sleep -Milliseconds 750 # Record the selection before entering rename mode.
@@ -139,6 +183,46 @@ function Test-RevealManagerShortcut {
     }
 }
 
+function Get-ShortcutDeletePoint([IntPtr] $MenuWindow) {
+    if (!('FolderDockVisual.ShortcutMenu' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+namespace FolderDockVisual {
+    public static class ShortcutMenu {
+        [StructLayout(LayoutKind.Sequential)] public struct Bounds { public int Left, Top, Right, Bottom; }
+        [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+        [DllImport("user32.dll")] static extern int GetMenuItemCount(IntPtr menu);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetMenuString(IntPtr menu, uint index, StringBuilder label, int size, uint flags);
+        [DllImport("user32.dll")] static extern bool GetMenuItemRect(IntPtr window, IntPtr menu, uint index, out Bounds bounds);
+
+        public static Bounds FindCommand(IntPtr window, string[] captions) {
+            const uint MN_GETHMENU = 0x01E1, MF_BYPOSITION = 0x400;
+            IntPtr menu = SendMessage(window, MN_GETHMENU, IntPtr.Zero, IntPtr.Zero);
+            int count = GetMenuItemCount(menu);
+            var labels = new StringBuilder();
+            for (uint index = 0; index < count; index++) {
+                var name = new StringBuilder(256);
+                GetMenuString(menu, index, name, name.Capacity, MF_BYPOSITION);
+                string text = name.ToString().Replace("&", "").Split('\t')[0].Trim();
+                if (text.Length != 0) labels.Append(text).Append(" | ");
+                Bounds bounds;
+                if (Array.IndexOf(captions, text) >= 0 && GetMenuItemRect(IntPtr.Zero, menu, index, out bounds))
+                    return bounds;
+            }
+            throw new InvalidOperationException("Native shortcut menu contains: " + labels);
+        }
+    }
+}
+'@
+    }
+    $bounds = [FolderDockVisual.ShortcutMenu]::FindCommand($MenuWindow, [string[]]@('Delete', 'Удалить', 'Видалити'))
+    $point = [Windows.Point]::new([int](($bounds.Left + $bounds.Right) / 2), [int](($bounds.Top + $bounds.Bottom) / 2))
+    if ([VisualShellGesture]::WindowAt($point.X, $point.Y) -ne $MenuWindow) { throw 'The Delete command is obscured.' }
+    return $point
+}
+
 function Test-DeleteManagerShortcut {
     $directory = [IO.Directory]::CreateDirectory((Join-Path $env:LOCALAPPDATA 'FolderDock\Shortcuts')).FullName
     $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Keep this target folder')).FullName
@@ -154,16 +238,13 @@ function Test-DeleteManagerShortcut {
         Click-VisualPoint $point.X $point.Y -Right
         $menu = Wait-VisualCondition 'the shortcut context menu owned by the manager' {
             $handle = [VisualShellGesture]::ActiveMenu($manager.Current.ProcessId)
-            if ($handle -ne [IntPtr]::Zero) { [Windows.Automation.AutomationElement]::FromHandle($handle) }
+            if ($handle -ne [IntPtr]::Zero) { return $handle }
         }
         $delete = Wait-VisualCondition 'the Delete command for the test shortcut' {
-            foreach ($caption in 'Delete', 'Удалить', 'Видалити') {
-                $item = Find-VisualElement $menu -Name $caption
-                if ($item) { return $item }
-            }
+            Get-ShortcutDeletePoint $menu
         }
         Save-VisualFrame 'Windows offers Delete for the disposable manager shortcut'
-        Click-VisualElement $delete
+        Click-VisualPoint $delete.X $delete.Y
         $null = Wait-VisualCondition 'removing the shortcut through its own Delete command' {
             if (![IO.File]::Exists($link)) { return $true }
             # Some desktops confirm the recycle operation. Confirm only a dialog naming this fixture.

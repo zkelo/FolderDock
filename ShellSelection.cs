@@ -10,6 +10,17 @@ namespace FolderDock;
 /// <summary>Obtains the native Shell object for a group of filesystem items.</summary>
 internal static class ShellSelection
 {
+    internal static void RevealInExplorer(string path)
+    {
+        Marshal.ThrowExceptionForHR(SHParseDisplayName(path, 0, out var itemId, 0, out _));
+        try
+        {
+            // With a zero selection count, the absolute PIDL identifies the item to select in its parent.
+            Marshal.ThrowExceptionForHR(SHOpenFolderAndSelectItems(itemId, 0, 0, 0));
+        }
+        finally { Marshal.FreeCoTaskMem(itemId); }
+    }
+
     internal static IDataObject CreateDataObject(IReadOnlyList<string> paths) =>
         GetForPaths(paths, 0, CreateDesktopDataObject);
 
@@ -115,6 +126,9 @@ internal static class ShellSelection
 
     [DllImport("shell32.dll", ExactSpelling = true)]
     private static extern int SHBindToParent(nint id, ref Guid iid, out IShellFolder folder, out nint child);
+
+    [DllImport("shell32.dll", ExactSpelling = true)]
+    private static extern int SHOpenFolderAndSelectItems(nint absoluteItem, uint count, nint children, uint flags);
 
     [DllImport("shell32.dll", ExactSpelling = true)]
     private static extern int CIDLData_CreateFromIDArray(ref ushort desktop, uint count,

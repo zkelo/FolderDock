@@ -76,8 +76,17 @@ public static class Shell
     public static void OpenFolder(string folder) =>
         StartExplorer($"\"{folder}\"");
 
-    public static void RevealInExplorer(string path) =>
-        StartExplorer($"/select,\"{path}\"");
+    public static void RevealInExplorer(string path)
+    {
+        try
+        {
+            ShellSelection.RevealInExplorer(path);
+        }
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"FolderDock: selecting the shortcut in Explorer failed: {exception}");
+        }
+    }
 
     private static void StartExplorer(string arguments)
     {
