@@ -18,7 +18,10 @@ public sealed partial class PopupWindow
     private Native.POINT? _keyboardSelectionCursor;
     private FolderEntry? _keyboardFocusEntry;
     private bool _changingPresentation;
-    private bool _selectionFollowsFocus;
+    private bool _selectOnTabFocus;
+    private bool _selectAfterNavigation;
+    private bool _extendKeyboardSelection;
+    private bool _preserveKeyboardSelection;
     private long _presentationVersion;
     private bool _returnFocusAfterSort;
     private EventHandler<object>? _presentationRestore;
@@ -28,7 +31,10 @@ public sealed partial class PopupWindow
     private void OnFolderNavigationKeyDown(object sender, KeyRoutedEventArgs args)
     {
         _presentationVersion++;
-        _selectionFollowsFocus = args.Key == VirtualKey.Tab;
+        _selectOnTabFocus = args.Key == VirtualKey.Tab;
+        _selectAfterNavigation = false;
+        _extendKeyboardSelection = IsKeyDown(VirtualKey.Shift);
+        _preserveKeyboardSelection = IsKeyDown(VirtualKey.Control);
         if (args.Key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)) return;
         if (_dragInProgress || _marquee.IsTracking || _shellMenuOpen || IsKeyDown(VirtualKey.Menu)) return;
 
@@ -39,7 +45,7 @@ public sealed partial class PopupWindow
         if (_displayedEntries.Count == 0) return;
         if (!CanEnterItemView(view))
         {
-            _selectionFollowsFocus = FocusedFolderEntry() is not null;
+            _selectAfterNavigation = FocusedFolderEntry() is not null;
             return;
         }
         var entry = RetainedItem() ?? _displayedEntries[0];
@@ -49,6 +55,18 @@ public sealed partial class PopupWindow
         // does not raise GotFocus again for this explicit navigation request.
         SelectKeyboardItem(view.Items.IndexOf(entry));
         args.Handled = true;
+    }
+
+    private void OnFolderNavigationKeyProcessed(object sender, KeyRoutedEventArgs args)
+    {
+        if (!_selectAfterNavigation) return;
+        _selectAfterNavigation = false;
+        // ListView/GridView has already processed the arrow, including virtualization.
+        // Consume its actual target before KeyUp; GotFocus may be delivered later.
+        var view = ActiveItemView;
+        if (_changingPresentation || FocusedFolderEntry() is not { } entry) return;
+        var index = view.Items.IndexOf(entry);
+        if ((uint)index < (uint)_displayedEntries.Count) SelectKeyboardItem(index);
     }
 
     private bool CanEnterItemView(ListViewBase view)
@@ -79,13 +97,13 @@ public sealed partial class PopupWindow
         var view = (ListViewBase)sender;
         var entry = FocusedFolderEntry();
         if (PopupDiagnostics.IsEnabled)
-            PopupDiagnostics.Write(_chrome.Hwnd, "Item focus", $"path={entry?.FullPath} follows={_selectionFollowsFocus} " +
+            PopupDiagnostics.Write(_chrome.Hwnd, "Item focus", $"path={entry?.FullPath} follows={_selectOnTabFocus} " +
                 $"changing={_changingPresentation} active={view == ActiveItemView}");
         // Keep the focus outline in sync even when layout or a header action
         // restores focus without changing the user's selection.
         SetItemFocus(entry);
-        if (!_selectionFollowsFocus || _changingPresentation || entry is null || view != ActiveItemView) return;
-        _selectionFollowsFocus = false;
+        if (!_selectOnTabFocus || _changingPresentation || entry is null || view != ActiveItemView) return;
+        _selectOnTabFocus = false;
         var index = view.Items.IndexOf(entry);
         if ((uint)index < (uint)_displayedEntries.Count) SelectKeyboardItem(index);
     }
@@ -94,7 +112,7 @@ public sealed partial class PopupWindow
     {
         SetItemFocus(_displayedEntries[index]);
         _selection.Replace(_keyboardSelection.Move(_displayedEntries, index, _selection.Items,
-            extend: IsKeyDown(VirtualKey.Shift), preserve: IsKeyDown(VirtualKey.Control)));
+            extend: _extendKeyboardSelection, preserve: _preserveKeyboardSelection));
         _keyboardSelectionCursor = Native.GetCursorPos(out var cursor) ? cursor : null;
     }
 
@@ -163,7 +181,8 @@ public sealed partial class PopupWindow
         if (PopupDiagnostics.IsEnabled)
             PopupDiagnostics.Write(_chrome.Hwnd, "Capture viewport", $"panel={ActiveItemView.ItemsPanelRoot?.GetType().Name} " +
                 $"path={viewport.Anchor?.Path} top={viewport.Anchor?.Top} offset={viewport.Offset} selected={_selection.Items.Count}");
-        _selectionFollowsFocus = false;
+        _selectOnTabFocus = false;
+        _selectAfterNavigation = false;
         _changingPresentation = true;
         try { update(); }
         finally { _changingPresentation = false; }
@@ -244,6 +263,7 @@ public sealed partial class PopupWindow
     private void ResetKeyboardSelection()
     {
         CancelPresentationRestore();
+        _selectAfterNavigation = false;
         _presentationVersion++;
         SetItemFocus(null);
         _returnFocusAfterSort = false;

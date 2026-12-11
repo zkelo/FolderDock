@@ -46,7 +46,9 @@ internal sealed record FolderViewport(FolderViewportAnchor? Anchor, double Offse
             if (view.ContainerFromItem(item) is not SelectorItem)
             {
                 view.ScrollIntoView(item, ScrollIntoViewAlignment.Leading);
-                view.UpdateLayout();
+                // Realization can expose a container before its coordinates reach the new layout.
+                // Measure it on the next rendering frame.
+                return false;
             }
             if (view.ContainerFromItem(item) is not SelectorItem container || container.ActualHeight <= 0)
                 return false;

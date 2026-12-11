@@ -77,7 +77,8 @@ public sealed partial class PopupWindow : Window
         _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue, _preview,
             () => RequestDismiss(PopupDismissalReason.Deactivated));
         Root.PreviewKeyDown += OnFolderNavigationKeyDown;
-        Root.PreviewKeyUp += (_, _) => _selectionFollowsFocus = false;
+        Root.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnFolderNavigationKeyProcessed), true);
+        Root.PreviewKeyUp += (_, _) => _selectOnTabFocus = false;
         Root.AddHandler(UIElement.PointerWheelChangedEvent,
             new PointerEventHandler((_, _) => _presentationVersion++), true);
         Root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnFolderPointerPressed), true);
@@ -95,7 +96,8 @@ public sealed partial class PopupWindow : Window
     private void OnFolderPointerPressed(object sender, PointerRoutedEventArgs args)
     {
         _presentationVersion++;
-        _selectionFollowsFocus = false;
+        _selectOnTabFocus = false;
+        _selectAfterNavigation = false;
         _previewFocus.Reset("folder pointer press");
         if (IsPointerWithin(args, PinToggle) || IsPointerWithin(args, ViewToggle) || IsPointerWithin(args, SortButton))
         {
