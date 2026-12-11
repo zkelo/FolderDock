@@ -40,30 +40,45 @@ internal sealed record FolderViewport(FolderViewportAnchor? Anchor, double Offse
         var scroller = Scroller(view);
         if (scroller?.Content is not UIElement content) return Anchor is null;
         var offset = Offset;
-        var item = Anchor is null ? null : entries.FirstOrDefault(entry => entry.FullPath == Anchor.Path);
-        if (item is not null)
+        if (FindAnchorEntry(entries) is { } item)
         {
-            if (view.ContainerFromItem(item) is not SelectorItem)
-            {
-                view.ScrollIntoView(item, ScrollIntoViewAlignment.Leading);
-                // Realization can expose a container before its coordinates reach the new layout.
-                // Measure it on the next rendering frame.
-                return false;
-            }
-            if (view.ContainerFromItem(item) is not SelectorItem container || container.ActualHeight <= 0)
-                return false;
-            // The scroll offset can change before the compositor applies its translation.
-            // Measure in the unscrolled content so that offset is never counted twice.
-            var bounds = ContentBounds(container, content);
+            if (!TryMeasureAnchor(view, item, content, out var bounds)) return false;
             offset = Anchor!.OffsetAfterLayout(bounds.Top, bounds.Height,
                 scroller.ViewportHeight, scroller.ScrollableHeight);
-            if (PopupDiagnostics.IsEnabled)
-                PopupDiagnostics.Write(owner, "Restore viewport", $"panel={view.ItemsPanelRoot?.GetType().Name} " +
-                    $"path={item.FullPath} anchorTop={Anchor.Top} contentTop={bounds.Top} current={scroller.VerticalOffset} target={offset} " +
-                    $"viewWidth={view.ActualWidth} panelWidth={view.ItemsPanelRoot?.ActualWidth} viewport={scroller.ViewportHeight}");
+            LogRestoration(view, scroller, item, bounds, offset, owner);
         }
         scroller.ChangeView(null, Math.Clamp(offset, 0, scroller.ScrollableHeight), null, true);
         return true;
+    }
+
+    private FolderEntry? FindAnchorEntry(IReadOnlyList<FolderEntry> entries) =>
+        Anchor is { } anchor ? entries.FirstOrDefault(entry => entry.FullPath == anchor.Path) : null;
+
+    private static bool TryMeasureAnchor(ListViewBase view, FolderEntry item, UIElement content, out Rect bounds)
+    {
+        bounds = default;
+        if (view.ContainerFromItem(item) is not SelectorItem)
+        {
+            view.ScrollIntoView(item, ScrollIntoViewAlignment.Leading);
+            // Realization can expose a container before its coordinates reach the new layout.
+            // Measure it on the next rendering frame.
+            return false;
+        }
+        if (view.ContainerFromItem(item) is not SelectorItem container || container.ActualHeight <= 0)
+            return false;
+        // The scroll offset can change before the compositor applies its translation.
+        // Measure in the unscrolled content so that offset is never counted twice.
+        bounds = ContentBounds(container, content);
+        return true;
+    }
+
+    private void LogRestoration(ListViewBase view, ScrollViewer scroller, FolderEntry item,
+        Rect bounds, double offset, nint owner)
+    {
+        if (!PopupDiagnostics.IsEnabled) return;
+        PopupDiagnostics.Write(owner, "Restore viewport", $"panel={view.ItemsPanelRoot?.GetType().Name} " +
+            $"path={item.FullPath} anchorTop={Anchor!.Top} contentTop={bounds.Top} current={scroller.VerticalOffset} target={offset} " +
+            $"viewWidth={view.ActualWidth} panelWidth={view.ItemsPanelRoot?.ActualWidth} viewport={scroller.ViewportHeight}");
     }
 
     private static Rect ContentBounds(FrameworkElement element, UIElement content) =>
