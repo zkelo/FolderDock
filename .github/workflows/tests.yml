@@ -1,4 +1,4 @@
-name: Tests and build
+name: Unit and integration tests and builds
 
 on:
   pull_request:
@@ -9,10 +9,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: unit-build-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  core-tests:
-    name: Core tests
-    runs-on: ubuntu-latest
+  test-suites:
+    name: Unit and integration tests (${{ matrix.os }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: Linux
+            runner: ubuntu-latest
+          - os: Windows x64
+            runner: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -24,10 +36,24 @@ jobs:
       - name: Test infrastructure adapters
         if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         run: dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Tests.csproj --configuration Release --logger trx --results-directory "${{ runner.temp }}/test-results/Infrastructure"
-
-      - name: Show individual test results
+      - name: Test native Windows Shell file formats
+        if: ${{ !cancelled() && steps.core.outcome != 'skipped' && runner.os == 'Windows' }}
+        run: dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Release --logger trx --results-directory "${{ runner.temp }}/test-results/Shell"
+      - name: Show unit and integration test results
         if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         uses: ./.github/actions/test-report
+
+  # Keep the existing required status and cover both operating systems.
+  core-tests:
+    name: Core tests
+    needs: test-suites
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all test suites to pass
+        env:
+          TEST_RESULT: ${{ needs.test-suites.result }}
+        run: test "$TEST_RESULT" = success
 
   windows-build:
     name: Windows ${{ matrix.platform }} build
@@ -49,21 +75,8 @@ jobs:
         id: publish
         run: >
           dotnet publish FolderDock.csproj -c Release
-          -r ${{ matrix.runtime }} -p:Platform=${{ matrix.platform }}
+          -r ${{ matrix.runtime }} -p:RuntimeIdentifiers=${{ matrix.runtime }} -p:Platform=${{ matrix.platform }}
           --output "${{ runner.temp }}/FolderDock-${{ matrix.runtime }}"
-      - name: Test Windows application rules
-        if: matrix.platform == 'x64'
-        id: core
-        run: dotnet test tests/FolderDock.Core.Tests/FolderDock.Core.Tests.csproj -c Release --logger trx --results-directory "${{ runner.temp }}/test-results/Core"
-      - name: Test Windows filesystem behavior
-        if: ${{ !cancelled() && steps.core.outcome != 'skipped' && matrix.platform == 'x64' }}
-        run: dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Tests.csproj -c Release --logger trx --results-directory "${{ runner.temp }}/test-results/Infrastructure"
-      - name: Test native Windows Shell file formats
-        if: ${{ !cancelled() && steps.core.outcome != 'skipped' && matrix.platform == 'x64' }}
-        run: dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Release --logger trx --results-directory "${{ runner.temp }}/test-results/Shell"
-      - name: Show individual test results
-        if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
-        uses: ./.github/actions/test-report
       - name: Validate installer
         id: package
         if: ${{ !cancelled() && steps.publish.outcome == 'success' }}

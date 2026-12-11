@@ -1,4 +1,4 @@
-name: Visual checks
+name: Windows desktop UI tests
 
 on:
   pull_request:
@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
   pull-requests: read
+
+concurrency:
+  group: desktop-ui-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   revisions:
@@ -40,12 +44,13 @@ jobs:
           echo "after=$MERGE_SHA" >> "$GITHUB_OUTPUT"
 
   capture:
-    name: Capture desktop (${{ matrix.version }})
+    name: Windows desktop UI tests (${{ matrix.version }})
     needs: revisions
     runs-on: ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER || 'windows-latest' }}
     timeout-minutes: 40
     env:
       EVIDENCE_NAME: evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.version }}
+      PUBLISH_DIR: FolderDock-ui-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.version }}
     outputs:
       before: ${{ steps.summary.outputs.before }}
       after: ${{ steps.summary.outputs.after }}
@@ -59,20 +64,74 @@ jobs:
           ref: ${{ needs.revisions.outputs.after }}
           path: checks
           persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ needs.revisions.outputs[matrix.version] }}
-          path: app
-          persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: '8.0.x'
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
-      - name: Publish the x64 application
+      - name: Identify the baseline build and toolchain
+        id: baseline
+        if: ${{ matrix.version == 'before' && github.event_name == 'pull_request' && runner.environment == 'github-hosted' }}
         shell: pwsh
-        run: dotnet publish app/FolderDock.csproj -c Release -r win-x64 -p:Platform=x64 --output "$env:RUNNER_TEMP/app"
+        env:
+          BASE_SHA: ${{ needs.revisions.outputs.before }}
+          RECIPE: ${{ hashFiles('checks/.github/workflows/visual.yml') }}
+        run: |
+          if (!$env:ImageOS -or !$env:ImageVersion) { return }
+          $sdk = dotnet --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $key = @('desktop-base-v1', 'win-x64-release', $env:BASE_SHA, $env:ImageOS, $env:ImageVersion, $sdk, $env:RECIPE) -join '-'
+          "key=$key" >> $env:GITHUB_OUTPUT
+      - name: Restore the baseline application
+        id: restore
+        if: ${{ steps.baseline.outputs.key }}
+        continue-on-error: true
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/FolderDock-ui-base-cache
+          key: ${{ steps.baseline.outputs.key }}
+      - name: Verify the restored baseline executable
+        id: cached
+        if: ${{ steps.restore.outputs.cache-hit == 'true' }}
+        shell: pwsh
+        run: |
+          $cache = Join-Path $env:RUNNER_TEMP 'FolderDock-ui-base-cache'
+          if (Test-Path -LiteralPath "$cache/FolderDock.exe" -PathType Leaf) { "ready=true" >> $env:GITHUB_OUTPUT }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: ${{ matrix.version == 'before' && steps.cached.outputs.ready != 'true' }}
+        with:
+          ref: ${{ needs.revisions.outputs.before }}
+          path: app
+          persist-credentials: false
+      - name: Publish the x64 application
+        id: publish
+        if: ${{ steps.cached.outputs.ready != 'true' }}
+        shell: pwsh
+        env:
+          SOURCE: ${{ matrix.version == 'before' && 'app' || 'checks' }}
+          CACHE_KEY: ${{ steps.baseline.outputs.key }}
+        run: |
+          $destination = Join-Path $env:RUNNER_TEMP $env:PUBLISH_DIR
+          $cache = Join-Path $env:RUNNER_TEMP 'FolderDock-ui-base-cache'
+          if ($env:CACHE_KEY -and !(Test-Path -LiteralPath $cache)) {
+            $destination = $cache
+            "cacheable=true" >> $env:GITHUB_OUTPUT
+          }
+          dotnet publish "$env:SOURCE/FolderDock.csproj" -c Release -r win-x64 -p:Platform=x64 -p:RuntimeIdentifiers=win-x64 --output $destination
+      - name: Cache the baseline application
+        if: ${{ steps.publish.outputs.cacheable == 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/FolderDock-ui-base-cache
+          key: ${{ steps.baseline.outputs.key }}
+      - name: Move the baseline application into this run
+        if: ${{ steps.cached.outputs.ready == 'true' || steps.publish.outputs.cacheable == 'true' }}
+        shell: pwsh
+        run: |
+          $cache = Join-Path $env:RUNNER_TEMP 'FolderDock-ui-base-cache'
+          Move-Item -LiteralPath $cache -Destination (Join-Path $env:RUNNER_TEMP $env:PUBLISH_DIR) -ErrorAction Stop
       - name: Prepare screen recorder
         shell: pwsh
         timeout-minutes: 3
@@ -98,7 +157,7 @@ jobs:
         run: |
           $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/$env:EVIDENCE_NAME").FullName
           [DateTime]::UtcNow.ToString('o') | Set-Content -LiteralPath (Join-Path $directory 'started-utc.txt')
-          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory -RequireTwoMonitors
+          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/$env:PUBLISH_DIR/FolderDock.exe" -OutputPath $directory -RequireTwoMonitors -SkipScreenshotReport
           exit $LASTEXITCODE
         continue-on-error: ${{ matrix.version == 'before' }}
       - name: Diagnose failed desktop host
@@ -163,7 +222,7 @@ jobs:
         run: python checks/scripts/visual/compare.py collect "$env:RUNNER_TEMP/$env:EVIDENCE_NAME" ${{ matrix.version }}
 
   review:
-    name: Compare scenario results
+    name: Compare Windows desktop UI test results
     if: ${{ !cancelled() && needs.capture.result != 'skipped' }}
     needs: [revisions, capture]
     runs-on: ubuntu-latest

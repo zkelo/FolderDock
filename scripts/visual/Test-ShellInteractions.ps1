@@ -261,17 +261,26 @@ function Test-ShellContextMenu([switch] $Copy, [switch] $Pinned, [switch] $Dismi
     $popup = Open-VisualPopup -Folder $source
     $null = Get-ShellFixtureItem $popup $name
     $button = Wait-FolderControl $popup -Id 'PinToggle'
-    $toggle = $button.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
-    if ($toggle.Current.ToggleState -ne [Windows.Automation.ToggleState]::Off) {
+    if ((Get-CheckboxState $button) -ne [Windows.Automation.ToggleState]::Off) {
         throw 'A freshly opened popup should start unpinned.'
     }
+    $window = [IntPtr]$popup.Current.NativeWindowHandle
     if ($Pinned) {
-        Click-ExposedPreviewControl $popup 'PinToggle'
-        $null = Wait-VisualCondition 'the folder popup to be pinned before opening its menu' {
-            $toggle.Current.ToggleState -eq [Windows.Automation.ToggleState]::On
+        $unpinnedLabel = $button.Current.Name
+        # The header can move while the folder loads. Activate its real Click handler with Enter.
+        $null = Wait-VisualCondition 'the original popup and its Pin button to receive keyboard input' {
+            $pin = Find-VisibleFolderControl $popup -Id 'PinToggle'
+            if (!$pin -or !$pin.Current.IsEnabled) { return }
+            if (!$pin.Current.HasKeyboardFocus) { $pin.SetFocus(); return }
+            [DesktopProbe]::GetForegroundWindow() -eq $window
+        }
+        Send-VisualKeys '{ENTER}'
+        $pinnedLabel = Wait-VisualCondition 'the folder popup to be pinned before opening its menu' {
+            $pin = Find-VisibleFolderControl $popup -Id 'PinToggle'
+            if ($pin -and $pin.Current.Name -and $pin.Current.Name -cne $unpinnedLabel -and
+                (Get-CheckboxState $pin) -eq [Windows.Automation.ToggleState]::On) { $pin.Current.Name }
         }
     }
-    $window = [IntPtr]$popup.Current.NativeWindowHandle
     $bounds = $popup.Current.BoundingRectangle
     $screen = [Windows.Forms.Screen]::FromHandle($window).WorkingArea
     $processId = $popup.Current.ProcessId
@@ -315,7 +324,9 @@ function Test-ShellContextMenu([switch] $Copy, [switch] $Pinned, [switch] $Dismi
             # Give deferred dismissal callbacks time to run before checking the pinned invariant.
             Start-Sleep -Milliseconds 350
             Assert-PreviewOwnerVisible $window 'A pinned popup must survive Copy followed by an outside click'
-            if ($toggle.Current.ToggleState -ne [Windows.Automation.ToggleState]::On) {
+            $pin = Find-VisibleFolderControl $popup -Id 'PinToggle'
+            if (!$pin -or $pin.Current.Name -cne $pinnedLabel -or
+                (Get-CheckboxState $pin) -ne [Windows.Automation.ToggleState]::On) {
                 throw 'Copy or the outside click changed the pin state.'
             }
             Save-VisualFrame 'The pinned folder remains visible after native Copy and an outside click'

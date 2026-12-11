@@ -1,12 +1,12 @@
-name: Test results
-description: Render screenshots and details from completed test runs
+name: Unit and integration tests
+description: Render a report from .NET test runner results
 runs:
   using: composite
   steps:
     - name: Install test report dependency
       shell: pwsh
       run: python -m pip install --require-hashes -r "$env:GITHUB_WORKSPACE/scripts/visual/requirements.txt"
-    - name: Render test cases
+    - name: Render the unit and integration test report
       shell: pwsh
       run: |
         python "$env:GITHUB_WORKSPACE/scripts/visual/test_results.py" "$env:RUNNER_TEMP/test-results" "$env:RUNNER_TEMP/test-results-$env:RUNNER_OS.html"
@@ -17,9 +17,9 @@ runs:
         archive: false
         retention-days: 3
         if-no-files-found: error
-    - name: Link test results
+    - name: Link the unit and integration test report
       shell: pwsh
       env:
         RESULTS_URL: ${{ steps.results.outputs.artifact-url }}
       run: |
-        "[View individual test results and screenshots ($env:RUNNER_OS)]($env:RESULTS_URL)" >> $env:GITHUB_STEP_SUMMARY
+        "[Unit and integration tests ($env:RUNNER_OS)]($env:RESULTS_URL)" >> $env:GITHUB_STEP_SUMMARY

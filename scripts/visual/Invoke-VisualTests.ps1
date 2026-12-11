@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)] [string] $AppPath,
     [Parameter(Mandatory)] [string] $OutputPath,
     [switch] $PlacementOnly,
-    [switch] $RequireTwoMonitors
+    [switch] $RequireTwoMonitors,
+    [switch] $SkipScreenshotReport
 )
 
 $ErrorActionPreference = 'Stop'

@@ -26,7 +26,8 @@ def summarize(html_path=None):
     if html_path is not None:
         write_report(html_path, rows, before_available=bool(before), after_available=bool(after))
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-        out.write("| Scenario | Before | Video start (before) | After | Video start (after) |\n"
+        out.write("## Windows desktop UI tests\n\n"
+                  "| Scenario | Before | Video start (before) | After | Video start (after) |\n"
                   "| --- | --- | --- | --- | --- |\n")
         for row in rows:
             title = html.escape(row.title).replace("|", "&#124;")
