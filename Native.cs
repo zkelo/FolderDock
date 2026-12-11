@@ -47,6 +47,7 @@ internal static class Native
     public static extern IntPtr GetForegroundWindow();
 
     public const uint GA_ROOT = 2;
+    public const uint GA_ROOTOWNER = 3;
 
     [DllImport("user32.dll")]
     public static extern IntPtr WindowFromPoint(POINT point);

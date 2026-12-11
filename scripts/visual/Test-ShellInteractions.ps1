@@ -46,6 +46,7 @@ public static class VisualShellGesture
         return name.ToString();
     }
     [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+    [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
     [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)]
     static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
@@ -106,6 +107,32 @@ public static class VisualShellGesture
             if (owner == pid && IsWindowVisible(window)) return window;
         }
         return IntPtr.Zero;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Bounds { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] static extern int GetMenuItemCount(IntPtr menu);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+    static extern int GetMenuString(IntPtr menu, uint index, System.Text.StringBuilder label, int size, uint flags);
+    [DllImport("user32.dll")] static extern uint GetMenuState(IntPtr menu, uint index, uint flags);
+    [DllImport("user32.dll")] static extern bool GetMenuItemRect(IntPtr window, IntPtr menu, uint index, out Bounds bounds);
+    public static Point CopyMenuPoint(IntPtr window)
+    {
+        const uint byPosition = 0x400;
+        IntPtr menu = SendMessage(window, 0x01E1, IntPtr.Zero, IntPtr.Zero);
+        string[] captions = { "Copy", "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "\u041A\u043E\u043F\u0456\u044E\u0432\u0430\u0442\u0438" };
+        var labels = new System.Text.StringBuilder();
+        for (uint index = 0; index < GetMenuItemCount(menu); index++) {
+            var name = new System.Text.StringBuilder(256);
+            GetMenuString(menu, index, name, name.Capacity, byPosition);
+            string text = name.ToString().Replace("&", "").Split('\t')[0].Trim();
+            if (text.Length != 0) labels.Append(text).Append(" | ");
+            Bounds bounds;
+            if (Array.IndexOf(captions, text) >= 0 && (GetMenuState(menu, index, byPosition) & 3) == 0 &&
+                GetMenuItemRect(IntPtr.Zero, menu, index, out bounds))
+                return new Point { X = (bounds.Left + bounds.Right) / 2, Y = (bounds.Top + bounds.Bottom) / 2 };
+        }
+        throw new InvalidOperationException("Native context menu has no enabled Copy command: " + labels);
     }
     public static void Move(int x, int y)
     {
@@ -170,6 +197,145 @@ function New-ShellTestFolder([string]$Name) {
 
 function Get-ShellFixtureItem($Popup, [string]$Name) {
     return Wait-VisualCondition "Waiting for $Name in the folder popup" { Find-VisualElement $Popup -Name $Name }
+}
+
+function Open-ShellContextMenu($Popup, [string] $Name) {
+    $window = [IntPtr]$Popup.Current.NativeWindowHandle
+    $point = Wait-VisualCondition 'the fixture row to finish layout' {
+        $item = Find-VisualElement $Popup -Name $Name
+        if (!$item) { return }
+        $position = Get-ShellElementCenter $item
+        [VisualShellGesture]::Move($position.X, $position.Y)
+        Start-Sleep -Milliseconds 250
+        $item = Find-VisualElement $Popup -Name $Name
+        if ($item -and (Get-ShellElementCenter $item) -eq $position -and
+            [VisualShellGesture]::RootAt($position.X, $position.Y) -eq $window) {
+            return $position
+        }
+    }
+    if ([VisualShellGesture]::RootAt($point.X, $point.Y) -ne $window) { throw 'The fixture item is obscured.' }
+    [VisualShellGesture]::Move($point.X, $point.Y)
+    try {
+        [VisualShellGesture]::Press($false, $true)
+        Start-Sleep -Milliseconds 90
+    } finally { [VisualShellGesture]::Press($false, $false) }
+    return Wait-VisualCondition 'the native Windows context menu owned by FolderDock' {
+        $menu = [VisualShellGesture]::ActiveMenu($Popup.Current.ProcessId)
+        if ($menu -ne [IntPtr]::Zero) { return $menu }
+    }
+}
+
+function Click-OutsideShellPopup([IntPtr] $Window, $Bounds, $Screen) {
+    # Do not activate the popup: the regression leaves it visible but already inactive.
+    foreach ($x in @($Screen.Left + 8; $Screen.Right - 8)) {
+        foreach ($y in @($Screen.Top + 8; $Screen.Bottom - 8)) {
+            if ($Bounds.Contains([double]$x, [double]$y) -or
+                [VisualShellGesture]::RootAt($x, $y) -eq $Window) { continue }
+            Write-Host "Outside click after native menu: popup=$([DesktopProbe]::DescribeWindow($Window)), foreground=$([DesktopProbe]::DescribeWindow([DesktopProbe]::GetForegroundWindow()))"
+            [VisualShellGesture]::Move($x, $y)
+            try {
+                [VisualShellGesture]::Press($true, $true)
+                Start-Sleep -Milliseconds 90
+            } finally { [VisualShellGesture]::Press($true, $false) }
+            $null = Wait-VisualCondition 'a window outside FolderDock to receive the physical click' {
+                $foreground = [DesktopProbe]::GetForegroundWindow()
+                $foreground -ne [IntPtr]::Zero -and [DesktopProbe]::Owner($foreground) -ne $script:AppProcess.Id
+            }
+            return
+        }
+    }
+    throw 'No exposed desktop area outside the original popup bounds.'
+}
+
+function Test-ShellClipboardFile([string] $Path) {
+    if (![Windows.Forms.Clipboard]::ContainsFileDropList()) { return $false }
+    $files = [Windows.Forms.Clipboard]::GetFileDropList()
+    return $files.Count -eq 1 -and [StringComparer]::OrdinalIgnoreCase.Equals($files[0], $Path)
+}
+
+function Test-ShellContextMenu([switch] $Copy, [switch] $Pinned, [switch] $DismissOutside) {
+    $source = New-ShellTestFolder 'Shell-menu'
+    $name = 'Context menu example.txt'
+    $path = Join-Path $source $name
+    [IO.File]::WriteAllText($path, 'Context menu test')
+    $popup = Open-VisualPopup -Folder $source
+    $null = Get-ShellFixtureItem $popup $name
+    $button = Wait-FolderControl $popup -Id 'PinToggle'
+    $toggle = $button.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+    if ($toggle.Current.ToggleState -ne [Windows.Automation.ToggleState]::Off) {
+        throw 'A freshly opened popup should start unpinned.'
+    }
+    if ($Pinned) {
+        Click-ExposedPreviewControl $popup 'PinToggle'
+        $null = Wait-VisualCondition 'the folder popup to be pinned before opening its menu' {
+            $toggle.Current.ToggleState -eq [Windows.Automation.ToggleState]::On
+        }
+    }
+    $window = [IntPtr]$popup.Current.NativeWindowHandle
+    $bounds = $popup.Current.BoundingRectangle
+    $screen = [Windows.Forms.Screen]::FromHandle($window).WorkingArea
+    $processId = $popup.Current.ProcessId
+    $menu = [IntPtr]::Zero
+    $originalClipboard = $null
+    $copiedSequence = $null
+    try {
+        if ($Copy) { $originalClipboard = [Windows.Forms.Clipboard]::GetDataObject() }
+        $menu = Open-ShellContextMenu $popup $name
+        Save-VisualFrame 'Native Explorer context menu for the test file'
+        if ($Copy) {
+            $point = Wait-VisualCondition 'the enabled Copy command in the native context menu' {
+                $position = [VisualShellGesture]::CopyMenuPoint($menu)
+                if ([VisualShellGesture]::WindowAt($position.X, $position.Y) -eq $menu) { return $position }
+            }
+            $beforeSequence = [VisualShellGesture]::GetClipboardSequenceNumber()
+            Click-VisualPoint $point.X $point.Y
+            $copiedSequence = Wait-VisualCondition 'Copy to place only the exact fixture path on the clipboard' {
+                if ([VisualShellGesture]::GetClipboardSequenceNumber() -ne $beforeSequence -and (Test-ShellClipboardFile $path)) {
+                    return [VisualShellGesture]::GetClipboardSequenceNumber()
+                }
+            }
+            Write-Host "Native Copy updated clipboard sequence $beforeSequence -> $copiedSequence with $path"
+        } elseif ($DismissOutside) {
+            Click-OutsideShellPopup $window $bounds $screen
+        } else {
+            Send-VisualKeys '{ESC}'
+        }
+        $null = Wait-VisualCondition 'the native context menu to close' {
+            [VisualShellGesture]::ActiveMenu($processId) -eq [IntPtr]::Zero
+        }
+        if (!$Copy -and !$DismissOutside) {
+            Assert-PreviewOwnerVisible $window 'Esc should dismiss only the native context menu'
+            $null = Wait-VisualCondition 'Esc to return input to the original popup' {
+                [DesktopProbe]::GetForegroundWindow() -eq $window
+            }
+        }
+        if ([IO.File]::ReadAllText($path) -cne 'Context menu test') { throw 'The native menu changed the source file.' }
+        if (!$DismissOutside) { Click-OutsideShellPopup $window $bounds $screen }
+        if ($Pinned) {
+            # Give deferred dismissal callbacks time to run before checking the pinned invariant.
+            Start-Sleep -Milliseconds 350
+            Assert-PreviewOwnerVisible $window 'A pinned popup must survive Copy followed by an outside click'
+            if ($toggle.Current.ToggleState -ne [Windows.Automation.ToggleState]::On) {
+                throw 'Copy or the outside click changed the pin state.'
+            }
+            Save-VisualFrame 'The pinned folder remains visible after native Copy and an outside click'
+        } else {
+            $null = Wait-VisualCondition 'the unpinned popup to disappear after the native menu and an outside click' {
+                !$script:AppProcess.HasExited -and ![DesktopProbe]::IsWindowVisible($window)
+            }
+        }
+    } finally {
+        if ($menu -ne [IntPtr]::Zero -and [VisualShellGesture]::ActiveMenu($processId) -eq $menu) { Send-VisualKeys '{ESC}' }
+        # Restore only our own clipboard change, leaving any later external change intact.
+        if ($null -ne $copiedSequence -and [VisualShellGesture]::GetClipboardSequenceNumber() -eq $copiedSequence) {
+            try {
+                if (Test-ShellClipboardFile $path) {
+                    if ($null -ne $originalClipboard) { [Windows.Forms.Clipboard]::SetDataObject($originalClipboard, $true) }
+                    else { [Windows.Forms.Clipboard]::Clear() }
+                }
+            } catch { Write-Warning "Could not restore the clipboard: $($_.Exception.Message)" }
+        }
+    }
 }
 
 function Open-TestExplorer([string]$Folder, [string]$Address = $Folder) {
@@ -600,46 +766,10 @@ function Test-DesktopTransfer([switch]$Recycle) {
 
 function Invoke-ShellInteractions {
     Initialize-ShellGesture
-    Invoke-VisualScenario 'shell-context-menu' {
-        $source = New-ShellTestFolder 'Shell-menu'
-        $name = 'Context menu example.txt'
-        $path = Join-Path $source $name
-        [IO.File]::WriteAllText($path, 'Context menu test')
-        $popup = Open-VisualPopup -Folder $source
-        $point = Wait-VisualCondition 'the fixture row to finish layout' {
-            $item = Find-VisualElement $popup -Name $name
-            if (!$item) { return }
-            $position = Get-ShellElementCenter $item
-            [VisualShellGesture]::Move($position.X, $position.Y)
-            Start-Sleep -Milliseconds 250
-            $item = Find-VisualElement $popup -Name $name
-            if ($item -and (Get-ShellElementCenter $item) -eq $position -and
-                [VisualShellGesture]::RootAt($position.X, $position.Y) -eq [IntPtr]$popup.Current.NativeWindowHandle) {
-                return $position
-            }
-        }
-        $processId = $popup.Current.ProcessId
-        if ([VisualShellGesture]::RootAt($point.X,$point.Y) -ne [IntPtr]$popup.Current.NativeWindowHandle) {
-            throw 'The fixture item is obscured.'
-        }
-        [VisualShellGesture]::Move($point.X, $point.Y)
-        [VisualShellGesture]::Press($false, $true)
-        Start-Sleep -Milliseconds 90
-        [VisualShellGesture]::Press($false, $false)
-        $menu = Wait-VisualCondition 'Waiting for the native Windows context menu owned by FolderDock' {
-            $hwnd = [VisualShellGesture]::ActiveMenu($processId)
-            if ($hwnd -ne [IntPtr]::Zero) { return $hwnd }
-        }
-        try {
-            Save-VisualFrame 'Native Explorer context menu for the test file'
-        } finally {
-            if ([VisualShellGesture]::ActiveMenu($processId) -eq $menu) { Send-VisualKeys '{ESC}' }
-        }
-        $null = Wait-VisualCondition 'The context menu closed and the test item remains available' {
-            [VisualShellGesture]::ActiveMenu($processId) -eq [IntPtr]::Zero -and (Find-VisualElement (Get-PopupElement) -Name $name)
-        }
-        if ([IO.File]::ReadAllText($path) -ne 'Context menu test') { throw 'Dismissing the menu changed the file.' }
-    }
+    Invoke-VisualScenario 'shell-context-menu' { Test-ShellContextMenu }
+    Invoke-VisualScenario 'shell-context-outside-dismiss' { Test-ShellContextMenu -DismissOutside }
+    Invoke-VisualScenario 'shell-context-copy-dismiss' { Test-ShellContextMenu -Copy }
+    Invoke-VisualScenario 'shell-context-copy-pinned' { Test-ShellContextMenu -Copy -Pinned }
     foreach ($operation in @('copy', 'move', 'link', 'cancel', 'group-copy', 'folder-copy', 'shortcut-copy', 'search-copy')) {
         Invoke-VisualScenario "explorer-drag-$operation" { Test-ShellTransfer $operation }
     }

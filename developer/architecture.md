@@ -81,8 +81,15 @@ after releasing the source wrapper and forcing collection. They check native
 file formats and real filesystem drop-target operations without launching WinUI.
 
 `PopupSession` owns dismissal policy, including keeping an unpinned popup alive
-during a drag. The window invalidates stale drag completions when it is reopened
-or hidden. `IFolderChangeSource` belongs to Core; its filesystem adapter reports
+during a drag or Shell context-menu interaction. `PopupWindow.ContextMenu.cs`
+rechecks the actual foreground after a menu command, cancellation or failure,
+because a deactivation suppressed by the native menu need not repeat on later
+outside clicks. Completion respects pinning and dragging, but does not reuse
+the initial opening grace period. A temporary null foreground or an owned Shell
+dialog keeps dismissal suspended until Windows resolves the foreground. Popup
+generation and menu-version guards discard stale completions after another menu,
+reopening, hiding or closing. The window also invalidates stale drag completions.
+`IFolderChangeSource` belongs to Core; its filesystem adapter reports
 changes, while `FolderRefreshController` coalesces notifications before posting work to
 the UI queue. Watcher registration runs off the UI thread and stale registrations
 are disposed. Unhealthy subscriptions are replaced on the next refresh; failed

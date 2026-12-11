@@ -169,6 +169,7 @@ public sealed partial class PopupWindow : Window
     public void ShowForFolder(string folder)
     {
         _popupGeneration++;
+        ResetShellMenu();
         ResetPreview();
         if (PopupDiagnostics.IsEnabled)
             _chrome.LogState("ShowForFolder start", $"generation={_popupGeneration}");
@@ -217,6 +218,7 @@ public sealed partial class PopupWindow : Window
         if (PopupDiagnostics.IsEnabled)
             _chrome.LogState("HidePopup", $"generation={_popupGeneration} reason={reason}");
         _popupGeneration++;
+        ResetShellMenu();
         ResetPreview();
         ResetDragGestures();
         _folderRefresh.Stop();
@@ -632,6 +634,7 @@ public sealed partial class PopupWindow : Window
     {
         CancelPresentationRestore();
         _popupGeneration++;
+        ResetShellMenu();
         DismissPreviewError();
         _previewFocus.Dispose();
         _folderRefresh.Dispose();
@@ -645,32 +648,6 @@ public sealed partial class PopupWindow : Window
 
     private static FolderEntry? EntryFrom(object sender) =>
         (sender as FrameworkElement)?.DataContext as FolderEntry;
-
-    private void OnItemRightTapped(object sender, RightTappedRoutedEventArgs e)
-    {
-        e.Handled = true;
-        if (EntryFrom(sender) is not { } entry) return;
-
-        // TrackPopupMenuEx крутит модальный цикл на UI-потоке; флаг не даёт
-        // light-dismiss спрятать попап, если Windows дёрнет Deactivated
-        _shellMenuOpen = true;
-        try
-        {
-            ShellContextMenu.Show(_chrome.Hwnd, _selection.PathsFor(entry.FullPath, _displayedEntries));
-        }
-        catch (Exception exception)
-        {
-            Trace.WriteLine($"FolderDock: item context menu failed: {exception}");
-        }
-        finally
-        {
-            _shellMenuOpen = false;
-        }
-
-        // Команда могла изменить папку (удаление, переименование, вставка);
-        // InvokeCommand асинхронен на стороне шелла, но обновиться дёшево
-        RefreshContents();
-    }
 
     private void RenderSortMenu()
     {

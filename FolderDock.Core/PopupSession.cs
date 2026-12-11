@@ -22,6 +22,8 @@ public sealed class PopupSession
                 !context.IsShellMenuOpen &&
                 context.TimeSinceShown > DismissGracePeriod,
             PopupDismissalReason.DragCompleted => !context.IsActive && context.IsVisible,
+            PopupDismissalReason.ShellMenuCompleted =>
+                !context.IsActive && context.IsVisible && !context.IsShellMenuOpen,
             PopupDismissalReason.ExternalLaunch => true,
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null)
         };

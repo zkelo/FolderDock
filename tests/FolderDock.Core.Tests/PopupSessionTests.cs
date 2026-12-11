@@ -49,6 +49,7 @@ public sealed class PopupSessionTests
     [InlineData(PopupDismissalReason.Deactivated)]
     [InlineData(PopupDismissalReason.ExternalLaunch)]
     [InlineData(PopupDismissalReason.DragCompleted)]
+    [InlineData(PopupDismissalReason.ShellMenuCompleted)]
     public void PinKeepsPopupOpenForEveryAutomaticDismissalReason(
         PopupDismissalReason reason)
     {
@@ -160,6 +161,7 @@ public sealed class PopupSessionTests
     [InlineData(PopupDismissalReason.Deactivated)]
     [InlineData(PopupDismissalReason.ExternalLaunch)]
     [InlineData(PopupDismissalReason.DragCompleted)]
+    [InlineData(PopupDismissalReason.ShellMenuCompleted)]
     public void DragKeepsAnUnpinnedPopupAliveUntilTheNativeLoopReturns(
         PopupDismissalReason reason)
     {
@@ -168,6 +170,38 @@ public sealed class PopupSessionTests
 
         Assert.False(session.ShouldDismiss(reason, duringDrag));
         Assert.True(session.ShouldDismiss(reason, InactiveVisiblePopup));
+    }
+
+    [Fact]
+    public void ShellMenuCompletionRechecksPreviouslySuppressedDeactivation()
+    {
+        var session = new PopupSession();
+        var menuOpen = InactiveVisiblePopup with { IsShellMenuOpen = true };
+
+        Assert.False(session.ShouldDismiss(PopupDismissalReason.Deactivated, menuOpen));
+        Assert.True(session.ShouldDismiss(PopupDismissalReason.ShellMenuCompleted, InactiveVisiblePopup));
+    }
+
+    [Theory]
+    [InlineData(false, true, false, false, true)]
+    [InlineData(true, true, false, false, false)]
+    [InlineData(false, false, false, false, false)]
+    [InlineData(false, true, true, false, false)]
+    [InlineData(false, true, false, true, false)]
+    public void ShellMenuCompletionUsesCurrentStateEvenDuringOpeningGracePeriod(
+        bool active, bool visible, bool menuOpen, bool pinned, bool expected)
+    {
+        var session = new PopupSession();
+        if (pinned) session.TogglePin();
+        var context = InactiveVisiblePopup with
+        {
+            IsActive = active,
+            IsVisible = visible,
+            IsShellMenuOpen = menuOpen,
+            TimeSinceShown = TimeSpan.Zero
+        };
+
+        Assert.Equal(expected, session.ShouldDismiss(PopupDismissalReason.ShellMenuCompleted, context));
     }
 
     [Theory]
