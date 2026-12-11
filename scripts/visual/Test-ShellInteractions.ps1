@@ -1,4 +1,6 @@
 # Dot-sourced by the interactive visual test harness.
+. "$PSScriptRoot/RecycleFixture.ps1"
+
 function Initialize-ShellGesture {
     if ('VisualShellGesture' -as [type]) { return }
     Add-Type -ReferencedAssemblies 'System.dll', 'Accessibility.dll' -TypeDefinition @'
@@ -646,14 +648,6 @@ function Get-DesktopBackgroundPoint([IntPtr]$ItemsHandle) {
     }
 }
 
-function Find-RecycledFixture($Bin, [string]$SourceDirectory, [string]$FileName) {
-    $displayNames = @($FileName, [IO.Path]::GetFileNameWithoutExtension($FileName))
-    foreach ($item in $Bin.Items()) {
-        if ($item.ExtendedProperty('System.Recycle.DeletedFrom') -eq $SourceDirectory -and
-            $item.Name -in $displayNames) { return $item }
-    }
-}
-
 function Get-DesktopRecyclePoint($View, $Bin) {
     $names = @($Bin.Self.Name, 'Recycle Bin') | Where-Object { $_ } | Select-Object -Unique
     $handle = [IntPtr]$View.Current.NativeWindowHandle
@@ -680,6 +674,7 @@ function Test-DesktopTransfer([switch]$Recycle) {
     $desktopCopy = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) $name
     $message = 'Disposable FolderDock transfer ' + [Guid]::NewGuid().ToString('N')
     [IO.File]::WriteAllText($source, $message)
+    $expectedBytes = [Convert]::ToBase64String([IO.File]::ReadAllBytes($source))
     if ([IO.File]::Exists($desktopCopy)) { throw 'The disposable desktop name already exists.' }
 
     $shell = New-Object -ComObject Shell.Application
@@ -740,17 +735,14 @@ function Test-DesktopTransfer([switch]$Recycle) {
         Write-Host "Desktop transfer: $operation completed at the filesystem."
         if ($Recycle) {
             Write-Host 'Recycle Bin: looking up the exact disposable file and its original directory.'
-            $recycled = Wait-VisualCondition 'the unique test file and its original directory in the Recycle Bin' {
+            $null = Wait-VisualCondition 'the unique test file and its original directory in the Recycle Bin' {
                 Find-RecycledFixture $bin $folder $name
             }
             Write-Host 'Recycle Bin: found the disposable file.'
             Save-VisualFrame 'The Windows Recycle Bin received the disposable file'
             Write-Host 'Recycle Bin: requesting restoration of that file.'
-            $recycled.InvokeVerb('undelete')
-            Write-Host 'Recycle Bin: restore request returned.'
-            $null = Wait-VisualCondition 'restoring that file with its original contents' {
-                [IO.File]::Exists($source) -and [IO.File]::ReadAllText($source) -ceq $message
-            }
+            Restore-RecycledFixture $source $expectedBytes
+            Write-Host 'Recycle Bin: verified the original path and contents.'
         } else {
             if ([IO.File]::ReadAllText($source) -cne $message -or [IO.File]::ReadAllText($desktopCopy) -cne $message) {
                 throw 'Copying to the desktop did not preserve the file contents.'
@@ -761,7 +753,7 @@ function Test-DesktopTransfer([switch]$Recycle) {
         try {
             if ($Recycle -and ![IO.File]::Exists($source)) {
                 $remaining = Find-RecycledFixture $bin $folder $name
-                if ($remaining) { $remaining.InvokeVerb('undelete') }
+                if ($remaining) { Restore-RecycledFixture $source $expectedBytes }
             }
             if ([IO.File]::Exists($desktopCopy) -and [IO.File]::ReadAllText($desktopCopy) -ceq $message) {
                 [IO.File]::Delete($desktopCopy)

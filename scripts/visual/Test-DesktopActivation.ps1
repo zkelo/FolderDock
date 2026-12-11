@@ -234,8 +234,10 @@ function Test-DeleteManagerShortcut {
     $link = Join-Path $directory ($name + '.lnk')
     $marker = Join-Path $folder 'Keep.txt'
     [IO.File]::WriteAllText($marker, $name)
+    $linkBytes = $null
     try {
         New-VisualManagerShortcut (New-Object -ComObject WScript.Shell) $link $folder
+        $linkBytes = [Convert]::ToBase64String([IO.File]::ReadAllBytes($link))
         $manager = Open-VisualManager
         $label = Wait-FolderControl $manager -Name $folder
         $point = Get-ShellElementCenter $label
@@ -267,11 +269,10 @@ function Test-DeleteManagerShortcut {
     } finally {
         $shell = New-Object -ComObject Shell.Application
         $recycled = Find-RecycledFixture ($shell.NameSpace(10)) $directory ($name + '.lnk')
-        if ($recycled -and ![IO.File]::Exists($link)) {
-            $recycled.InvokeVerb('undelete')
-            $null = Wait-VisualCondition 'restoring the disposable shortcut for cleanup' { [IO.File]::Exists($link) }
+        if ($linkBytes -and $recycled -and ![IO.File]::Exists($link)) {
+            Restore-RecycledFixture $link $linkBytes
         }
-        [IO.File]::Delete($link)
+        if ($linkBytes -and (Test-RestoredFixture $link $linkBytes)) { [IO.File]::Delete($link) }
     }
 }
 
