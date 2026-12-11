@@ -57,7 +57,8 @@ internal sealed record FolderViewport(FolderViewportAnchor? Anchor, double Offse
                 scroller.ViewportHeight, scroller.ScrollableHeight);
             if (PopupDiagnostics.IsEnabled)
                 PopupDiagnostics.Write(owner, "Restore viewport", $"panel={view.ItemsPanelRoot?.GetType().Name} " +
-                    $"path={item.FullPath} anchorTop={Anchor.Top} contentTop={bounds.Top} current={scroller.VerticalOffset} target={offset}");
+                    $"path={item.FullPath} anchorTop={Anchor.Top} contentTop={bounds.Top} current={scroller.VerticalOffset} target={offset} " +
+                    $"viewWidth={view.ActualWidth} panelWidth={view.ItemsPanelRoot?.ActualWidth} viewport={scroller.ViewportHeight}");
         }
         scroller.ChangeView(null, Math.Clamp(offset, 0, scroller.ScrollableHeight), null, true);
         return true;

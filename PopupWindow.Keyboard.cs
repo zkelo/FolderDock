@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Windows.System;
 
 namespace FolderDock;
@@ -20,6 +21,7 @@ public sealed partial class PopupWindow
     private bool _selectionFollowsFocus;
     private long _presentationVersion;
     private bool _returnFocusAfterSort;
+    private EventHandler<object>? _presentationRestore;
 
     private ListViewBase ActiveItemView => IsGridView ? ItemsGrid : ItemsList;
 
@@ -154,6 +156,7 @@ public sealed partial class PopupWindow
 
     private void ChangePresentation(Action update, bool returnFocus)
     {
+        CancelPresentationRestore();
         var viewport = FolderViewport.Capture(ActiveItemView, _keyboardSelection.Current);
         var restoreFocus = returnFocus || FocusedFolderEntry() is not null;
         var version = ++_presentationVersion;
@@ -162,29 +165,52 @@ public sealed partial class PopupWindow
                 $"path={viewport.Anchor?.Path} top={viewport.Anchor?.Top} offset={viewport.Offset} selected={_selection.Items.Count}");
         _selectionFollowsFocus = false;
         _changingPresentation = true;
-        try
+        try { update(); }
+        finally { _changingPresentation = false; }
+
+        RestorePresentationAfterLayout(ActiveItemView, viewport, restoreFocus, version);
+    }
+
+    private void RestorePresentationAfterLayout(ListViewBase view, FolderViewport viewport, bool restoreFocus, long version)
+    {
+        var attempts = 0;
+        _presentationRestore = (_, _) =>
         {
-            update();
-            var view = ActiveItemView;
-            if (viewport.TryRestore(view, _displayedEntries, _chrome.Hwnd))
+            if (version != _presentationVersion || !_chrome.IsVisible || view != ActiveItemView)
             {
-                if (restoreFocus) RestoreVisibleItemFocus(view, viewport);
+                CancelPresentationRestore();
                 return;
             }
 
-            // A virtualized grid may realize the requested item on the next layout pass.
-            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+            // AppWindow resizing and virtualized container layout complete after the click.
+            // A rendering frame observes the new column count before measuring the anchor.
+            _changingPresentation = true;
+            try
             {
-                if (version != _presentationVersion || !_chrome.IsVisible || view != ActiveItemView) return;
-                _changingPresentation = true;
-                try
+                if (viewport.TryRestore(view, _displayedEntries, _chrome.Hwnd))
                 {
-                    if (viewport.TryRestore(view, _displayedEntries, _chrome.Hwnd) && restoreFocus) RestoreVisibleItemFocus(view, viewport);
+                    if (restoreFocus) RestoreVisibleItemFocus(view, viewport);
+                    CancelPresentationRestore();
                 }
-                finally { _changingPresentation = false; }
-            });
-        }
-        finally { _changingPresentation = false; }
+                else if (++attempts >= 3)
+                {
+                    CancelPresentationRestore();
+                }
+                else
+                {
+                    view.InvalidateMeasure();
+                }
+            }
+            finally { _changingPresentation = false; }
+        };
+        CompositionTarget.Rendering += _presentationRestore;
+    }
+
+    private void CancelPresentationRestore()
+    {
+        if (_presentationRestore is null) return;
+        CompositionTarget.Rendering -= _presentationRestore;
+        _presentationRestore = null;
     }
 
     private void RestoreVisibleItemFocus(ListViewBase view, FolderViewport viewport)
@@ -217,6 +243,7 @@ public sealed partial class PopupWindow
 
     private void ResetKeyboardSelection()
     {
+        CancelPresentationRestore();
         _presentationVersion++;
         SetItemFocus(null);
         _returnFocusAfterSort = false;
