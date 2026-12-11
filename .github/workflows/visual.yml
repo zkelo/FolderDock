@@ -97,9 +97,19 @@ jobs:
           REQUIRE_TEST_QUICKLOOK: ${{ runner.environment == 'github-hosted' }}
         run: |
           $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/$env:EVIDENCE_NAME").FullName
+          [DateTime]::UtcNow.ToString('o') | Set-Content -LiteralPath (Join-Path $directory 'started-utc.txt')
           powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory -RequireTwoMonitors
           exit $LASTEXITCODE
         continue-on-error: ${{ matrix.version == 'before' }}
+      - name: Diagnose failed desktop host
+        if: ${{ !cancelled() && steps.scenarios.outcome == 'failure' }}
+        shell: powershell
+        run: |
+          $started = [DateTime]::Parse((Get-Content -LiteralPath "$env:RUNNER_TEMP/$env:EVIDENCE_NAME/started-utc.txt"))
+          $events = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started; Id = 1000, 1001, 1026 } -MaxEvents 30 -ErrorAction SilentlyContinue)
+          $crashes = @($events | Where-Object { $_.Message -match 'powershell\.exe|FolderDock\.exe|explorer\.exe|ffmpeg\.exe' })
+          $crashes | Select-Object TimeCreated, Id, ProviderName, Message | Format-List | Out-String -Width 240 | Write-Host
+          if (!$crashes.Count) { Write-Host 'No matching application crash events were recorded during this desktop run.' }
       - name: Prepare video
         if: ${{ !cancelled() && steps.scenarios.outcome != 'skipped' }}
         id: video
@@ -110,8 +120,16 @@ jobs:
           $directory = "$env:RUNNER_TEMP/$env:EVIDENCE_NAME"
           $checkpoint = Join-Path $directory 'scenarios.checkpoint.json'
           if (Test-Path -LiteralPath $checkpoint) {
-            Copy-Item -LiteralPath $checkpoint -Destination "$directory/scenarios.json" -Force
-            "The $env:VERSION desktop run stopped early. Only finished scenarios are included." >> $env:GITHUB_STEP_SUMMARY
+            $results = @(Get-Content -LiteralPath $checkpoint -Raw | ConvertFrom-Json)
+            foreach ($result in $results) {
+              if ($result.Status -eq 'Running') {
+                $result.Status = 'Failed'
+                $result.Detail = 'The desktop test host exited before this scenario completed.'
+                Write-Host "$($result.Name) - $($result.Status): $($result.Detail)"
+              }
+            }
+            ConvertTo-Json -InputObject $results -Depth 5 | Set-Content -LiteralPath "$directory/scenarios.json" -Encoding UTF8
+            "The $env:VERSION desktop run stopped early. The interrupted scenario is marked failed; later scenarios did not run." >> $env:GITHUB_STEP_SUMMARY
             if (!(Test-Path "$directory/recordings.mp4") -and (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue)) {
               python checks/scripts/visual/recordings.py $directory
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -491,6 +491,19 @@ public sealed partial class PopupWindow : Window
                 IsGridView, separateSearchRow: !inlineSearch);
             return searchMode ? height + 40 : height; // сообщения о неполном поиске и лимите
         });
+        ArrangePopupContents();
+    }
+
+    private void ArrangePopupContents()
+    {
+        // AppWindow updates the native size before XAML receives its resize notification.
+        // Restore scroll positions only after the grid has its final number of columns.
+        var client = _chrome.AppWindow.ClientSize;
+        var scale = Root.XamlRoot?.RasterizationScale ?? 1;
+        var size = new Windows.Foundation.Size(client.Width / scale, client.Height / scale);
+        Root.Measure(size);
+        Root.Arrange(new Windows.Foundation.Rect(0, 0, size.Width, size.Height));
+        Root.UpdateLayout();
     }
 
     private bool PlaceSearchInHeader(int width)

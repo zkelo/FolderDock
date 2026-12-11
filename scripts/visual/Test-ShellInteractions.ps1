@@ -541,6 +541,7 @@ function Test-DesktopTransfer([switch]$Recycle) {
             $to = Wait-VisualCondition 'an exposed empty part of the Windows desktop' { Get-DesktopBackgroundPoint $items }
             $operation = 'copy'
         }
+        Write-Host "Desktop transfer: delivering $operation to the checked Shell target."
         Invoke-ShellDrag $from $to $operation {
             if ($binWindow) {
                 if ($binWindow.Document.Folder.Self.Path -ne $bin.Self.Path -or
@@ -559,12 +560,17 @@ function Test-DesktopTransfer([switch]$Recycle) {
             if ($Recycle) { return ![IO.File]::Exists($source) }
             [IO.File]::Exists($desktopCopy)
         }
+        Write-Host "Desktop transfer: $operation completed at the filesystem."
         if ($Recycle) {
+            Write-Host 'Recycle Bin: looking up the exact disposable file and its original directory.'
             $recycled = Wait-VisualCondition 'the unique test file and its original directory in the Recycle Bin' {
                 Find-RecycledFixture $bin $folder $name
             }
+            Write-Host 'Recycle Bin: found the disposable file.'
             Save-VisualFrame 'The Windows Recycle Bin received the disposable file'
+            Write-Host 'Recycle Bin: requesting restoration of that file.'
             $recycled.InvokeVerb('undelete')
+            Write-Host 'Recycle Bin: restore request returned.'
             $null = Wait-VisualCondition 'restoring that file with its original contents' {
                 [IO.File]::Exists($source) -and [IO.File]::ReadAllText($source) -ceq $message
             }
@@ -585,7 +591,9 @@ function Test-DesktopTransfer([switch]$Recycle) {
             }
         } finally {
             if ($binWindow -and $binWindow.Document.Folder.Self.Path -eq $bin.Self.Path) { $binWindow.Quit() }
+            Write-Host 'Desktop transfer: restoring minimized windows.'
             $shell.UndoMinimizeALL()
+            Write-Host 'Desktop transfer: cleanup finished.'
         }
     }
 }

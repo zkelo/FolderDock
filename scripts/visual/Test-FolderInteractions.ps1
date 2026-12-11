@@ -497,12 +497,14 @@ function Invoke-FolderInteractions {
 
     Invoke-VisualScenario 'pinned-popup' {
         $popup = Open-VisualPopup
+        $null = Wait-FolderControl $popup -Name 'Alpha.txt'
+        Initialize-ShellGesture
         $button = Wait-FolderControl $popup -Id 'PinToggle'
         $toggle = $button.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
         if ($toggle.Current.ToggleState -ne [System.Windows.Automation.ToggleState]::Off) {
             throw 'A freshly opened popup should start unpinned.'
         }
-        Click-VisualElement $button
+        Click-ExposedPreviewControl $popup 'PinToggle'
         $null = Wait-VisualCondition 'Popup is pinned' {
             $toggle.Current.ToggleState -eq [System.Windows.Automation.ToggleState]::On
         }
@@ -515,7 +517,7 @@ function Invoke-FolderInteractions {
             throw 'Pin state was lost when the popup lost focus.'
         }
         Save-VisualFrame 'pinned-after-click-outside'
-        Click-VisualElement $button
+        Click-ExposedPreviewControl $popup 'PinToggle'
         $null = Wait-VisualCondition 'Popup is unpinned' {
             $toggle.Current.ToggleState -eq [System.Windows.Automation.ToggleState]::Off
         }

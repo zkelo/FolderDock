@@ -49,11 +49,13 @@ function Skip-VisualScenario([string] $Reason) {
 function Invoke-VisualScenario([ValidatePattern('^[a-z0-9-]+$')] [string] $Name, [scriptblock] $Action, [switch] $SetupFailure) {
     $script:Scenario = [pscustomobject]@{
         Name = $Name
-        Status = 'Passed'
+        Status = 'Running'
         Detail = ''
         Frames = [Collections.Generic.List[object]]::new()
     }
     $script:Results.Add($script:Scenario)
+    Save-VisualScenarioCheckpoint
+    Write-Host "$Name - Running"
     $recording = $null
     try {
         if ($SetupFailure) { & $Action }
@@ -63,10 +65,17 @@ function Invoke-VisualScenario([ValidatePattern('^[a-z0-9-]+$')] [string] $Name,
         }
         & $Action | Out-Null
         Save-VisualFrame 'After'
+        $script:Scenario.Status = 'Passed'
     } catch {
         $script:Scenario.Status = 'Failed'
         if ($_.Exception -is [OperationCanceledException]) { $script:Scenario.Status = 'Skipped' }
-        $script:Scenario.Detail = $_.Exception.Message
+        $script:Scenario.Detail = @(
+            $_.Exception.ToString()
+            $_.InvocationInfo.PositionMessage
+            $_.ScriptStackTrace
+        ) -join [Environment]::NewLine
+        Write-Host "$Name - $($script:Scenario.Status): $($script:Scenario.Detail)"
+        Save-VisualScenarioCheckpoint
         if ($script:Scenario.Status -eq 'Failed' -and !$SetupFailure) { Write-VisualFailureContext }
         try { Save-VisualFrame $script:Scenario.Status }
         catch { $script:Scenario.Detail += " (Desktop capture failed: $($_.Exception.Message))" }
@@ -75,12 +84,12 @@ function Invoke-VisualScenario([ValidatePattern('^[a-z0-9-]+$')] [string] $Name,
             try { Stop-VisualRecording $recording }
             catch { Write-Warning "Could not finalize recording for $Name. $($_.Exception.Message)" }
         }
-        Save-CompletedVisualScenarios
+        Save-VisualScenarioCheckpoint
         Write-Host "$Name - $($script:Scenario.Status) $($script:Scenario.Detail)"
     }
 }
 
-function Save-CompletedVisualScenarios {
+function Save-VisualScenarioCheckpoint {
     $checkpoint = Join-Path $OutputPath 'scenarios.checkpoint.json'
     $temporary = $checkpoint + '.' + [guid]::NewGuid().ToString('N')
     try {
