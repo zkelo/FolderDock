@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from scenario_titles import scenario_title
+from comparison_report import comparison_rows, video_time, write_report
 
 
 def collect(folder, version):
@@ -19,28 +19,21 @@ def collect(folder, version):
         out.write(f"{version}={json.dumps(scenarios)}\n")
 
 
-def video_time(milliseconds):
-    if not isinstance(milliseconds, int) or milliseconds < 0:
-        return "—"
-    total_seconds, fraction = divmod(milliseconds, 1000)
-    hours, remainder = divmod(total_seconds, 3600)
-    minutes, seconds = divmod(remainder, 60)
-    stamp = f"{hours}:{minutes:02}:{seconds:02}" if hours else f"{minutes:02}:{seconds:02}"
-    return stamp + (f".{fraction:03}".rstrip("0") if fraction else "")
-
-
-def summarize():
+def summarize(html_path=None):
     before = json.loads(os.environ["BEFORE"] or "{}")
     after = json.loads(os.environ["AFTER"] or "{}")
+    rows = comparison_rows(before, after)
+    if html_path is not None:
+        write_report(html_path, rows, before_available=bool(before), after_available=bool(after))
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
         out.write("| Scenario | Before | Video start (before) | After | Video start (after) |\n"
                   "| --- | --- | --- | --- | --- |\n")
-        for name in dict.fromkeys([*after, *before]):
-            title = html.escape(scenario_title(name)).replace("|", "&#124;")
-            before_status, before_start = before.get(name, ("Missing", None))
-            after_status, after_start = after.get(name, ("Missing", None))
-            out.write(f"| {title} | {before_status} | {video_time(before_start)} "
-                      f"| {after_status} | {video_time(after_start)} |\n")
+        for row in rows:
+            title = html.escape(row.title).replace("|", "&#124;")
+            before_status = html.escape(row.before_status).replace("|", "&#124;")
+            after_status = html.escape(row.after_status).replace("|", "&#124;")
+            out.write(f"| {title} | {before_status} | {video_time(row.before_start)} "
+                      f"| {after_status} | {video_time(row.after_start)} |\n")
     if not before or not after:
         raise SystemExit("Missing scenario results for a revision")
 
@@ -51,9 +44,11 @@ if __name__ == "__main__":
     capture = commands.add_parser("collect")
     capture.add_argument("folder", type=Path)
     capture.add_argument("version", choices=("before", "after"))
-    commands.add_parser("summarize")
+    summary = commands.add_parser("summarize")
+    summary.add_argument("--html", type=Path, help="Write a self-contained interactive comparison report")
     args = parser.parse_args()
     if args.command == "collect":
         collect(args.folder, args.version)
     else:
-        summarize()
+        summarize(args.html)
+

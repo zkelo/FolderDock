@@ -172,8 +172,30 @@ jobs:
         with:
           ref: ${{ needs.revisions.outputs.after }}
           persist-credentials: false
-      - name: Show results and video timestamps
+      - name: Generate the comparison table and interactive report
+        id: comparison
         env:
           BEFORE: ${{ needs.capture.outputs.before }}
           AFTER: ${{ needs.capture.outputs.after }}
-        run: python3 scripts/visual/compare.py summarize
+        run: GITHUB_STEP_SUMMARY="$RUNNER_TEMP/visual-summary.md" python3 scripts/visual/compare.py summarize --html FolderDock-visual-report.html
+      - name: Publish the interactive report
+        if: ${{ !cancelled() && hashFiles('FolderDock-visual-report.html') != '' }}
+        id: report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: FolderDock-visual-report.html
+          archive: false
+          if-no-files-found: error
+          retention-days: 3
+      - name: Show the report link and comparison table
+        if: ${{ !cancelled() && steps.comparison.outcome != 'skipped' }}
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: |
+          if [[ -n "$REPORT_URL" ]]; then
+            printf '[Open interactive report](%s) — search, filter and sort the checks in your browser. Sign in to GitHub; available for 3 days.\n\n' "$REPORT_URL" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ -f "$RUNNER_TEMP/visual-summary.md" ]]; then
+            cat "$RUNNER_TEMP/visual-summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
