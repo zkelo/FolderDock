@@ -88,7 +88,7 @@ Download and install? The app will restart.</value></data>
   <data name="Preview_Help" xml:space="preserve"><value>Choose a built-in plugin or an installed application. Point to a file or select it with the arrow keys, then press Space to preview it.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Test with a file…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Quick preview</value></data>
-  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Start {0} and try again. If needed, install it first.</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Could not communicate with {0}.&#10;&#10;{1}</value></data>
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Details: {0}</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>The file to preview could not be found.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Choose a preview application in FolderDock settings.</value></data>

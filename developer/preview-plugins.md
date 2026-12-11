@@ -127,7 +127,7 @@ internal sealed class QuickLookPlugin : IBuiltInPreviewPlugin
 }
 ```
 
-The plugin waits up to one second to connect and three seconds to write. It restricts the connection to the current user, requests anonymous impersonation and records the connected server’s PID and start time. Windows may reuse that PID after the server exits. If the pipe is unavailable, the plugin throws `ViewerUnavailableException` with its viewer name and the original error. FolderDock uses the name in a localized recovery message. The external program reads and displays the file.
+The plugin waits up to one second to connect and three seconds to write. It restricts the connection to the current user, requests anonymous impersonation and records the connected server’s PID and start time. Windows may reuse that PID after the server exits. If the pipe is unavailable, the plugin throws `ViewerUnavailableException` with its viewer name and the original error. The existing preview error dialog names the viewer and immediately displays the original error message, exception type and hexadecimal HRESULT. It uses the direct inner exception so an intentional connection or write-timeout message is preserved. A connection error does not necessarily mean the viewer is not running. The external program reads and displays the file.
 
 ## 5. Register the plugin
 
@@ -168,7 +168,7 @@ To open a folder with the build you just published, run `& (Join-Path $out Folde
 
 1. Start QuickLook. Select **QuickLook plugin** in FolderDock. Click **Test with a file…** and choose a plain text file with a space or non-ASCII characters in its name. Does the displayed text come from the selected file?
 2. Open a pinned folder. Point to the file and press **Space** in the grid, then repeat in the list. Close each preview and continue in the original folder. Repeat over a search result. Two files with identical names but different contents make it easy to spot a wrong path.
-3. Send a second preview request for the same file and check that QuickLook closes its preview. Exit QuickLook and repeat **Test with a file…**. FolderDock should explain that QuickLook needs to be running. Restart QuickLook and try again.
+3. Send a second preview request for the same file and check that QuickLook closes its preview. Exit QuickLook and repeat **Test with a file…**. The same preview error dialog should identify QuickLook and show the original error message, exception type and hexadecimal HRESULT. Restart QuickLook and try again.
 4. Check the pull request’s [Windows desktop recording](../.github/workflows/visual.yml). The tests use the real manager and popup. A selected test executable receives the file as an argument. A separate test process receives the production QuickLook plugin’s named-pipe request. On GitHub-hosted Windows, a separate scenario runs the official portable QuickLook release and verifies the displayed PNG pixels in its own window. Use the manual steps above to check a different build or format plugin.
 
 ## Contribute another viewer
@@ -181,7 +181,7 @@ First, test how the program accepts a file. If a single path is enough, users ca
 | 2. Request | Replace the QuickLook pipe code in `ShowAsync` with the viewer’s documented file-open request. Locate the installed viewer through its documented installation path or API. | Try a known supported file with spaces. If no usable file-open or preview interface exists, FolderDock cannot guarantee a working integration. |
 | 3. Focus | Implement `IsViewerProcess` using identity the viewer can actually establish. Leave `TogglesOnRepeat` at its default until repeated requests demonstrably toggle the preview. | Try an already running viewer as well as a fresh launch. Return `null` for an unidentified recipient after forwarding, `true` for a known viewer and `false` for a known unrelated process. |
 | 4. Registration | Add `new <Name>Plugin()` beside `new QuickLookPlugin()` in the catalog. In [BuiltInPreviewPluginsTests.cs](../tests/FolderDock.Infrastructure.Tests/BuiltInPreviewPluginsTests.cs), update the expected list and the test name `OffersQuickLookAsTheOnlyBuiltInViewer` to reflect the new entry. | Rebuild, choose the viewer in the manager and restart FolderDock. Check that its choice and the **Off** setting both persist. |
-| 5. Errors and tests | Test the exact path sent and an unavailable viewer. For a viewer that must already be running, throw `new ViewerUnavailableException(Name, cause)` when the expected connection fails. | Close the viewer, try a preview and check that the localized message names the program to start. Launch it and repeat. |
+| 5. Errors and tests | Test the exact path sent and an unavailable viewer. For a viewer that must already be running, throw `new ViewerUnavailableException(Name, cause)` when the expected connection fails. | Close the viewer, try a preview and check that the same dialog names the viewer and shows the original error message, exception type and hexadecimal HRESULT. Launch it and repeat. |
 
 For a viewer that takes a flag followed by a path, add the following field and methods to the plugin. Import `System`, `System.IO`, `System.Threading.Tasks`, `FolderDock.Core` and `FolderDock.Infrastructure`. From `ShowAsync`, return `LaunchPreviewAsync(installedPath, previewFlag, file)`. Use the absolute executable path and the viewer’s documented flag, or `null` for a command without a flag. Follow the argument order required by that viewer.
 
@@ -212,3 +212,4 @@ private Task LaunchPreviewAsync(string executable, string? previewFlag, string f
 Update both versions of this guide. Open a pull request for the repository owner’s review and describe the viewer version, supported actions and tests you ran. After the PR is merged, the plugin ships in a FolderDock build. External plugin files are not loaded at runtime.
 
 [Developer guide](README.md) · [User guide](../README.md)
+

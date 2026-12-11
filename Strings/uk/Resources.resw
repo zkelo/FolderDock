@@ -88,7 +88,7 @@
   <data name="Preview_Help" xml:space="preserve"><value>Виберіть вбудований плагін або встановлену програму. Наведіть вказівник на файл або виберіть його клавішами зі стрілками й натисніть пробіл для перегляду.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Перевірити на файлі…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Швидкий перегляд</value></data>
-  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Запустіть {0} та спробуйте ще раз. За потреби спочатку встановіть програму.</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Не вдалося зв’язатися з {0}.&#10;&#10;{1}</value></data>
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Подробиці: {0}</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>Не вдалося знайти файл для перегляду.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Виберіть програму перегляду в параметрах FolderDock.</value></data>

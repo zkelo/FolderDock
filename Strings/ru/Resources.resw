@@ -88,7 +88,7 @@
   <data name="Preview_Help" xml:space="preserve"><value>Выберите встроенный плагин или установленную программу. Наведите указатель на файл или выделите его стрелками и нажмите пробел для просмотра.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Проверить на файле…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Быстрый просмотр</value></data>
-  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Запустите {0} и попробуйте ещё раз. При необходимости сначала установите программу.</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Не удалось связаться с {0}.&#10;&#10;{1}</value></data>
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Подробности: {0}</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>Не удалось найти файл для просмотра.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Выберите программу просмотра в настройках FolderDock.</value></data>
