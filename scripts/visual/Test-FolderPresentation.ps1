@@ -152,7 +152,13 @@ function Test-PresentationScroll {
     Save-VisualFrame 'The original offscreen file is still selected at its new position'
     $list = Switch-PresentationView $popup 'ItemsList'
     Wait-FolderSelection $list 'File 001.txt'
-    $list.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern).SetScrollPercent(-1, 28)
+    $listScroll = $list.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
+    # Selection is visible before the next rendering frame restores the viewport and keyboard focus.
+    $null = Wait-VisualCondition 'the reversed list to restore focus to its selected last row' {
+        $last = Find-FolderItemContainer $list 'File 001.txt'
+        $last -and $last.Current.HasKeyboardFocus -and $listScroll.Current.VerticalScrollPercent -ge 99
+    }
+    $listScroll.SetScrollPercent(-1, 28)
     $anchor = Wait-VisualCondition 'a visible row deep in the reversed list' {
         $name = Get-TopPresentationItem $list
         if ($name -match '^File (\d{3})\.txt$' -and [int]$Matches[1] -gt 70 -and [int]$Matches[1] -lt 150) { $name }
