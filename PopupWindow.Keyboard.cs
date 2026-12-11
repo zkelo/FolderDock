@@ -31,10 +31,13 @@ public sealed partial class PopupWindow
         if (_dragInProgress || _marquee.IsTracking || _shellMenuOpen || IsKeyDown(VirtualKey.Menu)) return;
 
         var view = ActiveItemView;
+        if (PopupDiagnostics.IsEnabled)
+            PopupDiagnostics.Write(_chrome.Hwnd, "Keyboard navigation", $"key={args.Key} source={args.OriginalSource?.GetType().Name} " +
+                $"focus={FocusedFolderEntry()?.FullPath} selected={_selection.Items.Count}");
         if (_displayedEntries.Count == 0) return;
         if (!CanEnterItemView(view))
         {
-            _selectionFollowsFocus = FolderItemContainer.FromChild(view, args.OriginalSource as DependencyObject) is not null;
+            _selectionFollowsFocus = FocusedFolderEntry() is not null;
             return;
         }
         var entry = RetainedItem() ?? _displayedEntries[0];
@@ -72,12 +75,16 @@ public sealed partial class PopupWindow
     private void OnFolderItemGotFocus(object sender, RoutedEventArgs args)
     {
         var view = (ListViewBase)sender;
-        var container = FolderItemContainer.FromChild(view, args.OriginalSource as DependencyObject);
-        // Layout, regrouping and container recycling also raise GotFocus. Only a
-        // navigation keystroke changes the range selected by the user.
-        if (!_selectionFollowsFocus || _changingPresentation || container?.FocusState != FocusState.Keyboard || view != ActiveItemView) return;
+        var entry = FocusedFolderEntry();
+        if (PopupDiagnostics.IsEnabled)
+            PopupDiagnostics.Write(_chrome.Hwnd, "Item focus", $"path={entry?.FullPath} follows={_selectionFollowsFocus} " +
+                $"changing={_changingPresentation} active={view == ActiveItemView}");
+        // Keep the focus outline in sync even when layout or a header action
+        // restores focus without changing the user's selection.
+        SetItemFocus(entry);
+        if (!_selectionFollowsFocus || _changingPresentation || entry is null || view != ActiveItemView) return;
         _selectionFollowsFocus = false;
-        var index = view.IndexFromContainer(container);
+        var index = view.Items.IndexOf(entry);
         if ((uint)index < (uint)_displayedEntries.Count) SelectKeyboardItem(index);
     }
 
@@ -89,7 +96,7 @@ public sealed partial class PopupWindow
         _keyboardSelectionCursor = Native.GetCursorPos(out var cursor) ? cursor : null;
     }
 
-    private void OnFolderItemLostFocus(object sender, RoutedEventArgs args) => SetItemFocus(null);
+    private void OnFolderItemLostFocus(object sender, RoutedEventArgs args) => SetItemFocus(FocusedFolderEntry());
 
     private void SetItemFocus(FolderEntry? entry)
     {
