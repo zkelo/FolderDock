@@ -29,24 +29,26 @@ jobs:
       - name: Resolve the open PR's test merge for a manual run
         if: ${{ github.event_name == 'workflow_dispatch' }}
         id: pr
-        shell: pwsh
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ inputs.pull_request }}
-        run: |
-          if ($env:PR_NUMBER -notmatch '^[1-9][0-9]*$') { throw 'Enter a positive PR number.' }
-          $headers = @{ Authorization = "Bearer $env:GH_TOKEN" }
-          $pr = Invoke-RestMethod "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/pulls/$env:PR_NUMBER" -Headers $headers
-          if ($pr.state -ne 'open' -or $pr.mergeable -eq $false -or $pr.merge_commit_sha -notmatch '^[0-9a-f]{40}$') {
-            throw 'The PR has no available test merge commit.'
-          }
-          "sha=$($pr.merge_commit_sha)" >> $env:GITHUB_OUTPUT
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          script: |
+            const number = Number(process.env.PR_NUMBER)
+            if (!Number.isSafeInteger(number) || number < 1) {
+              throw new Error('Enter a positive PR number.')
+            }
+            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: number })
+            if (pr.state !== 'open' || pr.mergeable === false || !/^[0-9a-f]{40}$/.test(pr.merge_commit_sha)) {
+              throw new Error('The PR has no available test merge commit.')
+            }
+            core.setOutput('sha', pr.merge_commit_sha)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.pr.outputs.sha || github.sha }}
           path: checks
           persist-credentials: false
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -80,47 +82,16 @@ jobs:
         shell: powershell
         env:
           REQUIRE_TEST_QUICKLOOK: ${{ runner.environment == 'github-hosted' }}
-        run: |
-          $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/$env:EVIDENCE_NAME").FullName
-          [DateTime]::UtcNow.ToString('o') | Set-Content -LiteralPath (Join-Path $directory 'started-utc.txt')
-          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/$env:PUBLISH_DIR/FolderDock.exe" -OutputPath $directory -RequireTwoMonitors -SkipScreenshotReport
-          exit $LASTEXITCODE
+        run: ./checks/scripts/visual/Invoke-DesktopScenarios.ps1
       - name: Diagnose failed desktop host
         if: ${{ !cancelled() && steps.scenarios.outcome == 'failure' }}
         shell: powershell
-        run: |
-          $started = [DateTime]::Parse((Get-Content -LiteralPath "$env:RUNNER_TEMP/$env:EVIDENCE_NAME/started-utc.txt"))
-          $events = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $started; Id = 1000, 1001, 1026 } -MaxEvents 30 -ErrorAction SilentlyContinue)
-          $crashes = @($events | Where-Object { $_.Message -match 'powershell\.exe|FolderDock\.exe|explorer\.exe|ffmpeg\.exe' })
-          $crashes | Select-Object TimeCreated, Id, ProviderName, Message | Format-List | Out-String -Width 240 | Write-Host
-          if (!$crashes.Count) { Write-Host 'No matching application crash events were recorded during this desktop run.' }
+        run: ./checks/scripts/visual/Get-DesktopCrashEvents.ps1
       - name: Prepare video
         if: ${{ !cancelled() && steps.scenarios.outcome != 'skipped' }}
         id: video
         shell: pwsh
-        run: |
-          $directory = "$env:RUNNER_TEMP/$env:EVIDENCE_NAME"
-          $checkpoint = Join-Path $directory 'scenarios.checkpoint.json'
-          if (Test-Path -LiteralPath $checkpoint) {
-            $results = @(Get-Content -LiteralPath $checkpoint -Raw | ConvertFrom-Json)
-            foreach ($result in $results) {
-              if ($result.Status -eq 'Running') {
-                $result.Status = 'Failed'
-                $result.Detail = 'The desktop test host exited before this scenario completed.'
-                Write-Host "$($result.Name) - $($result.Status): $($result.Detail)"
-              }
-            }
-            ConvertTo-Json -InputObject $results -Depth 5 | Set-Content -LiteralPath "$directory/scenarios.json" -Encoding UTF8
-            "The desktop run stopped early. The report shows the interrupted scenario as failed." >> $env:GITHUB_STEP_SUMMARY
-            if (!(Test-Path "$directory/recordings.mp4") -and (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue)) {
-              python checks/scripts/visual/recordings.py $directory
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            }
-          }
-          if (Test-Path "$directory/recordings.mp4") {
-            Copy-Item -LiteralPath "$directory/recordings.mp4" -Destination "$env:RUNNER_TEMP/FolderDock-after.mp4"
-            "available=true" >> $env:GITHUB_OUTPUT
-          }
+        run: ./checks/scripts/visual/Prepare-DesktopRecording.ps1
       - name: Publish playable recording
         if: ${{ !cancelled() && steps.video.outputs.available == 'true' }}
         id: clip
@@ -150,9 +121,4 @@ jobs:
         env:
           REPORT_URL: ${{ steps.report.outputs.artifact-url }}
           VIDEO_URL: ${{ steps.clip.outputs.artifact-url }}
-        run: |
-          if ($env:REPORT_URL) { "[Open interactive report]($env:REPORT_URL)" >> $env:GITHUB_STEP_SUMMARY }
-          if ($env:VIDEO_URL) { "[Watch the recording]($env:VIDEO_URL)" >> $env:GITHUB_STEP_SUMMARY }
-          "" >> $env:GITHUB_STEP_SUMMARY
-          $table = Join-Path "$env:RUNNER_TEMP/$env:EVIDENCE_NAME" 'visual-summary.md'
-          if (Test-Path -LiteralPath $table) { Get-Content -LiteralPath $table -Raw >> $env:GITHUB_STEP_SUMMARY }
+        run: ./checks/scripts/visual/Write-DesktopSummary.ps1
