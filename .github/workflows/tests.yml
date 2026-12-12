@@ -38,6 +38,8 @@ jobs:
       - name: Show unit and integration test results
         if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         uses: ./.github/actions/test-report
+      - name: Check release notes and publication filters
+        run: ./tests/Test-ReleaseNotes.ps1
 
   windows-build:
     name: Windows ${{ matrix.platform }} build

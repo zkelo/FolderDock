@@ -108,13 +108,21 @@ dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Releas
 
 External actions are pinned to full commit hashes. When upgrading an action, check its runtime and inputs, then update the hash and the version comment together. Keep GitHub expressions in step inputs or environment variables. The [desktop workflow](../.github/workflows/visual.yml) calls PowerShell scripts for the test run, crash diagnostics, recording and summary.
 
-The [release workflow](../.github/workflows/release.yml) uses the Angular preset for version analysis in both the dry run and tagging step. A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) runs Inno Setup for both architectures and stops on the first failure.
-
 Core tests reference only `FolderDock.Core`; infrastructure tests reference `FolderDock.Infrastructure`. Architecture tests inspect compiled dependencies and guard Core against filesystem, registry, network, process, serialization, and native/COM dependencies. They also reject references from Infrastructure back to the UI. [CI](../.github/workflows/tests.yml) runs all three suites on Windows x64 and builds the WinUI app with ReadyToRun and its installer for both x64 and ARM64. On a clean GitHub-hosted Windows x64 runner, [Test-InstallerUpgrade.ps1](../scripts/Test-InstallerUpgrade.ps1) installs the package for all users, upgrades into a second directory, verifies the files, uninstall registration, login startup path and Windows Startup Apps setting, then runs the uninstaller and checks cleanup. Their unsigned installers and portable builds are available for up to three days on PRs. The [security workflow](../.github/workflows/security-scanning.yml) scans the C# sources and GitHub Actions with Semgrep and publishes a report for each.
 
 Windows integration tests exercise the QuickLook named-pipe exchange. Desktop checks cover launching a user-selected executable. The [QuickLook scenario](../scripts/visual/Test-QuickLookPreview.ps1) opens one file from the grid and another from the list in the same folder window. A separate test process verifies both commands and paths, then displays each file. Like QuickLook, it lets Windows assign the pipe owner. The log reports ownership checks, request progress and the exit code.
 
 Both test viewers show the file name first in the title so it stays readable in the recording. The manager’s **Test with a file…** button opens a document picker and sends the selected document to the configured viewer. The checks match the full path and contents, including for files with identical names. On GitHub-hosted Windows, a [separate scenario](../scripts/visual/Test-QuickLookApplication.ps1) launches the verified official portable QuickLook 4.6.0 release and checks the colors of the selected PNG in its own window. On an isolated local Windows desktop, set `FOLDERDOCK_TEST_QUICKLOOK` to the portable executable before running the visual suite. Use the [manual test steps](preview-plugins.md#verify-the-change-on-windows) to check other builds or file formats.
+
+## Releases
+
+The [release workflow](../.github/workflows/release.yml) uses the Angular preset for version analysis in both the dry run and tagging step. A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) runs Inno Setup for both architectures and stops on the first failure.
+
+### Release notes
+
+For a user-facing change, add a new Markdown file in [release-notes](release-notes/). Use the PR number or a short, unique name. Follow [the preview example](release-notes/28.md). Write one short English `- ` bullet per feature or fix under `## What's new` or `## Fixes`. Omit empty sections. Describe what the user can do or what now works. Keep build and test details in the PR.
+
+[Release.ps1](../scripts/Release.ps1) reads the squash commits on `main` since the previous version tag. For each commit that changes release inputs, it collects the notes added by that commit. If there are no notes, it uses the commit subject. A retry ignores the tag being published. Run `./tests/Test-ReleaseNotes.ps1` from the repository root in PowerShell 7.3 or later on Windows to exercise these cases in a temporary Git repository.
 
 ## Built-in plugins
 

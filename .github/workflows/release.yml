@@ -20,30 +20,15 @@ jobs:
           fetch-depth: 0
       - name: Compare release inputs before and after the push
         id: diff
-        shell: bash
+        shell: pwsh
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.event.after }}
         run: |
-          base=$BEFORE
-          if [[ "$base" =~ ^0+$ ]]; then
-            base=$(git hash-object -w -t tree --stdin </dev/null)
-          elif ! git cat-file -e "$base^{commit}"; then
-            git fetch --no-tags --depth=1 origin "$base"
-          fi
-
-          # The PNG logo is used only in the READMEs. The installer uses the ICO.
-          inputs=$(git diff --name-only --no-renames "$base" "$AFTER" -- \
-            '*.cs' '*.xaml' '*.csproj' '*.resx' '*.resw' '*.props' '*.targets' \
-            'app.manifest' 'Assets/' 'Strings/' 'installer/' 'LICENSE' \
-            'global.json' ':(icase)NuGet.Config' 'packages.lock.json' '*/packages.lock.json' \
-            ':(exclude)tests/' ':(exclude)scripts/' ':(exclude).github/' ':(exclude)developer/' \
-            ':(exclude,glob)**/*.md' ':(exclude)Assets/FolderDock.png')
-          if [[ -n "$inputs" ]]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
+          . ./scripts/Release.ps1
+          if (Test-ReleaseChanges -Before $env:BEFORE -After $env:AFTER) {
+            'changed=true' >> $env:GITHUB_OUTPUT
+          }
 
   release:
     name: Build & Release (Windows)
@@ -108,6 +93,16 @@ jobs:
             }
             core.setOutput('new_version', version)
             core.setOutput('files', files.join('\n'))
+
+      - name: Prepare release notes
+        if: steps.semver.outputs.new_version != ''
+        shell: pwsh
+        env:
+          RELEASE_TAG: v${{ steps.semver.outputs.new_version }}
+        run: |
+          . ./scripts/Release.ps1
+          $notes = Get-ReleaseNotes -Tag $env:RELEASE_TAG -Repository $env:GITHUB_REPOSITORY
+          $notes | Set-Content -LiteralPath "$env:RUNNER_TEMP/release-notes.md" -Encoding utf8NoBOM
 
       - name: Setup .NET 8 SDK
         if: steps.semver.outputs.new_version != ''
@@ -237,6 +232,6 @@ jobs:
         with:
           tag_name: ${{ steps.tag.outputs.new_tag || steps.semver.outputs.resume_tag }}
           name: FolderDock ${{ steps.tag.outputs.new_tag || steps.semver.outputs.resume_tag }}
-          body: ${{ steps.tag.outputs.changelog }}
+          body_path: ${{ runner.temp }}/release-notes.md
           fail_on_unmatched_files: true
           files: ${{ steps.semver.outputs.files }}
