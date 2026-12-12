@@ -15,7 +15,7 @@ public sealed class BuiltInPreviewPluginsTests
         Assert.Equal(new PreviewViewer("QuickLook", "QuickLook"), viewer);
     }
 
-    [WindowsPipeFact]
+    [Fact]
     public async Task QuickLookReceivesOneToggleWithTheOriginalPath()
     {
         var pipeName = "FolderDock-QuickLook-Test-" + Guid.NewGuid().ToString("N");
@@ -44,7 +44,7 @@ public sealed class BuiltInPreviewPluginsTests
         return message;
     }
 
-    [WindowsPipeFact]
+    [Fact]
     public async Task ReportsWhenQuickLookIsNotListening()
     {
         var pipeName = "FolderDock-QuickLook-Test-" + Guid.NewGuid().ToString("N");
@@ -54,13 +54,5 @@ public sealed class BuiltInPreviewPluginsTests
             plugin.SendToggleAsync(pipeName, "picture.png").WaitAsync(deadline.Token));
         Assert.Equal(plugin.Name, error.ViewerName);
         Assert.IsType<TimeoutException>(error.InnerException);
-    }
-
-    private sealed class WindowsPipeFactAttribute : FactAttribute
-    {
-        public WindowsPipeFactAttribute()
-        {
-            if (!OperatingSystem.IsWindows()) Skip = "QuickLook uses a Windows named pipe.";
-        }
     }
 }

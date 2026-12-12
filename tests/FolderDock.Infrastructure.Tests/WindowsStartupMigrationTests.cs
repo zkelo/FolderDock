@@ -1,11 +1,9 @@
-using System.Runtime.Versioning;
 using FolderDock.Infrastructure;
 using Microsoft.Win32;
 using Xunit;
 
 namespace FolderDock.Infrastructure.Tests;
 
-[SupportedOSPlatform("windows")]
 public sealed class WindowsStartupMigrationTests : IDisposable
 {
     private const string Previous = @"C:\Previous FolderDock\FolderDock.exe";
@@ -21,7 +19,7 @@ public sealed class WindowsStartupMigrationTests : IDisposable
         _store = new WindowsLoginStartupStore(Current, _hive);
     }
 
-    [WindowsFact]
+    [Fact]
     public void MovesOnlyTheOwnedCommandAndPreservesPreferenceAndWindowsApproval()
     {
         using var run = _hive.CreateSubKey(RunKey);
@@ -42,7 +40,7 @@ public sealed class WindowsStartupMigrationTests : IDisposable
         Assert.Equal(approvalBytes, Assert.IsType<byte[]>(approval.GetValue("FolderDock")));
     }
 
-    [WindowsFact]
+    [Fact]
     public void MissingRegistrationsStayMissingWithOrWithoutASavedPreference()
     {
         _store.MigrateFrom(Previous);
@@ -56,7 +54,7 @@ public sealed class WindowsStartupMigrationTests : IDisposable
         Assert.Equal(1, preferences.GetValue("StartupConfigured"));
     }
 
-    [WindowsFact]
+    [Fact]
     public void ForeignCommandsExtraArgumentsAndExpandableValuesArePreserved()
     {
         using var run = _hive.CreateSubKey(RunKey);
@@ -73,14 +71,6 @@ public sealed class WindowsStartupMigrationTests : IDisposable
             _store.MigrateFrom(Previous);
             Assert.Equal(value, run.GetValue("FolderDock", null, RegistryValueOptions.DoNotExpandEnvironmentNames));
             Assert.Equal(kind, run.GetValueKind("FolderDock"));
-        }
-    }
-
-    private sealed class WindowsFactAttribute : FactAttribute
-    {
-        public WindowsFactAttribute()
-        {
-            if (!OperatingSystem.IsWindows()) Skip = "The startup migration uses the Windows registry.";
         }
     }
 

@@ -95,7 +95,6 @@ public sealed class FolderChangeSourceTests : IDisposable
     [Fact]
     public async Task ObservesWindowsCreationTimeChangesWhenSortingByDateAdded()
     {
-        if (!OperatingSystem.IsWindows()) return;
         var file = Path.Combine(_root, "existing.txt");
         File.WriteAllText(file, "existing");
         var changed = NewNotification();

@@ -52,6 +52,7 @@ function Invoke-VisualScenario([ValidatePattern('^[a-z0-9-]+$')] [string] $Name,
     $script:Scenario = [pscustomobject]@{
         Name = $Name
         Status = 'Running'
+        Video = $null
         Detail = ''
         Frames = [Collections.Generic.List[object]]::new()
     }
@@ -83,7 +84,7 @@ function Invoke-VisualScenario([ValidatePattern('^[a-z0-9-]+$')] [string] $Name,
         catch { $script:Scenario.Detail += " (Desktop capture failed: $($_.Exception.Message))" }
     } finally {
         if ($recording) {
-            try { Stop-VisualRecording $recording }
+            try { $script:Scenario.Video = Stop-VisualRecording $recording }
             catch { Write-Warning "Could not finalize recording for $Name. $($_.Exception.Message)" }
         }
         Save-VisualScenarioCheckpoint

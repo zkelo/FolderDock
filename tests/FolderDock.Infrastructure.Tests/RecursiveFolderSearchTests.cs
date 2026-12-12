@@ -199,9 +199,6 @@ public sealed class RecursiveFolderSearchTests : IDisposable
     [Fact]
     public async Task HiddenFilesAndDirectoryContentsAreSkippedOnWindows()
     {
-        if (!OperatingSystem.IsWindows())
-            return;
-
         var root = CreateDirectory("root");
         var hiddenFile = CreateFile("root", "target hidden.txt");
         var hiddenDirectory = CreateDirectory("root", "target hidden folder");

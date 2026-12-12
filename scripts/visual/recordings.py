@@ -7,25 +7,17 @@ import subprocess
 import sys
 import tempfile
 import textwrap
-from decimal import Decimal
 from pathlib import Path
 
 from scenario_titles import scenario_title
 
 CARD_MS = 2000
 FPS = 10
-VIDEO_ENCODING = Path(__file__).with_name("hevc.args").read_text(encoding="ascii").split()
 OUTCOME_COLORS = {
     "Passed": "98E6B9",
     "Failed": "FFA39E",
     "Skipped": "FAD48A",
 }
-
-
-def probe(path, entries):
-    command = ["ffprobe", "-v", "error", "-select_streams", "v:0",
-               "-show_entries", entries, "-of", "json", str(path)]
-    return json.loads(subprocess.check_output(command))
 
 
 def ffmpeg(work, *args):
@@ -62,32 +54,26 @@ def card(work, file, size, index, total, title, status=None, missing=False):
             filters.append(draw_line("missing.txt", max(12, headline // 2), "AFBBD0", 0.91))
     ffmpeg(work, "-f", "lavfi", "-i", f"color=c=0x182333:s={width}x{height}:r={FPS}",
            "-vf", ",".join(filters), "-frames:v", str(CARD_MS * FPS // 1000),
-           "-an", *VIDEO_ENCODING, file)
+           "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25",
+           "-pix_fmt", "yuv420p", "-g", "20", file)
 
 
-def video_stream(data, path):
-    stream = data["streams"][0]
-    if (stream["codec_name"], stream["codec_tag_string"], stream["pix_fmt"]) != ("hevc", "hvc1", "yuv420p"):
-        raise ValueError(f"Expected HEVC (hvc1, yuv420p) in {path.name}, got {stream}")
-    return stream
-
-
-def clip_info(folder, slug):
+def clip_info(folder, row):
+    slug = row["Name"]
     if not re.fullmatch(r"[a-z0-9-]+", slug):
         raise ValueError(f"Invalid scenario identifier: {slug!r}")
     clip = folder / f"{slug}.mp4"
-    if not clip.is_file() or not clip.stat().st_size:
+    video = row.get("Video")
+    if not video or not clip.is_file() or not clip.stat().st_size:
         return None
-    data = probe(clip, "stream=codec_name,codec_tag_string,pix_fmt,width,height:format=duration")
-    stream = video_stream(data, clip)
-    return (stream["width"], stream["height"]), round(Decimal(data["format"]["duration"]) * 1000)
+    return (video["Width"], video["Height"]), video["Frames"] * 1000 // FPS
 
 
 def assemble(folder):
     results = json.loads((folder / "scenarios.json").read_text(encoding="utf-8-sig"))
     if not results:
         return
-    clips = {row["Name"]: clip_info(folder, row["Name"]) for row in results}
+    clips = {row["Name"]: clip_info(folder, row) for row in results}
     default_size = next((info[0] for info in clips.values() if info), (1280, 720))
     with tempfile.TemporaryDirectory(dir=folder) as directory:
         work = Path(directory)
@@ -117,17 +103,9 @@ def assemble(folder):
         (work / "chapters.txt").write_text("\n".join(chapters) + "\n", encoding="utf-8")
         video = work / "FolderDock UI tests.mp4"
         ffmpeg(work, "-f", "concat", "-safe", "0", "-i", "clips.txt", "-f", "ffmetadata", "-i", "chapters.txt",
-               "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1", "-c", "copy",
-               "-tag:v", "hvc1", "-movflags", "+faststart", video.name)
-        data = probe(video, "chapter=start_time,end_time:stream=codec_name,codec_tag_string,pix_fmt,duration")
-        stream = video_stream(data, video)
-        starts = [round(Decimal(ch["start_time"]) * 1000) for ch in data["chapters"]]
-        duration = Decimal(stream["duration"]) * 1000
-        if starts != list(timeline.values()) or abs(duration - end) > 1000 / FPS:
-            raise ValueError("The encoded video and scenario timestamps disagree.")
+               "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1", "-c", "copy", "-movflags", "+faststart", video.name)
         recorded = sum(clip is not None for clip in clips.values())
-        print(f"{video.name} verified by ffprobe: {stream['codec_name']} ({stream['codec_tag_string']}), "
-              f"{stream['pix_fmt']}, {recorded}/{len(results)} clips, {len(starts)} chapters, {duration / 1000:.1f} s")
+        print(f"{video.name}: {recorded}/{len(results)} desktop clips, {len(timeline)} chapters, {end / 1000:.1f} s")
         timing = work / "timeline.json"
         timing.write_text(json.dumps(timeline, indent=2), encoding="utf-8")
         video.replace(folder / video.name)

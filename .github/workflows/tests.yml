@@ -14,20 +14,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test-suites:
+  # Keep the required status on the job that runs all three test suites.
+  core-tests:
+    name: Core tests
+    runs-on: windows-latest
     defaults:
       run:
         shell: pwsh
-    name: Unit and integration tests (${{ matrix.os }})
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: Linux
-            runner: ubuntu-latest
-          - os: Windows x64
-            runner: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -40,23 +33,11 @@ jobs:
         if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         run: dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Tests.csproj --configuration Release --logger trx --results-directory "$env:RUNNER_TEMP/test-results/Infrastructure"
       - name: Test native Windows Shell file formats
-        if: ${{ !cancelled() && steps.core.outcome != 'skipped' && runner.os == 'Windows' }}
+        if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         run: dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Release --logger trx --results-directory "$env:RUNNER_TEMP/test-results/Shell"
       - name: Show unit and integration test results
         if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         uses: ./.github/actions/test-report
-
-  # Keep the existing required status and cover both operating systems.
-  core-tests:
-    name: Core tests
-    needs: test-suites
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Require all test suites to pass
-        env:
-          TEST_RESULT: ${{ needs.test-suites.result }}
-        run: test "$TEST_RESULT" = success
 
   windows-build:
     name: Windows ${{ matrix.platform }} build

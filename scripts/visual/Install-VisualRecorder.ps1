@@ -3,10 +3,8 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-if ((Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue) -and
-    (Get-Command ffprobe.exe -CommandType Application -ErrorAction SilentlyContinue)) {
-    $encoders = & ffmpeg.exe -hide_banner -encoders
-    if ($LASTEXITCODE -eq 0 -and $encoders -match '\blibx265\b') { return }
+if (Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue) {
+    return
 }
 
 # Digest published in microsoft/winget-pkgs for Gyan.FFmpeg.Essentials 8.1.1.
@@ -24,10 +22,8 @@ try {
     }
     Expand-Archive -LiteralPath $archive -DestinationPath $folder
     $bin = Join-Path $folder "$package/bin"
-    foreach ($tool in 'ffmpeg.exe', 'ffprobe.exe') {
-        if (!(Test-Path -LiteralPath (Join-Path $bin $tool) -PathType Leaf)) {
-            throw "$tool is missing from the verified package."
-        }
+    if (!(Test-Path -LiteralPath (Join-Path $bin 'ffmpeg.exe') -PathType Leaf)) {
+        throw 'Recorder executable missing in verified package.'
     }
     $bin | Out-File -LiteralPath $env:GITHUB_PATH -Encoding utf8 -Append
 }

@@ -20,7 +20,10 @@ concurrency:
 jobs:
   capture:
     name: Windows desktop UI tests
-    runs-on: ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER || 'windows-latest' }}
+    runs-on: >-
+      ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER &&
+          fromJSON(format('["self-hosted","Windows",{0}]', toJSON(vars.FOLDERDOCK_MIXED_DPI_RUNNER))) ||
+          'windows-latest' }}
     timeout-minutes: 40
     env:
       EVIDENCE_NAME: evidence-${{ github.run_id }}-${{ github.run_attempt }}

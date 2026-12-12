@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using System.IO.Pipes;
+using System.Text.Json;
 using FolderDock.BuiltInPlugins;
 using FolderDock.Core;
 using FolderDock.Infrastructure;
@@ -100,50 +103,25 @@ public sealed class FilePreviewLauncherTests : IDisposable
         Assert.Equal(new[] { target }, startInfo.ArgumentList);
     }
 
-    [LinuxFact]
+    [Fact]
     public async Task ConfiguredViewerProcessReceivesExactlyOneUnmodifiedFilePath()
     {
-        if (!OperatingSystem.IsLinux()) return;
-        var viewer = CreateFile("Sample Viewer.exe", """
-            #!/bin/sh
-            printf '%s\n%s\n' "$#" "$1" > received.tmp
-            mv received.tmp received.txt
-            """);
-        File.SetUnixFileMode(viewer, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         var target = CreateFile("годовой отчёт & (copy) 100%.pdf");
-        var preview = LoadIntegration();
-        preview.Configure(PreviewSettings.ExecutableId, viewer);
+        var preview = ConfigureViewer();
 
-        await LoadIntegration().ShowAsync(target);
+        var receipt = await RunViewerAsync(preview, target);
 
-        var receipt = Path.Combine(_directory, "received.txt");
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        while (!File.Exists(receipt)) await Task.Delay(20, timeout.Token);
-        Assert.Equal(new[] { "1", target }, File.ReadAllLines(receipt));
+        Assert.Equal(new[] { target }, receipt.Arguments);
     }
 
-    [LinuxFact]
+    [Fact]
     public async Task ExitedViewerProcessIsNoLongerRecognized()
     {
-        if (!OperatingSystem.IsLinux()) return;
-        var viewer = CreateFile("Short-lived viewer.exe", """
-            #!/bin/sh
-            echo $$ > pid.tmp
-            mv pid.tmp pid.txt
-            """);
-        File.SetUnixFileMode(viewer, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        var target = CreateFile("sample.txt");
-        var preview = LoadIntegration();
-        preview.Configure(PreviewSettings.ExecutableId, viewer);
+        var preview = ConfigureViewer();
 
-        await preview.ShowAsync(target);
+        var receipt = await RunViewerAsync(preview, CreateFile("sample.txt"));
 
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        var receipt = Path.Combine(_directory, "pid.txt");
-        while (!File.Exists(receipt)) await Task.Delay(20, timeout.Token);
-        var pid = int.Parse(File.ReadAllText(receipt));
-        while (Directory.Exists($"/proc/{pid}")) await Task.Delay(20, timeout.Token);
-        Assert.Null(preview.IsViewerProcess(preview.Settings, pid));
+        Assert.Null(preview.IsViewerProcess(preview.Settings, receipt.ProcessId));
     }
 
     [Fact]
@@ -155,20 +133,46 @@ public sealed class FilePreviewLauncherTests : IDisposable
         Assert.True(viewer.IsViewerProcess(settings, Environment.ProcessId));
     }
 
-    private sealed class LinuxFactAttribute : FactAttribute
-    {
-        public LinuxFactAttribute()
-        {
-            if (!OperatingSystem.IsLinux()) Skip = "The argv recorder uses a Linux shebang executable.";
-        }
-    }
-
     [Fact]
     public void UnidentifiedViewerHasNoKnownForegroundProcessBeforeFirstLaunch()
     {
         var preview = LoadIntegration();
         Assert.Null(preview.IsViewerProcess(new(PreviewSettings.ExecutableId, Path.Combine(_directory, "Viewer.exe")), Environment.ProcessId));
         Assert.False(preview.IsViewerProcess(new("QuickLook"), Environment.ProcessId));
+    }
+
+    private sealed record ViewerReceipt(int ProcessId, string[] Arguments);
+
+    private PreviewIntegration ConfigureViewer()
+    {
+        var viewer = Path.Combine(AppContext.BaseDirectory, "Sample Viewer.exe");
+        LoadIntegration().Configure(PreviewSettings.ExecutableId, viewer);
+        return LoadIntegration();
+    }
+
+    private async Task<ViewerReceipt> RunViewerAsync(PreviewIntegration preview, string target)
+    {
+        // Each test has a unique target directory. Its name identifies the pipe
+        // without adding a test-only argument to the viewer's command line.
+        using var pipe = new NamedPipeServerStream(Path.GetFileName(_directory), PipeDirection.InOut,
+            1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        await preview.ShowAsync(target).WaitAsync(deadline.Token);
+        await pipe.WaitForConnectionAsync(deadline.Token);
+
+        using var reader = new StreamReader(pipe);
+        var message = await reader.ReadLineAsync(deadline.Token);
+        Assert.NotNull(message);
+        var receipt = JsonSerializer.Deserialize<ViewerReceipt>(message);
+        Assert.NotNull(receipt);
+
+        // Acknowledge the receipt only after observing the live viewer.
+        using var process = Process.GetProcessById(receipt.ProcessId);
+        Assert.True(preview.IsViewerProcess(preview.Settings, receipt.ProcessId));
+        await pipe.WriteAsync(new byte[] { 1 }, deadline.Token);
+        await process.WaitForExitAsync(deadline.Token);
+        Assert.Equal(0, process.ExitCode);
+        return receipt;
     }
 
     private PreviewIntegration LoadIntegration()
@@ -179,10 +183,10 @@ public sealed class FilePreviewLauncherTests : IDisposable
         return new PreviewIntegration(settings, launcher);
     }
 
-    private string CreateFile(string name, string content = "")
+    private string CreateFile(string name)
     {
         var path = Path.Combine(_directory, name);
-        File.WriteAllText(path, content);
+        File.WriteAllText(path, string.Empty);
         return path;
     }
 

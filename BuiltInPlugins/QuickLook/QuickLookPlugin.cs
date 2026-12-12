@@ -24,7 +24,6 @@ internal sealed class QuickLookPlugin : IBuiltInPreviewPlugin
 
     public Task ShowAsync(PreviewSettings settings, string file)
     {
-        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
         using var identity = WindowsIdentity.GetCurrent();
         var sid = identity.User?.Value ?? throw new InvalidOperationException("The current Windows user has no SID.");
         return SendToggleAsync("QuickLook.App.Pipe." + sid, file);
