@@ -38,7 +38,7 @@ jobs:
       - name: Show unit and integration test results
         if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         uses: ./.github/actions/test-report
-      - name: Check version selection, release notes and publication filters
+      - name: Check release notes and publication filters
         run: ./tests/Test-ReleaseNotes.ps1
 
   windows-build:
