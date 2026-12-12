@@ -9,12 +9,12 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
-main { max-width: 1440px; margin: auto; padding: 32px 24px 48px; }
+main { max-width: 1080px; margin: auto; padding: 32px 24px 48px; }
 h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.2; }
 p { margin: 8px 0; }
-.intro, .help { color: var(--muted); }
+.intro { color: var(--muted); }
 .warning { margin-top: 20px; padding: 12px 16px; border: 1px solid #a85808; border-radius: 8px; background: #fff2dd; color: #663b08; }
-.controls { display: grid; grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(150px, 1fr)) auto; gap: 14px; align-items: end; margin: 24px 0 12px; }
+.controls { display: grid; grid-template-columns: minmax(200px, 2fr) minmax(150px, 1fr) auto; gap: 14px; align-items: end; margin: 24px 0 12px; }
 label { display: grid; gap: 5px; font-weight: 600; }
 input, select, button { font: inherit; }
 input, select, .reset { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
@@ -22,21 +22,18 @@ button { cursor: pointer; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .reset { width: auto; padding-inline: 16px; }
-.help { font-size: .88rem; }
-.results-heading { display: flex; justify-content: space-between; gap: 16px; margin: 20px 0 8px; }
-#result-count { font-weight: 600; margin: 0; }
+#result-count { font-weight: 600; margin: 20px 0 8px; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-table { width: 100%; border-collapse: collapse; min-width: 740px; }
+table { width: 100%; border-collapse: collapse; min-width: 460px; }
 th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 thead th { background: var(--page); white-space: nowrap; }
-thead th:first-child { width: 48%; }
+thead th:first-child { width: 62%; }
 thead button { display: inline-flex; gap: 8px; align-items: center; padding: 0; border: 0; background: transparent; color: inherit; font-weight: 650; text-align: left; }
 tbody th { font-weight: 400; }
 tbody tr:last-child > * { border-bottom: 0; }
 tbody tr:hover { background: var(--page); }
 .scenario-title { font-weight: 600; overflow-wrap: anywhere; }
 .scenario-slug { display: block; margin-top: 3px; font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
-.changed-label { display: inline-block; margin-left: 8px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: .7rem; font-weight: 600; vertical-align: middle; }
 .time { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .status { display: inline-block; border: 1px solid currentColor; border-radius: 5px; padding: 1px 7px; font-size: .86rem; font-weight: 650; }
 .passed { color: #176436; background: #e6f4eb; }
@@ -44,8 +41,6 @@ tbody tr:hover { background: var(--page); }
 .skipped { color: #855300; background: #fff2d5; }
 .missing, .unknown { color: #536174; background: #eef1f6; }
 #no-results td { padding: 36px 16px; text-align: center; color: var(--muted); }
-footer { margin-top: 18px; color: var(--muted); font-size: .85rem; }
-@media (max-width: 1100px) { .controls { grid-template-columns: repeat(2, minmax(150px, 1fr)); } .controls label:first-child { grid-column: 1 / -1; } .reset { justify-self: start; } }
 @media (max-width: 540px) { main { padding: 24px 12px; } .controls { grid-template-columns: 1fr; } }
 @media (prefers-color-scheme: dark) {
   :root { --page: #151c26; --surface: #1d2735; --text: #e9eef6; --muted: #afbdd0; --line: #3c4a60; --accent: #9dc5ff; }
@@ -55,63 +50,45 @@ footer { margin-top: 18px; color: var(--muted); font-size: .85rem; }
   .skipped { color: #f4d18c; background: #42341b; }
   .missing, .unknown { color: #c6d0df; background: #303e51; }
 }
-@media print { .controls, .help { display: none; } body, main { background: #fff; color: #000; } main { padding: 0; } .table-wrap { overflow: visible; } table { min-width: 0; } }
+@media print { .controls { display: none; } body, main { background: #fff; color: #000; } main { padding: 0; } .table-wrap { overflow: visible; } table { min-width: 0; } }
 </style>
 </head>
 <body>
 <main>
   <h1>Windows desktop UI tests</h1>
-  <p class="intro"><strong>Before</strong> is the base revision. <strong>After</strong> is the PR tested merge commit.</p>
-  <p class="intro">Times show where each scenario starts in its revision's video, not the test duration.</p>
+  <p class="intro">Results for the tested pull request. Video start shows where each scenario begins in the recording.</p>
   <!-- REPORT_WARNING -->
   <form id="controls" class="controls" hidden>
     <label for="search">Search scenarios
       <input id="search" type="search" placeholder="Name or scenario identifier" autocomplete="off">
     </label>
-    <label for="before-status">Before status
-      <select id="before-status"><option value="">All statuses</option><!-- BEFORE_STATUS_OPTIONS --></select>
-    </label>
-    <label for="after-status">After status
-      <select id="after-status"><option value="">All statuses</option><!-- AFTER_STATUS_OPTIONS --></select>
-    </label>
-    <label for="quick-filter">Show results
-      <select id="quick-filter">
-        <option value="all">All results</option>
-        <option value="after-failures">After failures</option>
-        <option value="either-failures">Failures in either revision</option>
-        <option value="changed">Changed results</option>
-      </select>
+    <label for="status">Status
+      <select id="status"><option value="">All statuses</option><!-- STATUS_OPTIONS --></select>
     </label>
     <button id="reset" class="reset" type="button">Reset</button>
   </form>
-  <p class="help">Filters combine. Changed results compares statuses only. Failure filters include failed or missing results; skipped results remain separate.</p>
   <noscript><p>The complete table is available below. Enable JavaScript to search, filter and sort it.</p></noscript>
-  <div class="results-heading"><p id="result-count" role="status" aria-live="polite" aria-atomic="true"><!-- REPORT_COUNT --></p></div>
-  <div class="table-wrap" role="region" aria-label="Scenario comparison" tabindex="0">
+  <p id="result-count" role="status" aria-live="polite" aria-atomic="true"><!-- REPORT_COUNT --></p>
+  <div class="table-wrap" role="region" aria-label="Test results" tabindex="0">
     <table>
       <thead><tr>
         <th scope="col" aria-sort="none"><button type="button" data-sort="title" aria-label="Sort by scenario" disabled>Scenario <span aria-hidden="true">↕</span></button></th>
-        <th scope="col" aria-sort="none"><button type="button" data-sort="before-status" aria-label="Sort by Before status" disabled>Before <span aria-hidden="true">↕</span></button></th>
-        <th scope="col" aria-sort="none"><button type="button" data-sort="before-time" aria-label="Sort by Before video start" disabled>Video start (before) <span aria-hidden="true">↕</span></button></th>
-        <th scope="col" aria-sort="none"><button type="button" data-sort="after-status" aria-label="Sort by After status" disabled>After <span aria-hidden="true">↕</span></button></th>
-        <th scope="col" aria-sort="none"><button type="button" data-sort="after-time" aria-label="Sort by After video start" disabled>Video start (after) <span aria-hidden="true">↕</span></button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="status" aria-label="Sort by status" disabled>Status <span aria-hidden="true">↕</span></button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="time" aria-label="Sort by video start" disabled>Video start <span aria-hidden="true">↕</span></button></th>
       </tr></thead>
       <tbody id="scenario-rows">
         <!-- REPORT_ROWS -->
-        <tr id="no-results" <!-- EMPTY_STATE_HIDDEN -->><td colspan="5">No matching scenarios. Clear the search or reset the filters.</td></tr>
+        <tr id="no-results" <!-- EMPTY_STATE_HIDDEN -->><td colspan="3">No matching scenarios. Clear the search or reset the filters.</td></tr>
       </tbody>
     </table>
   </div>
-  <footer>Status sorting puts Failed, Missing, Skipped, then Passed first in ascending order. Missing video timestamps stay last in either direction.</footer>
 </main>
 <script>
 (() => {
   "use strict";
   const form = document.getElementById("controls");
   const search = document.getElementById("search");
-  const beforeStatus = document.getElementById("before-status");
-  const afterStatus = document.getElementById("after-status");
-  const quickFilter = document.getElementById("quick-filter");
+  const statusFilter = document.getElementById("status");
   const body = document.getElementById("scenario-rows");
   const empty = document.getElementById("no-results");
   const count = document.getElementById("result-count");
@@ -121,10 +98,8 @@ footer { margin-top: 18px; color: var(--muted); font-size: .85rem; }
     searchText: `${element.dataset.title} ${element.dataset.slug}`.toLocaleLowerCase("en"),
     values: {
       title: element.dataset.title,
-      "before-status": element.dataset.beforeStatus,
-      "after-status": element.dataset.afterStatus,
-      "before-time": element.dataset.beforeTime === "" ? null : Number(element.dataset.beforeTime),
-      "after-time": element.dataset.afterTime === "" ? null : Number(element.dataset.afterTime)
+      status: element.dataset.status,
+      time: element.dataset.time ? Number(element.dataset.time) : null
     }
   }));
   const statusOrder = new Map([["Failed", 0], ["Missing", 1], ["Skipped", 2], ["Passed", 3]]);
@@ -132,26 +107,8 @@ footer { margin-top: 18px; color: var(--muted); font-size: .85rem; }
   let sortColumn = null;
   let sortDirection = "ascending";
 
-  function isFailure(status) {
-    return status === "Failed" || status === "Missing";
-  }
-
-  function matchesQuickFilter(row) {
-    const before = row.values["before-status"];
-    const after = row.values["after-status"];
-    switch (quickFilter.value) {
-      case "after-failures": return isFailure(after);
-      case "either-failures": return isFailure(before) || isFailure(after);
-      case "changed": return before !== after;
-      default: return true;
-    }
-  }
-
   function matches(row, query) {
-    return row.searchText.includes(query) &&
-      (!beforeStatus.value || row.values["before-status"] === beforeStatus.value) &&
-      (!afterStatus.value || row.values["after-status"] === afterStatus.value) &&
-      matchesQuickFilter(row);
+    return row.searchText.includes(query) && (!statusFilter.value || row.values.status === statusFilter.value);
   }
 
   function compareRows(first, second) {
@@ -159,10 +116,12 @@ footer { margin-top: 18px; color: var(--muted); font-size: .85rem; }
     const a = first.values[sortColumn];
     const b = second.values[sortColumn];
     let order;
-    if (sortColumn.endsWith("-time")) {
-      if (a === null || b === null) return a === b ? first.index - second.index : a === null ? 1 : -1;
+    if (sortColumn === "time") {
+      if (a === null && b === null) return first.index - second.index;
+      if (a === null) return 1;
+      if (b === null) return -1;
       order = a - b;
-    } else if (sortColumn.endsWith("-status")) {
+    } else if (sortColumn === "status") {
       order = (statusOrder.get(a) ?? 4) - (statusOrder.get(b) ?? 4) || collator.compare(a, b);
     } else {
       order = collator.compare(a, b);
@@ -190,7 +149,7 @@ footer { margin-top: 18px; color: var(--muted); font-size: .85rem; }
 
   form.addEventListener("submit", event => event.preventDefault());
   search.addEventListener("input", render);
-  for (const select of [beforeStatus, afterStatus, quickFilter]) select.addEventListener("change", render);
+  statusFilter.addEventListener("change", render);
   for (const button of sortButtons) {
     button.addEventListener("click", () => {
       sortDirection = sortColumn === button.dataset.sort && sortDirection === "ascending" ? "descending" : "ascending";
