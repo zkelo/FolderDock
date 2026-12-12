@@ -126,7 +126,7 @@ A preview plugin connects an installed viewer to FolderDock. Place its C# source
 
 ## Usage
 
-Quick preview is off by default. Select **QuickLook plugin** or choose an installed application that accepts a file path under **Quick preview with Space** in the manager. Use **Test with a file…** to try the choice. In a folder, point to a file in the grid, list or search results and press **Space**. QuickLook is the sole program-specific plugin shipped with FolderDock. To contribute another, submit a pull request to the repository owner. [Preview plugin development](preview-plugins.md)
+Quick preview is off by default. Select **QuickLook** or choose an installed application that accepts a file path under **Quick preview with Space** in the manager. Use **Test with a file…** to try the choice. In a folder, point to a file in the grid, list or search results and press **Space**. QuickLook is the sole program-specific plugin shipped with FolderDock. To contribute another, submit a pull request to the repository owner. [Preview plugin development](preview-plugins.md)
 
 1. Run `FolderDock.exe` with no arguments → the manager window.
 2. "Add folder" → pick a folder → a shortcut is created in `%LOCALAPPDATA%\FolderDock\Shortcuts`.

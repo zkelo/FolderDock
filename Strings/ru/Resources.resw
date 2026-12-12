@@ -84,7 +84,6 @@
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Быстрый просмотр по пробелу</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Выключен</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Выбрать установленную программу…</value></data>
-  <data name="Preview_PluginName" xml:space="preserve"><value>Плагин {0}</value></data>
   <data name="Preview_Help" xml:space="preserve"><value>Выберите встроенный плагин или установленную программу. Наведите указатель на файл или выделите его стрелками и нажмите пробел для просмотра.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Проверить на файле…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Быстрый просмотр</value></data>

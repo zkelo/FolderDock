@@ -30,7 +30,7 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 ## Quick file previews
 
 1. In the FolderDock manager, find **Quick preview with Space**. Preview is off by default.
-2. Select **QuickLook plugin** and start [QuickLook for Windows](https://github.com/QL-Win/QuickLook). For a different viewer, select **Choose an installed application…** and pick an `.exe` that opens a file passed to it. Try the choice with **Test with a file…**.
+2. Select **QuickLook** and start [QuickLook for Windows](https://github.com/QL-Win/QuickLook). For a different viewer, select **Choose an installed application…** and pick an `.exe` that opens a file passed to it. Try the choice with **Test with a file…**.
 3. In a folder, point to a file or select it with the arrow keys in the grid, list, or search results, then press **Space**. Your viewer opens the preview.
 
 ## Updates

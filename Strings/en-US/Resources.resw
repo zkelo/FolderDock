@@ -84,7 +84,6 @@ Download and install? The app will restart.</value></data>
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Quick preview with Space</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Off</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Choose an installed application…</value></data>
-  <data name="Preview_PluginName" xml:space="preserve"><value>{0} plugin</value></data>
   <data name="Preview_Help" xml:space="preserve"><value>Choose a built-in plugin or an installed application. Point to a file or select it with the arrow keys, then press Space to preview it.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Test with a file…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Quick preview</value></data>

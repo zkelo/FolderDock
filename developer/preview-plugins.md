@@ -41,7 +41,7 @@ Open [IBuiltInPreviewPlugin](../BuiltInPlugins/IBuiltInPreviewPlugin.cs) and its
 | Member | What QuickLook needs |
 | --- | --- |
 | `Id` | Save `"QuickLook"` as a stable, case-sensitive identifier in `preview.mode`. A new plugin needs a unique ID. `Disabled` and `Executable` are reserved. Unregistered IDs turn preview off. |
-| `Name` | Return the viewer name `"QuickLook"`. The manager formats it as **QuickLook plugin** in English. You can change the name independently of the saved ID. |
+| `Name` | Return the display name, such as `"QuickLook"`. FolderDock shows it exactly as provided in every UI language. You can change the name without changing the saved ID. |
 | `ShowAsync(settings, file)` | Take the full path validated by the catalog and send a toggle message. QuickLook needs no additional per-viewer settings. |
 | `IsViewerProcess(settings, processId)` | Compare the foreground PID and process start time with the server observed on connection. When a viewer forwards the request to an unidentified process, a plugin can return `null`. |
 | `TogglesOnRepeat` | Return `true` because sending the same file again toggles the preview. Other plugins inherit `false` unless their protocol provides this behavior. |
@@ -159,13 +159,13 @@ After the tests pass, finish any active FolderDock operation and close the insta
 & (Join-Path $out FolderDock.exe)
 ```
 
-**Expected result.** In the manager, **Quick preview with Space** includes **QuickLook plugin**. Choosing it, closing FolderDock and reopening it preserves that selection. If a saved viewer ID is no longer registered, the manager shows **Off**. See [saved settings](../FolderDock.Core/PreviewSettings.cs).
+**Expected result.** In the manager, **Quick preview with Space** includes **QuickLook**. Choosing it, closing FolderDock and reopening it preserves that selection. If a saved viewer ID is no longer registered, the manager shows **Off**. See [saved settings](../FolderDock.Core/PreviewSettings.cs).
 
 ## Verify the change on Windows
 
 To open a folder with the build you just published, run `& (Join-Path $out FolderDock.exe) --folder (Get-Location).Path` in the repository root. This opens the current checkout in the popup.
 
-1. Start QuickLook. Select **QuickLook plugin** in FolderDock. Click **Test with a file…** and choose a plain text file with a space or non-ASCII characters in its name. Does the displayed text come from the selected file?
+1. Start QuickLook. Select **QuickLook** in FolderDock. Click **Test with a file…** and choose a plain text file with a space or non-ASCII characters in its name. Does the displayed text come from the selected file?
 2. Open a pinned folder. Point to the file and press **Space** in the grid, then repeat in the list. Close each preview and continue in the original folder. Repeat over a search result. Two files with identical names but different contents make it easy to spot a wrong path.
 3. Send a second preview request for the same file and check that QuickLook closes its preview. Exit QuickLook and repeat **Test with a file…**. The same preview error dialog should identify QuickLook and show the original error message, exception type and hexadecimal HRESULT. Restart QuickLook and try again.
 4. Check the pull request’s [Windows desktop recording](../.github/workflows/visual.yml). The tests use the real manager and popup. A selected test executable receives the file as an argument. A separate test process receives the production QuickLook plugin’s named-pipe request. On GitHub-hosted Windows, a separate scenario runs the official portable QuickLook release and verifies the displayed PNG pixels in its own window. Use the manual steps above to check a different build or format plugin.

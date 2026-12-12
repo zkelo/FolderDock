@@ -84,7 +84,6 @@
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Швидкий перегляд клавішею пробілу</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Вимкнено</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Вибрати встановлену програму…</value></data>
-  <data name="Preview_PluginName" xml:space="preserve"><value>Плагін {0}</value></data>
   <data name="Preview_Help" xml:space="preserve"><value>Виберіть вбудований плагін або встановлену програму. Наведіть вказівник на файл або виберіть його клавішами зі стрілками й натисніть пробіл для перегляду.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Перевірити на файлі…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Швидкий перегляд</value></data>

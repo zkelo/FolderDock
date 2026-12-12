@@ -59,10 +59,10 @@ function Test-ManagerPreviewPreference([string]$SettingsFile) {
         $test = Wait-ManagerControl $window 'TestPreview'
         if ($test.Current.IsEnabled) { throw 'Preview should be off in the initial test settings.' }
         $selector = Wait-ManagerControl $window 'PreviewSelector'
-        $pluginNames = @{ 'Off' = 'QuickLook plugin'; 'Выключен' = 'Плагин QuickLook'; 'Вимкнено' = 'Плагін QuickLook' }
-        $pluginName = Wait-VisualCondition 'the initial preview selection in the current UI language' {
-            $pluginNames[$selector.Current.ItemStatus]
+        $null = Wait-VisualCondition 'preview to be off in the current UI language' {
+            $selector.Current.ItemStatus -cin @('Off', 'Выключен', 'Вимкнено')
         }
+        $pluginName = 'QuickLook'
         Select-ManagerPreviewOption $window 'QuickLookOption' -ExpectedName $pluginName
         $null = Wait-VisualCondition 'the manager to display and save the selected QuickLook plugin' {
             $settings = [IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json

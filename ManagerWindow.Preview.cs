@@ -17,7 +17,7 @@ public sealed partial class ManagerWindow
         var index = PreviewMenu.Items.IndexOf(PreviewOff) + 1;
         foreach (var viewer in _preview.AvailableViewers)
         {
-            var item = new MenuFlyoutItem { Text = Loc.Format("Preview_PluginName", viewer.Name), Tag = viewer.Id };
+            var item = new MenuFlyoutItem { Text = viewer.Name, Tag = viewer.Id };
             AutomationProperties.SetAutomationId(item, $"{viewer.Id}Option");
             item.Click += OnChoosePreview;
             PreviewMenu.Items.Insert(index++, item);
