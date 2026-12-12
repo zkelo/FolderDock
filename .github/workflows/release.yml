@@ -99,13 +99,6 @@ jobs:
             core.setOutput('tag', `v${version}`)
             core.setOutput('files', files.join('\n'))
 
-      - name: Prepare release notes
-        if: steps.semver.outputs.new_version != ''
-        shell: pwsh
-        env:
-          RELEASE_TAG: ${{ steps.semver.outputs.tag }}
-        run: ./scripts/Release.ps1 -Action WriteNotes
-
       - name: Setup .NET 8 SDK
         if: steps.semver.outputs.new_version != ''
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -234,6 +227,5 @@ jobs:
         with:
           tag_name: ${{ steps.semver.outputs.tag }}
           name: FolderDock ${{ steps.semver.outputs.tag }}
-          body_path: ${{ runner.temp }}/release-notes.md
           fail_on_unmatched_files: true
           files: ${{ steps.semver.outputs.files }}

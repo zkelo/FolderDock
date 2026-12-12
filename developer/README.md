@@ -120,12 +120,6 @@ The [release workflow](../.github/workflows/release.yml) uses the Angular preset
 
 A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) runs Inno Setup for both architectures and stops on the first failure.
 
-### Release notes
-
-For a user-facing change, add a new Markdown file in [release-notes](release-notes/). Use the PR number or a short, unique name. Follow [the preview example](release-notes/28.md). Write one short English `- ` bullet per feature or fix under `## What's new` or `## Fixes`. Omit empty sections. Describe what the user can do or what now works. Keep build and test details in the PR.
-
-[Release.ps1](../scripts/Release.ps1) reads the squash commits on `main` since the previous version tag. For each commit that changes release inputs, it collects the notes added by that commit. If there are no notes, it uses the commit subject. A retry ignores the tag being published. Run `./tests/Test-ReleaseNotes.ps1` from the repository root in PowerShell 7.3 or later on Windows to exercise these cases in a temporary Git repository.
-
 ## Built-in plugins
 
 A preview plugin connects an installed viewer to FolderDock. Place its C# source under `BuiltInPlugins/`, give it a stable ID, and register it in [BuiltInPreviewCatalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs). Users can select the viewer in the manager and open a preview with **Space**. [Plugin interface, registration and tests](preview-plugins.md)
