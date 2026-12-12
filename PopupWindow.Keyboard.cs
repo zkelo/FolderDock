@@ -72,7 +72,8 @@ public sealed partial class PopupWindow
     private bool CanEnterItemView(ListViewBase view)
     {
         var focused = FocusManager.GetFocusedElement(Root.XamlRoot);
-        if (focused is not DependencyObject element || focused == Root || focused == view) return true;
+        if (focused is not DependencyObject element || ReferenceEquals(element, Root) || ReferenceEquals(element, view))
+            return true;
         // Search and header controls own their arrows. A newly realized item can
         // already be focused before any selection or keyboard navigation exists.
         return _selection.Items.Count == 0 && _keyboardSelectionCursor is null &&

@@ -44,10 +44,13 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           status=0
-          pipx run --spec semgrep==1.186.0 semgrep scan \
+          pipx run --spec semgrep==1.189.0 semgrep scan \
             --config "p/$RULESET" --metrics off --disable-version-check --strict \
             --json-output "$RUNNER_TEMP/semgrep.json" \
             --sarif-output "$RUNNER_TEMP/semgrep.sarif" "$TARGET" || status=$?
+          if [[ -s "$RUNNER_TEMP/semgrep.json" ]]; then
+            jq -c '.errors[] | {type, path, message, spans}' "$RUNNER_TEMP/semgrep.json"
+          fi
           case "$status" in
             0) ;;
             3) echo "::warning::Semgrep could not parse part of the source. See the scan diagnostics below." ;;
