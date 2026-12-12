@@ -1,4 +1,4 @@
-param([ValidateSet('CheckInputs', 'WriteNotes')] [string] $Action)
+param([ValidateSet('CheckInputs', 'SelectVersion', 'WriteNotes')] [string] $Action)
 
 # The installer uses the ICO. The PNG is only used in the READMEs.
 $releaseInputs = @(
@@ -25,6 +25,16 @@ function Test-ReleaseChanges([string] $Before, [string] $After) {
     $files = git diff --name-only --no-renames $Before $After -- @releaseInputs
     if ($LASTEXITCODE) { throw 'Cannot compare release inputs.' }
     return [bool]$files
+}
+
+function Get-BuildVersion([string] $Proposed) {
+    $project = [xml](Get-Content -LiteralPath "$PSScriptRoot/../FolderDock.csproj" -Raw)
+    $baseline = $project.SelectSingleNode('/Project/PropertyGroup/VersionPrefix').InnerText
+    if ($baseline -notmatch '^\d+\.\d+\.\d+$' -or ($Proposed -and $Proposed -notmatch '^\d+\.\d+\.\d+$')) {
+        throw 'Expected a stable three-part version.'
+    }
+    if ($Proposed -and [version]$Proposed -gt [version]$baseline) { return $Proposed }
+    return $baseline
 }
 
 function Read-ReleaseBullets([string] $Commit) {
@@ -85,6 +95,11 @@ switch ($Action) {
     'CheckInputs' {
         $changed = Test-ReleaseChanges -Before $env:BEFORE -After $env:AFTER
         "changed=$($changed.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+    }
+    'SelectVersion' {
+        $version = Get-BuildVersion $env:PROPOSED_VERSION
+        Write-Host "FolderDock build version: $version"
+        "version=$version" >> $env:GITHUB_OUTPUT
     }
     'WriteNotes' {
         $notes = Get-ReleaseNotes -Tag $env:RELEASE_TAG -Repository $env:GITHUB_REPOSITORY

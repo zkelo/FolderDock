@@ -6,22 +6,24 @@ namespace FolderDock.Core.Tests;
 public sealed class UpdateServiceTests
 {
     [Theory]
-    [InlineData("x64", "FolderDock-Setup-2.0.0-x64.exe")]
-    [InlineData("arm64", "FolderDock-Setup-2.0.0-arm64.exe")]
-    public async Task SelectsInstallerForRequestedArchitecture(string architecture, string expectedName)
+    [InlineData("0.15.15", "1.0.0", "x64")]
+    [InlineData("0.15.15", "1.0.0", "arm64")]
+    [InlineData("1.0.0", "2.0.0", "x64")]
+    [InlineData("1.0.0", "2.0.0", "arm64")]
+    public async Task SelectsInstallerForRequestedArchitecture(string current, string latest, string architecture)
     {
-        var source = new StubReleaseSource(new ReleaseInfo("v2.0.0", [
-            Asset("FolderDock-2.0.0-x64.zip"),
-            Asset("FolderDock-Setup-2.0.0-arm64.exe"),
-            Asset("FolderDock-Setup-2.0.0-x64.exe")
+        var source = new StubReleaseSource(new ReleaseInfo($"v{latest}", [
+            Asset($"FolderDock-{latest}-x64.zip"),
+            Asset($"FolderDock-Setup-{latest}-arm64.exe"),
+            Asset($"FolderDock-Setup-{latest}-x64.exe")
         ]));
         var installer = new RecordingInstaller();
-        var service = new UpdateService(source, installer, "1.0.0", architecture);
+        var service = new UpdateService(source, installer, current, architecture);
 
         var available = Assert.IsType<UpdateCheckResult.Available>(await service.CheckAsync());
 
-        Assert.Equal(new Version(2, 0, 0), available.LatestVersion);
-        Assert.Equal(expectedName, available.Installer.Name);
+        Assert.Equal(new Version(latest), available.LatestVersion);
+        Assert.Equal($"FolderDock-Setup-{latest}-{architecture}.exe", available.Installer.Name);
         Assert.Null(installer.Installed);
     }
 

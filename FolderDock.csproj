@@ -17,6 +17,8 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);FolderDock.Core\**;FolderDock.Infrastructure\**;tests\**;developer\**</DefaultItemExcludes>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <AssemblyName>FolderDock</AssemblyName>
+    <!-- Default for local builds and the minimum version for new releases. -->
+    <VersionPrefix>1.0.0</VersionPrefix>
     <ApplicationIcon>Assets\FolderDock.ico</ApplicationIcon>
     <!-- Use Strings\en-US as the fallback language for PRI resources. -->
     <DefaultLanguage>en-US</DefaultLanguage>

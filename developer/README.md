@@ -116,7 +116,9 @@ Both test viewers show the file name first in the title so it stays readable in 
 
 ## Releases
 
-The [release workflow](../.github/workflows/release.yml) uses the Angular preset for version analysis in both the dry run and tagging step. A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) runs Inno Setup for both architectures and stops on the first failure.
+The [release workflow](../.github/workflows/release.yml) uses the Angular preset to calculate the next version. For a new release, it takes the higher of that value and `VersionPrefix` in [FolderDock.csproj](../FolderDock.csproj). This moves `0.15.15` to the first stable release, `1.0.0`. Subsequent releases keep automatic versioning. The app, installers, signing requests and tag share the selected version. Local builds and PR packages use `VersionPrefix`.
+
+A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) runs Inno Setup for both architectures and stops on the first failure.
 
 ### Release notes
 

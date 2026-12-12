@@ -38,7 +38,7 @@ jobs:
       - name: Show unit and integration test results
         if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         uses: ./.github/actions/test-report
-      - name: Check release notes and publication filters
+      - name: Check version selection, release notes and publication filters
         run: ./tests/Test-ReleaseNotes.ps1
 
   windows-build:
@@ -57,30 +57,38 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
+      - name: Read the project version for the test packages
+        id: version
+        run: ./scripts/Release.ps1 -Action SelectVersion
       - name: Publish WinUI application with ReadyToRun
         env:
           TARGET_RUNTIME: ${{ matrix.runtime }}
           BUILD_PLATFORM: ${{ matrix.platform }}
+          BUILD_VERSION: ${{ steps.version.outputs.version }}
         id: publish
         run: >
           dotnet publish FolderDock.csproj -c Release
           -r $env:TARGET_RUNTIME -p:RuntimeIdentifiers=$env:TARGET_RUNTIME -p:Platform=$env:BUILD_PLATFORM
+          -p:Version=$env:BUILD_VERSION
           --output "$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME"
       - name: Validate installer
         id: package
         env:
           TARGET_RUNTIME: ${{ matrix.runtime }}
           INSTALLER_ARCH: ${{ matrix.platform == 'ARM64' && 'arm64' || 'x64' }}
+          BUILD_VERSION: ${{ steps.version.outputs.version }}
         if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         shell: pwsh
         run: >
-          iscc installer\FolderDock.iss /DVersion=0.0.0
+          iscc installer\FolderDock.iss /DVersion=$env:BUILD_VERSION
           /DArch=$env:INSTALLER_ARCH
           /DSourceDir="$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME"
       - name: Check install, upgrade and uninstall
         if: ${{ !cancelled() && steps.package.outcome == 'success' && matrix.platform == 'x64' && runner.environment == 'github-hosted' }}
         shell: pwsh
-        run: ./scripts/Test-InstallerUpgrade.ps1 -Installer ./FolderDock-Setup-0.0.0-x64.exe
+        env:
+          BUILD_VERSION: ${{ steps.version.outputs.version }}
+        run: ./scripts/Test-InstallerUpgrade.ps1 -Installer "./FolderDock-Setup-$env:BUILD_VERSION-x64.exe"
       - name: Upload portable PR build
         if: github.event_name == 'pull_request'
         id: portable
@@ -96,7 +104,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: FolderDock-PR-${{ github.event.number }}-${{ matrix.runtime }}-installer-${{ github.run_number }}-${{ github.run_attempt }}
-          path: FolderDock-Setup-0.0.0-${{ matrix.platform == 'ARM64' && 'arm64' || 'x64' }}.exe
+          path: FolderDock-Setup-${{ steps.version.outputs.version }}-${{ matrix.platform == 'ARM64' && 'arm64' || 'x64' }}.exe
           if-no-files-found: error
           retention-days: 3
           compression-level: 0

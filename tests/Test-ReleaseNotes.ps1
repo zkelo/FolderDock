@@ -2,6 +2,13 @@
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/../scripts/Release.ps1"
 
+if ((Get-BuildVersion) -ne '1.0.0') { throw 'Unexpected project version.' }
+if ((Get-BuildVersion '0.15.16') -ne '1.0.0') { throw 'Expected the first stable release.' }
+foreach ($next in '1.0.0', '1.0.1', '1.1.0', '2.0.0') {
+    if ((Get-BuildVersion $next) -ne $next) { throw "Unexpected version for $next." }
+}
+Write-Host 'Version selection passed for the first stable release and subsequent automatic bumps.'
+
 function Save-FixtureCommit([string] $Subject) {
     git add --all
     git commit --quiet --no-gpg-sign -m $Subject
@@ -26,9 +33,9 @@ try {
     Set-Content developer/release-notes/1.md "## What's new`n`n- Original feature."
     $initial = Save-FixtureCommit 'First release (#1)'
     if (!(Test-ReleaseChanges -Before ('0' * 40) -After $initial)) { throw 'First push was skipped.' }
-    $first = Get-ReleaseNotes -Tag v0.1.0 -Repository 'zkelo/FolderDock'
+    $first = Get-ReleaseNotes -Tag v0.15.15 -Repository 'zkelo/FolderDock'
     if (!$first.Contains('Original feature.') -or $first.Contains('/compare/')) { throw "Invalid first release: $first" }
-    git tag v0.1.0
+    git tag v0.15.15
 
     Set-Content README.md 'usage'
     $null = Save-FixtureCommit 'Update documentation'
@@ -51,16 +58,17 @@ try {
     Set-Content App.cs 'preview and search'
     $null = Save-FixtureCommit 'Fix search results (#29)'
 
-    $notes = Get-ReleaseNotes -Tag v0.2.0 -Repository 'zkelo/FolderDock'
+    $tag = 'v' + (Get-BuildVersion '0.15.16')
+    $notes = Get-ReleaseNotes -Tag $tag -Repository 'zkelo/FolderDock'
     foreach ($expected in @("## What's new", 'Preview files with Space.', '## Fixes', 'Keep the selected file.',
-            'search results', 'https://github.com/zkelo/FolderDock/compare/v0.1.0...v0.2.0')) {
+            'search results', 'https://github.com/zkelo/FolderDock/compare/v0.15.15...v1.0.0')) {
         if (!$notes.Contains($expected)) { throw "Missing '$expected' in release notes: $notes" }
     }
     if ($notes -match 'Original feature|Update documentation|Extend tests|Implement preview internals') {
         throw "Unexpected release content: $notes"
     }
-    git tag v0.2.0
-    $retry = Get-ReleaseNotes -Tag v0.2.0 -Repository 'zkelo/FolderDock'
+    git tag $tag
+    $retry = Get-ReleaseNotes -Tag $tag -Repository 'zkelo/FolderDock'
     if ($retry -cne $notes) { throw 'Reusing the release tag changed the notes.' }
     Write-Host 'Release notes passed for first publication, mixed commits and retry.'
 } finally {

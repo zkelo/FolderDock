@@ -59,11 +59,19 @@ jobs:
           release_branches: main
           dry_run: true
 
+      # On a retry with an existing tag, keep the original version and check its assets.
+      - name: Select the version for a new release
+        id: candidate
+        if: steps.plan.outputs.new_version != ''
+        env:
+          PROPOSED_VERSION: ${{ steps.plan.outputs.new_version }}
+        run: ./scripts/Release.ps1 -Action SelectVersion
+
       - name: Select the installer version and check for an interrupted upload
         id: semver
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          NEW_VERSION: ${{ steps.plan.outputs.new_version }}
+          NEW_VERSION: ${{ steps.candidate.outputs.version }}
           PREVIOUS_VERSION: ${{ steps.plan.outputs.previous_version }}
           PREVIOUS_TAG: ${{ steps.plan.outputs.previous_tag }}
         with:
@@ -88,13 +96,14 @@ jobs:
               core.setOutput('resume_tag', PREVIOUS_TAG)
             }
             core.setOutput('new_version', version)
+            core.setOutput('tag', `v${version}`)
             core.setOutput('files', files.join('\n'))
 
       - name: Prepare release notes
         if: steps.semver.outputs.new_version != ''
         shell: pwsh
         env:
-          RELEASE_TAG: v${{ steps.semver.outputs.new_version }}
+          RELEASE_TAG: ${{ steps.semver.outputs.tag }}
         run: ./scripts/Release.ps1 -Action WriteNotes
 
       - name: Setup .NET 8 SDK
@@ -208,23 +217,23 @@ jobs:
         shell: pwsh
         run: Copy-Item signed-setup\*.exe . -Force
 
-      - name: Create tag
-        if: steps.plan.outputs.new_version != ''
-        id: tag
-        uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
+      - name: Tag the commit with the built version
+        if: steps.semver.outputs.tag != '' && steps.semver.outputs.resume_tag == ''
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RELEASE_TAG: ${{ steps.semver.outputs.tag }}
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          default_bump: patch
-          commit_analyzer_preset: angular
-          ignore_keywords: ''
-          release_branches: main
+          script: |
+            await github.rest.git.createRef({
+              ...context.repo, ref: `refs/tags/${process.env.RELEASE_TAG}`, sha: context.sha
+            })
 
       - name: Create GitHub Release
-        if: steps.tag.outputs.new_tag != '' || steps.semver.outputs.resume_tag != ''
+        if: steps.semver.outputs.tag != ''
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          tag_name: ${{ steps.tag.outputs.new_tag || steps.semver.outputs.resume_tag }}
-          name: FolderDock ${{ steps.tag.outputs.new_tag || steps.semver.outputs.resume_tag }}
+          tag_name: ${{ steps.semver.outputs.tag }}
+          name: FolderDock ${{ steps.semver.outputs.tag }}
           body_path: ${{ runner.temp }}/release-notes.md
           fail_on_unmatched_files: true
           files: ${{ steps.semver.outputs.files }}
