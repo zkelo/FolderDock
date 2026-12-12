@@ -93,11 +93,11 @@ jobs:
         shell: pwsh
         run: ./checks/scripts/visual/Prepare-DesktopRecording.ps1
       - name: Publish playable recording
-        if: ${{ !cancelled() && steps.video.outputs.available == 'true' }}
+        if: ${{ !cancelled() && steps.video.outputs.path != '' }}
         id: clip
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: ${{ runner.temp }}/FolderDock-after.mp4
+          path: ${{ steps.video.outputs.path }}
           archive: false
           if-no-files-found: error
           retention-days: 3

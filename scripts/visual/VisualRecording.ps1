@@ -18,6 +18,9 @@ function Get-DesktopVideoFilter {
     return $filters -join ','
 }
 
+# Capture and title cards share the same stream parameters for lossless concatenation.
+$script:VideoEncoding = (Get-Content -LiteralPath "$PSScriptRoot/hevc.args") -join ' '
+
 # Record the complete virtual desktop on the disposable visual-test machine.
 function Start-VisualRecording {
     param([Parameter(Mandatory)][string]$OutputPath)
@@ -33,8 +36,8 @@ function Start-VisualRecording {
         '-hide_banner -loglevel error -nostats -abort_on empty_output'
         '-f gdigrab -framerate 10 -draw_mouse 1 -probesize 32 -i desktop'
         ('-an -vf "' + (Get-DesktopVideoFilter) + '"')
-        '-c:v libx264 -preset veryfast -crf 19 -maxrate 5M -bufsize 10M'
-        '-pix_fmt yuv420p -g 20 -t 120 -movflags +faststart'
+        $script:VideoEncoding
+        '-t 120 -movflags +faststart'
         ('"' + $staging + '"')
     ) -join ' '
     $startInfo.UseShellExecute = $false

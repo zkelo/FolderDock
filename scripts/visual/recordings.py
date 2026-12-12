@@ -14,6 +14,7 @@ from scenario_titles import scenario_title
 
 CARD_MS = 2000
 FPS = 10
+VIDEO_ENCODING = Path(__file__).with_name("hevc.args").read_text(encoding="ascii").split()
 OUTCOME_COLORS = {
     "Passed": "98E6B9",
     "Failed": "FFA39E",
@@ -61,8 +62,14 @@ def card(work, file, size, index, total, title, status=None, missing=False):
             filters.append(draw_line("missing.txt", max(12, headline // 2), "AFBBD0", 0.91))
     ffmpeg(work, "-f", "lavfi", "-i", f"color=c=0x182333:s={width}x{height}:r={FPS}",
            "-vf", ",".join(filters), "-frames:v", str(CARD_MS * FPS // 1000),
-           "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "25",
-           "-pix_fmt", "yuv420p", "-g", "20", file)
+           "-an", *VIDEO_ENCODING, file)
+
+
+def video_stream(data, path):
+    stream = data["streams"][0]
+    if (stream["codec_name"], stream["codec_tag_string"], stream["pix_fmt"]) != ("hevc", "hvc1", "yuv420p"):
+        raise ValueError(f"Expected HEVC (hvc1, yuv420p) in {path.name}, got {stream}")
+    return stream
 
 
 def clip_info(folder, slug):
@@ -71,8 +78,8 @@ def clip_info(folder, slug):
     clip = folder / f"{slug}.mp4"
     if not clip.is_file() or not clip.stat().st_size:
         return None
-    data = probe(clip, "stream=width,height:format=duration")
-    stream = data["streams"][0]
+    data = probe(clip, "stream=codec_name,codec_tag_string,pix_fmt,width,height:format=duration")
+    stream = video_stream(data, clip)
     return (stream["width"], stream["height"]), round(Decimal(data["format"]["duration"]) * 1000)
 
 
@@ -108,14 +115,19 @@ def assemble(folder):
 
         (work / "clips.txt").write_text("\n".join(segments) + "\n", encoding="utf-8")
         (work / "chapters.txt").write_text("\n".join(chapters) + "\n", encoding="utf-8")
-        video = work / "recordings.mp4"
+        video = work / "FolderDock UI tests.mp4"
         ffmpeg(work, "-f", "concat", "-safe", "0", "-i", "clips.txt", "-f", "ffmetadata", "-i", "chapters.txt",
-               "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1", "-c", "copy", "-movflags", "+faststart", video.name)
-        data = probe(video, "chapter=start_time,end_time:stream=duration")
+               "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1", "-c", "copy",
+               "-tag:v", "hvc1", "-movflags", "+faststart", video.name)
+        data = probe(video, "chapter=start_time,end_time:stream=codec_name,codec_tag_string,pix_fmt,duration")
+        stream = video_stream(data, video)
         starts = [round(Decimal(ch["start_time"]) * 1000) for ch in data["chapters"]]
-        duration = Decimal(data["streams"][0]["duration"]) * 1000
+        duration = Decimal(stream["duration"]) * 1000
         if starts != list(timeline.values()) or abs(duration - end) > 1000 / FPS:
             raise ValueError("The encoded video and scenario timestamps disagree.")
+        recorded = sum(clip is not None for clip in clips.values())
+        print(f"{video.name} verified by ffprobe: {stream['codec_name']} ({stream['codec_tag_string']}), "
+              f"{stream['pix_fmt']}, {recorded}/{len(results)} clips, {len(starts)} chapters, {duration / 1000:.1f} s")
         timing = work / "timeline.json"
         timing.write_text(json.dumps(timeline, indent=2), encoding="utf-8")
         video.replace(folder / video.name)
