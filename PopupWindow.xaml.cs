@@ -17,13 +17,13 @@ namespace FolderDock;
 
 public sealed partial class PopupWindow : Window
 {
-    /// Дебаунс повторного клика по значку: light-dismiss прячет попап ДО того,
-    /// как придёт перенаправленная активация, иначе toggle мгновенно переоткрывает.
+    /// Light dismiss hides the popup before the second icon click reaches this instance.
+    /// Debounce the redirected activation so it does not immediately reopen the popup.
     private static readonly TimeSpan ToggleDebounceInterval = TimeSpan.FromMilliseconds(600);
 
-    // Segoe Fluent Icons; дублируют стартовые Glyph в PopupWindow.xaml
-    private const string GridModeGlyph = "\uE8FD"; // ViewAll (сетка)
-    private const string ListModeGlyph = "\uE80A"; // ViewList (список)
+    // These Segoe Fluent Icons match the initial glyphs in PopupWindow.xaml.
+    private const string GridModeGlyph = "\uE8FD"; // ViewAll (grid)
+    private const string ListModeGlyph = "\uE80A"; // ViewList (list)
     private const int InlineSearchWidth = 160;
     private const int InlineSearchGap = 8;
 
@@ -70,8 +70,8 @@ public sealed partial class PopupWindow : Window
         _folderLoads = folderLoads;
         _folderSearch = folderSearch;
         InitializeComponent();
-        // SystemBackdrop сам следует теме, фокусу и настройкам доступности
-        // Windows, оставляя видимым живой размытый фон за окном.
+        // SystemBackdrop keeps the background blur live and follows the Windows theme,
+        // window focus and accessibility settings.
         SystemBackdrop = new DesktopAcrylicBackdrop();
         _chrome = new PopupChrome(this);
         _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue, _preview,
@@ -135,7 +135,7 @@ public sealed partial class PopupWindow : Window
 
     private void InitializeHeaderLabels()
     {
-        // Тултипы из ресурсов: x:Uid не умеет attached-свойства с обычным Text
+        // Set localized tooltips in code because x:Uid cannot assign plain text to this attached property.
         ToolTipService.SetToolTip(BackButton, Loc.Get("Tooltip_Back"));
         ToolTipService.SetToolTip(ViewToggle, Loc.Get("Tooltip_ViewToggle"));
         var sortLabel = Loc.Get("Tooltip_SortBy");
@@ -178,10 +178,10 @@ public sealed partial class PopupWindow : Window
         RenderPinState();
         var rootFolder = Path.GetFullPath(folder);
         _navigation.Begin(rootFolder);
-        // Идентичность окна на панели задач — закреплённая (корневая) папка
+        // The pinned root folder identifies this window on the taskbar.
         WindowAumid.Apply(_chrome.Hwnd, FolderAumid.For(rootFolder));
-        // Привязка к точке клика по значку панели задач: последующие Reload
-        // (навигация по папкам) не должны двигать окно за курсором
+        // Anchor the popup where the user clicked the taskbar icon. Reloading the
+        // contents during navigation should not move the window with the pointer.
         _chrome.AnchorToCursor();
         SetTitle(rootFolder);
         ResetSearch();
@@ -224,8 +224,8 @@ public sealed partial class PopupWindow : Window
         _folderRefresh.Stop();
         if (_chrome.IsVisible)
         {
-            // Для toggle-дебаунса запоминаем КОРНЕВУЮ папку: повторный клик
-            // по значку приходит с ней, даже если внутри попапа ушли вглубь
+            // Record the root folder for debouncing. A second click on the taskbar icon
+            // targets the root even when the user has navigated into a subfolder.
             _lastDismissedFolder = _navigation.RootFolder;
             _lastDismissedAt = DateTime.UtcNow;
         }
@@ -340,7 +340,7 @@ public sealed partial class PopupWindow : Window
 
     private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
-        // TextChanged может прийти при InitializeComponent, до готовности окна.
+        // TextChanged can fire during InitializeComponent before the window is ready.
         if (_navigation.CurrentFolder is null) return;
         if (SearchBox.Text.Length > 0) RememberSearchCursor();
         var wasSearching = _navigation.HasSearchQuery;
@@ -485,7 +485,7 @@ public sealed partial class PopupWindow : Window
 
     private void ResizeToFit()
     {
-        // Все непустые запросы используют одинаковую высоту для результатов.
+        // Use the same results height for every nonempty query.
         var count = Math.Min(_contents?.Entries.Count ?? 0, FolderSearch.MaxResults);
         var (width, _) = PopupLayout.Measure(count, IsGridView);
         var searchMode = _navigation.HasSearchQuery;
@@ -494,14 +494,14 @@ public sealed partial class PopupWindow : Window
             var inlineSearch = PlaceSearchInHeader(availableWidth);
             var (_, height) = PopupLayout.Measure(searchMode ? FolderSearch.MaxResults : count,
                 IsGridView, separateSearchRow: !inlineSearch);
-            return searchMode ? height + 40 : height; // сообщения о неполном поиске и лимите
+            return searchMode ? height + 40 : height; // Room for incomplete search and result limit messages.
         });
     }
 
     private bool PlaceSearchInHeader(int width)
     {
-        // Измеряем полное название независимо от текущего обрезания в Grid.
-        // Решение зависит от ширины окна, поэтому смена строки не создаёт цикл.
+        // Measure the full title even when the Grid clips it. Basing the decision on
+        // the window width prevents layout loops when the search box changes rows.
         var title = new TextBlock { Text = TitleText.Text, Style = TitleText.Style };
         var unconstrained = new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
         title.Measure(unconstrained);
@@ -562,13 +562,13 @@ public sealed partial class PopupWindow : Window
             return;
         }
 
-        // Незакреплённый попап прячем до запуска чужого окна, чтобы
-        // light-dismiss не зависел от порядка событий активации.
+        // Hide an unpinned popup before opening another window so that dismissal
+        // does not depend on the order of activation events.
         RequestDismiss(PopupDismissalReason.ExternalLaunch);
 
-        // Launcher с NeighboringFilesQuery — просмотрщик получает соседей
-        // по папке (листание стрелками, как из Проводника); при неудаче
-        // (exe, недоступная папка) — обычный ShellExecute
+        // NeighboringFilesQuery lets the viewer navigate nearby files with the arrow
+        // keys as in File Explorer. Fall back to ShellExecute for executables,
+        // inaccessible folders and other cases the launcher cannot handle.
         if (!await Shell.OpenWithNeighborsAsync(entry.FullPath))
             Shell.Open(entry.FullPath);
     }

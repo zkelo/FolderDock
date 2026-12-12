@@ -64,7 +64,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # полная история — нужна для вычисления SemVer по коммитам
+          fetch-depth: 0 # Use the full commit history to calculate the next semantic version.
 
       # Keep the existing Angular version analysis. A rerun with no new commits has no version.
       - name: Compute next version (dry run)
@@ -133,8 +133,8 @@ jobs:
           -c Release -r win-arm64 -p:Platform=ARM64
           -p:Version=$env:RELEASE_VERSION
 
-      # ── Подпись кода (SignPath Foundation) ────────────────────────────────
-      # Один запрос на подпись обоих exe (x64 + ARM64) — меньше ручных одобрений.
+      # Code signing with SignPath Foundation
+      # Submit both executables (x64 and ARM64) together so one approval covers both.
       - name: Stage unsigned executables
         if: steps.semver.outputs.new_version != '' && env.SIGNPATH_ORG != ''
         shell: pwsh
@@ -162,7 +162,7 @@ jobs:
           artifact-configuration-slug: zipped-exes
           github-artifact-id: ${{ steps.upload-unsigned-exe.outputs.artifact-id }}
           wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600 # ждём ручного одобрения
+          wait-for-completion-timeout-in-seconds: 3600 # Allow one hour for manual approval.
           output-artifact-directory: signed-exe
           parameters: |
             version: "${{ steps.semver.outputs.new_version }}"
@@ -174,7 +174,7 @@ jobs:
           Copy-Item signed-exe\x64\FolderDock.exe "bin/x64/Release/$env:TFM/win-x64/publish/" -Force
           Copy-Item signed-exe\arm64\FolderDock.exe "bin/ARM64/Release/$env:TFM/win-arm64/publish/" -Force
 
-      # Inno Setup предустановлен на windows-latest (ISCC в PATH)
+      # The windows-latest image includes Inno Setup with ISCC on PATH.
       - name: Build installers (Inno Setup)
         if: steps.semver.outputs.new_version != ''
         shell: pwsh

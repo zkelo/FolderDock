@@ -4,20 +4,20 @@ using System.Runtime.InteropServices;
 
 namespace FolderDock;
 
-/// Настоящее контекстное меню Проводника для файла/папки (IContextMenu).
-/// Показ синхронный: TrackPopupMenuEx с TPM_RETURNCMD блокирует до выбора,
-/// затем команда передаётся шеллу через InvokeCommand. Подменю
-/// «Открыть с помощью»/«Отправить» наполняются лениво — для этого на время
-/// меню окно сабклассируется и WM_INITMENUPOPUP/WM_MEASUREITEM/WM_DRAWITEM
-/// проксируются в IContextMenu2/IContextMenu3.
-/// Вызывать строго из UI-потока (STA) — требование shell-расширений.
+/// Shows the File Explorer context menu for files and folders via IContextMenu.
+/// TrackPopupMenuEx with TPM_RETURNCMD waits for a selection or dismissal.
+/// InvokeCommand passes the selected command to the Shell.
+/// Extensions populate submenus such as Open with and Send to on demand.
+/// While the menu is open, a temporary window subclass forwards menu messages
+/// to IContextMenu2 or IContextMenu3.
+/// Shell extensions require this call to run on the STA UI thread.
 internal static class ShellContextMenu
 {
     private const uint CmdFirst = 1;
     private const uint CmdLast = 0x7FFF;
 
     private const uint CMF_NORMAL = 0x00000000;
-    private const uint CMF_EXTENDEDVERBS = 0x00000100; // Shift: расширенные команды
+    private const uint CMF_EXTENDEDVERBS = 0x00000100; // Holding Shift shows extended commands.
 
     private const uint TPM_LEFTALIGN = 0x0000;
     private const uint TPM_RIGHTBUTTON = 0x0002;
@@ -33,9 +33,9 @@ internal static class ShellContextMenu
     private const uint WM_MENUCHAR = 0x0120;
     private const int GWLP_WNDPROC = -4;
 
-    /// true — пользователь выбрал команду и она передана шеллу.
-    /// false — меню закрыто без выбора. Исключения глотать вызывающему:
-    /// сломанное shell-расширение не должно ронять попап.
+    /// Returns true if the Shell received the selected command, or false if
+    /// no command was selected. Callers must handle exceptions so a faulty
+    /// Shell extension cannot crash the popup.
     public static bool Show(IntPtr ownerHwnd, string path) => Show(ownerHwnd, [path]);
 
     public static bool Show(IntPtr ownerHwnd, IReadOnlyList<string> paths)
@@ -52,7 +52,7 @@ internal static class ShellContextMenu
             if (queryHr < 0) return false;
 
             Native.GetCursorPos(out var pt);
-            // Без форграунда меню не закроется по клику мимо (классика tray-меню)
+            // The owner must be in the foreground for an outside click to dismiss the menu.
             Native.SetForegroundWindow(ownerHwnd);
 
             int selected;
@@ -84,15 +84,15 @@ internal static class ShellContextMenu
         }
     }
 
-    /// Сабкласс окна на время TrackPopupMenuEx: shell-расширения наполняют
-    /// подменю в WM_INITMENUPOPUP и рисуют owner-draw пункты (иконки в
-    /// «Отправить») в WM_MEASUREITEM/WM_DRAWITEM — без проксирования этих
-    /// сообщений в IContextMenu2/3 подменю остаются пустыми.
+    /// Subclasses the owner window during TrackPopupMenuEx. Shell extensions
+    /// need WM_INITMENUPOPUP to populate submenus and WM_MEASUREITEM and
+    /// WM_DRAWITEM to render owner-drawn items such as Send to icons.
+    /// Without forwarding these messages to IContextMenu2 or IContextMenu3, submenus can appear empty.
     private sealed class MenuMessageForwarder : IDisposable
     {
         private readonly IntPtr _hwnd;
         private readonly IntPtr _previousProc;
-        private readonly WndProcDelegate _hook; // ссылка держит делегат от GC
+        private readonly WndProcDelegate _hook; // Keep the delegate alive while Windows can call it.
         private readonly IContextMenu2? _cm2;
         private readonly IContextMenu3? _cm3;
 
@@ -130,7 +130,7 @@ internal static class ShellContextMenu
 
     private delegate IntPtr WndProcDelegate(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
 
-    // --- COM-интерфейсы (ComImport требует переобъявления методов базы) ---
+    // ComImport requires derived COM interfaces to redeclare the base methods.
 
     [ComImport, Guid("000214E4-0000-0000-C000-000000000046"),
      InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

@@ -39,7 +39,7 @@
             <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnSearchAccelerator"/>
         </Grid.KeyboardAccelerators>
 
-        <!-- Заголовок -->
+        <!-- Header -->
         <Grid x:Name="Header" Grid.Row="0" Padding="8,10,8,6">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -115,7 +115,7 @@
             </Grid.RowDefinitions>
 
             <Grid x:Name="ItemsHost" Background="Transparent">
-                <!-- Сетка -->
+                <!-- Grid view -->
                 <GridView x:Name="ItemsGrid" Margin="3,0,0,0"
                           Padding="0,0,3,3"
                           SelectionMode="None"
@@ -147,7 +147,7 @@
                     </GridView.ItemTemplate>
                 </GridView>
 
-                <!-- Список -->
+                <!-- List view -->
                 <ListView x:Name="ItemsList" Margin="3,0,0,0"
                           Padding="0,0,3,3"
                           SelectionMode="None"

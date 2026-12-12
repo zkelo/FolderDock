@@ -5,10 +5,10 @@ using System.Text;
 
 namespace FolderDock;
 
-/// Определение приложения-обработчика по расширению файла (AssocQueryString).
-/// Нужно для обхода бага «Фото» Windows 11: оно игнорирует
-/// NeighboringFilesQuery при обычном запуске, но строит контекст папки
-/// (листание стрелками), если открыть его через URI ms-photos:viewer.
+/// Looks up the default app for a file extension with AssocQueryString.
+/// On Windows 11, Photos ignores NeighboringFilesQuery on a normal launch.
+/// Opening the file through ms-photos:viewer lets Photos find its neighbors
+/// so users can browse the folder with the arrow keys.
 internal static class FileAssociation
 {
     private const uint ASSOCF_INIT_IGNOREUNKNOWN = 0x400;
@@ -16,7 +16,7 @@ internal static class FileAssociation
     private const int ASSOCSTR_APPID = 21;
     private const int S_OK = 0;
 
-    // Классическая и AppX-регистрации Microsoft Photos
+    // Identifiers used by classic and AppX registrations of Microsoft Photos.
     private static readonly string[] PhotosMarkers =
     {
         "Microsoft.Windows.Photos",
@@ -29,7 +29,7 @@ internal static class FileAssociation
         if (string.IsNullOrWhiteSpace(extension)) return false;
         if (!extension.StartsWith('.')) extension = "." + extension;
 
-        // PROGID и APPID достаточно для современных ассоциаций и дёшево
+        // PROGID and APPID are inexpensive to query and cover modern associations.
         return MatchesPhotos(extension, ASSOCSTR_PROGID) ||
                MatchesPhotos(extension, ASSOCSTR_APPID);
     }
@@ -39,7 +39,7 @@ internal static class FileAssociation
         try
         {
             uint length = 0;
-            // Первый вызов — узнать длину буфера
+            // The first call returns the required buffer size.
             AssocQueryString(ASSOCF_INIT_IGNOREUNKNOWN, association,
                 extension, null, null, ref length);
             if (length <= 1) return false;
@@ -57,7 +57,7 @@ internal static class FileAssociation
         }
         catch (Exception exception)
         {
-            // Реестр недоступен/битые ассоциации — считаем, что не «Фото»
+            // If the registry is unavailable or the association is invalid, use the normal launch path.
             Debug.WriteLine($"FolderDock: file association lookup failed: {exception}");
             return false;
         }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SignPath artifact configuration, slug: zipped-exes
-     Вход: zip-артефакт GitHub Actions "unsigned-exe" с x64/FolderDock.exe и arm64/FolderDock.exe.
-     product-version передаётся параметром version из workflow (равен версии релиза). -->
+     The "unsigned-exe" ZIP artifact from GitHub Actions contains x64/FolderDock.exe and arm64/FolderDock.exe.
+     The workflow passes the release version as the version parameter for the product-version check. -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <parameters>
     <parameter name="version" default-value="0.0.0" />

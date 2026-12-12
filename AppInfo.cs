@@ -5,21 +5,21 @@ using System.Reflection;
 
 namespace FolderDock;
 
-/// Метаданные приложения для отображения в UI.
-/// Версия и момент сборки впечатываются в сборку на этапе компиляции
-/// (см. FolderDock.csproj: Version + AssemblyMetadata BuildTimestampUtc).
+/// Application metadata displayed in the UI.
+/// The build embeds the version and UTC timestamp in the assembly using
+/// Version and the BuildTimestampUtc metadata entry in FolderDock.csproj.
 public static class AppInfo
 {
     public const string RepositoryUrl = "https://github.com/zkelo/FolderDock";
 
-    /// «1.2.3» — без хвоста «+commit» из InformationalVersion.
+    /// The display version omits the commit suffix from InformationalVersion.
     public static string Version { get; } = ReadVersion();
 
-    /// Момент сборки (UTC) или null, если метаданные отсутствуют
-    /// (например, локальная сборка без таргета в csproj).
+    /// Build time in UTC, or null if the assembly lacks the timestamp,
+    /// as can happen when a local build skips the MSBuild target.
     public static DateTime? BuiltAtUtc { get; } = ReadBuildTimestamp();
 
-    /// «11.08.2026 21:15 UTC» для футера; пустая строка без метаданных.
+    /// The footer shows a timestamp such as 11.08.2026 21:15 UTC or an empty string.
     public static string BuildStampText =>
         BuiltAtUtc is { } utc
             ? utc.ToString("dd.MM.yyyy HH:mm 'UTC'", CultureInfo.InvariantCulture)
@@ -33,7 +33,7 @@ public static class AppInfo
             .InformationalVersion;
         if (!string.IsNullOrEmpty(informational))
         {
-            // SourceLink дописывает «+<sha>» — пользователю он не нужен
+            // Omit the commit hash that SourceLink appends after the plus sign.
             var plus = informational.IndexOf('+');
             return plus > 0 ? informational[..plus] : informational;
         }

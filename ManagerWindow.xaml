@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:FolderDock"
     Title="FolderDock">
-    <!-- Заголовок перезаписывается в ApplyAppInfo: «FolderDock <версия>» -->
+    <!-- ApplyAppInfo sets the title to FolderDock followed by its version. -->
 
     <!-- Leave the outer frame clear so the native desktop acrylic stays visible. -->
     <Grid x:Name="ManagerRoot" Background="Transparent">
@@ -78,7 +78,7 @@
                     </ListView.ItemContainerStyle>
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="local:PinInfo">
-                            <!-- Background=Transparent — hit-test на всю строку для ПКМ -->
+                            <!-- A transparent background makes the entire row respond to right-clicks. -->
                             <Grid Padding="0,8" ColumnSpacing="12" Background="Transparent"
                                   RightTapped="OnPinRightTapped">
                                 <Grid.ColumnDefinitions>
@@ -105,7 +105,7 @@
                     </ListView.ItemTemplate>
                 </ListView>
 
-                <!-- Низ окна: строка обновлений + строка версии/сборки/ссылки -->
+                <!-- Footer with update controls, version, build time and repository link -->
                 <StackPanel Grid.Row="2" Spacing="8">
                     <Grid ColumnSpacing="8" RowSpacing="4" Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
@@ -145,8 +145,8 @@
                     <TextBlock x:Name="StartupStatusText" FontSize="12"
                                HorizontalAlignment="Center" TextWrapping="Wrap"
                                Visibility="Collapsed"/>
-                    <!-- Обновления: компактно (FontSize 12, Opacity 0.8), но с удобной
-                         областью нажатия (MinHeight 28) -->
+                    <!-- Keep the update controls compact with a font size of 12
+                         and a minimum height of 28 for an easy click target. -->
                     <StackPanel Orientation="Horizontal" Spacing="16"
                                 HorizontalAlignment="Center">
                         <Button x:Name="CheckUpdatesButton" Click="OnCheckUpdates"
@@ -165,7 +165,7 @@
                         </CheckBox>
                     </StackPanel>
 
-                    <!-- Версия, дата/время сборки, ссылка на репозиторий -->
+                    <!-- Version, build timestamp and repository link -->
                     <StackPanel Orientation="Horizontal" Spacing="12"
                                 HorizontalAlignment="Center">
                         <TextBlock x:Name="VersionText" FontSize="12" Opacity="0.6"

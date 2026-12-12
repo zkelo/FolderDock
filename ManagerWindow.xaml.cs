@@ -49,8 +49,8 @@ public sealed partial class ManagerWindow : Window
         _lifetimeToken = _lifetimeCancellation.Token;
         InitializeComponent();
         Closed += OnClosed;
-        // Настоящий desktop acrylic: Windows управляет размытием, темой,
-        // активацией и непрозрачным фоном при отключённой прозрачности.
+        // Windows adjusts desktop acrylic for the current theme and window activation,
+        // and uses an opaque background when transparency is disabled.
         SystemBackdrop = new DesktopAcrylicBackdrop();
         InitializeTitleBar();
         WindowAumid.Apply(WindowNative.GetWindowHandle(this), WindowAumid.AppId);
@@ -87,8 +87,8 @@ public sealed partial class ManagerWindow : Window
 
     private void OnSystemColorsChanged(UISettings sender, object args)
     {
-        // Событие Windows приходит с фонового потока, в том числе при смене
-        // контрастной темы. Цвета читаем заново только в очереди окна.
+        // Windows raises this event on a background thread, including when the contrast
+        // theme changes. Read the colors again on the window's dispatcher.
         DispatcherQueue.TryEnqueue(UpdateTitleBarColors);
     }
 
@@ -136,8 +136,8 @@ public sealed partial class ManagerWindow : Window
 
     private void ApplySettings()
     {
-        // Checked/Unchecked подписаны в XAML и сработают на этой установке,
-        // но запишут то же самое значение — безвредно
+        // Setting IsChecked can trigger the Checked or Unchecked handler wired in XAML.
+        // The handler writes back the same preference.
         AutoUpdateCheck.IsChecked = _settings.Current.AutoCheckUpdates;
         RefreshPreviewSetting();
         ToolTipService.SetToolTip(StartAtLoginCheck, Loc.Get("Startup_Help"));
@@ -202,7 +202,7 @@ public sealed partial class ManagerWindow : Window
 
     private void ApplyAppInfo()
     {
-        // Заголовок: имя + версия (из трёх пунктов футера — только версия)
+        // Of the three footer details, only the version belongs in the window title.
         Title = $"FolderDock {AppInfo.Version}";
 
         VersionText.Text = $"v{AppInfo.Version}";
@@ -213,7 +213,7 @@ public sealed partial class ManagerWindow : Window
         }
         else
         {
-            // Локальная сборка без метаданных — не показываем пустой сегмент
+            // Hide the empty build timestamp when a local build has no metadata.
             BuildStampText.Visibility = Visibility.Collapsed;
             BuildStampSeparator.Visibility = Visibility.Collapsed;
         }
@@ -225,13 +225,13 @@ public sealed partial class ManagerWindow : Window
     {
         try
         {
-            // Иконка заголовка/панели задач: .ico лежит рядом с exe (Content copy)
+            // The build copies the title bar and taskbar icon to Assets beside the executable.
             var ico = Path.Combine(AppContext.BaseDirectory, "Assets", "FolderDock.ico");
             if (File.Exists(ico)) AppWindow.SetIcon(ico);
         }
         catch
         {
-            // Иконка — украшение; окно полноценно работает и без неё
+            // The window still works without a custom icon.
         }
     }
 
@@ -239,8 +239,8 @@ public sealed partial class ManagerWindow : Window
     {
         if (_isClosed) return;
         TitleBarText.Opacity = e.WindowActivationState == WindowActivationState.Deactivated ? 0.6 : 1;
-        // Актуализируем список при каждом возврате к окну:
-        // ярлыки и папки могли удалить, пока менеджер был в фоне
+        // Refresh the list when the manager regains focus. Shortcuts or folders
+        // may have been deleted while the manager was in the background.
         if (e.WindowActivationState != WindowActivationState.Deactivated)
         {
             RefreshStartupSetting();

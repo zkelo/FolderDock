@@ -2,18 +2,18 @@ using System;
 
 namespace FolderDock;
 
-/// Чистая математика размеров попапа (без зависимостей от UI).
-/// Константы связаны с шаблонами PopupWindow.xaml:
-/// плитка сетки — StackPanel Width="92" + отступы GridView (≈ 100×96),
-/// строка списка — Image 20px + Padding (≈ 36 по высоте).
-/// Меняя шаблон в XAML, обнови соответствующую константу здесь.
+/// Calculates popup dimensions without UI dependencies.
+/// These constants reflect the templates in PopupWindow.xaml.
+/// A grid tile spans about 100 by 96 pixels with a 92-pixel StackPanel and GridView padding.
+/// A list row is about 36 pixels tall with a 20-pixel image and padding.
+/// Update the corresponding constants whenever the XAML templates change.
 public static class PopupLayout
 {
     private const int GridCellWidth = 100;
     private const int GridCellHeight = 96;
-    private const int GridChromeWidth = 40; // Padding GridView + рамка окна
-    private const int HeaderHeight = 60;    // заголовок с поиском в одной строке
-    private const int SearchRowHeight = 40; // отдельная строка поиска + отступы
+    private const int GridChromeWidth = 40; // GridView padding and window border
+    private const int HeaderHeight = 60;    // Header with inline search
+    private const int SearchRowHeight = 40; // Separate search row with padding
     private const int MinColumns = 3;
     private const int MaxColumns = 6;
     private const int MaxRows = 5;

@@ -26,19 +26,19 @@ AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
 AppUpdatesURL={#MyAppURL}/releases
 
-; Путь установки: по умолчанию системная Program Files, страница выбора включена
+; Default to Program Files and let the user choose a different installation folder.
 DefaultDirName={autopf}\{#MyAppName}
 DisableDirPage=no
 
-; Меню «Пуск»: страница выбора группы + чекбокс «Не создавать папку»
+; Let the user choose a Start Menu folder or skip creating one.
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=no
 AllowNoIcons=yes
 
-; Лицензия (MIT) — страница принятия лицензии
+; Show the MIT license agreement.
 LicenseFile=..\LICENSE
 
-; Иконка самого установщика (у установленного exe — своя, вкомпилированная)
+; The installer uses this icon. The installed executable has its own embedded icon.
 SetupIconFile=..\Assets\FolderDock.ico
 
 OutputDir=..
@@ -51,7 +51,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 UninstallDisplayIcon={app}\{#MyAppExe}
 UninstallDisplayName={#MyAppName}
 
-; Метаданные версии в ресурсах setup-exe — SignPath проверяет product-name/product-version
+; SignPath checks product-name and product-version in the installer's version resources.
 VersionInfoProductName={#MyAppName}
 VersionInfoVersion={#Version}
 VersionInfoProductVersion={#Version}
@@ -86,8 +86,8 @@ Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; F
 Filename: "{app}\{#MyAppExe}"; Parameters: "--background"; Flags: nowait runasoriginaluser skipifnotsilent
 
 [Code]
-// Тихое удаление ранее установленной версии перед установкой новой.
-// Inno Setup регистрирует деинсталлятор под ключом "<AppId>_is1".
+// Silently uninstall the previous version before installing the new one.
+// Inno Setup registers the uninstaller under the "<AppId>_is1" key.
 const
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B7C2A4E-6F1D-4A0B-9E64-3C55D1A9F0DC}_is1';
   StartupRunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
@@ -166,7 +166,7 @@ begin
     Exit;
   end;
 
-  // Закрыть работающее приложение, иначе файлы будут заняты
+  // Close the running application to release its file locks.
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM {#MyAppExe}', '',
     SW_HIDE, ewWaitUntilTerminated, ResultCode);
 
@@ -177,8 +177,8 @@ begin
     Exit;
   end;
 
-  // Деинсталлятор порождает копию (_iu14D.tmp) и завершается раньше,
-  // чем реально удалены файлы — ждём исчезновения unins*.exe (до 30 с)
+  // The uninstaller starts a temporary copy (_iu14D.tmp) and exits before removal finishes.
+  // Wait up to 30 seconds for unins*.exe to disappear.
   Waited := 0;
   while FileExists(Uninst) and (Waited < 30000) do
   begin
