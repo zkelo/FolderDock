@@ -20,6 +20,129 @@ function Get-CheckboxState($Checkbox) {
     return $pattern.Current.ToggleState
 }
 
+function New-VisualManagerShortcut($Shell, [string]$Path, [string]$Target) {
+    $shortcut = $Shell.CreateShortcut($Path)
+    $shortcut.TargetPath = $AppPath
+    $shortcut.Arguments = '--folder "{0}"' -f $Target
+    $shortcut.Save()
+}
+
+function Select-ManagerPreviewOption($Window, [string]$OptionId, [string]$ExpectedName) {
+    $selector = Wait-ManagerControl $Window 'PreviewSelector'
+    $selector.SetFocus()
+    Send-VisualKeys ' '
+    $option = Wait-VisualCondition "preview menu option $OptionId" {
+        $inWindow = Find-VisualElement $Window -Id $OptionId
+        if ($inWindow) { return $inWindow }
+        $focused = [Windows.Automation.AutomationElement]::FocusedElement
+        if ($focused -and $focused.Current.ProcessId -eq $Window.Current.ProcessId -and
+            $focused.Current.ControlType -eq [Windows.Automation.ControlType]::MenuItem) {
+            # A WinUI flyout may have its own window. Look for siblings of the focused menu item.
+            $menu = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($focused)
+            if ($menu) { Find-VisualElement $menu -Id $OptionId }
+        }
+    }
+    if ($ExpectedName -and $option.Current.Name -cne $ExpectedName) {
+        throw "Expected preview option '$ExpectedName', found '$($option.Current.Name)'."
+    }
+    Save-VisualFrame "Preview menu - $($option.Current.Name)"
+    # The flyout animates its placement. Invoke the visible item itself so the
+    # executable picker cannot miss a click at the item's previous position.
+    $option.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+
+function Test-ManagerPreviewPreference([string]$SettingsFile) {
+    Stop-VisualApp
+    $savedSettings = [IO.File]::ReadAllBytes($SettingsFile)
+    try {
+        $window = Open-VisualManager
+        $test = Wait-ManagerControl $window 'TestPreview'
+        if ($test.Current.IsEnabled) { throw 'Preview should be off in the initial test settings.' }
+        $selector = Wait-ManagerControl $window 'PreviewSelector'
+        $pluginNames = @{ 'Off' = 'QuickLook plugin'; 'Выключен' = 'Плагин QuickLook'; 'Вимкнено' = 'Плагін QuickLook' }
+        $pluginName = Wait-VisualCondition 'the initial preview selection in the current UI language' {
+            $pluginNames[$selector.Current.ItemStatus]
+        }
+        Select-ManagerPreviewOption $window 'QuickLookOption' -ExpectedName $pluginName
+        $null = Wait-VisualCondition 'the manager to display and save the selected QuickLook plugin' {
+            $settings = [IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json
+            $settings.preview.mode -ceq 'QuickLook' -and $test.Current.IsEnabled -and
+                $selector.Current.ItemStatus -ceq $pluginName
+        }
+        Save-VisualFrame 'QuickLook selected in the folder manager'
+
+        $window = Open-VisualManager
+        $test = Wait-ManagerControl $window 'TestPreview'
+        $selector = Wait-ManagerControl $window 'PreviewSelector'
+        $null = Wait-VisualCondition 'the restarted manager to show the same QuickLook plugin and enable testing' {
+            $selector.Current.ItemStatus -ceq $pluginName -and $test.Current.IsEnabled
+        }
+        Save-VisualFrame 'QuickLook remains selected after restarting FolderDock'
+
+        Select-ManagerPreviewOption $window 'PreviewOff'
+        $null = Wait-VisualCondition 'turning preview off to clear the saved viewer and disable testing' {
+            $settings = [IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json
+            $null -eq $settings.preview -and !$test.Current.IsEnabled
+        }
+        Save-VisualFrame 'Quick preview turned off in the folder manager'
+    } finally {
+        try { Stop-VisualApp } finally { [IO.File]::WriteAllBytes($SettingsFile, $savedSettings) }
+    }
+}
+
+function Start-BackgroundUpdateProbe([string] $AppPath, [string] $StateFile, [string] $PreviousState) {
+    $started = [DateTimeOffset]::UtcNow
+    $script:AppProcess = [Diagnostics.Process]::Start($AppPath, '--background')
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    $idleSince = $null
+    while ($timer.Elapsed.TotalSeconds -lt 25) {
+        if ($script:AppProcess.HasExited) { throw "The background process exited with code $($script:AppProcess.ExitCode)." }
+        if ([DesktopProbe]::HasWinUIWindow($script:AppProcess.Id, $true)) {
+            throw 'FolderDock showed a window during background startup.'
+        }
+        $ready = [DesktopProbe]::HasWinUIWindow($script:AppProcess.Id, $false)
+        if ($PreviousState) {
+            if (![IO.File]::Exists($StateFile) -or [IO.File]::ReadAllText($StateFile) -cne $PreviousState) {
+                throw 'Restarting FolderDock changed the timestamp of a recent update check.'
+            }
+            # The scheduler runs on the dispatcher after launch. Observe the resident process after it goes idle.
+            if ($ready -and $script:AppProcess.WaitForInputIdle(0)) {
+                if ($null -eq $idleSince) { $idleSince = $timer.Elapsed }
+                if (($timer.Elapsed - $idleSince).TotalSeconds -ge 2) { return }
+            }
+        } elseif ($ready -and [IO.File]::Exists($StateFile)) {
+            $state = [IO.File]::ReadAllText($StateFile)
+            $timestamp = [DateTimeOffset](($state | ConvertFrom-Json).lastCheckUtc)
+            if ($timestamp -lt $started -or $timestamp -gt [DateTimeOffset]::UtcNow) {
+                throw "The saved update-check timestamp is outside this launch: $timestamp"
+            }
+            return $state
+        }
+        Start-Sleep -Milliseconds 100
+    }
+    throw 'Background startup did not reach the expected update-check state.'
+}
+
+function Test-BackgroundUpdateSchedule([string] $AppPath, [string] $SettingsFile) {
+    Stop-VisualApp
+    $stateFile = Join-Path ([IO.Path]::GetDirectoryName($SettingsFile)) 'update-check.json'
+    $settings = Save-VisualFile $SettingsFile
+    $schedule = Save-VisualFile $stateFile
+    try {
+        [IO.File]::WriteAllText($SettingsFile, '{"autoCheckUpdates":true}')
+        [IO.File]::Delete($stateFile)
+        $firstState = Start-BackgroundUpdateProbe $AppPath $stateFile
+        Save-VisualFrame 'FolderDock recorded an update check with the manager closed'
+        Stop-VisualApp
+        Start-BackgroundUpdateProbe $AppPath $stateFile $firstState
+        Save-VisualFrame 'The restarted background process kept the same update-check timestamp'
+    } finally {
+        try { Stop-VisualApp } finally {
+            try { Restore-VisualFile $settings } finally { Restore-VisualFile $schedule }
+        }
+    }
+}
+
 function Get-SavedPreference([string]$Id) {
     if ($Id -eq 'AutoUpdateCheck') {
         $settingsPath = Join-Path $env:LOCALAPPDATA 'FolderDock/settings.json'
@@ -90,6 +213,33 @@ public static class VisualFolderPicker {
 '@
 }
 
+function Get-VisualPickerHandles($Picker) {
+    Initialize-PickerInterop
+    $dialog = [IntPtr]$Picker.Current.NativeWindowHandle
+    $edit = [VisualFolderPicker]::GetDlgItem($dialog, 1152)
+    if ($edit -eq [IntPtr]::Zero) {
+        $editElement = Find-VisualElement $Picker -Id '1152'
+        if ($editElement) { $edit = [IntPtr]$editElement.Current.NativeWindowHandle }
+    }
+    if ($edit -eq [IntPtr]::Zero) {
+        $combo = Find-VisualElement $Picker -Id '1148'
+        if ($combo) {
+            $editClass = [Windows.Automation.PropertyCondition]::new(
+                [Windows.Automation.AutomationElement]::ClassNameProperty, 'Edit')
+            $editElement = if ($combo.Current.ClassName -eq 'Edit') { $combo }
+                else { $combo.FindFirst([Windows.Automation.TreeScope]::Descendants, $editClass) }
+            if ($editElement) { $edit = [IntPtr]$editElement.Current.NativeWindowHandle }
+        }
+    }
+    $button = [VisualFolderPicker]::GetDlgItem($dialog, 1)
+    if ($button -eq [IntPtr]::Zero) {
+        $defaultButton = Find-VisualElement $Picker -Id '1'
+        if ($defaultButton) { $button = [IntPtr]$defaultButton.Current.NativeWindowHandle }
+    }
+    if ($edit -eq [IntPtr]::Zero -or $button -eq [IntPtr]::Zero) { throw 'Missing native picker controls.' }
+    [pscustomobject]@{ Dialog = $dialog; Edit = $edit; Button = $button }
+}
+
 function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     $add = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $Window }
     Click-VisualElement $add
@@ -113,17 +263,10 @@ function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     }
     Save-VisualFrame 'Windows folder picker'
     Write-ShellControls $picker
-    Initialize-PickerInterop
-    $dialogHandle = [IntPtr]$picker.Current.NativeWindowHandle
-    $edit = [VisualFolderPicker]::GetDlgItem($dialogHandle, 1152)
-    $button = [VisualFolderPicker]::GetDlgItem($dialogHandle, 1)
-    if ($edit -eq [IntPtr]::Zero) {
-        $edit = [IntPtr](Find-VisualElement $picker -Id '1152').Current.NativeWindowHandle
-    }
-    if ($button -eq [IntPtr]::Zero) {
-        $button = [IntPtr](Find-VisualElement $picker -Id '1').Current.NativeWindowHandle
-    }
-    if ($edit -eq [IntPtr]::Zero -or $button -eq [IntPtr]::Zero) { throw 'Missing native folder picker controls.' }
+    $handles = Get-VisualPickerHandles $picker
+    $dialogHandle = $handles.Dialog
+    $edit = $handles.Edit
+    $button = $handles.Button
 
     $itemName = [IO.Path]::GetFileName($FolderPath)
     $item = Find-VisualElement $picker -Name $itemName
@@ -151,7 +294,7 @@ function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
     }
 }
 
-function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
+function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [string]$SettingsFile) {
     Invoke-VisualScenario -Name 'manager-window' -Action {
         $window = Open-VisualManager
         $null = Wait-ManagerControl $window 'StartAtLoginCheck'
@@ -161,12 +304,20 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
         Save-VisualFrame 'Folder manager and settings'
     }
 
+    Invoke-VisualScenario -Name 'background-update-schedule' -Action {
+        Test-BackgroundUpdateSchedule $AppPath $SettingsFile
+    }
+
     Invoke-VisualScenario -Name 'automatic-update-preference' -Action {
         Test-ManagerPreference 'AutoUpdateCheck' 'Automatic update checks'
     }
 
     Invoke-VisualScenario -Name 'sign-in-startup-preference' -Action {
         Test-ManagerPreference 'StartAtLoginCheck' 'Background startup'
+    }
+
+    Invoke-VisualScenario -Name 'preview-viewer-preference' -Action {
+        Test-ManagerPreviewPreference $SettingsFile
     }
 
     Invoke-VisualScenario -Name 'manual-update-check' -Action {
@@ -218,14 +369,15 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
     $targetPath = Join-Path $FixturePath 'Manager shortcut target'
     $shortcutDirectory = Join-Path $env:LOCALAPPDATA 'FolderDock/Shortcuts'
     $shortcutPath = Join-Path $shortcutDirectory ('Visual shortcut ' + [guid]::NewGuid().ToString('N') + '.lnk')
+    $controlPath = Join-Path $FixturePath 'Manager persistent target'
+    $controlShortcut = Join-Path $shortcutDirectory ('Visual control ' + [guid]::NewGuid().ToString('N') + '.lnk')
     $null = New-Item -Path $targetPath -ItemType Directory
     try {
+        $null = New-Item -Path $controlPath -ItemType Directory
         $null = [IO.Directory]::CreateDirectory($shortcutDirectory)
         $shell = New-Object -ComObject WScript.Shell
-        $shortcut = $shell.CreateShortcut($shortcutPath)
-        $shortcut.TargetPath = $AppPath
-        $shortcut.Arguments = '--folder "{0}"' -f $targetPath
-        $shortcut.Save()
+        New-VisualManagerShortcut $shell $shortcutPath $targetPath
+        New-VisualManagerShortcut $shell $controlShortcut $controlPath
 
         Invoke-VisualScenario -Name 'shortcut-context-menu' -Action {
             $window = Open-VisualManager
@@ -248,13 +400,17 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath) {
             Save-VisualFrame 'Existing shortcut target'
             [IO.Directory]::Delete($targetPath)
             $window = Open-VisualManager
-            $null = Wait-ManagerControl $window 'PinsList'
-            $null = Wait-VisualCondition 'missing target filtered' { -not (Find-VisualElement $window -Name $targetPath) }
+            $null = Wait-VisualCondition 'completed listing contains the remaining shortcut' {
+                Find-VisualElement $window -Name $controlPath
+            }
+            if (Find-VisualElement $window -Name $targetPath) { throw 'The deleted target is still listed.' }
             Save-VisualFrame 'Missing target removed from list'
         }
     }
     finally {
         if (Test-Path -LiteralPath $shortcutPath) { Remove-Item -LiteralPath $shortcutPath }
+        if (Test-Path -LiteralPath $controlShortcut) { Remove-Item -LiteralPath $controlShortcut }
         if ([IO.Directory]::Exists($targetPath)) { [IO.Directory]::Delete($targetPath) }
+        if ([IO.Directory]::Exists($controlPath)) { [IO.Directory]::Delete($controlPath) }
     }
 }

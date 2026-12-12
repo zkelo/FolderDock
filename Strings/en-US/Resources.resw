@@ -16,7 +16,7 @@
   <data name="ManagerIntro.Text" xml:space="preserve"><value>Add a folder to get a shortcut. Right-click it in the list → "Pin to taskbar". Clicking the icon opens the folder contents in a popup.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Add folder</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Check for updates</value></data>
-  <data name="AutoUpdateLabel.Text" xml:space="preserve"><value>Check automatically</value></data>
+  <data name="AutoUpdateLabel.Text" xml:space="preserve"><value>Check daily</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Show shortcut</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Shortcut created</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Right-click the folder in the list → "Pin to taskbar".
@@ -46,10 +46,6 @@ After pinning, clicking the icon opens the folder as a popup.</value></data>
   <data name="Folder_Empty" xml:space="preserve"><value>Folder is empty</value></data>
   <data name="Folder_AccessDenied" xml:space="preserve"><value>Folder is not accessible</value></data>
 
-  <!-- Sharing / data package -->
-  <data name="Share_NoItem" xml:space="preserve"><value>Nothing to share</value></data>
-  <data name="Items_Count" xml:space="preserve"><value>Items: {0}</value></data>
-
   <!-- Shortcuts -->
   <data name="Drive_Name" xml:space="preserve"><value>Drive {0}</value></data>
   <data name="Exe_PathError" xml:space="preserve"><value>Could not determine the executable path</value></data>
@@ -77,10 +73,24 @@ Download and install? The app will restart.</value></data>
   <data name="UpdateErr_Network" xml:space="preserve"><value>Could not check for updates: {0}</value></data>
 
   <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Selected</value></data>
   <data name="Folder_Loading" xml:space="preserve"><value>Loading folder…</value></data>
   <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Start in the background when I sign in</value></data>
   <data name="Startup_Help" xml:space="preserve"><value>Prepares the folder popup for your first click. Windows Startup Apps can also disable background startup.</value></data>
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>Background startup</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>Could not change background startup: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>Could not configure background startup.</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Quick preview with Space</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Off</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Choose an installed application…</value></data>
+  <data name="Preview_PluginName" xml:space="preserve"><value>{0} plugin</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Choose a built-in plugin or an installed application. Point to a file or select it with the arrow keys, then press Space to preview it.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Test with a file…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Quick preview</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Could not communicate with {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Details: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>The file to preview could not be found.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Choose a preview application in FolderDock settings.</value></data>
+  <data name="Preview_SaveFailed" xml:space="preserve"><value>The preview choice applies to this session. Could not save it for the next launch. {0}</value></data>
 </root>

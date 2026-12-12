@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SignPath artifact configuration, slug: zipped-installers
-     Вход: zip-артефакт GitHub Actions "unsigned-setup" с FolderDock-Setup-<version>-{x64|arm64}.exe.
-     Установщики Inno Setup — это PE-файлы; метаданные версии заданы в FolderDock.iss (VersionInfo*). -->
+     The "unsigned-setup" ZIP artifact from GitHub Actions contains FolderDock-Setup-<version>-{x64|arm64}.exe.
+     Inno Setup produces PE files with version metadata set by the VersionInfo* directives in FolderDock.iss. -->
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <parameters>
     <parameter name="version" default-value="0.0.0" />

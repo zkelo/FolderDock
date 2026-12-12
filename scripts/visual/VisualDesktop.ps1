@@ -11,6 +11,8 @@ public static class DesktopProbe
 
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc callback, IntPtr data);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
+    [DllImport("user32.dll", ExactSpelling=true)] private static extern bool PostMessageW(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
     [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll", SetLastError=true)] public static extern bool GetWindowRect(IntPtr hwnd, out Rect rect);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int id);
@@ -24,6 +26,14 @@ public static class DesktopProbe
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Point { public int X, Y; }
+
+    public static string DescribeWindow(IntPtr hwnd)
+    {
+        var name = new StringBuilder(128);
+        GetClassName(hwnd, name, name.Capacity);
+        return string.Format("0x{0:X} ({1}, PID {2}, visible={3})",
+            hwnd.ToInt64(), name, Owner(hwnd), IsWindowVisible(hwnd));
+    }
 
     public static int MonitorScale(int x, int y)
     {
@@ -65,6 +75,29 @@ public static class DesktopProbe
         return id;
     }
 
+    public static bool RequestClose(IntPtr hwnd)
+    {
+        const uint WM_CLOSE = 0x0010;
+        return PostMessageW(hwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+    }
+
+    private static bool IsWinUIWindow(IntPtr hwnd)
+    {
+        var name = new StringBuilder(128);
+        GetClassName(hwnd, name, name.Capacity);
+        return name.ToString() == "WinUIDesktopWin32WindowClass";
+    }
+
+    public static bool HasWinUIWindow(int processId, bool visible)
+    {
+        bool found = false;
+        EnumWindows(delegate(IntPtr hwnd, IntPtr unused) {
+            found = Owner(hwnd) == processId && IsWindowVisible(hwnd) == visible && IsWinUIWindow(hwnd);
+            return !found;
+        }, IntPtr.Zero);
+        return found;
+    }
+
     public static IntPtr VisibleAppWindow(int processId)
     {
         IntPtr found = IntPtr.Zero;
@@ -72,9 +105,7 @@ public static class DesktopProbe
         long largestArea = 0;
         EnumWindows(delegate(IntPtr hwnd, IntPtr unused) {
             if (!IsWindowVisible(hwnd) || Owner(hwnd) != processId) return true;
-            var name = new StringBuilder(128);
-            GetClassName(hwnd, name, name.Capacity);
-            if (name.ToString() != "WinUIDesktopWin32WindowClass")
+            if (!IsWinUIWindow(hwnd))
             {
                 Rect bounds;
                 if (GetWindowRect(hwnd, out bounds))
@@ -112,6 +143,12 @@ function Get-PopupElement {
     $windowHandle = [DesktopProbe]::VisibleAppWindow($script:AppProcess.Id)
     if ($windowHandle -eq [IntPtr]::Zero) { throw 'No visible FolderDock window.' }
     [Windows.Automation.AutomationElement]::FromHandle($windowHandle)
+}
+
+function Get-VisualAppWindows {
+    $resident = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::ProcessIdProperty, $script:AppProcess.Id)
+    [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $resident)
 }
 
 function Get-VisualForegroundElement {

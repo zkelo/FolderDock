@@ -20,9 +20,21 @@ internal sealed class FolderItemSelection
         _selected = next;
     }
 
+    public void Toggle(FolderEntry entry)
+    {
+        if (_selected.Remove(entry)) entry.IsSelected = false;
+        else
+        {
+            _selected.Add(entry);
+            entry.IsSelected = true;
+        }
+    }
+
     public void KeepDisplayed(IReadOnlyList<FolderEntry> entries)
     {
-        if (_selected.Count > 0) Replace(entries.Where(_selected.Contains));
+        if (_selected.Count == 0) return;
+        var selectedPaths = _selected.Select(entry => entry.FullPath).ToHashSet(StringComparer.Ordinal);
+        Replace(entries.Where(entry => selectedPaths.Contains(entry.FullPath)));
     }
 
     public IReadOnlyList<string> PathsFor(string origin, IReadOnlyList<FolderEntry> displayed)

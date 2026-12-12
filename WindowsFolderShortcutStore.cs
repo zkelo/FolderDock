@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Security;
+using System.Threading;
 using FolderDock.Core;
 
 namespace FolderDock;
@@ -11,27 +12,33 @@ namespace FolderDock;
 internal sealed class WindowsFolderShortcutStore : IFolderShortcutStore
 {
     private readonly string _directory;
+    private readonly Func<string, string, string> _createShortcut;
 
-    public WindowsFolderShortcutStore(string directory)
+    public WindowsFolderShortcutStore(string directory, Func<string, string, string> createShortcut)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         _directory = directory;
+        _createShortcut = createShortcut ?? throw new ArgumentNullException(nameof(createShortcut));
     }
 
-    public IReadOnlyList<FolderShortcut> ReadAll()
+    public IReadOnlyList<FolderShortcut> ReadAll(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            if (!Directory.Exists(_directory)) return Array.Empty<FolderShortcut>();
-
             var shortcuts = new List<FolderShortcut>();
             foreach (var path in Directory.EnumerateFiles(_directory, "*.lnk"))
             {
-                var folder = ShortcutFactory.ReadFolderFromShortcut(path);
+                cancellationToken.ThrowIfCancellationRequested();
+                var folder = ShellFolderLink.ReadFolder(path);
                 if (folder is not null)
                     shortcuts.Add(ToShortcut(path, folder));
             }
             return shortcuts;
+        }
+        catch (DirectoryNotFoundException) when (!File.Exists(_directory))
+        {
+            return Array.Empty<FolderShortcut>();
         }
         catch (Exception exception) when (IsStorageFailure(exception))
         {
@@ -45,7 +52,7 @@ internal sealed class WindowsFolderShortcutStore : IFolderShortcutStore
     {
         try
         {
-            return ToShortcut(ShortcutFactory.CreateFolderShortcut(folderPath, _directory), folderPath);
+            return ToShortcut(_createShortcut(folderPath, _directory), folderPath);
         }
         catch (Exception exception) when (IsStorageFailure(exception))
         {

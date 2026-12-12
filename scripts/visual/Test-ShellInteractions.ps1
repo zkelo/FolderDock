@@ -1,7 +1,9 @@
 # Dot-sourced by the interactive visual test harness.
+. "$PSScriptRoot/RecycleFixture.ps1"
+
 function Initialize-ShellGesture {
     if ('VisualShellGesture' -as [type]) { return }
-    Add-Type -TypeDefinition @'
+    Add-Type -ReferencedAssemblies 'System.dll', 'Accessibility.dll' -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -46,9 +48,52 @@ public static class VisualShellGesture
         return name.ToString();
     }
     [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+    [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
     [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)]
     static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
+    public static IntPtr DesktopItems()
+    {
+        foreach (string host in new[] { "Progman", "WorkerW" }) {
+            IntPtr window = IntPtr.Zero;
+            while ((window = FindWindowEx(IntPtr.Zero, window, host, null)) != IntPtr.Zero) {
+                var view = FindWindowEx(window, IntPtr.Zero, "SHELLDLL_DefView", null);
+                if (view == IntPtr.Zero) continue;
+                var items = FindWindowEx(view, IntPtr.Zero, "SysListView32", null);
+                if (items != IntPtr.Zero && IsWindowVisible(items)) return items;
+            }
+        }
+        return IntPtr.Zero;
+    }
+    public static IntPtr WindowAt(int x, int y) { return WindowFromPoint(new Point { X = x, Y = y }); }
+    [DllImport("oleacc.dll")]
+    static extern int AccessibleObjectFromWindow(IntPtr window, uint objectId, ref Guid interfaceId,
+        [MarshalAs(UnmanagedType.Interface)] out Accessibility.IAccessible accessible);
+    public static Point? DesktopIconPoint(IntPtr window, string[] names)
+    {
+        Guid iid = typeof(Accessibility.IAccessible).GUID;
+        Accessibility.IAccessible list;
+        const uint clientObject = 0xfffffffc;
+        if (AccessibleObjectFromWindow(window, clientObject, ref iid, out list) != 0 || list == null) return null;
+        try {
+            for (int child = 1; child <= list.accChildCount; child++) {
+                string label = list.get_accName(child);
+                if (String.IsNullOrEmpty(label) || !Array.Exists(names, name =>
+                    String.Equals(label, name, StringComparison.OrdinalIgnoreCase) ||
+                    label.StartsWith(name + " (", StringComparison.OrdinalIgnoreCase))) continue;
+                int x, y, width, height;
+                list.accLocation(out x, out y, out width, out height, child);
+                if (width <= 0 || height <= 0) continue;
+                var point = new Point { X = x + width / 2, Y = y + height / 2 };
+                if (WindowFromPoint(point) == window) return point;
+            }
+            return null;
+        } catch (COMException) {
+            return null;
+        } catch (ArgumentException) {
+            return null;
+        } finally { Marshal.ReleaseComObject(list); }
+    }
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
     public static IntPtr RootAt(int x, int y)
@@ -64,6 +109,32 @@ public static class VisualShellGesture
             if (owner == pid && IsWindowVisible(window)) return window;
         }
         return IntPtr.Zero;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Bounds { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] static extern int GetMenuItemCount(IntPtr menu);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+    static extern int GetMenuString(IntPtr menu, uint index, System.Text.StringBuilder label, int size, uint flags);
+    [DllImport("user32.dll")] static extern uint GetMenuState(IntPtr menu, uint index, uint flags);
+    [DllImport("user32.dll")] static extern bool GetMenuItemRect(IntPtr window, IntPtr menu, uint index, out Bounds bounds);
+    public static Point CopyMenuPoint(IntPtr window)
+    {
+        const uint byPosition = 0x400;
+        IntPtr menu = SendMessage(window, 0x01E1, IntPtr.Zero, IntPtr.Zero);
+        string[] captions = { "Copy", "\u041A\u043E\u043F\u0438\u0440\u043E\u0432\u0430\u0442\u044C", "\u041A\u043E\u043F\u0456\u044E\u0432\u0430\u0442\u0438" };
+        var labels = new System.Text.StringBuilder();
+        for (uint index = 0; index < GetMenuItemCount(menu); index++) {
+            var name = new System.Text.StringBuilder(256);
+            GetMenuString(menu, index, name, name.Capacity, byPosition);
+            string text = name.ToString().Replace("&", "").Split('\t')[0].Trim();
+            if (text.Length != 0) labels.Append(text).Append(" | ");
+            Bounds bounds;
+            if (Array.IndexOf(captions, text) >= 0 && (GetMenuState(menu, index, byPosition) & 3) == 0 &&
+                GetMenuItemRect(IntPtr.Zero, menu, index, out bounds))
+                return new Point { X = (bounds.Left + bounds.Right) / 2, Y = (bounds.Top + bounds.Bottom) / 2 };
+        }
+        throw new InvalidOperationException("Native context menu has no enabled Copy command: " + labels);
     }
     public static void Move(int x, int y)
     {
@@ -101,6 +172,16 @@ public static class VisualShellGesture
         if (SendInput(1, new[] { packet }, Marshal.SizeOf(typeof(Input))) != 1)
             throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot deliver keyboard input.");
     }
+    public static void TypeCharacter(char character)
+    {
+        const uint unicode = 4, keyUp = 2;
+        var down = new Input { Kind = 1, Data = new InputData {
+            Keyboard = new KeyboardInput { ScanCode = character, Flags = unicode } } };
+        var up = down;
+        up.Data.Keyboard.Flags |= keyUp;
+        if (SendInput(2, new[] { down, up }, Marshal.SizeOf(typeof(Input))) != 2)
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot deliver text input.");
+    }
 }
 '@
 }
@@ -120,10 +201,160 @@ function Get-ShellFixtureItem($Popup, [string]$Name) {
     return Wait-VisualCondition "Waiting for $Name in the folder popup" { Find-VisualElement $Popup -Name $Name }
 }
 
-function Open-TestExplorer([string]$Folder) {
+function Open-ShellContextMenu($Popup, [string] $Name) {
+    $window = [IntPtr]$Popup.Current.NativeWindowHandle
+    $point = Wait-VisualCondition 'the fixture row to finish layout' {
+        $item = Find-VisualElement $Popup -Name $Name
+        if (!$item) { return }
+        $position = Get-ShellElementCenter $item
+        [VisualShellGesture]::Move($position.X, $position.Y)
+        Start-Sleep -Milliseconds 250
+        $item = Find-VisualElement $Popup -Name $Name
+        if ($item -and (Get-ShellElementCenter $item) -eq $position -and
+            [VisualShellGesture]::RootAt($position.X, $position.Y) -eq $window) {
+            return $position
+        }
+    }
+    if ([VisualShellGesture]::RootAt($point.X, $point.Y) -ne $window) { throw 'The fixture item is obscured.' }
+    [VisualShellGesture]::Move($point.X, $point.Y)
+    try {
+        [VisualShellGesture]::Press($false, $true)
+        Start-Sleep -Milliseconds 90
+    } finally { [VisualShellGesture]::Press($false, $false) }
+    return Wait-VisualCondition 'the native Windows context menu owned by FolderDock' {
+        $menu = [VisualShellGesture]::ActiveMenu($Popup.Current.ProcessId)
+        if ($menu -ne [IntPtr]::Zero) { return $menu }
+    }
+}
+
+function Click-OutsideShellPopup([IntPtr] $Window, $Bounds, $Screen) {
+    # Do not activate the popup: the regression leaves it visible but already inactive.
+    foreach ($x in @($Screen.Left + 8; $Screen.Right - 8)) {
+        foreach ($y in @($Screen.Top + 8; $Screen.Bottom - 8)) {
+            if ($Bounds.Contains([double]$x, [double]$y) -or
+                [VisualShellGesture]::RootAt($x, $y) -eq $Window) { continue }
+            Write-Host "Outside click after native menu: popup=$([DesktopProbe]::DescribeWindow($Window)), foreground=$([DesktopProbe]::DescribeWindow([DesktopProbe]::GetForegroundWindow()))"
+            [VisualShellGesture]::Move($x, $y)
+            try {
+                [VisualShellGesture]::Press($true, $true)
+                Start-Sleep -Milliseconds 90
+            } finally { [VisualShellGesture]::Press($true, $false) }
+            $null = Wait-VisualCondition 'a window outside FolderDock to receive the physical click' {
+                $foreground = [DesktopProbe]::GetForegroundWindow()
+                $foreground -ne [IntPtr]::Zero -and [DesktopProbe]::Owner($foreground) -ne $script:AppProcess.Id
+            }
+            return
+        }
+    }
+    throw 'No exposed desktop area outside the original popup bounds.'
+}
+
+function Test-ShellClipboardFile([string] $Path) {
+    if (![Windows.Forms.Clipboard]::ContainsFileDropList()) { return $false }
+    $files = [Windows.Forms.Clipboard]::GetFileDropList()
+    return $files.Count -eq 1 -and [StringComparer]::OrdinalIgnoreCase.Equals($files[0], $Path)
+}
+
+function Test-ShellContextMenu([switch] $Copy, [switch] $Pinned, [switch] $DismissOutside) {
+    $source = New-ShellTestFolder 'Shell-menu'
+    $name = 'Context menu example.txt'
+    $path = Join-Path $source $name
+    [IO.File]::WriteAllText($path, 'Context menu test')
+    $popup = Open-VisualPopup -Folder $source
+    $null = Get-ShellFixtureItem $popup $name
+    $button = Wait-FolderControl $popup -Id 'PinToggle'
+    if ((Get-CheckboxState $button) -ne [Windows.Automation.ToggleState]::Off) {
+        throw 'A freshly opened popup should start unpinned.'
+    }
+    $window = [IntPtr]$popup.Current.NativeWindowHandle
+    if ($Pinned) {
+        $unpinnedLabel = $button.Current.Name
+        # The header can move while the folder loads. Activate its real Click handler with Enter.
+        $null = Wait-VisualCondition 'the original popup and its Pin button to receive keyboard input' {
+            $pin = Find-VisibleFolderControl $popup -Id 'PinToggle'
+            if (!$pin -or !$pin.Current.IsEnabled) { return }
+            if (!$pin.Current.HasKeyboardFocus) { $pin.SetFocus(); return }
+            [DesktopProbe]::GetForegroundWindow() -eq $window
+        }
+        Send-VisualKeys '{ENTER}'
+        $pinnedLabel = Wait-VisualCondition 'the folder popup to be pinned before opening its menu' {
+            $pin = Find-VisibleFolderControl $popup -Id 'PinToggle'
+            if ($pin -and $pin.Current.Name -and $pin.Current.Name -cne $unpinnedLabel -and
+                (Get-CheckboxState $pin) -eq [Windows.Automation.ToggleState]::On) { $pin.Current.Name }
+        }
+    }
+    $bounds = $popup.Current.BoundingRectangle
+    $screen = [Windows.Forms.Screen]::FromHandle($window).WorkingArea
+    $processId = $popup.Current.ProcessId
+    $menu = [IntPtr]::Zero
+    $originalClipboard = $null
+    $copiedSequence = $null
+    try {
+        if ($Copy) { $originalClipboard = [Windows.Forms.Clipboard]::GetDataObject() }
+        $menu = Open-ShellContextMenu $popup $name
+        Save-VisualFrame 'Native Explorer context menu for the test file'
+        if ($Copy) {
+            $point = Wait-VisualCondition 'the enabled Copy command in the native context menu' {
+                $position = [VisualShellGesture]::CopyMenuPoint($menu)
+                if ([VisualShellGesture]::WindowAt($position.X, $position.Y) -eq $menu) { return $position }
+            }
+            $beforeSequence = [VisualShellGesture]::GetClipboardSequenceNumber()
+            Click-VisualPoint $point.X $point.Y
+            $copiedSequence = Wait-VisualCondition 'Copy to place only the exact fixture path on the clipboard' {
+                if ([VisualShellGesture]::GetClipboardSequenceNumber() -ne $beforeSequence -and (Test-ShellClipboardFile $path)) {
+                    return [VisualShellGesture]::GetClipboardSequenceNumber()
+                }
+            }
+            Write-Host "Native Copy updated clipboard sequence $beforeSequence -> $copiedSequence with $path"
+        } elseif ($DismissOutside) {
+            Click-OutsideShellPopup $window $bounds $screen
+        } else {
+            Send-VisualKeys '{ESC}'
+        }
+        $null = Wait-VisualCondition 'the native context menu to close' {
+            [VisualShellGesture]::ActiveMenu($processId) -eq [IntPtr]::Zero
+        }
+        if (!$Copy -and !$DismissOutside) {
+            Assert-PreviewOwnerVisible $window 'Esc should dismiss only the native context menu'
+            $null = Wait-VisualCondition 'Esc to return input to the original popup' {
+                [DesktopProbe]::GetForegroundWindow() -eq $window
+            }
+        }
+        if ([IO.File]::ReadAllText($path) -cne 'Context menu test') { throw 'The native menu changed the source file.' }
+        if (!$DismissOutside) { Click-OutsideShellPopup $window $bounds $screen }
+        if ($Pinned) {
+            # Give deferred dismissal callbacks time to run before checking the pinned invariant.
+            Start-Sleep -Milliseconds 350
+            Assert-PreviewOwnerVisible $window 'A pinned popup must survive Copy followed by an outside click'
+            $pin = Find-VisibleFolderControl $popup -Id 'PinToggle'
+            if (!$pin -or $pin.Current.Name -cne $pinnedLabel -or
+                (Get-CheckboxState $pin) -ne [Windows.Automation.ToggleState]::On) {
+                throw 'Copy or the outside click changed the pin state.'
+            }
+            Save-VisualFrame 'The pinned folder remains visible after native Copy and an outside click'
+        } else {
+            $null = Wait-VisualCondition 'the unpinned popup to disappear after the native menu and an outside click' {
+                !$script:AppProcess.HasExited -and ![DesktopProbe]::IsWindowVisible($window)
+            }
+        }
+    } finally {
+        if ($menu -ne [IntPtr]::Zero -and [VisualShellGesture]::ActiveMenu($processId) -eq $menu) { Send-VisualKeys '{ESC}' }
+        # Restore only our own clipboard change, leaving any later external change intact.
+        if ($null -ne $copiedSequence -and [VisualShellGesture]::GetClipboardSequenceNumber() -eq $copiedSequence) {
+            try {
+                if (Test-ShellClipboardFile $path) {
+                    if ($null -ne $originalClipboard) { [Windows.Forms.Clipboard]::SetDataObject($originalClipboard, $true) }
+                    else { [Windows.Forms.Clipboard]::Clear() }
+                }
+            } catch { Write-Warning "Could not restore the clipboard: $($_.Exception.Message)" }
+        }
+    }
+}
+
+function Open-TestExplorer([string]$Folder, [string]$Address = $Folder) {
     $shell = New-Object -ComObject Shell.Application
     $previousHandles = @($shell.Windows() | ForEach-Object { $_.HWND })
-    Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList ('/n,"{0}"' -f $Folder)
+    Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList ('/n,"{0}"' -f $Address)
     $window = Wait-VisualCondition "A separate Explorer window must open at $Folder" {
         foreach ($candidate in $shell.Windows()) {
             if ($candidate.HWND -notin $previousHandles -and $candidate.Document.Folder.Self.Path -eq $Folder) {
@@ -140,7 +371,7 @@ function Open-TestExplorer([string]$Folder) {
     return $window
 }
 
-function Get-ShellDestinationPoint($Window, [string]$ExpectedFolder) {
+function Get-ShellDestinationPoint($Window, [string]$ExpectedFolder, [switch]$BackgroundOnly) {
     if ($Window.Document.Folder.Self.Path -ne $ExpectedFolder) { throw 'Explorer left the disposable destination.' }
     $handle = [IntPtr]$Window.HWND
     $root = [Windows.Automation.AutomationElement]::FromHandle($handle)
@@ -158,9 +389,22 @@ function Get-ShellDestinationPoint($Window, [string]$ExpectedFolder) {
         foreach ($horizontal in @(0.65, 0.25, 0.85)) {
             $x = [int]($rect.Left + $horizontal * $rect.Width)
             $y = [int]($rect.Top + $vertical * $rect.Height)
-            if ([VisualShellGesture]::RootAt($x, $y) -eq $handle) { return [Windows.Point]::new($x, $y) }
+            if ([VisualShellGesture]::RootAt($x, $y) -ne $handle) { continue }
+            $point = [Windows.Point]::new($x, $y)
+            if (!$BackgroundOnly -or (Test-ShellViewBackground $point $view)) { return $point }
         }
     }
+}
+
+function Test-ShellViewBackground($Point, $View) {
+    $item = [Windows.Automation.AutomationElement]::FromPoint($Point)
+    while ($item) {
+        if ([Windows.Automation.Automation]::Compare($item, $View)) { return $true }
+        if ($item.Current.ControlType -in [Windows.Automation.ControlType]::ListItem,
+            [Windows.Automation.ControlType]::DataItem) { return $false }
+        $item = [Windows.Automation.TreeWalker]::RawViewWalker.GetParent($item)
+    }
+    return $false
 }
 
 function Select-ShellGroup($Popup, $First, $Last) {
@@ -184,13 +428,27 @@ function Select-ShellGroup($Popup, $First, $Last) {
     } finally { [VisualShellGesture]::Press($true, $false) }
 }
 
-function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operation) {
+function Open-ShellTransferPopup([string]$Folder, [string]$CompletionLog) {
+    if (!$CompletionLog) { return Open-VisualPopup -Folder $Folder }
+
+    $previous = $env:FOLDERDOCK_POPUP_LOG
+    try {
+        $env:FOLDERDOCK_POPUP_LOG = $CompletionLog
+        Open-VisualPopup -Folder $Folder
+    } finally { $env:FOLDERDOCK_POPUP_LOG = $previous }
+}
+
+function Invoke-ShellDrag($From, $To, [string]$Operation, [scriptblock]$CheckTarget,
+                          [scriptblock]$TransferCompleted, [string]$CompletionLog) {
     $keys = @(switch ($Operation) {
+        'cancel' { }
+        'recycle' { }
         'move' { 0xa0 }
         'link' { 0xa2; 0xa0 }
         default { 0xa2 }
     })
     $held = $false
+    $escapeDown = $false
     try {
         [VisualShellGesture]::Move($From.X, $From.Y)
         Start-Sleep -Milliseconds 120
@@ -209,14 +467,17 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
         Start-Sleep -Milliseconds 200
         [VisualShellGesture]::Sweep($From.X + 20, $From.Y, $To.X, $To.Y)
         Start-Sleep -Milliseconds 250
-        Save-VisualFrame "Pointer over Explorer during $Operation"
-        if ($Window.Document.Folder.Self.Path -ne $Folder) { throw 'The Explorer folder changed.' }
+        Save-VisualFrame "Pointer over the drop target during $Operation"
+        & $CheckTarget
         if ($Operation -eq 'cancel') {
+            # Ctrl+Esc opens Start. Hold plain Escape until FolderDock's native drag returns.
+            if ([VisualShellGesture]::KeyDown(0x11)) { throw 'Ctrl is still pressed before cancelling the drag.' }
             [VisualShellGesture]::Key(0x1b, $true)
-            [VisualShellGesture]::Key(0x1b, $false)
-            Start-Sleep -Milliseconds 150
-        } elseif ([VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
-            throw "Explorer drop surface obscured by $([VisualShellGesture]::ClassAt($To.X, $To.Y)) at $To."
+            $escapeDown = $true
+            $null = Wait-VisualCondition 'FolderDock to finish the drag while Escape and the mouse are held' {
+                [IO.File]::Exists($CompletionLog) -and
+                    [IO.File]::ReadAllText($CompletionLog) -match 'RequestDismiss .*reason=DragCompleted\b'
+            }
         }
         foreach ($key in $keys) {
             if (![VisualShellGesture]::KeyDown($key)) { throw "Modifier $key was released before the drop." }
@@ -227,18 +488,31 @@ function Invoke-ShellDrag($From, $To, $Window, [string]$Folder, [string]$Operati
         if ($Operation -ne 'cancel') {
             # Input and the Shell drop callback run asynchronously. Keep the keys held
             # until Explorer has committed an operation, then verify its exact effect.
-            $null = Wait-VisualCondition 'Explorer to create the dropped item' {
-                @(Get-ChildItem -LiteralPath $Folder -Force).Count -gt 0
-            }
+            $null = Wait-VisualCondition 'the destination to complete the transfer' $TransferCompleted
         }
     } finally {
-        if ($held) {
-            [VisualShellGesture]::Key(0x1b, $true)
-            [VisualShellGesture]::Key(0x1b, $false)
-            [VisualShellGesture]::Press($true, $false)
-        }
         foreach ($key in $keys) { [VisualShellGesture]::Key($key, $false) }
+        try {
+            if ($held) {
+                if (!$escapeDown) {
+                    [VisualShellGesture]::Key(0x1b, $true)
+                    $escapeDown = $true
+                }
+                [VisualShellGesture]::Press($true, $false)
+            }
+        } finally {
+            if ($escapeDown) { [VisualShellGesture]::Key(0x1b, $false) }
+        }
     }
+}
+
+function Invoke-ExplorerDrag($From, $To, $Window, [string]$Folder, [string]$Operation, [string]$CompletionLog) {
+    Invoke-ShellDrag $From $To $Operation {
+        if ($Window.Document.Folder.Self.Path -ne $Folder) { throw 'The Explorer folder changed.' }
+        if ([VisualShellGesture]::RootAt($To.X, $To.Y) -ne [IntPtr]$Window.HWND) {
+            throw "Explorer drop surface obscured by $([VisualShellGesture]::ClassAt($To.X, $To.Y)) at $To."
+        }
+    } { @(Get-ChildItem -LiteralPath $Folder -Force).Count -gt 0 } $CompletionLog
 }
 
 function Test-ShellTransfer([string]$Operation) {
@@ -286,7 +560,10 @@ function Test-ShellTransfer([string]$Operation) {
     }
     $explorer = Open-TestExplorer $destination
     try {
-        $popup = Open-VisualPopup -Folder $source
+        $completionLog = if ($Operation -eq 'cancel') {
+            Join-Path $script:WorkPath ("drag-{0}.log" -f [Guid]::NewGuid().ToString('N'))
+        }
+        $popup = Open-ShellTransferPopup $source $completionLog
         # Explorer can still be activating as the new popup is created. Start only
         # after FolderDock owns foreground and its filesystem entry has appeared.
         $null = Wait-VisualCondition 'The fixture folder popup owns the foreground' {
@@ -314,18 +591,17 @@ function Test-ShellTransfer([string]$Operation) {
         Write-Host ("Shell transfer {0}: popup {1} at {2}; Explorer {3} at {4} ({5})" -f $Operation,
             $popup.Current.NativeWindowHandle, $start, $explorer.HWND, $target, [VisualShellGesture]::ClassAt($target.X, $target.Y))
         Save-VisualFrame 'Popup source and empty Explorer destination'
-        Invoke-ShellDrag $start $target $explorer $destination $Operation
+        Invoke-ExplorerDrag $start $target $explorer $destination $Operation $completionLog
         switch ($Operation) {
             'cancel' {
-                # A successful repeat of the same gesture is the positive control for cancellation.
-                Start-Sleep -Milliseconds 750
                 if (@(Get-ChildItem -LiteralPath $destination -Force).Count -ne 0) { throw 'Esc allowed a drop.' }
                 if ((Get-FileHash -LiteralPath $fixture).Hash -ne $hashes[$name]) { throw 'Esc changed the source.' }
                 Save-VisualFrame 'Esc left the destination empty'
+                # Verify that a subsequent Ctrl-drag can copy the same source into the same folder.
                 $popup = Open-VisualPopup -Folder $source
                 $start = Get-ShellElementCenter (Get-ShellFixtureItem $popup $displayName)
                 $target = Wait-VisualCondition 'Locating Explorer for the control copy' { Get-ShellDestinationPoint $explorer $destination }
-                Invoke-ShellDrag $start $target $explorer $destination 'copy'
+                Invoke-ExplorerDrag $start $target $explorer $destination 'copy'
             }
             'link' {
                 $link = Wait-VisualCondition 'Waiting for the shortcut in Explorer' {
@@ -360,49 +636,146 @@ function Test-ShellTransfer([string]$Operation) {
     }
 }
 
-function Invoke-ShellInteractions {
-    Initialize-ShellGesture
-    Invoke-VisualScenario 'shell-context-menu' {
-        $source = New-ShellTestFolder 'Shell-menu'
-        $name = 'Context menu example.txt'
-        $path = Join-Path $source $name
-        [IO.File]::WriteAllText($path, 'Context menu test')
-        $popup = Open-VisualPopup -Folder $source
-        $point = Wait-VisualCondition 'the fixture row to finish layout' {
-            $item = Find-VisualElement $popup -Name $name
-            if (!$item) { return }
-            $position = Get-ShellElementCenter $item
-            [VisualShellGesture]::Move($position.X, $position.Y)
-            Start-Sleep -Milliseconds 250
-            $item = Find-VisualElement $popup -Name $name
-            if ($item -and (Get-ShellElementCenter $item) -eq $position -and
-                [VisualShellGesture]::RootAt($position.X, $position.Y) -eq [IntPtr]$popup.Current.NativeWindowHandle) {
-                return $position
+function Get-DesktopBackgroundPoint([IntPtr]$ItemsHandle) {
+    foreach ($screen in [Windows.Forms.Screen]::AllScreens) {
+        $area = $screen.WorkingArea
+        foreach ($fraction in @(0.75, 0.25, 0.5)) {
+            $point = [Windows.Point]::new([int]($area.Left + $area.Width * $fraction), [int]($area.Top + $area.Height / 3))
+            if ([VisualShellGesture]::WindowAt($point.X, $point.Y) -ne $ItemsHandle) { continue }
+            $hit = [Windows.Automation.AutomationElement]::FromPoint($point)
+            if ([IntPtr]$hit.Current.NativeWindowHandle -eq $ItemsHandle) { return $point }
+        }
+    }
+}
+
+function Get-DesktopRecyclePoint($View, $Bin) {
+    $names = @($Bin.Self.Name, 'Recycle Bin') | Where-Object { $_ } | Select-Object -Unique
+    $handle = [IntPtr]$View.Current.NativeWindowHandle
+    # The classic desktop list may expose its children through MSAA only.
+    $native = [VisualShellGesture]::DesktopIconPoint($handle, [string[]]@($names))
+    if ($native) { return [Windows.Point]::new($native.X, $native.Y) }
+    $entries = $View.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition)
+    foreach ($entry in $entries) {
+        if ($entry.Current.IsOffscreen -or $entry.Current.BoundingRectangle.IsEmpty) { continue }
+        $label = [string]$entry.Current.Name
+        foreach ($name in $names) {
+            # Explorer can append the bin's state to the accessible name.
+            if ($label -ne $name -and !$label.StartsWith("$name (", [StringComparison]::OrdinalIgnoreCase)) { continue }
+            $point = Get-ShellElementCenter $entry
+            if ([VisualShellGesture]::WindowAt($point.X, $point.Y) -eq $handle) { return $point }
+        }
+    }
+}
+
+function Test-DesktopTransfer([switch]$Recycle) {
+    $folder = New-ShellTestFolder 'Desktop transfer'
+    $name = 'FolderDock-' + [Guid]::NewGuid().ToString('N') + '.txt'
+    $source = Join-Path $folder $name
+    $desktopCopy = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) $name
+    $message = 'Disposable FolderDock transfer ' + [Guid]::NewGuid().ToString('N')
+    [IO.File]::WriteAllText($source, $message)
+    $expectedBytes = [Convert]::ToBase64String([IO.File]::ReadAllBytes($source))
+    if ([IO.File]::Exists($desktopCopy)) { throw 'The disposable desktop name already exists.' }
+
+    $shell = New-Object -ComObject Shell.Application
+    $bin = $shell.NameSpace(10)
+    $binWindow = $null
+    $shell.MinimizeAll()
+    try {
+        $items = Wait-VisualCondition 'the Windows desktop icon view' {
+            $handle = [VisualShellGesture]::DesktopItems()
+            if ($handle -ne [IntPtr]::Zero) { return $handle }
+        }
+        $view = [Windows.Automation.AutomationElement]::FromHandle($items)
+        if ($Recycle) {
+            $iconPoint = Get-DesktopRecyclePoint $view $bin
+            if ($iconPoint) {
+                Write-Host 'Recycle Bin drop target: exposed desktop icon.'
+            } else {
+                Write-Host 'Recycle Bin drop target: open Recycle Bin window (the desktop icon has no accessible bounds).'
+                $binWindow = Open-TestExplorer $bin.Self.Path 'shell:RecycleBinFolder'
+                Save-VisualFrame 'The actual Windows Recycle Bin is open for the drop'
             }
         }
-        $processId = $popup.Current.ProcessId
-        if ([VisualShellGesture]::RootAt($point.X,$point.Y) -ne [IntPtr]$popup.Current.NativeWindowHandle) {
-            throw 'The fixture item is obscured.'
+        $popup = Open-VisualPopup -Folder $folder
+        $from = Get-ShellElementCenter (Get-ShellFixtureItem $popup $name)
+        if ([VisualShellGesture]::RootAt($from.X, $from.Y) -ne [IntPtr]$popup.Current.NativeWindowHandle) {
+            throw 'The disposable source is not exposed.'
         }
-        [VisualShellGesture]::Move($point.X, $point.Y)
-        [VisualShellGesture]::Press($false, $true)
-        Start-Sleep -Milliseconds 90
-        [VisualShellGesture]::Press($false, $false)
-        $menu = Wait-VisualCondition 'Waiting for the native Windows context menu owned by FolderDock' {
-            $hwnd = [VisualShellGesture]::ActiveMenu($processId)
-            if ($hwnd -ne [IntPtr]::Zero) { return $hwnd }
+        if ($Recycle) {
+            $to = if ($binWindow) {
+                Wait-VisualCondition 'an exposed empty part of the Recycle Bin window' {
+                    Get-ShellDestinationPoint $binWindow $bin.Self.Path -BackgroundOnly
+                }
+            } else { $iconPoint }
+            $operation = 'recycle'
+        } else {
+            $to = Wait-VisualCondition 'an exposed empty part of the Windows desktop' { Get-DesktopBackgroundPoint $items }
+            $operation = 'copy'
         }
+        Write-Host "Desktop transfer: delivering $operation to the checked Shell target."
+        Invoke-ShellDrag $from $to $operation {
+            if ($binWindow) {
+                if ($binWindow.Document.Folder.Self.Path -ne $bin.Self.Path -or
+                    [VisualShellGesture]::RootAt($to.X, $to.Y) -ne [IntPtr]$binWindow.HWND) {
+                    throw 'The Recycle Bin window moved or was obscured before the drop.'
+                }
+                return
+            }
+            if ([VisualShellGesture]::WindowAt($to.X, $to.Y) -ne $items) { throw 'Desktop drop point is obscured.' }
+            if ($Recycle) {
+                if ((Get-DesktopRecyclePoint $view $bin) -ne $to) { throw 'The Recycle Bin icon moved.' }
+            } elseif ([IntPtr]([Windows.Automation.AutomationElement]::FromPoint($to)).Current.NativeWindowHandle -ne $items) {
+                throw 'The desktop drop point is no longer empty.'
+            }
+        } {
+            if ($Recycle) { return ![IO.File]::Exists($source) }
+            [IO.File]::Exists($desktopCopy)
+        }
+        Write-Host "Desktop transfer: $operation completed at the filesystem."
+        if ($Recycle) {
+            Write-Host 'Recycle Bin: looking up the exact disposable file and its original directory.'
+            $null = Wait-VisualCondition 'the unique test file and its original directory in the Recycle Bin' {
+                Find-RecycledFixture $bin $folder $name
+            }
+            Write-Host 'Recycle Bin: found the disposable file.'
+            Save-VisualFrame 'The Windows Recycle Bin received the disposable file'
+            Write-Host 'Recycle Bin: requesting restoration of that file.'
+            Restore-RecycledFixture $source $expectedBytes
+            Write-Host 'Recycle Bin: verified the original path and contents.'
+        } else {
+            if ([IO.File]::ReadAllText($source) -cne $message -or [IO.File]::ReadAllText($desktopCopy) -cne $message) {
+                throw 'Copying to the desktop did not preserve the file contents.'
+            }
+            Save-VisualFrame 'Verified the copy on the Windows desktop'
+        }
+    } finally {
         try {
-            Save-VisualFrame 'Native Explorer context menu for the test file'
+            if ($Recycle -and ![IO.File]::Exists($source)) {
+                $remaining = Find-RecycledFixture $bin $folder $name
+                if ($remaining) { Restore-RecycledFixture $source $expectedBytes }
+            }
+            if ([IO.File]::Exists($desktopCopy) -and [IO.File]::ReadAllText($desktopCopy) -ceq $message) {
+                [IO.File]::Delete($desktopCopy)
+            }
         } finally {
-            if ([VisualShellGesture]::ActiveMenu($processId) -eq $menu) { Send-VisualKeys '{ESC}' }
+            if ($binWindow -and $binWindow.Document.Folder.Self.Path -eq $bin.Self.Path) { $binWindow.Quit() }
+            Write-Host 'Desktop transfer: restoring minimized windows.'
+            $shell.UndoMinimizeALL()
+            Write-Host 'Desktop transfer: cleanup finished.'
         }
-        $null = Wait-VisualCondition 'The context menu closed and the test item remains available' {
-            [VisualShellGesture]::ActiveMenu($processId) -eq [IntPtr]::Zero -and (Find-VisualElement (Get-PopupElement) -Name $name)
-        }
-        if ([IO.File]::ReadAllText($path) -ne 'Context menu test') { throw 'Dismissing the menu changed the file.' }
     }
+}
+
+function Invoke-ShellInteractions {
+    Initialize-ShellGesture
+    Invoke-VisualScenario 'shell-context-menu' { Test-ShellContextMenu }
+    Invoke-VisualScenario 'shell-context-outside-dismiss' { Test-ShellContextMenu -DismissOutside }
+    Invoke-VisualScenario 'shell-context-copy-dismiss' { Test-ShellContextMenu -Copy }
+    Invoke-VisualScenario 'shell-context-copy-pinned' { Test-ShellContextMenu -Copy -Pinned }
     foreach ($operation in @('copy', 'move', 'link', 'cancel', 'group-copy', 'folder-copy', 'shortcut-copy', 'search-copy')) {
         Invoke-VisualScenario "explorer-drag-$operation" { Test-ShellTransfer $operation }
     }
+    Invoke-VisualScenario 'desktop-drag-copy' { Test-DesktopTransfer }
+    Invoke-VisualScenario 'desktop-recycle-bin-drop' { Test-DesktopTransfer -Recycle }
 }

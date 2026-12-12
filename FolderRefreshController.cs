@@ -6,7 +6,7 @@ using Microsoft.UI.Dispatching;
 
 namespace FolderDock;
 
-/// <summary>Coalesces filesystem notifications on the UI queue for the visible folder.</summary>
+/// <summary>Watches the visible folder and schedules a refresh after filesystem activity settles.</summary>
 internal sealed class FolderRefreshController : IDisposable
 {
     private readonly DispatcherQueue _queue;
@@ -18,7 +18,7 @@ internal sealed class FolderRefreshController : IDisposable
     private string? _folder;
     private bool _recursive;
     private FolderSortOrder _sortOrder;
-    private int _version;
+    private FolderRefreshDispatcher? _notifications;
     private bool _disposed;
 
     public FolderRefreshController(DispatcherQueue queue, IFolderChangeSource changes,
@@ -45,44 +45,42 @@ internal sealed class FolderRefreshController : IDisposable
         _folder = folder;
         _recursive = recursive;
         _sortOrder = sortOrder;
-        _ = StartWatchingAsync(folder, recursive, sortOrder, _version);
+        _notifications = new FolderRefreshDispatcher(action => _queue.TryEnqueue(() => action()), RestartTimer);
+        _ = StartWatchingAsync(folder, recursive, sortOrder, _notifications);
     }
 
-    private async Task StartWatchingAsync(string folder, bool recursive, FolderSortOrder sortOrder, int version)
+    private async Task StartWatchingAsync(string folder, bool recursive, FolderSortOrder sortOrder,
+        FolderRefreshDispatcher notifications)
     {
         try
         {
             // Opening a watcher can access a network path; keep that work off
             // the UI thread and dispose results belonging to an earlier view.
             var subscription = await Task.Run(() =>
-                _changes.Watch(folder, recursive, () => QueueRefresh(version), sortOrder));
-            if (_disposed || version != _version)
+                _changes.Watch(folder, recursive, notifications.Request, sortOrder));
+            if (_notifications != notifications)
             {
                 subscription.Dispose();
                 return;
             }
             _subscription = subscription;
             // Close the gap between the initial folder read and registration.
-            QueueRefresh(version);
+            notifications.Request();
         }
         catch (FolderWatchException ex)
         {
-            if (_disposed || version != _version) return;
-            _folder = null;
+            if (_notifications != notifications) return;
+            Stop();
             // Folder loading reports access failures separately. A failed watcher
             // must not prevent opening a folder or starting a drag.
             Debug.WriteLine($"FolderDock: folder monitoring unavailable: {ex.Message}");
         }
     }
 
-    private void QueueRefresh(int version)
+    private void RestartTimer()
     {
-        _queue.TryEnqueue(() =>
-        {
-            if (_disposed || version != _version) return;
-            _timer.Stop();
-            _timer.Start();
-        });
+        _timer.Stop();
+        _timer.Start();
     }
 
     private void OnTick(DispatcherQueueTimer sender, object args)
@@ -96,7 +94,8 @@ internal sealed class FolderRefreshController : IDisposable
 
     public void Stop()
     {
-        _version++;
+        _notifications?.Stop();
+        _notifications = null;
         _timer.Stop();
         _subscription?.Dispose();
         _subscription = null;

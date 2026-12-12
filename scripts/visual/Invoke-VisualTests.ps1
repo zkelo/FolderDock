@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)] [string] $AppPath,
     [Parameter(Mandatory)] [string] $OutputPath,
     [switch] $PlacementOnly,
-    [switch] $RequireTwoMonitors
+    [switch] $RequireTwoMonitors,
+    [switch] $SkipScreenshotReport
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,7 +15,19 @@ $script:AppProcess = $null
 
 . "$PSScriptRoot/VisualEvidence.ps1"
 
-function Save-StartupValue([string] $KeyPath, [string] $Name) {
+function Save-VisualFile([string] $Path) {
+    $bytes = $null
+    if ([IO.File]::Exists($Path)) { $bytes = [IO.File]::ReadAllBytes($Path) }
+    [pscustomobject]@{ Path = $Path; Bytes = $bytes }
+}
+
+function Restore-VisualFile($Snapshot) {
+    if (!$Snapshot) { return }
+    if ($null -eq $Snapshot.Bytes) { [IO.File]::Delete($Snapshot.Path) }
+    else { [IO.File]::WriteAllBytes($Snapshot.Path, $Snapshot.Bytes) }
+}
+
+function Save-RegistryValue([string] $KeyPath, [string] $Name) {
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($KeyPath)
     $entry = [pscustomobject]@{ KeyPath = $KeyPath; Name = $Name; Existed = $false; Kind = $null; Value = $null }
     if ($key) {
@@ -29,7 +42,7 @@ function Save-StartupValue([string] $KeyPath, [string] $Name) {
     $entry
 }
 
-function Restore-StartupValue($Entry) {
+function Restore-RegistryValue($Entry) {
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($Entry.KeyPath, $true)
     if (!$key -and $Entry.Existed) { $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($Entry.KeyPath) }
     if (!$key) { return }
@@ -123,13 +136,14 @@ try {
     $settingsFolder = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FolderDock'
     $settingsFile = Join-Path $settingsFolder 'settings.json'
     [IO.Directory]::CreateDirectory($settingsFolder) | Out-Null
-    $originalSettings = $null
-    if ([IO.File]::Exists($settingsFile)) { $originalSettings = [IO.File]::ReadAllBytes($settingsFile) }
+    $updateCheckFile = Join-Path $settingsFolder 'update-check.json'
+    $savedSettings = Save-VisualFile $settingsFile
+    $savedUpdateCheck = Save-VisualFile $updateCheckFile
     [IO.File]::WriteAllText($settingsFile, '{"autoCheckUpdates":false}')
-    $restoreSettings = $true
+    [IO.File]::Delete($updateCheckFile)
     $startupValues = @(
-        Save-StartupValue 'Software\Microsoft\Windows\CurrentVersion\Run' 'FolderDock'
-        Save-StartupValue 'Software\FolderDock' 'StartupConfigured'
+        Save-RegistryValue 'Software\Microsoft\Windows\CurrentVersion\Run' 'FolderDock'
+        Save-RegistryValue 'Software\FolderDock' 'StartupConfigured'
     )
 
     Invoke-PlacementChecks
@@ -149,24 +163,40 @@ try {
             }
         }
         . "$PSScriptRoot/Test-FolderInteractions.ps1"
+        . "$PSScriptRoot/Test-PreviewExecutable.ps1"
+        . "$PSScriptRoot/Test-QuickLookPreview.ps1"
+        . "$PSScriptRoot/Test-QuickLookApplication.ps1"
         . "$PSScriptRoot/ShortcutIconFixtures.ps1"
         . "$PSScriptRoot/Test-ShortcutIcons.ps1"
         . "$PSScriptRoot/Test-ShellInteractions.ps1"
         . "$PSScriptRoot/Test-ManagerInteractions.ps1"
+        . "$PSScriptRoot/Test-DesktopActivation.ps1"
+        Invoke-VisualScenario 'preview-executable' { Test-PreviewExecutable $settingsFile }
+        Invoke-VisualScenario 'quicklook-preview-plugin' { Test-QuickLookPreview $settingsFile }
+        Invoke-VisualScenario 'quicklook-application' {
+            if (!$env:FOLDERDOCK_TEST_QUICKLOOK) {
+                if ($env:REQUIRE_TEST_QUICKLOOK -eq 'true') { throw 'The verified portable QuickLook release was not prepared.' }
+                Skip-VisualScenario 'Set FOLDERDOCK_TEST_QUICKLOOK to a portable QuickLook executable on an isolated desktop.'
+            }
+            Test-QuickLookApplication $settingsFile $env:FOLDERDOCK_TEST_QUICKLOOK
+        }
         Invoke-FolderInteractions
+        . "$PSScriptRoot/Test-SystemAppearance.ps1"
+        Invoke-SystemAppearanceChecks
         Invoke-ShellInteractions
-        Invoke-ManagerInteractions -AppPath $AppPath -FixturePath $script:FixturePath
+        Invoke-ManagerInteractions -AppPath $AppPath -FixturePath $script:FixturePath -SettingsFile $settingsFile
+        Invoke-DesktopActivationChecks
     }
 } catch {
     $setupError = $_.Exception.Message
     Invoke-VisualScenario 'test-environment' { throw $setupError } -SetupFailure
 } finally {
     try {
-        if ($script:AppProcess) { Stop-VisualApp }
-        foreach ($entry in $startupValues) { Restore-StartupValue $entry }
-        if ($restoreSettings) {
-            if ($null -ne $originalSettings) { [IO.File]::WriteAllBytes($settingsFile, $originalSettings) }
-            else { [IO.File]::Delete($settingsFile) }
+        try {
+            if ($script:AppProcess) { Stop-VisualApp }
+            foreach ($entry in $startupValues) { Restore-RegistryValue $entry }
+        } finally {
+            try { Restore-VisualFile $savedSettings } finally { Restore-VisualFile $savedUpdateCheck }
         }
         Remove-VisualFixture
     } catch {
@@ -178,6 +208,7 @@ try {
             & python "$PSScriptRoot/recordings.py" $OutputPath
             if ($LASTEXITCODE -ne 0) { throw 'Could not assemble the scenario recordings and timeline.' }
         }
+        [IO.File]::Delete((Join-Path $OutputPath 'scenarios.checkpoint.json'))
     }
 }
 

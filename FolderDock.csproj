@@ -14,25 +14,25 @@
     <SelfContained>true</SelfContained>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <DefaultItemExcludes>$(DefaultItemExcludes);FolderDock.Core\**;FolderDock.Infrastructure\**;tests\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);FolderDock.Core\**;FolderDock.Infrastructure\**;tests\**;developer\**</DefaultItemExcludes>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <AssemblyName>FolderDock</AssemblyName>
     <ApplicationIcon>Assets\FolderDock.ico</ApplicationIcon>
-    <!-- Локализация: язык по умолчанию для PRI-фолбэка (Strings\en-US) -->
+    <!-- Use Strings\en-US as the fallback language for PRI resources. -->
     <DefaultLanguage>en-US</DefaultLanguage>
-    <!-- Метаданные PE (ProductName/ProductVersion) — требование SignPath (metadata restrictions) -->
+    <!-- SignPath requires the ProductName and ProductVersion fields in the PE metadata. -->
     <Product>FolderDock</Product>
     <Company>zkelo</Company>
     <Authors>zkelo</Authors>
     <Description>FolderDock — folders on the Windows 11 taskbar</Description>
     <Copyright>© zkelo. MIT License.</Copyright>
-    <!-- Без +sha в InformationalVersion: ProductVersion должен совпадать с версией релиза -->
+    <!-- Omit the +sha suffix from InformationalVersion so ProductVersion matches the release version. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <!-- Момент сборки (UTC, ISO 8601) — читается AppInfo.ReadBuildTimestamp -->
+    <!-- AppInfo.ReadBuildTimestamp reads this ISO 8601 build timestamp in UTC. -->
     <BuildTimestampUtc>$([System.DateTime]::UtcNow.ToString("o"))</BuildTimestampUtc>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-    <!-- Готовый машинный код сокращает JIT-работу при первом запуске. -->
+    <!-- Precompiled code reduces JIT compilation on first launch. -->
     <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>

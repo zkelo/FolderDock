@@ -8,7 +8,6 @@ public sealed class PopupSessionTests
     private static readonly PopupDismissalContext InactiveVisiblePopup = new(
         IsActive: false,
         IsVisible: true,
-        IsShareInProgress: false,
         IsShellMenuOpen: false,
         TimeSinceShown: TimeSpan.FromSeconds(1));
 
@@ -48,9 +47,9 @@ public sealed class PopupSessionTests
 
     [Theory]
     [InlineData(PopupDismissalReason.Deactivated)]
-    [InlineData(PopupDismissalReason.ShareCompleted)]
     [InlineData(PopupDismissalReason.ExternalLaunch)]
     [InlineData(PopupDismissalReason.DragCompleted)]
+    [InlineData(PopupDismissalReason.ShellMenuCompleted)]
     public void PinKeepsPopupOpenForEveryAutomaticDismissalReason(
         PopupDismissalReason reason)
     {
@@ -73,7 +72,6 @@ public sealed class PopupSessionTests
         var context = new PopupDismissalContext(
             IsActive: true,
             IsVisible: false,
-            IsShareInProgress: true,
             IsShellMenuOpen: true,
             TimeSinceShown: TimeSpan.FromMilliseconds(-1),
             IsDragInProgress: true);
@@ -82,16 +80,13 @@ public sealed class PopupSessionTests
     }
 
     [Theory]
-    [InlineData(false, false, false, 301, true)]
-    [InlineData(true, false, false, 301, false)]
-    [InlineData(false, true, false, 301, false)]
-    [InlineData(false, false, true, 301, false)]
-    [InlineData(false, true, true, 301, false)]
-    [InlineData(false, false, false, 299, false)]
-    [InlineData(false, false, false, 0, false)]
+    [InlineData(false, false, 301, true)]
+    [InlineData(true, false, 301, false)]
+    [InlineData(false, true, 301, false)]
+    [InlineData(false, false, 299, false)]
+    [InlineData(false, false, 0, false)]
     public void DeactivationRespectsActivationAndTransientInteractionState(
         bool isActive,
-        bool isShareInProgress,
         bool isShellMenuOpen,
         int elapsedMilliseconds,
         bool expectedDismissal)
@@ -100,7 +95,6 @@ public sealed class PopupSessionTests
         var context = InactiveVisiblePopup with
         {
             IsActive = isActive,
-            IsShareInProgress = isShareInProgress,
             IsShellMenuOpen = isShellMenuOpen,
             TimeSinceShown = TimeSpan.FromMilliseconds(elapsedMilliseconds)
         };
@@ -131,28 +125,6 @@ public sealed class PopupSessionTests
         };
 
         Assert.False(session.ShouldDismiss(PopupDismissalReason.Deactivated, context));
-    }
-
-    [Theory]
-    [InlineData(false, true, true)]
-    [InlineData(true, true, false)]
-    [InlineData(false, false, false)]
-    [InlineData(true, false, false)]
-    public void ShareCompletionClosesOnlyAnInactiveVisiblePopup(
-        bool isActive,
-        bool isVisible,
-        bool expectedDismissal)
-    {
-        var session = new PopupSession();
-        var context = InactiveVisiblePopup with
-        {
-            IsActive = isActive,
-            IsVisible = isVisible,
-            TimeSinceShown = TimeSpan.Zero
-        };
-
-        Assert.Equal(expectedDismissal,
-            session.ShouldDismiss(PopupDismissalReason.ShareCompleted, context));
     }
 
     [Fact]
@@ -187,9 +159,9 @@ public sealed class PopupSessionTests
 
     [Theory]
     [InlineData(PopupDismissalReason.Deactivated)]
-    [InlineData(PopupDismissalReason.ShareCompleted)]
     [InlineData(PopupDismissalReason.ExternalLaunch)]
     [InlineData(PopupDismissalReason.DragCompleted)]
+    [InlineData(PopupDismissalReason.ShellMenuCompleted)]
     public void DragKeepsAnUnpinnedPopupAliveUntilTheNativeLoopReturns(
         PopupDismissalReason reason)
     {
@@ -198,6 +170,38 @@ public sealed class PopupSessionTests
 
         Assert.False(session.ShouldDismiss(reason, duringDrag));
         Assert.True(session.ShouldDismiss(reason, InactiveVisiblePopup));
+    }
+
+    [Fact]
+    public void ShellMenuCompletionRechecksPreviouslySuppressedDeactivation()
+    {
+        var session = new PopupSession();
+        var menuOpen = InactiveVisiblePopup with { IsShellMenuOpen = true };
+
+        Assert.False(session.ShouldDismiss(PopupDismissalReason.Deactivated, menuOpen));
+        Assert.True(session.ShouldDismiss(PopupDismissalReason.ShellMenuCompleted, InactiveVisiblePopup));
+    }
+
+    [Theory]
+    [InlineData(false, true, false, false, true)]
+    [InlineData(true, true, false, false, false)]
+    [InlineData(false, false, false, false, false)]
+    [InlineData(false, true, true, false, false)]
+    [InlineData(false, true, false, true, false)]
+    public void ShellMenuCompletionUsesCurrentStateEvenDuringOpeningGracePeriod(
+        bool active, bool visible, bool menuOpen, bool pinned, bool expected)
+    {
+        var session = new PopupSession();
+        if (pinned) session.TogglePin();
+        var context = InactiveVisiblePopup with
+        {
+            IsActive = active,
+            IsVisible = visible,
+            IsShellMenuOpen = menuOpen,
+            TimeSinceShown = TimeSpan.Zero
+        };
+
+        Assert.Equal(expected, session.ShouldDismiss(PopupDismissalReason.ShellMenuCompleted, context));
     }
 
     [Theory]

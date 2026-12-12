@@ -26,19 +26,19 @@ AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
 AppUpdatesURL={#MyAppURL}/releases
 
-; Путь установки: по умолчанию системная Program Files, страница выбора включена
+; Default to Program Files and let the user choose a different installation folder.
 DefaultDirName={autopf}\{#MyAppName}
 DisableDirPage=no
 
-; Меню «Пуск»: страница выбора группы + чекбокс «Не создавать папку»
+; Let the user choose a Start Menu folder or skip creating one.
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=no
 AllowNoIcons=yes
 
-; Лицензия (MIT) — страница принятия лицензии
+; Show the MIT license agreement.
 LicenseFile=..\LICENSE
 
-; Иконка самого установщика (у установленного exe — своя, вкомпилированная)
+; The installer uses this icon. The installed executable has its own embedded icon.
 SetupIconFile=..\Assets\FolderDock.ico
 
 OutputDir=..
@@ -51,7 +51,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 UninstallDisplayIcon={app}\{#MyAppExe}
 UninstallDisplayName={#MyAppName}
 
-; Метаданные версии в ресурсах setup-exe — SignPath проверяет product-name/product-version
+; SignPath checks product-name and product-version in the installer's version resources.
 VersionInfoProductName={#MyAppName}
 VersionInfoVersion={#Version}
 VersionInfoProductVersion={#Version}
@@ -78,17 +78,33 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Comment: "FolderDoc
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 
 [Run]
+; Only the initiating user can safely migrate their login preference after a move.
+Filename: "{app}\{#MyAppExe}"; Parameters: "--migrate-startup-from ""{code:GetPreviousExecutable}"""; Flags: runasoriginaluser waituntilterminated; Check: InstallationMoved
 Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
 ; A silent in-app update terminates the resident process. Restore it without
 ; showing the manager or changing the user's startup preference.
 Filename: "{app}\{#MyAppExe}"; Parameters: "--background"; Flags: nowait runasoriginaluser skipifnotsilent
 
 [Code]
-// Тихое удаление ранее установленной версии перед установкой новой.
-// Inno Setup регистрирует деинсталлятор под ключом "<AppId>_is1".
+// Silently uninstall the previous version before installing the new one.
+// Inno Setup registers the uninstaller under the "<AppId>_is1" key.
 const
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B7C2A4E-6F1D-4A0B-9E64-3C55D1A9F0DC}_is1';
   StartupRunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+
+var
+  PreviousExecutable: String;
+
+function GetPreviousExecutable(Param: String): String;
+begin
+  Result := PreviousExecutable;
+end;
+
+function InstallationMoved(): Boolean;
+begin
+  Result := (PreviousExecutable <> '') and
+    (CompareText(PreviousExecutable, ExpandConstant('{app}\{#MyAppExe}')) <> 0);
+end;
 
 function KeepStartupRegistration(): Boolean;
 var
@@ -129,41 +145,48 @@ begin
   end;
 end;
 
-function GetUninstallString(): String;
-begin
-  Result := '';
-  if not RegQueryStringValue(HKLM, UninstallKey, 'UninstallString', Result) then
-    RegQueryStringValue(HKCU, UninstallKey, 'UninstallString', Result);
-end;
-
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Uninst: String;
   ResultCode, Waited: Integer;
 begin
   Result := '';
-  Uninst := GetUninstallString();
-  if Uninst = '' then
-    Exit; // предыдущей установки нет
+  // HKA selects the registration for the chosen installation scope.
+  if not RegQueryStringValue(HKA, UninstallKey, 'UninstallString', Uninst) then
+    Exit;
+  if not IsAdminInstallMode and IsAdmin then
+  begin
+    Result := 'Launch Setup without elevation to upgrade the current-user installation.';
+    Exit;
+  end;
+  Uninst := RemoveQuotes(Uninst);
+  if (Uninst = '') or not FileExists(Uninst) then
+  begin
+    Result := 'The registered FolderDock uninstaller could not be found.';
+    Exit;
+  end;
 
-  // Закрыть работающее приложение, иначе файлы будут заняты
+  // Close the running application to release its file locks.
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM {#MyAppExe}', '',
     SW_HIDE, ewWaitUntilTerminated, ResultCode);
 
-  Uninst := RemoveQuotes(Uninst);
   if not Exec(Uninst, '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /KEEPSTARTUP', '',
-    SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
   begin
     Result := 'Failed to remove the previous version (exit code ' + IntToStr(ResultCode) + ').';
     Exit;
   end;
 
-  // Деинсталлятор порождает копию (_iu14D.tmp) и завершается раньше,
-  // чем реально удалены файлы — ждём исчезновения unins*.exe (до 30 с)
+  // The uninstaller starts a temporary copy (_iu14D.tmp) and exits before removal finishes.
+  // Wait up to 30 seconds for unins*.exe to disappear.
   Waited := 0;
   while FileExists(Uninst) and (Waited < 30000) do
   begin
     Sleep(250);
     Waited := Waited + 250;
   end;
+  if FileExists(Uninst) then
+    Result := 'The previous FolderDock uninstall did not finish in time.'
+  else
+    PreviousExecutable := AddBackslash(ExtractFileDir(Uninst)) + '{#MyAppExe}';
 end;

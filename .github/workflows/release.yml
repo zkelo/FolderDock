@@ -11,11 +11,11 @@ jobs:
   changes:
     name: Check release inputs
     if: ${{ !github.event.deleted }}
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     outputs:
       changed: ${{ steps.diff.outputs.changed }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Compare release inputs before and after the push
@@ -37,7 +37,7 @@ jobs:
             '*.cs' '*.xaml' '*.csproj' '*.resx' '*.resw' '*.props' '*.targets' \
             'app.manifest' 'Assets/' 'Strings/' 'installer/' 'LICENSE' \
             'global.json' ':(icase)NuGet.Config' 'packages.lock.json' '*/packages.lock.json' \
-            ':(exclude)tests/' ':(exclude)scripts/' ':(exclude).github/' ':(exclude)docs/' \
+            ':(exclude)tests/' ':(exclude)scripts/' ':(exclude).github/' ':(exclude)developer/' \
             ':(exclude,glob)**/*.md' ':(exclude)Assets/FolderDock.png')
           if [[ -n "$inputs" ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -62,62 +62,98 @@ jobs:
       SIGNPATH_ORG: ${{ secrets.SIGNPATH_ORG_ID }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # полная история — нужна для вычисления SemVer по коммитам
+          fetch-depth: 0 # Use the full commit history to calculate the next semantic version.
 
-      # SemVer по Conventional Commits:
-      #   fix: … / perf: …      -> patch
-      #   feat: …               -> minor
-      #   BREAKING CHANGE / !   -> major
-      #   прочие коммиты        -> patch (default_bump)
+      # Keep the existing Angular version analysis. A rerun with no new commits has no version.
       - name: Compute next version (dry run)
-        id: semver
-        uses: mathieudutour/github-tag-action@v6.2
+        id: plan
+        uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           default_bump: patch
+          commit_analyzer_preset: angular
+          ignore_keywords: ''
           release_branches: main
           dry_run: true
 
+      - name: Select the installer version and check for an interrupted upload
+        id: semver
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          NEW_VERSION: ${{ steps.plan.outputs.new_version }}
+          PREVIOUS_VERSION: ${{ steps.plan.outputs.previous_version }}
+          PREVIOUS_TAG: ${{ steps.plan.outputs.previous_tag }}
+        with:
+          script: |
+            const { NEW_VERSION, PREVIOUS_VERSION, PREVIOUS_TAG, GITHUB_RUN_ATTEMPT } = process.env
+            const version = NEW_VERSION || PREVIOUS_VERSION
+            if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Expected a stable release version.')
+            let files = ['x64', 'arm64'].map(arch => `FolderDock-Setup-${version}-${arch}.exe`)
+            if (!NEW_VERSION) {
+              if (Number(GITHUB_RUN_ATTEMPT || 1) < 2 || PREVIOUS_TAG !== `v${version}`) return
+              const { data: ref } = await github.rest.git.getRef({ ...context.repo, ref: `tags/${PREVIOUS_TAG}` })
+              if (ref.object.type !== 'commit' || ref.object.sha !== context.sha) return
+              try {
+                const { data: release } = await github.rest.repos.getReleaseByTag({ ...context.repo, tag: PREVIOUS_TAG })
+                const uploaded = release.assets.filter(asset => asset.state === 'uploaded' && asset.size > 0)
+                files = files.filter(file => !uploaded.some(asset => asset.name === file))
+                if (!files.length && !release.draft) return
+              } catch (error) {
+                if (error.status !== 404) throw error
+              }
+              core.info(`Resuming ${PREVIOUS_TAG} on this commit. Missing installers: ${files.length}.`)
+              core.setOutput('resume_tag', PREVIOUS_TAG)
+            }
+            core.setOutput('new_version', version)
+            core.setOutput('files', files.join('\n'))
+
       - name: Setup .NET 8 SDK
-        uses: actions/setup-dotnet@v4
+        if: steps.semver.outputs.new_version != ''
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 8.0.x
 
       - name: Publish x64
+        if: steps.semver.outputs.new_version != ''
+        env:
+          RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
         run: >
           dotnet publish FolderDock.csproj
           -c Release -r win-x64 -p:Platform=x64
-          -p:Version=${{ steps.semver.outputs.new_version }}
+          -p:Version=$env:RELEASE_VERSION
 
       - name: Publish ARM64
+        if: steps.semver.outputs.new_version != ''
+        env:
+          RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
         run: >
           dotnet publish FolderDock.csproj
           -c Release -r win-arm64 -p:Platform=ARM64
-          -p:Version=${{ steps.semver.outputs.new_version }}
+          -p:Version=$env:RELEASE_VERSION
 
-      # ── Подпись кода (SignPath Foundation) ────────────────────────────────
-      # Один запрос на подпись обоих exe (x64 + ARM64) — меньше ручных одобрений.
+      # Code signing with SignPath Foundation
+      # Submit both executables (x64 and ARM64) together so one approval covers both.
       - name: Stage unsigned executables
-        if: env.SIGNPATH_ORG != ''
+        if: steps.semver.outputs.new_version != '' && env.SIGNPATH_ORG != ''
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path unsigned\x64, unsigned\arm64 | Out-Null
-          Copy-Item "bin\x64\Release\$env:TFM\win-x64\publish\FolderDock.exe" unsigned\x64\
-          Copy-Item "bin\ARM64\Release\$env:TFM\win-arm64\publish\FolderDock.exe" unsigned\arm64\
+          Copy-Item "bin/x64/Release/$env:TFM/win-x64/publish/FolderDock.exe" unsigned/x64/
+          Copy-Item "bin/ARM64/Release/$env:TFM/win-arm64/publish/FolderDock.exe" unsigned/arm64/
 
       - name: Upload unsigned executables
-        if: env.SIGNPATH_ORG != ''
+        if: steps.semver.outputs.new_version != '' && env.SIGNPATH_ORG != ''
         id: upload-unsigned-exe
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned-exe
           path: unsigned/
 
       - name: Sign executables (SignPath)
-        if: env.SIGNPATH_ORG != ''
-        uses: signpath/github-action-submit-signing-request@v2
+        if: steps.semver.outputs.new_version != '' && env.SIGNPATH_ORG != ''
+        uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
@@ -126,47 +162,46 @@ jobs:
           artifact-configuration-slug: zipped-exes
           github-artifact-id: ${{ steps.upload-unsigned-exe.outputs.artifact-id }}
           wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600 # ждём ручного одобрения
+          wait-for-completion-timeout-in-seconds: 3600 # Allow one hour for manual approval.
           output-artifact-directory: signed-exe
           parameters: |
             version: "${{ steps.semver.outputs.new_version }}"
 
       - name: Replace executables with signed ones
-        if: env.SIGNPATH_ORG != ''
+        if: steps.semver.outputs.new_version != '' && env.SIGNPATH_ORG != ''
         shell: pwsh
         run: |
-          Copy-Item signed-exe\x64\FolderDock.exe "bin\x64\Release\$env:TFM\win-x64\publish\" -Force
-          Copy-Item signed-exe\arm64\FolderDock.exe "bin\ARM64\Release\$env:TFM\win-arm64\publish\" -Force
+          Copy-Item signed-exe\x64\FolderDock.exe "bin/x64/Release/$env:TFM/win-x64/publish/" -Force
+          Copy-Item signed-exe\arm64\FolderDock.exe "bin/ARM64/Release/$env:TFM/win-arm64/publish/" -Force
 
-      # Inno Setup предустановлен на windows-latest (ISCC в PATH)
+      # The windows-latest image includes Inno Setup with ISCC on PATH.
       - name: Build installers (Inno Setup)
+        if: steps.semver.outputs.new_version != ''
         shell: pwsh
-        run: |
-          $v = "${{ steps.semver.outputs.new_version }}"
-          iscc installer\FolderDock.iss /DVersion=$v /DArch=x64 `
-            /DSourceDir="$env:GITHUB_WORKSPACE\bin\x64\Release\$env:TFM\win-x64\publish"
-          iscc installer\FolderDock.iss /DVersion=$v /DArch=arm64 `
-            /DSourceDir="$env:GITHUB_WORKSPACE\bin\ARM64\Release\$env:TFM\win-arm64\publish"
+        env:
+          RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
+        run: ./scripts/Build-Installers.ps1 -Version $env:RELEASE_VERSION -TargetFramework $env:TFM
 
       - name: Stage unsigned installers
-        if: env.SIGNPATH_ORG != ''
+        if: steps.semver.outputs.new_version != '' && env.SIGNPATH_ORG != ''
         shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
         run: |
-          $v = "${{ steps.semver.outputs.new_version }}"
           New-Item -ItemType Directory -Force -Path unsigned-setup | Out-Null
-          Copy-Item "FolderDock-Setup-$v-x64.exe", "FolderDock-Setup-$v-arm64.exe" unsigned-setup\
+          Copy-Item "FolderDock-Setup-$env:RELEASE_VERSION-x64.exe", "FolderDock-Setup-$env:RELEASE_VERSION-arm64.exe" unsigned-setup/
 
       - name: Upload unsigned installers
-        if: env.SIGNPATH_ORG != ''
+        if: steps.semver.outputs.new_version != '' && env.SIGNPATH_ORG != ''
         id: upload-unsigned-setup
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned-setup
           path: unsigned-setup/
 
       - name: Sign installers (SignPath)
-        if: env.SIGNPATH_ORG != ''
-        uses: signpath/github-action-submit-signing-request@v2
+        if: steps.semver.outputs.new_version != '' && env.SIGNPATH_ORG != ''
+        uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
@@ -181,25 +216,27 @@ jobs:
             version: "${{ steps.semver.outputs.new_version }}"
 
       - name: Replace installers with signed ones
-        if: env.SIGNPATH_ORG != ''
+        if: steps.semver.outputs.new_version != '' && env.SIGNPATH_ORG != ''
         shell: pwsh
         run: Copy-Item signed-setup\*.exe . -Force
 
       - name: Create tag
+        if: steps.plan.outputs.new_version != ''
         id: tag
-        uses: mathieudutour/github-tag-action@v6.2
+        uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           default_bump: patch
+          commit_analyzer_preset: angular
+          ignore_keywords: ''
           release_branches: main
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        if: steps.tag.outputs.new_tag != '' || steps.semver.outputs.resume_tag != ''
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          tag_name: ${{ steps.tag.outputs.new_tag }}
-          name: FolderDock ${{ steps.tag.outputs.new_tag }}
+          tag_name: ${{ steps.tag.outputs.new_tag || steps.semver.outputs.resume_tag }}
+          name: FolderDock ${{ steps.tag.outputs.new_tag || steps.semver.outputs.resume_tag }}
           body: ${{ steps.tag.outputs.changelog }}
           fail_on_unmatched_files: true
-          files: |
-            FolderDock-Setup-${{ steps.semver.outputs.new_version }}-x64.exe
-            FolderDock-Setup-${{ steps.semver.outputs.new_version }}-arm64.exe
+          files: ${{ steps.semver.outputs.files }}

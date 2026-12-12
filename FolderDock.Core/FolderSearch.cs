@@ -4,15 +4,8 @@ public static class FolderSearch
 {
     public const int MaxResults = 500;
 
-    public static IReadOnlyList<T> Filter<T>(
-        IEnumerable<T> entries, string? query, Func<T, string> getName)
-    {
-        var search = query?.Trim() ?? "";
-        var matches = search.Length == 0
-            ? entries
-            : entries.Where(entry => getName(entry).Contains(
-                search, StringComparison.CurrentCultureIgnoreCase));
+    public static string NormalizeQuery(string? query) => query?.Trim() ?? string.Empty;
 
-        return matches.Take(MaxResults).ToArray();
-    }
+    public static bool MatchesName(string name, string normalizedQuery) =>
+        normalizedQuery.Length > 0 && name.Contains(normalizedQuery, StringComparison.CurrentCultureIgnoreCase);
 }

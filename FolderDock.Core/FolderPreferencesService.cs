@@ -36,7 +36,7 @@ public sealed class FolderPreferencesService
     private string? Save(FolderPreferences preferences)
     {
         if (_folder is null) throw new InvalidOperationException("Open a folder before changing its preferences.");
-        if (preferences == Current) return null;
+        if (preferences == Current && !_unsaved.ContainsKey(_folder)) return null;
 
         Current = preferences;
         try

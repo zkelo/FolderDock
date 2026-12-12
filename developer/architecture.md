@@ -1,0 +1,118 @@
+# Architecture
+
+FolderDock separates application rules from operating-system details. Dependencies
+point toward `FolderDock.Core`; the application creates and connects adapters in
+`App.xaml.cs`.
+
+| Location | Responsibility | Dependencies |
+| --- | --- | --- |
+| `FolderDock.Core` | Folder navigation, load/search lifetimes, sort/view preferences, available shortcuts, login startup, update scheduling and release selection | .NET base types and interfaces owned by Core |
+| `FolderDock.Infrastructure` | Filesystem access, JSON preferences, GitHub releases, installer downloads and login registration | Core and platform/framework APIs |
+| WinUI application | Composition, rendering, input, localization, Windows Shell/WinRT integration, built-in preview plugins | Core, Infrastructure and Windows UI APIs |
+
+Windows Shell helpers remain in the outer application assembly because they share
+COM/WinRT integration and window handles. They do not become dependencies of Core.
+`WindowsFolderShortcutStore` implements Core's shortcut port; windows call
+`PinnedFolderService` instead of enumerating the filesystem themselves. UI layout,
+icons and localization remain presentation concerns.
+
+## Application boundaries
+
+- `SettingsService` owns the active preference and the fallback to defaults.
+  `JsonSettingsStore` persists `autoCheckUpdates` and the optional `preview` object together. It preserves unrelated JSON fields and replaces the settings file atomically. A failed save retains the active session value.
+- `FolderPreferencesService` loads sort order, folders-first grouping and view for the current folder on
+  navigation. `JsonFolderPreferencesStore` resolves that folder's individual file
+  by hashing its normalized path. Refreshing the listing reuses the active values. After a write failure, choosing the same value again retries the write.
+- `PinnedFolderService` selects shortcuts whose destination folders still exist.
+  The manager reads a snapshot on a worker, keeps the previous list when the store fails and coalesces overlapping refreshes. The Windows store opens and releases each Shell link on the same thread. New links are written to a staging file before publication. **Show shortcut** asks the Shell to open the parent folder and select the shortcut by its item identifier within that folder. If Explorer opens an empty selection while it is still populating its view, FolderDock selects the exact shortcut in the foreground tab once it appears. New input or closing the manager ends this operation. Explorer supplies the Share command in its native context menu.
+- `UpdateCheckCoordinator` determines when an automatic check is due. `App` runs the schedule for the lifetime of the resident process, including `--background` launches. `autoCheckUpdates` enables it by default. `JsonUpdateCheckStore` saves the UTC timestamp of the last automatic attempt in the `lastCheckUtc` field of `update-check.json`. The first check is due when there is no previous attempt. Subsequent attempts are due 24 hours apart. If that time passes while FolderDock is stopped or Windows sleeps, a check runs at the next launch or shortly after wake. Manual checks remain available independently of the schedule.
+- `UpdateService` compares versions and selects the installer for the running architecture and release version. If the manager is open, it presents an available release. Otherwise the offer stays in memory until the user next opens the manager during that session. User confirmation starts the download and installation. Separate adapters handle release parsing, HTTP requests, downloads and process execution. The presentation layer localizes typed update failures.
+- `FolderNavigation` owns root/current folder identity, back history and query
+  resets. `FolderLoadSession` and `FolderSearchSession` share cancellation and
+  latest-request ownership. Search waits 180 ms by default before reading folders.
+- A completion is only a receipt, not permission to render: the UI must check
+  `IsCurrent` after awaiting and confirm the window is still showing that folder.
+  Cancelling also invalidates results that already completed but have not rendered.
+
+## File previews
+
+On open or folder navigation, the focusable XAML root receives keyboard input. Clicking the search box or pressing **Ctrl+F** focuses the editor. Clicking the folder background or title ends editing and preserves the query. A pointer click on the pin keeps the active item and the start of its selection range. The pin remains reachable with **Tab**.
+
+Switching between grid and list, changing a sort field, and toggling folders-first grouping keep selected entries by full path. The popup captures a visible file or folder and its distance from the top of the viewport, then restores that position in the new order or layout. A visible keyboard-focused item takes priority, followed by a visible selected item and the first visible item. Scrolling away from the selection therefore preserves the reading position. At either end of the list Windows clamps the scroll offset to the available range. When a new sort would move a selected item or the viewport anchor beyond the 500 displayed entries, the folder listing reserves space for those paths and keeps the new sort order.
+
+The first arrow focuses the first item. The native grid or list then moves keyboard focus and scrolls the item into view. The popup projects focus changes onto the same selection used for dragging and the Shell menu. **Shift+arrow** selects a range in display order, while **Ctrl+arrow** moves focus independently of the selection. **Space** previews the keyboard-focused file while the pointer stays in place. Moving the pointer to another file makes it the preview target. Space in an active text field remains available for typing. The manager’s **Test with a file…** action obtains a path from the file picker. Both call `PreviewIntegration.ShowAsync` with that path and use the same saved viewer choice.
+
+The [preview catalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs) dispatches requests using the saved viewer ID. [QuickLook](../BuiltInPlugins/QuickLook/QuickLookPlugin.cs) is the only program-specific plugin. It sends the path to the running QuickLook process. The **Choose an installed application…** option uses the stored executable path and passes the file path as a single argument. In both cases, the external viewer reads the file and controls its window. The popup uses process identification to follow focus. Saved process identities combine the process ID with the start time so a recycled ID cannot identify a previous viewer. A plugin that cannot reach its viewer reports the viewer name for the localized recovery message. The popup dismisses its current error dialog when switching folders or closing the window. The manager and settings store use the same registry of viewer IDs as the dispatcher. [Registration and plugin contract](preview-plugins.md)
+
+## Folder loading
+
+The application owns the manager and reusable folder window. A native close releases the folder window so a later activation creates a fresh one. The application loads global settings at startup. Warming the popup does not
+read per-folder preferences. Listing and thumbnail requests start after the
+popup is shown. Grid and list entries use Windows Storage thumbnails or per-item Shell icons. Shortcut formats such as `.lnk` go directly to the Shell icon lookup. A local `.url` may also provide a custom icon through `IconFile` and `IconIndex`.
+
+## File dragging
+
+`FileDragGesture` is a platform-independent gesture state machine: it owns
+pointer identity, the drag threshold and cancellation. `FileDragSource` translates
+WinUI mouse events and Windows DPI metrics into that policy. Automatic item
+dragging is disabled for both item hosts; the recognized mouse gesture starts
+WinUI's asynchronous drag operation on the pressed item container. Until the drag threshold is crossed, the item keeps its normal pointer capture and click behavior.
+Ordinary clicks remain single-click actions; the release after a drag cannot
+open the source item.
+
+`IFileDragDrop` is a presentation-side port because it accepts a WinUI source
+element and pointer. `ShellDragDrop` uses `UIElement.StartDragAsync` so WinUI owns
+pointer release and cancellation. `ShellSelection` obtains the Shell `IDataObject`
+or context menu for the selected paths. `ShellDataPackage` bridges the data object into the drag's `DataPackage` through
+`IDataObjectProvider`, preserving native file and shortcut identity. Windows owns
+modifier keys, destination negotiation and filesystem operations.
+Neither Core nor the UI deletes sources based on a returned drop effect.
+
+The Windows App SDK package is pinned to `1.8.260921001` because older runtime versions
+can crash when the finalizer releases a completed native drag operation
+([upstream issue](https://github.com/microsoft/microsoft-ui-xaml/issues/10948)).
+Interactive acceptance and remaining target limitations are recorded in
+[drag verification](drag-verification.md).
+
+Windows Shell tests consume the production package through `IDataObjectProvider`
+after releasing the source wrapper and forcing collection. They check native
+file formats and real filesystem drop-target operations without launching WinUI.
+
+`PopupSession` owns dismissal policy, including keeping an unpinned popup alive
+during a drag or Shell context-menu interaction. `PopupWindow.ContextMenu.cs`
+rechecks the actual foreground after a menu command, cancellation or failure,
+because a deactivation suppressed by the native menu need not repeat on later
+outside clicks. Completion respects pinning and dragging, but does not reuse
+the initial opening grace period. A temporary null foreground or an owned Shell
+dialog keeps dismissal suspended until Windows resolves the foreground. Popup
+generation and menu-version guards discard stale completions after another menu,
+reopening, hiding or closing. The window also invalidates stale drag completions.
+`IFolderChangeSource` belongs to Core; its filesystem adapter reports
+changes, while `FolderRefreshController` coalesces notifications before posting work to
+the UI queue. Watcher registration runs off the UI thread and stale registrations
+are disposed. Unhealthy subscriptions are replaced on the next refresh; failed
+registration remains a graceful fallback. Recursive observation is enabled for
+search results only.
+
+## Changes and validation
+
+Add application decisions to Core and introduce an interface only for a real
+external dependency. Implement that dependency in an outer adapter and wire it
+in `App`. Do not introduce HTTP, persistence formats, registry access, processes,
+native imports or UI framework types into Core.
+
+Architecture tests inspect assembly references and metadata to enforce those
+boundaries. Behavioral tests cover cancellation races, navigation, preference
+fallbacks, shortcut selection, release responses and installer staging with fakes
+and temporary directories; they do not install updates or edit real settings.
+
+```powershell
+dotnet test tests/FolderDock.Core.Tests/FolderDock.Core.Tests.csproj -c Release
+dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Tests.csproj -c Release
+# Query actual Windows Shell formats without moving user files
+dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Release
+dotnet publish FolderDock.csproj -c Release -r win-x64 -p:Platform=x64
+dotnet publish FolderDock.csproj -c Release -r win-arm64 -p:Platform=ARM64
+```
+
+The [test workflow](../.github/workflows/tests.yml) runs Core, Infrastructure and Shell tests on Windows x64 and publishes both Windows architectures and their installers. All GitHub Actions jobs run on Windows, including security scans, release preparation and cleanup. A disposable x64 runner installs the candidate package, upgrades it into a second directory, verifies the original user’s startup command and uninstalls it. Setup invokes the new executable with `--migrate-startup-from` as the original desktop user after a move. This short-lived process only replaces an existing command matching the previous executable. The [visual workflow](../.github/workflows/visual.yml) exercises the desktop on Windows, including popup placement, shortcut icons, menus and drag-and-drop. Use the [repository architecture review](architecture-review.md) for findings and coverage and the [drag verification guide](drag-verification.md) for additional destinations and input devices. Verify viewer-specific formats and behavior with the external app installed.

@@ -4,15 +4,15 @@ using Microsoft.Windows.ApplicationModel.Resources;
 
 namespace FolderDock;
 
-/// Доступ к локализованным строкам (Strings/&lt;язык&gt;/Resources.resw).
-/// Язык выбирается Windows по списку предпочитаемых языков пользователя;
-/// при отсутствии перевода PRI откатывается к DefaultLanguage (en-US).
+/// Loads localized strings from Strings/&lt;language&gt;/Resources.resw.
+/// Windows uses the user's preferred languages. If a translation is missing,
+/// the resource index falls back to DefaultLanguage (en-US).
 public static class Loc
 {
     private static readonly ResourceLoader Loader = new();
 
-    /// Строка по ключу; при отсутствии ресурса возвращает сам ключ,
-    /// чтобы пропущенный перевод был виден в UI, а не ронял приложение.
+    /// Returns the resource key when a translation is missing so the UI
+    /// can show which string is missing and keep running.
     public static string Get(string key)
     {
         try
@@ -26,7 +26,7 @@ public static class Loc
         }
     }
 
-    /// Форматная строка по ключу: Loc.Format("Items_Count", 5).
+    /// Formats a localized string with the current culture.
     public static string Format(string key, params object[] args) =>
         string.Format(CultureInfo.CurrentCulture, Get(key), args);
 }

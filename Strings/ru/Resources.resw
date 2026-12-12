@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  FolderDock — русский (ru).
-  Чтобы добавить язык: скопируйте эту папку в Strings/<BCP-47 тег>/ (например, Strings/de-DE/),
-  переведите элементы <value>, пересоберите. Ключи должны совпадать во всех языках.
-  Ключи с точкой (Foo.Text) привязываются к XAML-элементам через x:Uid;
-  остальные используются из кода через Loc.Get/Loc.Format ({0}, {1} — подстановки).
+  FolderDock — Russian (ru).
+  To add a language, copy this folder to Strings/<BCP-47 tag>/ (e.g. Strings/de-DE/),
+  translate the <value> elements and rebuild. Keep the keys identical across languages.
+  Keys with a dot (Foo.Text) bind to XAML elements via x:Uid.
+  Code uses Loc.Get and Loc.Format for plain keys, with {0} and {1} as placeholders.
 -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -12,11 +12,11 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
-  <!-- Окно менеджера -->
+  <!-- Manager window -->
   <data name="ManagerIntro.Text" xml:space="preserve"><value>Добавь папку — получишь ярлык. ПКМ по строке в списке → «Закрепить на панели задач». Клик по значку откроет содержимое папки во всплывающем окне.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Добавить папку</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Проверить обновления</value></data>
-  <data name="AutoUpdateLabel.Text" xml:space="preserve"><value>Проверять автоматически</value></data>
+  <data name="AutoUpdateLabel.Text" xml:space="preserve"><value>Проверять раз в день</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Показать ярлык</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Ярлык создан</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ПКМ по папке в списке → «Закрепить на панели задач».
@@ -25,7 +25,7 @@
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Ошибка</value></data>
   <data name="Build_Label" xml:space="preserve"><value>Сборка: {0}</value></data>
 
-  <!-- Всплывающее окно -->
+  <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Назад</value></data>
   <data name="Tooltip_PinPopup" xml:space="preserve"><value>Закрепить окно</value></data>
   <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Открепить окно</value></data>
@@ -46,15 +46,11 @@
   <data name="Folder_Empty" xml:space="preserve"><value>Папка пуста</value></data>
   <data name="Folder_AccessDenied" xml:space="preserve"><value>Нет доступа к папке</value></data>
 
-  <!-- Отправка / пакет данных -->
-  <data name="Share_NoItem" xml:space="preserve"><value>Нет элемента для отправки</value></data>
-  <data name="Items_Count" xml:space="preserve"><value>Элементы: {0}</value></data>
-
-  <!-- Ярлыки -->
+  <!-- Shortcuts -->
   <data name="Drive_Name" xml:space="preserve"><value>Диск {0}</value></data>
   <data name="Exe_PathError" xml:space="preserve"><value>Не удалось определить путь к исполняемому файлу</value></data>
 
-  <!-- Обновления -->
+  <!-- Updates -->
   <data name="Update_Checking" xml:space="preserve"><value>Проверка обновлений…</value></data>
   <data name="Update_UpToDateStatus" xml:space="preserve"><value>Установлена последняя версия (v{0})</value></data>
   <data name="Update_UpToDateDialog" xml:space="preserve"><value>У вас последняя версия — v{0}.</value></data>
@@ -77,10 +73,24 @@
   <data name="UpdateErr_Network" xml:space="preserve"><value>Не удалось проверить обновления: {0}</value></data>
 
   <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Выделено</value></data>
   <data name="Folder_Loading" xml:space="preserve"><value>Загрузка папки…</value></data>
   <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Запускать в фоне при входе в Windows</value></data>
   <data name="Startup_Help" xml:space="preserve"><value>Заранее готовит окно папки к первому клику. Автозапуск также можно отключить в параметрах Windows.</value></data>
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>Фоновый запуск</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>Не удалось изменить фоновый запуск: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>Не удалось настроить фоновый запуск.</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Быстрый просмотр по пробелу</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Выключен</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Выбрать установленную программу…</value></data>
+  <data name="Preview_PluginName" xml:space="preserve"><value>Плагин {0}</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Выберите встроенный плагин или установленную программу. Наведите указатель на файл или выделите его стрелками и нажмите пробел для просмотра.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Проверить на файле…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Быстрый просмотр</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Не удалось связаться с {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Подробности: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Не удалось найти файл для просмотра.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Выберите программу просмотра в настройках FolderDock.</value></data>
+  <data name="Preview_SaveFailed" xml:space="preserve"><value>Выбор действует в этом сеансе. Сохранить его для следующего запуска не удалось. {0}</value></data>
 </root>

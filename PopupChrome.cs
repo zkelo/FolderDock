@@ -4,7 +4,6 @@ using FolderDock.Core;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-using Windows.ApplicationModel.DataTransfer;
 using WinRT.Interop;
 
 namespace FolderDock;
@@ -133,29 +132,6 @@ public sealed class PopupChrome
             return;
 
         AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(bounds.X, bounds.Y, bounds.Width, bounds.Height));
-    }
-
-    public DataTransferManager GetShareManager()
-    {
-        var interop = DataTransferManager.As<Native.IDataTransferManagerInterop>();
-        var iid = Native.DataTransferManagerIid;
-        var abi = interop.GetForWindow(Hwnd, ref iid);
-        try
-        {
-            return WinRT.MarshalInterface<DataTransferManager>.FromAbi(abi);
-        }
-        finally
-        {
-            // GetForWindow возвращает указатель с ref-count +1; FromAbi
-            // делает собственный AddRef и владение не забирает
-            System.Runtime.InteropServices.Marshal.Release(abi);
-        }
-    }
-
-    public void ShowShareUI()
-    {
-        var interop = DataTransferManager.As<Native.IDataTransferManagerInterop>();
-        interop.ShowShareUIForWindow(Hwnd);
     }
 
     private void HideFromAltTab()

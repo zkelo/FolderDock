@@ -16,7 +16,7 @@
   <data name="ManagerIntro.Text" xml:space="preserve"><value>Додай папку — отримаєш ярлик. ПКМ по рядку в списку → «Закріпити на панелі завдань». Клік по значку відкриє вміст папки у спливному вікні.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Додати папку</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Перевірити оновлення</value></data>
-  <data name="AutoUpdateLabel.Text" xml:space="preserve"><value>Перевіряти автоматично</value></data>
+  <data name="AutoUpdateLabel.Text" xml:space="preserve"><value>Перевіряти щодня</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Показати ярлик</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Ярлик створено</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ПКМ по папці в списку → «Закріпити на панелі завдань».
@@ -46,10 +46,6 @@
   <data name="Folder_Empty" xml:space="preserve"><value>Папка порожня</value></data>
   <data name="Folder_AccessDenied" xml:space="preserve"><value>Немає доступу до папки</value></data>
 
-  <!-- Надсилання / пакет даних -->
-  <data name="Share_NoItem" xml:space="preserve"><value>Немає елемента для надсилання</value></data>
-  <data name="Items_Count" xml:space="preserve"><value>Елементи: {0}</value></data>
-
   <!-- Ярлики -->
   <data name="Drive_Name" xml:space="preserve"><value>Диск {0}</value></data>
   <data name="Exe_PathError" xml:space="preserve"><value>Не вдалося визначити шлях до виконуваного файлу</value></data>
@@ -77,10 +73,24 @@
   <data name="UpdateErr_Network" xml:space="preserve"><value>Не вдалося перевірити оновлення: {0}</value></data>
 
   <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Вибрано</value></data>
   <data name="Folder_Loading" xml:space="preserve"><value>Завантаження папки…</value></data>
   <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Запускати у фоні під час входу у Windows</value></data>
   <data name="Startup_Help" xml:space="preserve"><value>Заздалегідь готує вікно папки до першого кліку. Автозапуск також можна вимкнути в параметрах Windows.</value></data>
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>Фоновий запуск</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>Не вдалося змінити фоновий запуск: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>Не вдалося налаштувати фоновий запуск.</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Швидкий перегляд клавішею пробілу</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Вимкнено</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Вибрати встановлену програму…</value></data>
+  <data name="Preview_PluginName" xml:space="preserve"><value>Плагін {0}</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Виберіть вбудований плагін або встановлену програму. Наведіть вказівник на файл або виберіть його клавішами зі стрілками й натисніть пробіл для перегляду.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Перевірити на файлі…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Швидкий перегляд</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Не вдалося зв’язатися з {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Подробиці: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Не вдалося знайти файл для перегляду.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Виберіть програму перегляду в параметрах FolderDock.</value></data>
+  <data name="Preview_SaveFailed" xml:space="preserve"><value>Вибір діє в цьому сеансі. Не вдалося зберегти його для наступного запуску. {0}</value></data>
 </root>

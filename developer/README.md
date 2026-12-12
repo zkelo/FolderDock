@@ -1,0 +1,254 @@
+![App logo](../Assets/FolderDock.png)
+
+# FolderDock developer guide
+
+**English** | [Русский](README.ru.md)
+
+Back to the [user guide](../README.md). See the [plugin guide](preview-plugins.md) for the C# interfaces, registration, tests and pull request workflow. The [architecture guide](architecture.md) describes the layer boundaries. See the [architecture review](architecture-review.md) for audit findings and the [drag verification guide](drag-verification.md) for Windows integration checks.
+
+Folders on the Windows 11 taskbar — like the macOS Dock. Click a pinned folder icon to open its contents in a grid or list beside the taskbar on that monitor.
+
+This project is maintained entirely by AI models.
+
+## Features
+
+- **Pin any folder** to the taskbar via a shortcut with its own AppUserModelID — every folder gets a separate button, they never group with each other.
+- **Popup at any taskbar edge.** Folders open toward the desktop from the top, bottom, left or right taskbar and use that monitor’s display scale. Use the header button to switch between thumbnails and a compact list.
+- **Sort each folder separately.** Open **Sort by** in the popup header and choose **Name**, **Date added**, or **Date modified**. **Folders first** is on by default. Clear it to sort files and folders together. Names sort alphabetically and both date options show the newest items first. FolderDock remembers both choices for each folder. **Date added** uses the Windows creation time, which can stay the same when you move a file.
+- **Recursive search** in grid and list views: a nonempty query searches file and folder names in the current folder and its subfolders by a case-insensitive substring, in the background after a short typing delay. Relative paths appear in the list and in grid/list item tooltips; results are limited to the first 500 matches. Hidden items and inaccessible subfolders are skipped; directory links and junctions can match but are not followed. The popup reports incomplete searches and the result limit. Clearing the query restores the current folder's contents. Opening or reopening a folder gives keyboard focus to the folder. Arrow keys select items in display order. Shift extends the selection and Enter opens the focused item. Clicking the search box or pressing **Ctrl+F** starts text entry; the query clears when navigating to another folder or reopening the popup. Changing the query, navigating, or hiding the popup cancels the previous search.
+- **Adaptive search field**: the search box shares the folder-title row when the complete title and header controls fit; otherwise it moves to a separate row below.
+- Click a file → opens with the default app, passing **folder context** (`NeighboringFilesQuery`) to supported viewers so they can browse neighboring files. Windows Photos uses its viewer URI when it is the default app. If these launch methods fail, the app falls back to the normal shell launch. Popup closes unless pinned.
+- Click a subfolder → navigate inside right in the popup; a **Back** button returns to the previous folder in navigation history.
+- **Select several items with the mouse.** In the grid or list, hold the left mouse button on empty space (or the left margin) and drag a rectangle across the items. Hold **Ctrl** to add to the selection. Drag a selected item or right-click it to act on the whole group.
+- **Native file drag-and-drop**: drag an item with the mouse from the grid, list, or search results into Explorer, the desktop, the Recycle Bin, or applications that accept file drops. Files of any extension, folders, and shortcuts are transferred as actual Shell items; `.lnk` and `.url` files remain shortcuts. Windows selects the default operation and handles **Ctrl** (copy), **Shift** (move), **Ctrl+Shift** (shortcut), and **Esc** (cancel), including modifier changes during the drag. The popup stays open throughout the gesture and refreshes after file operations, including deferred moves. Each destination decides which items it accepts. In Notepad++, drop on the tab strip; the editor pane rejected file drops in verification. See the [tested targets and limitations](drag-verification.md).
+- **Explorer context menu.** Windows supplies the available commands for the selected item, including installed extensions and sharing when available. Right-click a manager row to act on its shortcut, for example to delete it. **Show shortcut** selects the file in Explorer, where **F2** renames it.
+- "Open in Explorer" button.
+- **Pin the popup** with the button in its header to keep it open and on top when clicking outside, opening files, or choosing "Open in Explorer". Pinning survives navigation and grid/list changes, and resets each time a popup opens, including for another folder.
+- Click outside an unpinned window → popup closes (flyout behavior).
+- Close with the header's **Close** button or another click on the taskbar icon, even when pinned. **Esc** clears a nonempty search first; with the search empty, it closes the popup.
+- The manager refreshes its pinned-folder list in the background when the window opens or regains focus. Shortcuts whose target folders have been deleted are filtered out.
+- **Updates from GitHub Releases.** The resident process checks every 24 hours by default, including after a `--background` launch at sign-in and while the manager is closed. An overdue check runs at the next launch or shortly after wake. The manager offers a new release if it is open or when the user next opens it in that session. **Check for updates** is always available. After confirmation, FolderDock downloads the installer for the running app’s architecture and starts the silent upgrade.
+- Launching from the app's own shortcut (Start Menu) keeps its own taskbar identity — it never masquerades as one of the pinned folders.
+- **Native Windows Acrylic** in the manager and folder popup, with rounded content surfaces and translucent edges. The blurred colors come from the desktop and windows behind FolderDock, so their appearance varies with the background.
+- **System accent and theme**: controls and highlights follow the Windows accent color and light/dark theme. Windows supplies accessible solid-color fallbacks when transparency is disabled, a contrast theme is active, or Acrylic cannot be rendered.
+- Windows 11 rounded popup corners and no Alt-Tab entry. The popup normally stays on top and yields to the external viewer during preview.
+- **Faster first opening after Windows sign-in**: the first normal launch enables background startup for the current user. At sign-in the app prepares a hidden folder window, without opening the manager or reading any folders. Disable “Start in the background when I sign in” in the manager; Windows Startup Apps can also disable it separately. Closing the manager leaves the prepared process resident.
+- **Responsive folder loading**: the popup displays a loading state immediately, enumerates the directory in one background pass, and starts thumbnails after a frame containing file names.
+- Single-instance: repeated launches are redirected to the running instance (AppInstance redirect).
+
+## Installation
+
+Grab `FolderDock-Setup-<version>-<arch>.exe` from [Releases](https://github.com/zkelo/FolderDock/releases) and run it. The installer lets you pick the install folder, optionally creates a Start Menu group, and silently removes the previous version registered in the selected installation scope. A current-user upgrade must run without elevation. Choosing a different scope keeps the other installation. Setup and older FolderDock uninstallers may close any accessible process named `FolderDock.exe`, including a copy running from another directory.
+
+A push to `main` creates a release when it changes the application, its build inputs, or the installer. Changes limited to CI, tests, or documentation skip publication.
+
+Installers are available for **x64** and **ARM64**. Releases publish only `FolderDock-Setup-<version>-x64.exe` and `FolderDock-Setup-<version>-arm64.exe`; portable application archives are not attached.
+
+### Pull request builds
+
+Each successful PR build provides **x64** and **ARM64** installers and portable application archives for 3 days. Open the PR's **Checks**, select **Unit and integration tests and builds**, and follow the download links in the run summary or choose a file under **Artifacts**. Sign in to GitHub to download. Artifact names include the PR number, architecture, package type, workflow run number, and attempt; the summary records the tested merge commit.
+
+These are unsigned test builds. Extract the downloaded ZIP, then run the setup executable or `FolderDock.exe` from the complete portable folder. The installer replaces the previous installation in the same scope. Portable copies share the app's settings and running instance. Test-build downloads are published only for PR events.
+
+Closing a PR from a branch in this repository triggers cleanup of its builds. A push to `main` also cleans up builds for closed PRs, including merged forks. A sweep scheduled every 15 minutes catches fork PRs closed without merging and any builds uploaded after closure. Cleanup checks the current PR state and applies only to the build archives named above.
+
+All GitHub Actions jobs run on Windows. The required **Core tests** job runs the Core, Infrastructure and Shell suites on Windows x64 in parallel with the x64 and ARM64 package builds. A new commit in a PR cancels superseded build and desktop UI runs for that PR.
+
+### Windows desktop UI tests
+
+The [Windows desktop UI tests workflow](../.github/workflows/visual.yml) runs when a pull request is opened or updated. To run it manually, choose **Run workflow** in Actions and enter the PR number. In either case, one **Windows desktop UI tests** job builds the PR’s merge revision and runs the desktop scenarios once against that build. Local runs also produce a screenshot report by default.
+
+The context-menu checks cancel with Esc, dismiss an open menu by clicking outside, and execute the real Shell **Copy** command before clicking outside. They verify the exact copied path and confirm that unpinned popups close while pinned popups stay visible. The outside click does not reactivate the popup first, so it also catches windows left visible but already inactive by a menu command.
+
+Open **Checks → Windows desktop UI tests** in the PR and follow the link to the run summary. Its Markdown table lists **Scenario**, **Status** and **Video start** for each scenario. The summary links directly to the desktop recording `FolderDock UI tests.mp4` and to the self-contained `FolderDock-visual-report.html`. Sign in to GitHub to open them in your browser. Both files are available for three days.
+
+FFmpeg records the desktop at 10 fps and encodes the recording and title cards in H.264. The recorder saves the frame count and dimensions of each clip. The video assembler uses these values to size the cards and calculate chapter times for the interactive report. It joins the clips without re-encoding.
+
+Choose **Open interactive report** to search by scenario name or code, filter by status and sort any column. Video start times sort chronologically, with missing times last. The [report generator](../scripts/visual/visual_report.py) uses the [HTML template](../scripts/visual/visual_report.html) to embed the data, styles and scripts in the report. Each scenario is recorded as running before its desktop actions and passes only after its assertions finish. If the desktop process stops, the workflow marks the interrupted scenario as failed, keeps completed results and reads matching Windows application crash events. Managed failures include the script location and stack trace.
+
+Each scenario starts with a two-second title and ends with its result. **Unit and integration tests and builds** links to the individual test results for Windows.
+
+New desktop scenarios use `Invoke-VisualScenario` to capture the initial and final states and the point of failure. Use `Save-VisualFrame` at significant intermediate states. Popup placement is checked on each connected monitor. The PR workflow tries to create a second monitor on GitHub-hosted runners and passes `-RequireTwoMonitors`. An unavailable second display fails the secondary placement check. Local runs without this flag can record it as skipped. On a disposable Windows test desktop, run `powershell.exe -NoProfile -STA -File scripts/visual/Invoke-VisualTests.ps1 -AppPath <published-FolderDock.exe> -OutputPath <empty-evidence-directory>`. The test interacts with Explorer and records the entire desktop. For local MP4 recording, make Python 3, `ffmpeg` with `libx264` available on `PATH`. To run only placement scenarios, add `-PlacementOnly`. To use a dedicated test desktop for PRs, set `FOLDERDOCK_MIXED_DPI_RUNNER` to its Windows runner label.
+
+Five system-appearance scenarios run on disposable GitHub-hosted desktops. One switches the session to its Windows contrast scheme, checks the folder background against the system palette and measures a contrast ratio of at least 3:1 for keyboard focus and selection. They check the visible tile background and keyboard selection in the Windows light and dark themes. With Russian and Ukrainian as the preferred app language, they check the empty-folder message and the names of the search and pin controls. Each scenario restores the original profile settings. Local and self-hosted runs mark these checks as skipped.
+
+## Building (on Windows)
+
+Requirements:
+- Windows 10 17763+ / Windows 11
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- Visual Studio 2022 with the **Windows application development** workload is optional; the commands below use the SDK directly
+
+Command line:
+
+```powershell
+cd FolderDock
+dotnet build FolderDock.csproj -c Release -r win-x64 -p:Platform=x64
+# or a ready-to-run exe (self-contained, WindowsAppSDKSelfContained — no MSIX needed):
+dotnet publish FolderDock.csproj -c Release -r win-x64 -p:Platform=x64
+# ARM64:
+dotnet publish FolderDock.csproj -c Release -r win-arm64 -p:Platform=ARM64
+```
+
+Output: `bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\publish\FolderDock.exe` (ARM64: `bin\ARM64\Release\net8.0-windows10.0.19041.0\win-arm64\publish\FolderDock.exe`). Keep the complete publish directory with the executable.
+
+> Build and run the test suites on Windows with the .NET 8 SDK.
+
+## Tests
+
+Core tests cover popup sessions, navigation and search state, cancelled and stale requests, login-startup policy, settings fallback, available shortcuts, release selection, and dependency boundaries. Infrastructure tests cover launch parsing, activation buffering, directory snapshots, recursive search, JSON settings compatibility, GitHub response parsing, and installer download failure and cancellation. HTTP responses and installer launches are simulated; filesystem tests use temporary directories. The preview tests use a Windows test executable to check the file argument and the lifetime of the viewer process.
+
+```powershell
+dotnet test tests/FolderDock.Core.Tests/FolderDock.Core.Tests.csproj -c Release
+dotnet test tests/FolderDock.Infrastructure.Tests/FolderDock.Infrastructure.Tests.csproj -c Release
+dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Release
+```
+
+[Security scanning](../.github/workflows/security-scanning.yml) runs the native Windows build of Semgrep separately on C# and GitHub Actions. Check both job summaries for findings in the full scan. GitHub’s pull request check highlights new alerts on changed lines. If Semgrep cannot parse a file, the scan log includes the affected path and source locations. The JSON reports remain available as workflow artifacts.
+
+External actions are pinned to full commit hashes. When upgrading an action, check its runtime and inputs, then update the hash and the version comment together. Keep GitHub expressions in step inputs or environment variables. The [desktop workflow](../.github/workflows/visual.yml) calls PowerShell scripts for the test run, crash diagnostics, recording and summary.
+
+The [release workflow](../.github/workflows/release.yml) uses the Angular preset for version analysis in both the dry run and tagging step. A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) runs Inno Setup for both architectures and stops on the first failure.
+
+Core tests reference only `FolderDock.Core`; infrastructure tests reference `FolderDock.Infrastructure`. Architecture tests inspect compiled dependencies and guard Core against filesystem, registry, network, process, serialization, and native/COM dependencies. They also reject references from Infrastructure back to the UI. [CI](../.github/workflows/tests.yml) runs all three suites on Windows x64 and builds the WinUI app with ReadyToRun and its installer for both x64 and ARM64. On a clean GitHub-hosted Windows x64 runner, [Test-InstallerUpgrade.ps1](../scripts/Test-InstallerUpgrade.ps1) installs the package for all users, upgrades into a second directory, verifies the files, uninstall registration, login startup path and Windows Startup Apps setting, then runs the uninstaller and checks cleanup. Their unsigned installers and portable builds are available for up to three days on PRs. The [security workflow](../.github/workflows/security-scanning.yml) scans the C# sources and GitHub Actions with Semgrep and publishes a report for each.
+
+Windows integration tests exercise the QuickLook named-pipe exchange. Desktop checks cover launching a user-selected executable. The [QuickLook scenario](../scripts/visual/Test-QuickLookPreview.ps1) opens one file from the grid and another from the list in the same folder window. A separate test process verifies both commands and paths, then displays each file. Like QuickLook, it lets Windows assign the pipe owner. The log reports ownership checks, request progress and the exit code.
+
+Both test viewers show the file name first in the title so it stays readable in the recording. The manager’s **Test with a file…** button opens a document picker and sends the selected document to the configured viewer. The checks match the full path and contents, including for files with identical names. On GitHub-hosted Windows, a [separate scenario](../scripts/visual/Test-QuickLookApplication.ps1) launches the verified official portable QuickLook 4.6.0 release and checks the colors of the selected PNG in its own window. On an isolated local Windows desktop, set `FOLDERDOCK_TEST_QUICKLOOK` to the portable executable before running the visual suite. Use the [manual test steps](preview-plugins.md#verify-the-change-on-windows) to check other builds or file formats.
+
+## Built-in plugins
+
+A preview plugin connects an installed viewer to FolderDock. Place its C# source under `BuiltInPlugins/`, give it a stable ID, and register it in [BuiltInPreviewCatalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs). Users can select the viewer in the manager and open a preview with **Space**. [Plugin interface, registration and tests](preview-plugins.md)
+
+## Usage
+
+Quick preview is off by default. Select **QuickLook plugin** or choose an installed application that accepts a file path under **Quick preview with Space** in the manager. Use **Test with a file…** to try the choice. In a folder, point to a file in the grid, list or search results and press **Space**. QuickLook is the sole program-specific plugin shipped with FolderDock. To contribute another, submit a pull request to the repository owner. [Preview plugin development](preview-plugins.md)
+
+1. Run `FolderDock.exe` with no arguments → the manager window.
+2. "Add folder" → pick a folder → a shortcut is created in `%LOCALAPPDATA%\FolderDock\Shortcuts`.
+3. Right-click the folder and use **Pin to taskbar** when Windows offers it. Otherwise select **Show shortcut** and use the shortcut’s context menu in Explorer.
+4. Click the pinned icon → a popup with the folder contents.
+
+Pin as many folders as you like — each one gets its own icon.
+
+The popup remembers the sort order, the **Folders first** setting, and the grid or list view separately for each folder. Defaults are sorting by name, folders first, and grid view. Changing any of these writes `%LOCALAPPDATA%\FolderDock\FolderPreferences\<FolderHash>.json`. The filename uses the SHA-256 hash of the normalized full folder path. Switching only the view to list saves `{"sort":"name","view":"list","foldersFirst":true}`. Sorting by modification date with files and folders mixed saves `{"sort":"dateModified","view":"grid","foldersFirst":false}` in grid view. Older files without `foldersFirst` use `true`. Restoring all defaults removes the file. If a write fails, the choice takes effect for the session. Selecting the same value again retries the write.
+
+## Localization
+
+UI languages: **English (en-US, default)**, **Русский (ru)**, **Українська (uk)**. The language follows the Windows preferred-languages list; missing strings fall back to English.
+
+All strings live in one file per language: `Strings/<BCP-47 tag>/Resources.resw`. To add a language:
+
+1. Copy `Strings/en-US/` to `Strings/<your tag>/` (e.g. `Strings/de-DE/`).
+2. Translate the `<value>` elements — keys must stay identical across languages.
+3. Rebuild. That's it — no code changes: WinUI PRI picks the folder up automatically.
+
+Key conventions: keys with a dot (`AddFolderLabel.Text`) bind to XAML elements via `x:Uid`; plain keys (`Update_Checking`) are used from code via `Loc.Get`/`Loc.Format` (`{0}`, `{1}` are placeholders — keep them in translations).
+
+## How it works
+
+- Windows 11 does not allow pinning a folder to the taskbar directly and has no API for a "taskbar popup". Workaround: a shortcut to `FolderDock.exe --folder "<path>"` with `System.AppUserModel.ID` written into the shortcut's property store, unique per folder (SHA1 of the path). On start the process sets the same AUMID via `SetCurrentProcessExplicitAppUserModelID` — the taskbar matches the window to the right pinned icon. Launched without `--folder`, the process (and each window via `SHGetPropertyStoreForWindow`) uses the app's own AUMID instead.
+- One background process: `AppInstance.FindOrRegisterForKey` + `RedirectActivationToAsync`. Incoming activations are buffered while the UI starts. If Windows rejects a dispatch attempt, an activation received during that attempt triggers another attempt for the queued requests. Login startup uses `--background` and the current-user `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` entry; a repeated background launch neither opens the manager nor toggles an existing popup.
+- The prepared process handles shortcut clicks without initializing WinUI again. Windows may delay login startup, so a click before preparation finishes can still require a cold start. Release publication uses ReadyToRun to reduce JIT work; exact opening times depend on the computer and need measurement on Windows.
+- Open the app normally once after the first installation to configure startup. When an upgrade moves an installed copy, Setup runs a one-time migration as the original desktop user. It rewrites that user’s FolderDock startup command only when it still points to the previous copy. A saved disable choice and Windows Startup Apps restrictions are preserved. Moving a portable copy updates an existing registration to its new path. Uninstalling an installed copy removes its startup entry for the account running the uninstaller. Disable the setting in the original user’s manager before deleting a portable copy or uninstalling under a different administrator account.
+- The popup is a WinUI 3 `Window` with `OverlappedPresenter.CreateForContextMenu()` (frameless), `IsAlwaysOnTop`, `WS_EX_TOOLWINDOW` (not in Alt-Tab), `DWMWA_WINDOW_CORNER_PREFERENCE=ROUND`. It stays aligned with the opening click along the selected monitor's taskbar and fits inside the work area during navigation and search.
+- Both windows use `Window.SystemBackdrop` with `DesktopAcrylicBackdrop`; Windows manages blur, activation, and material fallbacks. WinUI `ThemeResource` brushes provide the current system accent and theme colors without a separate app color setting.
+- FolderDock loads thumbnails after the popup opens. It asks Windows Shell for the actual icon of each `.lnk`, `.url`, or `.wsh` shortcut in grid and list views. For local-zone internet shortcuts with a local icon resource, it reads `IconFile` and `IconIndex`, falling back to the Shell icon. This lookup leaves the shortcut target unopened.
+
+## Architecture
+
+`FolderDock.Core` owns application rules and the interfaces needed to carry them out. These include preview preferences, popup pinning and dismissal, navigation and search state, cancellation and stale-result rejection, login-startup policy, settings fallback, filtering unavailable shortcut targets, scheduling automatic update checks, and choosing a release for the running version and architecture. The shared `LatestRequestSession` coordinates folder-load and search requests. Settings remain usable in the current session if persistence fails; update results contain data and error categories rather than UI text.
+
+`FolderDock.Infrastructure` implements filesystem, registry, JSON settings, HTTP release, and installer adapters. It also parses launch arguments and buffers redirected activations. Concrete readers move blocking disk work onto background tasks, and settings writes replace the JSON file atomically. Windows Shell shortcuts and WinUI-specific adapters remain in the application project. `App` composes dependencies and injects them into windows; windows translate input, render results, localize errors, and manage presentation such as thumbnail timing.
+
+The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructure → Core**. Core has no dependency on either outer layer or on operating-system, network, or persistence adapters. See [Architecture and maintenance guide](architecture.md) for responsibilities, dependency rules, and validation guidance.
+
+## Structure
+
+| File | Purpose |
+|---|---|
+| `Program.cs` | Entry point: single-instance, activation redirect, process AUMID |
+| `FolderDock.Infrastructure/CommandLine.cs` | Parsing `--folder` and `--background` |
+| `FolderDock.Core/LoginStartupService.cs` | Background-startup policy and operation results |
+| `FolderDock.Infrastructure/WindowsLoginStartupStore.cs` | Current-user Windows registry adapter |
+| `App.xaml(.cs)` | Dependency composition and activation routing: popup or manager |
+| `PopupWindow.xaml(.cs)` | Popup presentation, input handling, adaptive search header and session integration |
+| `FolderDock.Core/` | Application rules, request sessions, contracts and results (`net8.0`) |
+| `FolderDock.Infrastructure/` | Filesystem, registry, settings, update and activation adapters (`net8.0`) |
+| `FolderDock.Infrastructure/FileSystemFolderSearch.cs` | Each search keeps its own stack of folders, skips inaccessible subfolders and checks for cancellation. It collects up to 500 matches across the tree, then sorts them. |
+| `tests/FolderDock.Core.Tests/` | Application-rule tests and dependency guards |
+| `tests/FolderDock.Infrastructure.Tests/` | Adapter integration tests and activation tests |
+| `PopupChrome.cs` | Popup presenter, DWM attributes, monitor placement and size |
+| `PopupLayout.cs` | Pure popup size math (constants tied to XAML templates) |
+| `FolderEntry.cs` | Folder item model |
+| `FolderContents.cs` | Read result: entries + access-failure flag |
+| `FolderDock.Infrastructure/FileSystemFolderSnapshotReader.cs` | One-pass background directory reader |
+| `FolderDock.Core/FolderLoadSession.cs` | Cancellation and rejection of stale folder loads |
+| `FolderDock.Core/FolderSearchSession.cs` | Search debounce, cancellation and rejection of stale search results |
+| `FolderDock.Core/LatestRequestSession.cs` | Shared request lifetime and completion tracking |
+| `FolderDock.Core/FolderNavigation.cs` | Root folder, navigation history and search query state |
+| `FolderDock.Core/PreviewIntegration.cs` | Selection, validation through the launcher's port, and shared preview requests |
+| `ManagerWindow.Preview.cs` / `PopupWindow.Preview.cs` | Manager configuration and file picker, popup hit testing and Space handling |
+| [BuiltInPlugins/](../BuiltInPlugins/) | C# preview plugins compiled into FolderDock.exe |
+| `ShellIcon.cs` / `InternetShortcutIcon.cs` | Per-item Shell icons and local internet shortcut icon resources |
+| `tests/FolderDock.Shell.Tests/` | Native Windows Shell data and drop-target tests |
+| `ThumbnailLoader.cs` | Async Explorer thumbnails (cancellable) |
+| `FileDragSource.cs` / `ShellDragDrop.cs` | Mouse gesture adapter and WinUI drag lifecycle |
+| `ShellSelection.cs` / `ShellDataPackage.cs` | Native Shell file payload and Windows Runtime data bridge |
+| `FolderRefreshController.cs` / `FolderRefreshDispatcher.cs` | Coalesce concurrent filesystem notifications into one UI callback per active subscription, then debounce the refresh. Switching folders discards pending callbacks from the old subscription. |
+| `ShellContextMenu.cs` | Explorer shell context menu: IContextMenu/2/3, menu-message subclassing |
+| `ManagerWindow.xaml(.cs)` | Manager window, preferences, dialogs and lifetime events |
+| `ManagerWindow.Shortcuts.cs` | Folder picker, shortcut actions and background pin refresh. Overlapping refreshes are combined and superseded results are discarded. |
+| `ManagerWindow.Updates.cs` | Manual update checks, release prompts and downloads |
+| `PinInfo.cs` | Manager list row model |
+| `AppInfo.cs` | Version, build timestamp, repository URL for the UI |
+| `Localization.cs` | `Loc.Get`/`Loc.Format` — access to .resw strings |
+| `Strings/<lang>/Resources.resw` | UI strings per language (en-US, ru, uk) |
+| `FolderDock.Core/SettingsService.cs` | Active preferences and fallback after persistence failures |
+| `FolderDock.Infrastructure/JsonSettingsStore.cs` | Compatible JSON settings reads and atomic writes |
+| `FolderDock.Core/PinnedFolderService.cs` | Available shortcut targets and shortcut creation use case |
+| `WindowsFolderShortcutStore.cs` | Windows shortcut directory adapter |
+| `FolderDock.Core/UpdateCheckCoordinator.cs` | Determines when the next automatic update check is due |
+| `FolderDock.Core/UpdateService.cs` | Release comparison and architecture-specific installer selection |
+| `FolderDock.Infrastructure/JsonUpdateCheckStore.cs` | Persists the last automatic check attempt in UTC |
+| `FolderDock.Infrastructure/GitHubReleaseSource.cs` | GitHub HTTP requests and release payload parsing |
+| `FolderDock.Infrastructure/DownloadedUpdateInstaller.cs` | Installer downloads, cancellation and failed-download cleanup |
+| `FolderDock.Infrastructure/ProcessUpdateInstallerLauncher.cs` | Starting the downloaded installer |
+| `UpdateCheckMessages.cs` | Localized messages for update errors |
+| `ShortcutFactory.cs` / `ShellFolderLink.cs` | Localized folder shortcuts. The Shell helper reads and writes `.lnk` files through COM, assigns the AUMID and publishes each completed link under an available name. |
+| `FolderAumid.cs` | AppUserModelID from a folder path |
+| `WindowAumid.cs` | Per-window AUMID via SHGetPropertyStoreForWindow |
+| `PropertyStoreInterop.cs` | Shared COM types: IPropertyStore, PropertyKey, PropVariant |
+| `Shell.cs` | Launching files (Photos URI / NeighboringFilesQuery) and Explorer |
+| `FileAssociation.cs` | Default-app detection per extension (AssocQueryString) |
+| `Native.cs` | Win32 interop for DWM, cursor position, DPI and window styles |
+| `developer/architecture.md` | Layer responsibilities, dependency rules and validation guidance |
+| `installer/FolderDock.iss` | Inno Setup script (install dir, Start Menu, MIT license, upgrade) |
+
+## Limitations
+
+- Pinning to the taskbar is manual via right-click (Windows does not allow programmatic pinning for third-party apps).
+- The first launch starts the app process; later clicks are redirected to that instance while it remains running. Startup time depends on the system.
+- Browsing a folder and recursive search display at most 500 entries. Search matches names, not file contents or the full relative path.
+- A new taskbar shortcut uses the standard folder icon from imageres; you can change it in the shortcut properties.
+
+## Code signing policy
+
+When signing is enabled, free code signing is provided by [SignPath.io](https://about.signpath.io), with a certificate from [SignPath Foundation](https://signpath.org). Signing steps in the [release workflow](../.github/workflows/release.yml) run only when the SignPath organization secret is configured; otherwise the workflow publishes unsigned artifacts.
+
+Release binaries (`FolderDock.exe` and the installers) are built from this repository by GitHub Actions; the signing steps submit those CI artifacts to SignPath and wait for completion. Signing uses repository secrets for service access; no signing private key is stored in this repository.
+
+Repository and signing authority:
+
+- Authors (commit access): [zkelo](https://github.com/zkelo)
+- Reviewers: [zkelo](https://github.com/zkelo) — all external pull requests are reviewed by the maintainer before merge.
+- Approvers: [zkelo](https://github.com/zkelo) — each signing request requires explicit approval by the maintainer.
+
+### Privacy policy
+
+The app contains no telemetry code. Update checks contact the GitHub API (`api.github.com`) for release metadata and include the app version in the User-Agent header. The **Check daily** setting (`autoCheckUpdates` in `%LOCALAPPDATA%\FolderDock\settings.json`, default `true`) controls the background schedule. The last automatic attempt is stored separately in `%LOCALAPPDATA%\FolderDock\update-check.json` as a UTC timestamp. After confirmation, updates download the selected release installer. Opening the repository link launches the default browser. Access to a selected network folder uses normal Windows filesystem operations. On a preview request, FolderDock passes the selected file path to the configured viewer on the PC. That viewer handles the contents.
+
+## License
+
+[MIT](../LICENSE)
+
