@@ -624,7 +624,8 @@ function Invoke-FolderInteractions {
         $opened = $null
         try {
             Save-VisualFrame 'before-open-in-explorer'
-            Click-VisualElement (Wait-FolderControl $popup -Id 'OpenExplorerButton')
+            $openExplorer = Wait-FolderControl $popup -Id 'OpenExplorerButton'
+            $openExplorer.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
             $opened = Wait-VisualCondition 'Explorer at the exact requested folder' {
                 foreach ($window in $shell.Windows()) {
                     if ($window.Document.Folder.Self.Path -eq $folder) { return $window }
