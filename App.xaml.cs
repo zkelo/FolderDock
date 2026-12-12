@@ -28,6 +28,7 @@ public partial class App : Application
     private readonly UpdateCheckCoordinator _updates;
     private readonly DispatcherQueueTimer _updateTimer;
     private readonly CancellationTokenSource _shutdown = new();
+    private CancellationTokenSource? _automaticChecks;
     private UpdateCheckResult? _pendingUpdate;
     private PopupWindow? _popup;
     private ManagerWindow? _manager;
@@ -182,18 +183,18 @@ public partial class App : Application
             AppInfo.Version,
             RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64");
         return new UpdateCheckCoordinator(updates,
-            new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")), TimeProvider.System);
+            new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")), TimeProvider.System, _shutdown.Token);
     }
 
     private void ConfigureUpdateChecks()
     {
         if (!_settings.Current.AutoCheckUpdates)
         {
-            _updateTimer.Stop();
-            _pendingUpdate = null;
+            DisableAutomaticChecks();
             return;
         }
 
+        _automaticChecks ??= new CancellationTokenSource();
         _updateTimer.Start();
         _ = CheckForUpdatesIfDueAsync();
     }
@@ -202,7 +203,8 @@ public partial class App : Application
 
     private async Task CheckForUpdatesIfDueAsync()
     {
-        var token = _shutdown.Token;
+        if (_automaticChecks is null) return;
+        var token = _automaticChecks.Token;
         var enabled = _settings.Current.AutoCheckUpdates;
         try
         {
@@ -221,9 +223,18 @@ public partial class App : Application
         }
     }
 
-    private void StopUpdateChecks()
+    private void DisableAutomaticChecks()
     {
         _updateTimer.Stop();
+        _automaticChecks?.Cancel();
+        _automaticChecks?.Dispose();
+        _automaticChecks = null;
+        _pendingUpdate = null;
+    }
+
+    private void StopUpdateChecks()
+    {
+        DisableAutomaticChecks();
         _updateTimer.Tick -= OnUpdateTimer;
         _shutdown.Cancel();
         _shutdown.Dispose();

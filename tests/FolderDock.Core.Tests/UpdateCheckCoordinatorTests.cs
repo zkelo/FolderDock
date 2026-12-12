@@ -136,6 +136,24 @@ public sealed class UpdateCheckCoordinatorTests
         Assert.Equal(Start, store.LastCheckUtc);
     }
 
+    [Fact]
+    public async Task ReopeningManagerCanJoinAnEarlierManualCheckAfterTheFirstWindowCloses()
+    {
+        var response = new TaskCompletionSource<ReleaseInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var source = new ReleaseSource(response.Task);
+        var coordinator = Create(source, new CheckStore(), new Clock());
+        using var firstWindow = new CancellationTokenSource();
+
+        var first = coordinator.CheckManuallyAsync(firstWindow.Token);
+        firstWindow.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first.WaitAsync(TimeSpan.FromSeconds(5)));
+
+        var reopened = coordinator.CheckManuallyAsync();
+        response.SetResult(Release);
+        Assert.IsType<UpdateCheckResult.UpToDate>(await reopened);
+        Assert.Equal(1, source.Calls);
+    }
+
     private static UpdateCheckCoordinator Create(IReleaseSource source, CheckStore store, Clock clock) =>
         new(new UpdateService(source, new UnexpectedInstaller(), "1.0.0", "x64"), store, clock);
 

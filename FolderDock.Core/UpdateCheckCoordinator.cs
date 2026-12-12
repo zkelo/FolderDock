@@ -9,11 +9,13 @@ public sealed class UpdateCheckCoordinator
     private readonly UpdateService _updates;
     private readonly IUpdateCheckStore _store;
     private readonly TimeProvider _clock;
+    private readonly CancellationToken _applicationStopping;
     private readonly object _gate = new();
     private DateTimeOffset? _lastAttempt;
     private Task<UpdateCheckResult>? _current;
 
-    public UpdateCheckCoordinator(UpdateService updates, IUpdateCheckStore store, TimeProvider clock)
+    public UpdateCheckCoordinator(UpdateService updates, IUpdateCheckStore store, TimeProvider clock,
+        CancellationToken applicationStopping = default)
     {
         ArgumentNullException.ThrowIfNull(updates);
         ArgumentNullException.ThrowIfNull(store);
@@ -21,6 +23,7 @@ public sealed class UpdateCheckCoordinator
         _updates = updates;
         _store = store;
         _clock = clock;
+        _applicationStopping = applicationStopping;
     }
 
     public async Task<UpdateCheckResult?> CheckIfDueAsync(bool enabled, CancellationToken cancellationToken = default)
@@ -31,24 +34,32 @@ public sealed class UpdateCheckCoordinator
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (_current is { IsCompleted: false } || !TryStartDailyCheck()) return null;
-            check = _current = _updates.CheckAsync(cancellationToken);
+            check = StartCheck();
         }
-        return await check.ConfigureAwait(false);
+        return await check.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public Task<UpdateCheckResult> CheckManuallyAsync(CancellationToken cancellationToken = default)
     {
+        if (cancellationToken.IsCancellationRequested)
+            return Task.FromCanceled<UpdateCheckResult>(cancellationToken);
+
         lock (_gate)
         {
-            if (_current is { IsCompleted: false } active)
-                return active.WaitAsync(cancellationToken);
-
-            return _current = _updates.CheckAsync(cancellationToken);
+            var check = _current is { IsCompleted: false } active ? active : StartCheck();
+            return check.WaitAsync(cancellationToken);
         }
     }
 
     public Task InstallAsync(UpdateCheckResult.Available update, CancellationToken cancellationToken) =>
         _updates.InstallAsync(update, cancellationToken);
+
+    // Closing a manager cancels its own wait, even if it started the shared query.
+    private Task<UpdateCheckResult> StartCheck()
+    {
+        _current = _updates.CheckAsync(_applicationStopping);
+        return _current;
+    }
 
     private bool TryStartDailyCheck()
     {
