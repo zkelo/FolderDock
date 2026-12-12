@@ -255,4 +255,3 @@ The app contains no telemetry code. Update checks contact the GitHub API (`api.g
 ## License
 
 [MIT](../LICENSE)
-

@@ -211,4 +211,3 @@ private Task LaunchPreviewAsync(string executable, string? previewFlag, string f
 Update both versions of this guide. Open a pull request for the repository owner’s review and describe the viewer version, supported actions and tests you ran. After the PR is merged, the plugin ships in a FolderDock build. External plugin files are not loaded at runtime.
 
 [Developer guide](README.md) · [User guide](../README.md)
-
