@@ -68,7 +68,7 @@ jobs:
 
       # Keep the existing Angular version analysis. A rerun with no new commits has no version.
       - name: Compute next version (dry run)
-        id: semver
+        id: plan
         uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -77,6 +77,37 @@ jobs:
           ignore_keywords: ''
           release_branches: main
           dry_run: true
+
+      - name: Select the installer version and check for an interrupted upload
+        id: semver
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          NEW_VERSION: ${{ steps.plan.outputs.new_version }}
+          PREVIOUS_VERSION: ${{ steps.plan.outputs.previous_version }}
+          PREVIOUS_TAG: ${{ steps.plan.outputs.previous_tag }}
+        with:
+          script: |
+            const { NEW_VERSION, PREVIOUS_VERSION, PREVIOUS_TAG, GITHUB_RUN_ATTEMPT } = process.env
+            const version = NEW_VERSION || PREVIOUS_VERSION
+            if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Expected a stable release version.')
+            let files = ['x64', 'arm64'].map(arch => `FolderDock-Setup-${version}-${arch}.exe`)
+            if (!NEW_VERSION) {
+              if (Number(GITHUB_RUN_ATTEMPT || 1) < 2 || PREVIOUS_TAG !== `v${version}`) return
+              const { data: ref } = await github.rest.git.getRef({ ...context.repo, ref: `tags/${PREVIOUS_TAG}` })
+              if (ref.object.type !== 'commit' || ref.object.sha !== context.sha) return
+              try {
+                const { data: release } = await github.rest.repos.getReleaseByTag({ ...context.repo, tag: PREVIOUS_TAG })
+                const uploaded = release.assets.filter(asset => asset.state === 'uploaded' && asset.size > 0)
+                files = files.filter(file => !uploaded.some(asset => asset.name === file))
+                if (!files.length && !release.draft) return
+              } catch (error) {
+                if (error.status !== 404) throw error
+              }
+              core.info(`Resuming ${PREVIOUS_TAG} on this commit. Missing installers: ${files.length}.`)
+              core.setOutput('resume_tag', PREVIOUS_TAG)
+            }
+            core.setOutput('new_version', version)
+            core.setOutput('files', files.join('\n'))
 
       - name: Setup .NET 8 SDK
         if: steps.semver.outputs.new_version != ''
@@ -190,7 +221,7 @@ jobs:
         run: Copy-Item signed-setup\*.exe . -Force
 
       - name: Create tag
-        if: steps.semver.outputs.new_version != ''
+        if: steps.plan.outputs.new_version != ''
         id: tag
         uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7
         with:
@@ -201,13 +232,11 @@ jobs:
           release_branches: main
 
       - name: Create GitHub Release
-        if: steps.tag.outputs.new_tag != ''
+        if: steps.tag.outputs.new_tag != '' || steps.semver.outputs.resume_tag != ''
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          tag_name: ${{ steps.tag.outputs.new_tag }}
-          name: FolderDock ${{ steps.tag.outputs.new_tag }}
+          tag_name: ${{ steps.tag.outputs.new_tag || steps.semver.outputs.resume_tag }}
+          name: FolderDock ${{ steps.tag.outputs.new_tag || steps.semver.outputs.resume_tag }}
           body: ${{ steps.tag.outputs.changelog }}
           fail_on_unmatched_files: true
-          files: |
-            FolderDock-Setup-${{ steps.semver.outputs.new_version }}-x64.exe
-            FolderDock-Setup-${{ steps.semver.outputs.new_version }}-arm64.exe
+          files: ${{ steps.semver.outputs.files }}
