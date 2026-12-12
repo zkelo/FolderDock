@@ -27,7 +27,7 @@ This project is maintained entirely by AI models.
 - Click outside an unpinned window → popup closes (flyout behavior).
 - Close with the header's **Close** button or another click on the taskbar icon, even when pinned. **Esc** clears a nonempty search first; with the search empty, it closes the popup.
 - The manager refreshes its pinned-folder list in the background when the window opens or regains focus. Shortcuts whose target folders have been deleted are filtered out.
-- **Updates from GitHub Releases**: a "Check for updates" button and an automatic-check toggle (stored in `%LOCALAPPDATA%\FolderDock\settings.json`). Automatic checks are enabled by default and run once when each manager window first finishes loading. When a newer version is found, the app offers to download the installer for the running app's architecture and runs a silent upgrade after confirmation.
+- **Updates from GitHub Releases.** The resident process checks every 24 hours by default, including after a `--background` launch at sign-in and while the manager is closed. An overdue check runs at the next launch or shortly after wake. The manager offers a new release if it is open or when the user next opens it in that session. **Check for updates** is always available. After confirmation, FolderDock downloads the installer for the running app’s architecture and starts the silent upgrade.
 - Launching from the app's own shortcut (Start Menu) keeps its own taskbar identity — it never masquerades as one of the pinned folders.
 - **Native Windows Acrylic** in the manager and folder popup, with rounded content surfaces and translucent edges. The blurred colors come from the desktop and windows behind FolderDock, so their appearance varies with the background.
 - **System accent and theme**: controls and highlights follow the Windows accent color and light/dark theme. Windows supplies accessible solid-color fallbacks when transparency is disabled, a contrast theme is active, or Acrylic cannot be rendered.
@@ -148,7 +148,7 @@ Key conventions: keys with a dot (`AddFolderLabel.Text`) bind to XAML elements v
 
 ## Architecture
 
-`FolderDock.Core` owns application rules and the interfaces needed to carry them out. These include preview preferences, popup pinning and dismissal, navigation and search state, cancellation and stale-result rejection, login-startup policy, settings fallback, filtering unavailable shortcut targets, and choosing an update for the current version and architecture supplied by `App` when it creates the manager. The shared `LatestRequestSession` coordinates folder-load and search requests. Settings remain usable in the current session if persistence fails; update results contain data and error categories rather than UI text.
+`FolderDock.Core` owns application rules and the interfaces needed to carry them out. These include preview preferences, popup pinning and dismissal, navigation and search state, cancellation and stale-result rejection, login-startup policy, settings fallback, filtering unavailable shortcut targets, scheduling automatic update checks, and choosing a release for the running version and architecture. The shared `LatestRequestSession` coordinates folder-load and search requests. Settings remain usable in the current session if persistence fails; update results contain data and error categories rather than UI text.
 
 `FolderDock.Infrastructure` implements filesystem, registry, JSON settings, HTTP release, and installer adapters. It also parses launch arguments and buffers redirected activations. Concrete readers move blocking disk work onto background tasks, and settings writes replace the JSON file atomically. Windows Shell shortcuts and WinUI-specific adapters remain in the application project. `App` composes dependencies and injects them into windows; windows translate input, render results, localize errors, and manage presentation such as thumbnail timing.
 
@@ -190,7 +190,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `ShellContextMenu.cs` | Explorer shell context menu: IContextMenu/2/3, menu-message subclassing |
 | `ManagerWindow.xaml(.cs)` | Manager window, preferences, dialogs and lifetime events |
 | `ManagerWindow.Shortcuts.cs` | Folder picker, shortcut actions and background pin refresh. Overlapping refreshes are combined and superseded results are discarded. |
-| `ManagerWindow.Updates.cs` | Update checks, release prompts and downloads |
+| `ManagerWindow.Updates.cs` | Manual update checks, release prompts and downloads |
 | `PinInfo.cs` | Manager list row model |
 | `AppInfo.cs` | Version, build timestamp, repository URL for the UI |
 | `Localization.cs` | `Loc.Get`/`Loc.Format` — access to .resw strings |
@@ -199,7 +199,9 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `FolderDock.Infrastructure/JsonSettingsStore.cs` | Compatible JSON settings reads and atomic writes |
 | `FolderDock.Core/PinnedFolderService.cs` | Available shortcut targets and shortcut creation use case |
 | `WindowsFolderShortcutStore.cs` | Windows shortcut directory adapter |
+| `FolderDock.Core/UpdateCheckCoordinator.cs` | Determines when the next automatic update check is due |
 | `FolderDock.Core/UpdateService.cs` | Release comparison and architecture-specific installer selection |
+| `FolderDock.Infrastructure/JsonUpdateCheckStore.cs` | Persists the last automatic check attempt in UTC |
 | `FolderDock.Infrastructure/GitHubReleaseSource.cs` | GitHub HTTP requests and release payload parsing |
 | `FolderDock.Infrastructure/DownloadedUpdateInstaller.cs` | Installer downloads, cancellation and failed-download cleanup |
 | `FolderDock.Infrastructure/ProcessUpdateInstallerLauncher.cs` | Starting the downloaded installer |
@@ -235,7 +237,7 @@ Repository and signing authority:
 
 ### Privacy policy
 
-The app contains no telemetry code. Update checks contact the GitHub API (`api.github.com`) for release metadata and include the app version in the User-Agent header. Automatic checks are enabled by default when the manager opens and can be disabled in the app settings (`autoCheckUpdates`); manual checks remain available. After confirmation, updates download the selected release installer. Opening the repository link launches the default browser. Access to a selected network folder uses normal Windows filesystem operations. On a preview request, FolderDock passes the selected file path to the configured viewer on the PC. That viewer handles the contents.
+The app contains no telemetry code. Update checks contact the GitHub API (`api.github.com`) for release metadata and include the app version in the User-Agent header. The **Check daily** setting (`autoCheckUpdates` in `%LOCALAPPDATA%\FolderDock\settings.json`, default `true`) controls the background schedule. The last automatic attempt is stored separately in `%LOCALAPPDATA%\FolderDock\update-check.json` as a UTC timestamp. After confirmation, updates download the selected release installer. Opening the repository link launches the default browser. Access to a selected network folder uses normal Windows filesystem operations. On a preview request, FolderDock passes the selected file path to the configured viewer on the PC. That viewer handles the contents.
 
 ## License
 

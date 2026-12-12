@@ -25,13 +25,19 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 - **Control the popup.** Pin it to keep it on top. An unpinned popup closes when you click outside. Click its taskbar button or **×** to close it. **Esc** clears a search first, then closes the popup.
 - **Manage shortcuts.** Click **Show shortcut** to select it in File Explorer, where **F2** renames it. To remove the shortcut, right-click its row in the manager and choose **Delete**. Shortcuts to missing folders drop from the list. Grid and list views show the Windows icons assigned to shortcuts.
 - **Use your Windows setup.** The popup follows the taskbar edge and scaling on each monitor. It uses the system language (English, Russian, or Ukrainian), accent color, light or dark theme, transparency, and contrast settings.
-- **Startup and updates.** Enable background startup for faster opening after sign-in. Check for updates manually or automatically and choose when to install an available version.
+- **Background startup.** Enable background startup for faster opening after Windows sign-in.
 
 ## Quick file previews
 
 1. In the FolderDock manager, find **Quick preview with Space**. Preview is off by default.
 2. Select **QuickLook plugin** and start [QuickLook for Windows](https://github.com/QL-Win/QuickLook). For a different viewer, select **Choose an installed application…** and pick an `.exe` that opens a file passed to it. Try the choice with **Test with a file…**.
 3. In a folder, point to a file or select it with the arrow keys in the grid, list, or search results, then press **Space**. Your viewer opens the preview.
+
+## Updates
+
+**Check daily** is on by default. FolderDock checks for a new release every 24 hours while it runs, even with the manager closed. If a check was due while FolderDock was stopped or your PC was asleep, it runs the next time FolderDock starts or shortly after the PC wakes.
+
+When a release is available, the manager offers it if the window is open or the next time you open it during that session. FolderDock downloads and runs the installer only after you confirm. You can turn off **Check daily** and use **Check for updates** at any time.
 
 ## For developers
 

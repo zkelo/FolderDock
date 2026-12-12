@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using FolderDock.BuiltInPlugins;
 using FolderDock.Core;
 using FolderDock.Infrastructure;
@@ -22,7 +24,11 @@ public partial class App : Application
     private readonly PreviewIntegration _preview;
     private readonly FolderPreferencesService _folderPreferences;
     // One client for the application's lifetime keeps pooled connections reusable.
-    private HttpClient? _updateHttp;
+    private readonly HttpClient _updateHttp = new() { Timeout = TimeSpan.FromSeconds(30) };
+    private readonly UpdateCheckCoordinator _updates;
+    private readonly DispatcherQueueTimer _updateTimer;
+    private readonly CancellationTokenSource _shutdown = new();
+    private UpdateCheckResult? _pendingUpdate;
     private PopupWindow? _popup;
     private ManagerWindow? _manager;
     private bool _startupConfigurationQueued;
@@ -41,12 +47,20 @@ public partial class App : Application
         _preview = new PreviewIntegration(_settings, viewers);
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();
+        _updates = CreateUpdateChecks();
+        _updateTimer = _uiQueue.CreateTimer();
+        _updateTimer.IsRepeating = true;
+        // Re-evaluate the UTC deadline after sleep or a clock change.
+        _updateTimer.Interval = TimeSpan.FromMinutes(5);
+        _updateTimer.Tick += OnUpdateTimer;
+        _uiQueue.ShutdownStarting += (_, _) => StopUpdateChecks();
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         Route(Environment.CommandLine);
         _activations.Start(arguments => _uiQueue.TryEnqueue(() => Route(arguments)));
+        _uiQueue.TryEnqueue(DispatcherQueuePriority.Low, ConfigureUpdateChecks);
     }
 
     private void Route(string arguments)
@@ -146,16 +160,73 @@ public partial class App : Application
 
     private ManagerWindow CreateManager()
     {
-        _updateHttp ??= new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var pinnedFolders = new PinnedFolderService(
             new WindowsFolderShortcutStore(Path.Combine(_dataDirectory, "Shortcuts"),
                 ShortcutFactory.CreateFolderShortcut));
+        var manager = new ManagerWindow(_loginStartup, _settings, pinnedFolders, _updates, _preview);
+        manager.AutomaticCheckPreferenceChanged += ConfigureUpdateChecks;
+        if (_pendingUpdate is { } result)
+        {
+            _pendingUpdate = null;
+            manager.ReceiveAutomaticUpdate(result);
+        }
+        return manager;
+    }
+
+    private UpdateCheckCoordinator CreateUpdateChecks()
+    {
         var updates = new UpdateService(
             new GitHubReleaseSource(_updateHttp, AppInfo.Version),
             new DownloadedUpdateInstaller(_updateHttp, new ProcessUpdateInstallerLauncher(),
                 Path.GetTempPath()),
             AppInfo.Version,
             RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64");
-        return new ManagerWindow(_loginStartup, _settings, pinnedFolders, updates, _preview);
+        return new UpdateCheckCoordinator(updates,
+            new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")), TimeProvider.System);
+    }
+
+    private void ConfigureUpdateChecks()
+    {
+        if (!_settings.Current.AutoCheckUpdates)
+        {
+            _updateTimer.Stop();
+            _pendingUpdate = null;
+            return;
+        }
+
+        _updateTimer.Start();
+        _ = CheckForUpdatesIfDueAsync();
+    }
+
+    private void OnUpdateTimer(DispatcherQueueTimer sender, object args) => _ = CheckForUpdatesIfDueAsync();
+
+    private async Task CheckForUpdatesIfDueAsync()
+    {
+        var token = _shutdown.Token;
+        var enabled = _settings.Current.AutoCheckUpdates;
+        try
+        {
+            // Keep the first state-file read and the daily write off the dispatcher.
+            var result = await Task.Run(() => _updates.CheckIfDueAsync(enabled, token), token);
+            if (result is null || token.IsCancellationRequested || !_settings.Current.AutoCheckUpdates) return;
+            if (_manager is not null)
+                _manager.ReceiveAutomaticUpdate(result);
+            else
+                _pendingUpdate = result;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception exception)
+        {
+            Trace.WriteLine($"FolderDock: background update check failed: {exception}");
+        }
+    }
+
+    private void StopUpdateChecks()
+    {
+        _updateTimer.Stop();
+        _updateTimer.Tick -= OnUpdateTimer;
+        _shutdown.Cancel();
+        _shutdown.Dispose();
+        _updateHttp.Dispose();
     }
 }

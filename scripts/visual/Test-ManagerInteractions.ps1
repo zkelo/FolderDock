@@ -90,6 +90,59 @@ function Test-ManagerPreviewPreference([string]$SettingsFile) {
     }
 }
 
+function Start-BackgroundUpdateProbe([string] $AppPath, [string] $StateFile, [string] $PreviousState) {
+    $started = [DateTimeOffset]::UtcNow
+    $script:AppProcess = [Diagnostics.Process]::Start($AppPath, '--background')
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    $idleSince = $null
+    while ($timer.Elapsed.TotalSeconds -lt 25) {
+        if ($script:AppProcess.HasExited) { throw "The background process exited with code $($script:AppProcess.ExitCode)." }
+        if ([DesktopProbe]::HasWinUIWindow($script:AppProcess.Id, $true)) {
+            throw 'FolderDock showed a window during background startup.'
+        }
+        $ready = [DesktopProbe]::HasWinUIWindow($script:AppProcess.Id, $false)
+        if ($PreviousState) {
+            if (![IO.File]::Exists($StateFile) -or [IO.File]::ReadAllText($StateFile) -cne $PreviousState) {
+                throw 'Restarting FolderDock changed the timestamp of a recent update check.'
+            }
+            # The scheduler runs on the dispatcher after launch. Observe the resident process after it goes idle.
+            if ($ready -and $script:AppProcess.WaitForInputIdle(0)) {
+                if ($null -eq $idleSince) { $idleSince = $timer.Elapsed }
+                if (($timer.Elapsed - $idleSince).TotalSeconds -ge 2) { return }
+            }
+        } elseif ($ready -and [IO.File]::Exists($StateFile)) {
+            $state = [IO.File]::ReadAllText($StateFile)
+            $timestamp = [DateTimeOffset](($state | ConvertFrom-Json).lastCheckUtc)
+            if ($timestamp -lt $started -or $timestamp -gt [DateTimeOffset]::UtcNow) {
+                throw "The saved update-check timestamp is outside this launch: $timestamp"
+            }
+            return $state
+        }
+        Start-Sleep -Milliseconds 100
+    }
+    throw 'Background startup did not reach the expected update-check state.'
+}
+
+function Test-BackgroundUpdateSchedule([string] $AppPath, [string] $SettingsFile) {
+    Stop-VisualApp
+    $stateFile = Join-Path ([IO.Path]::GetDirectoryName($SettingsFile)) 'update-check.json'
+    $settings = Save-VisualFile $SettingsFile
+    $schedule = Save-VisualFile $stateFile
+    try {
+        [IO.File]::WriteAllText($SettingsFile, '{"autoCheckUpdates":true}')
+        [IO.File]::Delete($stateFile)
+        $firstState = Start-BackgroundUpdateProbe $AppPath $stateFile
+        Save-VisualFrame 'FolderDock recorded an update check with the manager closed'
+        Stop-VisualApp
+        Start-BackgroundUpdateProbe $AppPath $stateFile $firstState
+        Save-VisualFrame 'The restarted background process kept the same update-check timestamp'
+    } finally {
+        try { Stop-VisualApp } finally {
+            try { Restore-VisualFile $settings } finally { Restore-VisualFile $schedule }
+        }
+    }
+}
+
 function Get-SavedPreference([string]$Id) {
     if ($Id -eq 'AutoUpdateCheck') {
         $settingsPath = Join-Path $env:LOCALAPPDATA 'FolderDock/settings.json'
@@ -249,6 +302,10 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
         $null = Wait-ManagerControl $window 'CheckUpdatesButton'
         $null = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $window }
         Save-VisualFrame 'Folder manager and settings'
+    }
+
+    Invoke-VisualScenario -Name 'background-update-schedule' -Action {
+        Test-BackgroundUpdateSchedule $AppPath $SettingsFile
     }
 
     Invoke-VisualScenario -Name 'automatic-update-preference' -Action {

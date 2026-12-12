@@ -9,32 +9,52 @@ namespace FolderDock;
 
 public sealed partial class ManagerWindow
 {
-    private async void OnManagerLoaded(object sender, RoutedEventArgs args)
+    internal event Action? AutomaticCheckPreferenceChanged;
+    private UpdateCheckResult? _pendingUpdate;
+    private UpdateCheckResult? _lastPresentedUpdate;
+
+    private void OnManagerLoaded(object sender, RoutedEventArgs args)
     {
         ManagerRoot.Loaded -= OnManagerLoaded;
-        // An available update can immediately open a dialog. Its XamlRoot must be ready.
-        if (_settings.Current.AutoCheckUpdates)
-            await CheckForUpdatesAsync(silentWhenUpToDate: true);
+        if (_pendingUpdate is { } result)
+        {
+            _pendingUpdate = null;
+            ReceiveAutomaticUpdate(result);
+        }
+    }
+
+    internal void ReceiveAutomaticUpdate(UpdateCheckResult result)
+    {
+        if (_isClosed || !_settings.Current.AutoCheckUpdates || _updateCheckRunning ||
+            ReferenceEquals(result, _lastPresentedUpdate)) return;
+        // A release can be ready before the manager has a XamlRoot to host its dialog.
+        if (!ManagerRoot.IsLoaded)
+        {
+            _pendingUpdate = result;
+            return;
+        }
+        _ = PresentUpdateAsync(result);
     }
 
     private async void OnCheckUpdates(object sender, RoutedEventArgs e) =>
-        await CheckForUpdatesAsync(silentWhenUpToDate: false);
+        await PresentUpdateAsync(null);
 
-    private async Task CheckForUpdatesAsync(bool silentWhenUpToDate)
+    private async Task PresentUpdateAsync(UpdateCheckResult? automaticResult)
     {
         if (_isClosed || _updateCheckRunning) return;
         var cancellationToken = _lifetimeToken;
         _updateCheckRunning = true;
         CheckUpdatesButton.IsEnabled = false;
-        ShowUpdateStatus(Loc.Get("Update_Checking"));
         try
         {
-            var result = await _updates.CheckAsync(cancellationToken);
-            await ShowUpdateCheckResultAsync(result, silentWhenUpToDate, cancellationToken);
+            if (automaticResult is null) ShowUpdateStatus(Loc.Get("Update_Checking"));
+            var result = automaticResult ?? await _updates.CheckManuallyAsync(cancellationToken);
+            _lastPresentedUpdate = result;
+            await ShowUpdateCheckResultAsync(result, automaticResult is not null, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            // Closing the manager abandons its update workflow.
+            // Closing the manager abandons this window's request and any offer.
         }
         finally
         {

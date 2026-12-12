@@ -15,6 +15,18 @@ $script:AppProcess = $null
 
 . "$PSScriptRoot/VisualEvidence.ps1"
 
+function Save-VisualFile([string] $Path) {
+    $bytes = $null
+    if ([IO.File]::Exists($Path)) { $bytes = [IO.File]::ReadAllBytes($Path) }
+    [pscustomobject]@{ Path = $Path; Bytes = $bytes }
+}
+
+function Restore-VisualFile($Snapshot) {
+    if (!$Snapshot) { return }
+    if ($null -eq $Snapshot.Bytes) { [IO.File]::Delete($Snapshot.Path) }
+    else { [IO.File]::WriteAllBytes($Snapshot.Path, $Snapshot.Bytes) }
+}
+
 function Save-RegistryValue([string] $KeyPath, [string] $Name) {
     $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($KeyPath)
     $entry = [pscustomobject]@{ KeyPath = $KeyPath; Name = $Name; Existed = $false; Kind = $null; Value = $null }
@@ -124,10 +136,11 @@ try {
     $settingsFolder = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FolderDock'
     $settingsFile = Join-Path $settingsFolder 'settings.json'
     [IO.Directory]::CreateDirectory($settingsFolder) | Out-Null
-    $originalSettings = $null
-    if ([IO.File]::Exists($settingsFile)) { $originalSettings = [IO.File]::ReadAllBytes($settingsFile) }
+    $updateCheckFile = Join-Path $settingsFolder 'update-check.json'
+    $savedSettings = Save-VisualFile $settingsFile
+    $savedUpdateCheck = Save-VisualFile $updateCheckFile
     [IO.File]::WriteAllText($settingsFile, '{"autoCheckUpdates":false}')
-    $restoreSettings = $true
+    [IO.File]::Delete($updateCheckFile)
     $startupValues = @(
         Save-RegistryValue 'Software\Microsoft\Windows\CurrentVersion\Run' 'FolderDock'
         Save-RegistryValue 'Software\FolderDock' 'StartupConfigured'
@@ -179,11 +192,11 @@ try {
     Invoke-VisualScenario 'test-environment' { throw $setupError } -SetupFailure
 } finally {
     try {
-        if ($script:AppProcess) { Stop-VisualApp }
-        foreach ($entry in $startupValues) { Restore-RegistryValue $entry }
-        if ($restoreSettings) {
-            if ($null -ne $originalSettings) { [IO.File]::WriteAllBytes($settingsFile, $originalSettings) }
-            else { [IO.File]::Delete($settingsFile) }
+        try {
+            if ($script:AppProcess) { Stop-VisualApp }
+            foreach ($entry in $startupValues) { Restore-RegistryValue $entry }
+        } finally {
+            try { Restore-VisualFile $savedSettings } finally { Restore-VisualFile $savedUpdateCheck }
         }
         Remove-VisualFixture
     } catch {

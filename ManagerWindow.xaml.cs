@@ -21,7 +21,7 @@ public sealed partial class ManagerWindow : Window
 
     private readonly SettingsService _settings;
     private readonly PinnedFolderService _pinnedFolders;
-    private readonly UpdateService _updates;
+    private readonly UpdateCheckCoordinator _updates;
     private readonly PreviewIntegration _preview;
     private readonly UISettings _uiSettings = new();
     private readonly LoginStartupService _loginStartup;
@@ -34,7 +34,7 @@ public sealed partial class ManagerWindow : Window
     private bool _refreshingStartup;
 
     public ManagerWindow(LoginStartupService loginStartup, SettingsService settings,
-        PinnedFolderService pinnedFolders, UpdateService updates, PreviewIntegration preview)
+        PinnedFolderService pinnedFolders, UpdateCheckCoordinator updates, PreviewIntegration preview)
     {
         ArgumentNullException.ThrowIfNull(loginStartup);
         ArgumentNullException.ThrowIfNull(settings);
@@ -194,7 +194,10 @@ public sealed partial class ManagerWindow : Window
     private void OnAutoUpdateToggled(object sender, RoutedEventArgs e)
     {
         if (_isClosed) return;
-        SettingsDiagnostics.Report(_settings.SetAutoCheckUpdates(AutoUpdateCheck.IsChecked == true).Error);
+        var enabled = AutoUpdateCheck.IsChecked == true;
+        var changed = enabled != _settings.Current.AutoCheckUpdates;
+        SettingsDiagnostics.Report(_settings.SetAutoCheckUpdates(enabled).Error);
+        if (changed) AutomaticCheckPreferenceChanged?.Invoke();
     }
 
     private void ApplyAppInfo()

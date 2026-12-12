@@ -6,7 +6,7 @@ point toward `FolderDock.Core`; the application creates and connects adapters in
 
 | Location | Responsibility | Dependencies |
 | --- | --- | --- |
-| `FolderDock.Core` | Folder navigation, load/search lifetimes, sort/view preferences, available shortcuts, login startup and update selection | .NET base types and interfaces owned by Core |
+| `FolderDock.Core` | Folder navigation, load/search lifetimes, sort/view preferences, available shortcuts, login startup, update scheduling and release selection | .NET base types and interfaces owned by Core |
 | `FolderDock.Infrastructure` | Filesystem access, JSON preferences, GitHub releases, installer downloads and login registration | Core and platform/framework APIs |
 | WinUI application | Composition, rendering, input, localization, Windows Shell/WinRT integration, built-in preview plugins | Core, Infrastructure and Windows UI APIs |
 
@@ -25,10 +25,8 @@ icons and localization remain presentation concerns.
   by hashing its normalized path. Refreshing the listing reuses the active values. After a write failure, choosing the same value again retries the write.
 - `PinnedFolderService` selects shortcuts whose destination folders still exist.
   The manager reads a snapshot on a worker, keeps the previous list when the store fails and coalesces overlapping refreshes. The Windows store opens and releases each Shell link on the same thread. New links are written to a staging file before publication. **Show shortcut** asks the Shell to open the parent folder and select the shortcut by its item identifier within that folder. If Explorer opens an empty selection while it is still populating its view, FolderDock selects the exact shortcut in the foreground tab once it appears. New input or closing the manager ends this operation. Explorer supplies the Share command in its native context menu.
-- `UpdateService` compares versions and selects the installer for the injected
-  architecture and release version. The manager starts its automatic check after its root loads so it can present an immediate update offer. Release parsing, HTTP requests, downloading and process execution
-  are separate adapters. Only a user-confirmed update invokes installation.
-  Typed update failures are localized by the presentation layer.
+- `UpdateCheckCoordinator` determines when an automatic check is due. `App` runs the schedule for the lifetime of the resident process, including `--background` launches. `autoCheckUpdates` enables it by default. `JsonUpdateCheckStore` saves the UTC timestamp of the last automatic attempt in the `lastCheckUtc` field of `update-check.json`. The first check is due when there is no previous attempt. Subsequent attempts are due 24 hours apart. If that time passes while FolderDock is stopped or Windows sleeps, a check runs at the next launch or shortly after wake. Manual checks remain available independently of the schedule.
+- `UpdateService` compares versions and selects the installer for the running architecture and release version. If the manager is open, it presents an available release. Otherwise the offer stays in memory until the user next opens the manager during that session. User confirmation starts the download and installation. Separate adapters handle release parsing, HTTP requests, downloads and process execution. The presentation layer localizes typed update failures.
 - `FolderNavigation` owns root/current folder identity, back history and query
   resets. `FolderLoadSession` and `FolderSearchSession` share cancellation and
   latest-request ownership. Search waits 180 ms by default before reading folders.

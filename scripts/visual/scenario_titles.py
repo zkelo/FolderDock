@@ -55,6 +55,7 @@ TITLES = {
     "desktop-drag-copy": "Copy a file onto the Windows desktop",
     "desktop-recycle-bin-drop": "Drop a disposable file into the Windows Recycle Bin and restore it",
     "manager-window": "Open the FolderDock manager",
+    "background-update-schedule": "Check for updates at background startup and keep the schedule after restarting",
     "automatic-update-preference": "Turn automatic update checks on or off",
     "sign-in-startup-preference": "Change whether FolderDock starts at sign-in",
     "preview-viewer-preference": "Choose a quick preview app, restart FolderDock, and turn preview off",

@@ -57,10 +57,16 @@ public static class VisualDocumentAssociation {
         Initialize-ShellGesture
         $popup = Open-ShellTransferPopup $folder $launchLog
         $handle = [IntPtr]$popup.Current.NativeWindowHandle
-        $point = Wait-VisualCondition 'the file label to be exposed in the active folder' {
-            $label = Find-VisibleFolderControl $popup -Name $fileName
-            if (!$label) { return }
-            $center = Get-ShellElementCenter $label
+        $null = Wait-FolderControl $popup -Name $fileName
+        Save-VisualFrame 'The document to open in the unpinned folder'
+        $point = Wait-VisualCondition 'the document tile to finish layout under the pointer' {
+            $tile = Find-FolderItemContainer $popup $fileName
+            if (!$tile) { return }
+            $center = Get-ShellElementCenter $tile
+            [VisualShellGesture]::Move($center.X, $center.Y)
+            Start-Sleep -Milliseconds 250
+            $tile = Find-FolderItemContainer $popup $fileName
+            if (!$tile -or (Get-ShellElementCenter $tile) -ne $center) { return }
             $foreground = [DesktopProbe]::GetForegroundWindow()
             $target = [VisualShellGesture]::RootAt($center.X, $center.Y)
             if ($handle -ne $target -or $handle -ne $foreground) {
@@ -68,10 +74,11 @@ public static class VisualDocumentAssociation {
             }
             return $center
         }
-        [VisualShellGesture]::Move($point.X, $point.Y)
         Write-Host "Open '$fileName' at $point in $([DesktopProbe]::DescribeWindow($handle)); registered program='$viewer'."
-        Save-VisualFrame 'The document to open in the unpinned folder'
-        Click-VisualPoint $point.X $point.Y
+        try {
+            [VisualShellGesture]::Press($true, $true)
+            Start-Sleep -Milliseconds 90
+        } finally { [VisualShellGesture]::Press($true, $false) }
         Wait-ClosedFolderPopup
         $title = [Windows.Automation.PropertyCondition]::new(
             [Windows.Automation.AutomationElement]::NameProperty, "$fileName - $file")

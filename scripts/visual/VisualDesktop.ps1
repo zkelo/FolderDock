@@ -81,6 +81,23 @@ public static class DesktopProbe
         return PostMessageW(hwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
     }
 
+    private static bool IsWinUIWindow(IntPtr hwnd)
+    {
+        var name = new StringBuilder(128);
+        GetClassName(hwnd, name, name.Capacity);
+        return name.ToString() == "WinUIDesktopWin32WindowClass";
+    }
+
+    public static bool HasWinUIWindow(int processId, bool visible)
+    {
+        bool found = false;
+        EnumWindows(delegate(IntPtr hwnd, IntPtr unused) {
+            found = Owner(hwnd) == processId && IsWindowVisible(hwnd) == visible && IsWinUIWindow(hwnd);
+            return !found;
+        }, IntPtr.Zero);
+        return found;
+    }
+
     public static IntPtr VisibleAppWindow(int processId)
     {
         IntPtr found = IntPtr.Zero;
@@ -88,9 +105,7 @@ public static class DesktopProbe
         long largestArea = 0;
         EnumWindows(delegate(IntPtr hwnd, IntPtr unused) {
             if (!IsWindowVisible(hwnd) || Owner(hwnd) != processId) return true;
-            var name = new StringBuilder(128);
-            GetClassName(hwnd, name, name.Capacity);
-            if (name.ToString() != "WinUIDesktopWin32WindowClass")
+            if (!IsWinUIWindow(hwnd))
             {
                 Rect bounds;
                 if (GetWindowRect(hwnd, out bounds))
