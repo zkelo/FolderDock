@@ -166,8 +166,10 @@ public sealed class FilePreviewLauncherTests : IDisposable
         var receipt = JsonSerializer.Deserialize<ViewerReceipt>(message);
         Assert.NotNull(receipt);
 
-        // Acknowledge the receipt only after observing the live viewer.
+        // Open the process handle before the acknowledgement lets the viewer exit.
+        // Looking it up by ID alone cannot guarantee that ExitCode will be available.
         using var process = Process.GetProcessById(receipt.ProcessId);
+        _ = process.SafeHandle;
         Assert.True(preview.IsViewerProcess(preview.Settings, receipt.ProcessId));
         await pipe.WriteAsync(new byte[] { 1 }, deadline.Token);
         await process.WaitForExitAsync(deadline.Token);

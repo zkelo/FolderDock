@@ -24,11 +24,7 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.event.after }}
-        run: |
-          . ./scripts/Release.ps1
-          if (Test-ReleaseChanges -Before $env:BEFORE -After $env:AFTER) {
-            'changed=true' >> $env:GITHUB_OUTPUT
-          }
+        run: ./scripts/Release.ps1 -Action CheckInputs
 
   release:
     name: Build & Release (Windows)
@@ -99,10 +95,7 @@ jobs:
         shell: pwsh
         env:
           RELEASE_TAG: v${{ steps.semver.outputs.new_version }}
-        run: |
-          . ./scripts/Release.ps1
-          $notes = Get-ReleaseNotes -Tag $env:RELEASE_TAG -Repository $env:GITHUB_REPOSITORY
-          $notes | Set-Content -LiteralPath "$env:RUNNER_TEMP/release-notes.md" -Encoding utf8NoBOM
+        run: ./scripts/Release.ps1 -Action WriteNotes
 
       - name: Setup .NET 8 SDK
         if: steps.semver.outputs.new_version != ''

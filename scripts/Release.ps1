@@ -1,3 +1,5 @@
+param([ValidateSet('CheckInputs', 'WriteNotes')] [string] $Action)
+
 # The installer uses the ICO. The PNG is only used in the READMEs.
 $releaseInputs = @(
     '*.cs', '*.xaml', '*.csproj', '*.resx', '*.resw', '*.props', '*.targets',
@@ -77,4 +79,15 @@ function Get-ReleaseNotes([string] $Tag, [string] $Repository) {
         $blocks = @($blocks) + "[Full changelog](https://github.com/$Repository/compare/$previous...$Tag)"
     }
     return $blocks -join "`n`n"
+}
+
+switch ($Action) {
+    'CheckInputs' {
+        $changed = Test-ReleaseChanges -Before $env:BEFORE -After $env:AFTER
+        "changed=$($changed.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+    }
+    'WriteNotes' {
+        $notes = Get-ReleaseNotes -Tag $env:RELEASE_TAG -Repository $env:GITHUB_REPOSITORY
+        $notes | Set-Content -LiteralPath "$env:RUNNER_TEMP/release-notes.md" -Encoding utf8NoBOM
+    }
 }
