@@ -34,7 +34,8 @@ public sealed class ShellDragDropTests : IDisposable
     [InlineData("empty")]
     public void FilesOfferTheirActualPathInBothExplorerAndApplicationFormats(string name)
     {
-        var path = Path.Combine(_folder, name);
+        var path = Path.Combine(_folder, Path.GetFileName(name));
+        Assert.Equal(name, Path.GetFileName(path));
         File.WriteAllText(path, "test content");
         if (name == "read-only.txt") File.SetAttributes(path, FileAttributes.ReadOnly);
 

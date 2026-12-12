@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.IO;
+using FolderDock.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -14,6 +15,26 @@ public sealed class FolderEntry : INotifyPropertyChanged
     public string DisplayPath => RelativePath ?? FullPath;
     public Visibility PathVisibility => RelativePath is null ? Visibility.Collapsed : Visibility.Visible;
 
+    public string SelectionStatus => IsSelected ? Loc.Get("Folder_Selected") : string.Empty;
+
+    // The active edge stays distinct inside a multi-selection and during Ctrl+arrow navigation.
+    public double OutlineOpacity
+    {
+        get
+        {
+            if (_hasKeyboardFocus) return 1;
+            return IsSelected ? 0.65 : 0;
+        }
+    }
+
+    private bool _hasKeyboardFocus;
+    internal void SetKeyboardFocus(bool focused)
+    {
+        if (_hasKeyboardFocus == focused) return;
+        _hasKeyboardFocus = focused;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OutlineOpacity)));
+    }
+
     private bool _isSelected;
     public bool IsSelected
     {
@@ -23,6 +44,8 @@ public sealed class FolderEntry : INotifyPropertyChanged
             if (_isSelected == value) return;
             _isSelected = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectionStatus)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OutlineOpacity)));
         }
     }
 
@@ -39,17 +62,11 @@ public sealed class FolderEntry : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public static FolderEntry Directory(string path) => new()
+    internal static FolderEntry FromSnapshot(FolderSnapshotEntry entry, string? searchRoot = null) => new()
     {
-        Name = Path.GetFileName(path),
-        FullPath = path,
-        IsDirectory = true
-    };
-
-    public static FolderEntry File(string path) => new()
-    {
-        Name = Path.GetFileName(path),
-        FullPath = path,
-        IsDirectory = false
+        Name = entry.Name,
+        FullPath = entry.FullPath,
+        IsDirectory = entry.IsDirectory,
+        RelativePath = searchRoot is null ? null : Path.GetRelativePath(searchRoot, entry.FullPath)
     };
 }

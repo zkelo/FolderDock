@@ -17,6 +17,10 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        var migration = StartupMigrationCommand.TryRun(args, previousExecutable =>
+            new WindowsLoginStartupStore(Environment.ProcessPath ?? string.Empty).MigrateFrom(previousExecutable));
+        if (migration is int exitCode) return exitCode;
+
         WinRT.ComWrappersSupport.InitializeComWrappers();
         var launch = CommandLine.Parse(args);
         ApplyTaskbarIdentity(launch.FolderPath);
@@ -57,15 +61,15 @@ public static class Program
     {
         try
         {
-            // Без --folder (меню Пуск, прямой запуск) процесс — «само приложение»,
-            // иначе окна группировались бы под значком последней закреплённой папки
+            // Launches without --folder use the app identity so Windows does not group
+            // these windows under the taskbar icon of the last pinned folder.
             Native.SetCurrentProcessExplicitAppUserModelID(
                 folder is null ? WindowAumid.AppId : FolderAumid.For(folder));
         }
         catch
         {
-            // AUMID не установился (экзотическая сборка Windows) — приложение
-            // работает, страдает только группировка на панели задач
+            // If Windows cannot set the AUMID, the app still works.
+            // Only taskbar grouping is affected.
         }
     }
 

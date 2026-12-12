@@ -7,7 +7,6 @@ import subprocess
 import sys
 import tempfile
 import textwrap
-from decimal import Decimal
 from pathlib import Path
 
 from scenario_titles import scenario_title
@@ -19,12 +18,6 @@ OUTCOME_COLORS = {
     "Failed": "FFA39E",
     "Skipped": "FAD48A",
 }
-
-
-def probe(path, entries):
-    command = ["ffprobe", "-v", "error", "-select_streams", "v:0",
-               "-show_entries", entries, "-of", "json", str(path)]
-    return json.loads(subprocess.check_output(command))
 
 
 def ffmpeg(work, *args):
@@ -65,22 +58,22 @@ def card(work, file, size, index, total, title, status=None, missing=False):
            "-pix_fmt", "yuv420p", "-g", "20", file)
 
 
-def clip_info(folder, slug):
+def clip_info(folder, row):
+    slug = row["Name"]
     if not re.fullmatch(r"[a-z0-9-]+", slug):
         raise ValueError(f"Invalid scenario identifier: {slug!r}")
     clip = folder / f"{slug}.mp4"
-    if not clip.is_file() or not clip.stat().st_size:
+    video = row.get("Video")
+    if not video or not clip.is_file() or not clip.stat().st_size:
         return None
-    data = probe(clip, "stream=width,height:format=duration")
-    stream = data["streams"][0]
-    return (stream["width"], stream["height"]), round(Decimal(data["format"]["duration"]) * 1000)
+    return (video["Width"], video["Height"]), video["Frames"] * 1000 // FPS
 
 
 def assemble(folder):
     results = json.loads((folder / "scenarios.json").read_text(encoding="utf-8-sig"))
     if not results:
         return
-    clips = {row["Name"]: clip_info(folder, row["Name"]) for row in results}
+    clips = {row["Name"]: clip_info(folder, row) for row in results}
     default_size = next((info[0] for info in clips.values() if info), (1280, 720))
     with tempfile.TemporaryDirectory(dir=folder) as directory:
         work = Path(directory)
@@ -108,14 +101,11 @@ def assemble(folder):
 
         (work / "clips.txt").write_text("\n".join(segments) + "\n", encoding="utf-8")
         (work / "chapters.txt").write_text("\n".join(chapters) + "\n", encoding="utf-8")
-        video = work / "recordings.mp4"
+        video = work / "FolderDock UI tests.mp4"
         ffmpeg(work, "-f", "concat", "-safe", "0", "-i", "clips.txt", "-f", "ffmetadata", "-i", "chapters.txt",
                "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1", "-c", "copy", "-movflags", "+faststart", video.name)
-        data = probe(video, "chapter=start_time,end_time:stream=duration")
-        starts = [round(Decimal(ch["start_time"]) * 1000) for ch in data["chapters"]]
-        duration = Decimal(data["streams"][0]["duration"]) * 1000
-        if starts != list(timeline.values()) or abs(duration - end) > 1000 / FPS:
-            raise ValueError("The encoded video and scenario timestamps disagree.")
+        recorded = sum(clip is not None for clip in clips.values())
+        print(f"{video.name}: {recorded}/{len(results)} desktop clips, {len(timeline)} chapters, {end / 1000:.1f} s")
         timing = work / "timeline.json"
         timing.write_text(json.dumps(timeline, indent=2), encoding="utf-8")
         video.replace(folder / video.name)

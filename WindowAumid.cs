@@ -3,11 +3,11 @@ using System.Runtime.InteropServices;
 
 namespace FolderDock;
 
-// AppUserModelID уровня окна: панель задач сопоставляет окно с ярлыком
-// по AUMID, записанному в property store конкретного HWND.
+// The taskbar matches each window to its shortcut using the AppUserModelID
+// stored in the property store for that HWND.
 internal static class WindowAumid
 {
-    // Идентификатор самого приложения (менеджер, ярлык в меню Пуск).
+    // The manager and the Start menu shortcut share the application ID.
     public const string AppId = "FolderDock.App";
 
     public static void Apply(IntPtr hwnd, string aumid)
@@ -30,7 +30,7 @@ internal static class WindowAumid
         }
         catch
         {
-            // не критично: окно останется с process-wide AUMID
+            // The window keeps the process-wide AppUserModelID if this fails.
         }
     }
 

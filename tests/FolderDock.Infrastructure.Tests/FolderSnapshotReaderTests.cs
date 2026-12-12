@@ -48,7 +48,6 @@ public sealed class FolderSnapshotReaderTests : IDisposable
     [Fact]
     public async Task DateAddedUsesCreationTimeWithAndWithoutFolderGrouping()
     {
-        if (!OperatingSystem.IsWindows()) return;
         var olderFolder = CreateDirectory("a folder");
         var newerFolder = CreateDirectory("z folder");
         var olderFile = CreateFile("a.txt");
@@ -170,7 +169,6 @@ public sealed class FolderSnapshotReaderTests : IDisposable
     [Fact]
     public async Task WindowsHiddenEntriesAreExcludedButSystemEntriesRemainVisible()
     {
-        if (!OperatingSystem.IsWindows()) return;
         var hiddenFile = CreateFile("hidden.txt");
         var hiddenDirectory = CreateDirectory("hidden folder");
         var systemFile = CreateFile("system.txt");

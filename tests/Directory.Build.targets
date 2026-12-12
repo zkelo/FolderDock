@@ -1,0 +1,5 @@
+<Project>
+  <Target Name="RequireWindowsForTests" BeforeTargets="VSTest" Condition="'$(IsTestProject)' == 'true' and '$(OS)' != 'Windows_NT'">
+    <Error Text="Run the FolderDock test suites on Windows." />
+  </Target>
+</Project>

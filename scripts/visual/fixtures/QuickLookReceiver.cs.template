@@ -1,0 +1,97 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.IO.Pipes;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using System.Windows.Forms;
+
+// Test-only receiver for QuickLook's per-user Toggle command.
+internal static class QuickLookReceiver
+{
+    [STAThread]
+    private static int Main()
+    {
+        using (var deadline = new System.Threading.Timer(delegate { Environment.Exit(3); }, null, 90000, -1))
+        using (var identity = WindowsIdentity.GetCurrent())
+        {
+            try
+            {
+                using (var pipe = CreatePipe(identity.User))
+                {
+                    VerifyOwner(pipe, identity);
+                    File.WriteAllText(Path.ChangeExtension(Application.ExecutablePath, ".ready"),
+                        Process.GetCurrentProcess().Id.ToString());
+                    Application.EnableVisualStyles();
+                    PreviewNext(pipe, "QuickLook sample \u03a9.txt");
+                    PreviewNext(pipe, "Second preview.txt");
+                }
+            }
+            catch (IOException ex) { Console.WriteLine(ex.Message); return 5; }
+            catch (UnauthorizedAccessException ex) { Console.WriteLine(ex.Message); return 5; }
+        }
+        return 0;
+    }
+
+    private static NamedPipeServerStream CreatePipe(SecurityIdentifier user)
+    {
+        // Match QuickLook: use the user SID in the name and let Windows assign
+        // the token's default owner. These SIDs can differ under elevation.
+        var access = new PipeSecurity();
+        access.SetAccessRuleProtection(true, false);
+        access.AddAccessRule(new PipeAccessRule(user, PipeAccessRights.FullControl, AccessControlType.Allow));
+        // On Windows a single permitted instance requests first-instance ownership.
+        // If another process already owns this name, fail before the test presses Space.
+        return new NamedPipeServerStream("QuickLook.App.Pipe." + user.Value, PipeDirection.In, 1,
+            PipeTransmissionMode.Byte, PipeOptions.None, 4096, 4096, access);
+    }
+
+    private static void VerifyOwner(NamedPipeServerStream pipe, WindowsIdentity identity)
+    {
+        var owner = pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier));
+        Console.WriteLine("QuickLook pipe owner matches token owner: {0}, matches user: {1}.",
+            owner.Equals(identity.Owner), owner.Equals(identity.User));
+        if (!owner.Equals(identity.Owner))
+            throw new UnauthorizedAccessException("Unexpected QuickLook pipe owner.");
+    }
+
+    private static void PreviewNext(NamedPipeServerStream pipe, string fileName)
+    {
+        var sample = Path.GetFullPath(fileName);
+        Console.WriteLine("Waiting for a QuickLook connection.");
+        pipe.WaitForConnection();
+        var expected = "QuickLook.App.PipeMessages.Toggle|" + sample + "\n";
+        if (!ReadRequest(pipe, expected))
+            throw new IOException("The client did not send exactly one Toggle for the expected file.");
+        pipe.Disconnect();
+        Console.WriteLine("Verified the QuickLook command and file path.");
+        ShowSample(sample);
+    }
+
+    private static bool ReadRequest(Stream pipe, string expected)
+    {
+        foreach (byte octet in Encoding.UTF8.GetBytes(expected))
+            if (pipe.ReadByte() != octet) return false;
+        return pipe.ReadByte() == -1;
+    }
+
+    private static void ShowSample(string sample)
+    {
+        using (var font = new Font("Segoe UI", 12))
+        using (var view = new Form())
+        {
+            view.Text = Path.GetFileName(sample) + " - " + sample;
+            view.StartPosition = FormStartPosition.CenterScreen;
+            view.ClientSize = new Size(480, 120);
+            view.Controls.Add(new Label {
+                Dock = DockStyle.Fill,
+                Font = font,
+                Padding = new Padding(16),
+                Text = File.ReadAllText(sample)
+            });
+            Application.Run(view);
+        }
+    }
+}

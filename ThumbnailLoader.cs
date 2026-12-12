@@ -16,8 +16,8 @@ public sealed class ThumbnailLoader
     private const uint ThumbnailSize = 64;
     private CancellationTokenSource? _current;
 
-    /// Загружает миниатюры последовательно; предыдущая загрузка отменяется.
-    /// Ошибки по-элементно проглатываются (элемент остаётся без миниатюры).
+    /// Cancels the previous load and fetches thumbnails one at a time.
+    /// An error leaves that item without a thumbnail and loading continues.
     public async Task LoadAsync(IReadOnlyList<FolderEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(entries);
@@ -31,8 +31,8 @@ public sealed class ThumbnailLoader
             {
                 if (token.IsCancellationRequested) return;
                 var thumbnail = await TryGetThumbnailAsync(entry, token);
-                // Токен мог быть отменён во время await — не пишем миниатюру
-                // чужой (уже переоткрытой) папке
+                // The user may have switched folders during the await.
+                // Check cancellation again before assigning the thumbnail.
                 if (token.IsCancellationRequested) return;
                 entry.Thumbnail = thumbnail;
             }
@@ -43,7 +43,7 @@ public sealed class ThumbnailLoader
         }
     }
 
-    /// Остановить фоновую загрузку (например, при скрытии попапа).
+    /// Cancels background loading, for example when the popup is hidden.
     public void CancelPending()
     {
         // Called on the UI thread. Each load owns disposal after its final await;

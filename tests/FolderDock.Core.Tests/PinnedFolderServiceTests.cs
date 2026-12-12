@@ -33,6 +33,23 @@ public sealed class PinnedFolderServiceTests
     }
 
     [Fact]
+    public void ClosingTheManagerSkipsRemainingTargetChecks()
+    {
+        using var lifetime = new CancellationTokenSource();
+        var first = new FolderShortcut("First", "first-folder", "first-shortcut");
+        var second = new FolderShortcut("Second", "second-folder", "second-shortcut");
+        var checkedFolders = new List<string>();
+        var store = new FakeShortcutStore(first, second)
+        {
+            OnFolderCheck = path => { checkedFolders.Add(path); lifetime.Cancel(); }
+        };
+
+        Assert.Throws<OperationCanceledException>(() => new PinnedFolderService(store).GetAvailable(lifetime.Token));
+
+        Assert.Equal(new[] { first.FolderPath }, checkedFolders);
+    }
+
+    [Fact]
     public void CreatedShortcutUsesTheStoresActualNameAndPath()
     {
         var expected = new FolderShortcut("Folder (unique)", "folder", "unique-shortcut");
@@ -74,10 +91,16 @@ public sealed class PinnedFolderServiceTests
         public int Creates { get; private set; }
         public FolderShortcutException? ReadFailure { get; set; }
 
-        public IReadOnlyList<FolderShortcut> ReadAll() =>
+        public Action<string>? OnFolderCheck { get; init; }
+
+        public IReadOnlyList<FolderShortcut> ReadAll(CancellationToken cancellationToken = default) =>
             ReadFailure is null ? shortcuts : throw ReadFailure;
 
-        public bool FolderExists(string folderPath) => !MissingFolders.Contains(folderPath);
+        public bool FolderExists(string folderPath)
+        {
+            OnFolderCheck?.Invoke(folderPath);
+            return !MissingFolders.Contains(folderPath);
+        }
 
         public FolderShortcut Create(string folderPath)
         {

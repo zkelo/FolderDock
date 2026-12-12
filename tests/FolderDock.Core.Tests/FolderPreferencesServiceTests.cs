@@ -63,6 +63,27 @@ public sealed class FolderPreferencesServiceTests
     }
 
     [Fact]
+    public void RepeatingTheSameSortRetriesOnlyTheUnsavedFolder()
+    {
+        var store = new FakeStore { WriteFailure = new("write denied") };
+        var service = new FolderPreferencesService(store);
+        service.Open("Downloads");
+        Assert.Equal("write denied", service.SetSort(FolderSortOrder.DateModified));
+
+        service.Open("Documents");
+        Assert.Null(service.SetSort(FolderSortOrder.Name));
+        Assert.Equal(1, store.Writes);
+        service.Open("Downloads");
+        Assert.Equal("write denied", service.SetSort(FolderSortOrder.DateModified));
+
+        store.WriteFailure = null;
+        Assert.Null(service.SetSort(FolderSortOrder.DateModified));
+        Assert.Equal(FolderSortOrder.DateModified, store.Read("Downloads").Sort);
+        Assert.Null(service.SetSort(FolderSortOrder.DateModified));
+        Assert.Equal(3, store.Writes);
+    }
+
+    [Fact]
     public void ReadFailureUsesDefaultsWithoutSavingOverTheUnreadableFolder()
     {
         var store = new FakeStore();

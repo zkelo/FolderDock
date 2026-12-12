@@ -1,9 +1,8 @@
 # Manual file-drag verification
 
-Use an isolated build with disposable source and destination folders; do not
-replace the installed FolderDock or use personal files. Automated tests cover
-gesture policy, dismissal policy, filesystem notifications and Shell data formats.
-They do not exercise a physical mouse gesture between WinUI and other applications.
+Use a separate test account or disposable Windows desktop and temporary source and destination folders. Unit and native Shell tests cover gesture policy, dismissal policy, file-change notifications and the data transferred to drop targets. The [visual checks](../scripts/visual/Test-ShellInteractions.ps1) exercise Explorer copy, move, link, cancel, group-copy, folder-copy, shortcut-copy and recursive-search drops. The following manual checks cover additional applications and input conditions.
+
+The cancellation check holds the mouse button over Explorer and presses Esc with no modifiers. It waits for FolderDock to report drag completion before releasing the mouse, verifies that the destination is empty and the source file is intact, then checks that a new drag can copy the file.
 
 Check both grid and list views, including a nested recursive search result:
 
@@ -20,8 +19,7 @@ Check both grid and list views, including a nested recursive search result:
 - Wait for a deferred move to finish: the source list should update. Repeat with
   an item found below the current folder by search.
 - After a drag, click another item and switch views: ordinary clicks still work.
-  Also activate an item with Enter/Space and through accessibility automation;
-  neither should require an intervening mouse click.
+  Verify regular keyboard activation with Enter and through accessibility automation. With a preview viewer configured, point to a file and press Space to preview it. Repeat after a drag and confirm that the correct file was passed to the viewer.
 - Repeat at 100%, 150% and 200% display scaling and with swapped mouse buttons.
 - Hide/reopen the popup or change folders while a pending gesture is canceled:
   no stale source should start dragging or update the replacement folder.
@@ -32,10 +30,9 @@ still determine whether a particular drop is accepted.
 
 ## Regression and coverage record (2026-11-14)
 
-The mouse adapter now handles an uninitialized `UIElement.PointerCaptures`
-collection. WinUI creates it lazily; enumerating it without a null check can
-throw during the first press, before the adapter obtains capture. The fix treats
-that state as no existing capture and preserves the item control's click handling.
+The results below describe the Windows build and checks run on that date. See the [current test workflow](../.github/workflows/tests.yml) and [PR visual checks](../.github/workflows/visual.yml) for coverage on later revisions.
+
+The November fix handled WinUI's lazily initialized `UIElement.PointerCaptures` collection. The current item gesture observes pointer movement and leaves pointer capture to WinUI, which handles single clicks and takes ownership when a drag starts.
 
 The first click and first drag must be checked on newly realized GridViewItem
 and ListViewItem containers, before any previous successful capture. Repeat after
@@ -113,11 +110,16 @@ and Windows Runtime `StorageItems`; the destination still controls acceptance.
 No general claim that every application or every area within an application
 accepts these drops follows from this matrix.
 
+The automated desktop scenarios copy a unique file onto the actual desktop and
+verify its contents. A separate drag targets the Recycle Bin icon when Windows
+exposes its location through accessibility, or the open Recycle Bin window
+otherwise. The test log names the target and checks that restoring the recycled
+file returns its original contents.
+
 ### Remaining environment-specific checks
 
 | Destination or behavior | Status / requirement |
 | --- | --- |
-| Desktop background and desktop Recycle Bin icon | Not exercised; Explorer and an open Recycle Bin window were verified separately |
 | Other text/image editors and media applications | Not exercised; Notepad++ results are recorded above |
 | Network upload areas and chat/email attachments | Not exercised; the browser check uses a local drop area without uploading |
 | Archive applications and virtual Shell folders | Not exercised; target-specific acceptance must be checked |

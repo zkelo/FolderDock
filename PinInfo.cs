@@ -2,7 +2,7 @@ using FolderDock.Core;
 
 namespace FolderDock;
 
-/// Строка списка менеджера: закреплённая папка и её ярлык.
+/// A manager list row representing a pinned folder and its shortcut.
 public sealed class PinInfo
 {
     public required string Name { get; init; }

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows desktop UI tests | FolderDock</title>
+<style>
+:root { color-scheme: light dark; --page: #f5f7fb; --surface: #fff; --text: #192333; --muted: #536174; --line: #d7dfe9; --accent: #2055a5; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1080px; margin: auto; padding: 32px 24px 48px; }
+h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.2; }
+p { margin: 8px 0; }
+.intro { color: var(--muted); }
+.warning { margin-top: 20px; padding: 12px 16px; border: 1px solid #a85808; border-radius: 8px; background: #fff2dd; color: #663b08; }
+.controls { display: grid; grid-template-columns: minmax(200px, 2fr) minmax(150px, 1fr) auto; gap: 14px; align-items: end; margin: 24px 0 12px; }
+label { display: grid; gap: 5px; font-weight: 600; }
+input, select, button { font: inherit; }
+input, select, .reset { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.reset { width: auto; padding-inline: 16px; }
+#result-count { font-weight: 600; margin: 20px 0 8px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; min-width: 460px; }
+th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { background: var(--page); white-space: nowrap; }
+thead th:first-child { width: 62%; }
+thead button { display: inline-flex; gap: 8px; align-items: center; padding: 0; border: 0; background: transparent; color: inherit; font-weight: 650; text-align: left; }
+tbody th { font-weight: 400; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody tr:hover { background: var(--page); }
+.scenario-title { font-weight: 600; overflow-wrap: anywhere; }
+.scenario-slug { display: block; margin-top: 3px; font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.status { display: inline-block; border: 1px solid currentColor; border-radius: 5px; padding: 1px 7px; font-size: .86rem; font-weight: 650; }
+.passed { color: #176436; background: #e6f4eb; }
+.failed { color: #a12020; background: #fdecec; }
+.skipped { color: #855300; background: #fff2d5; }
+.missing, .unknown { color: #536174; background: #eef1f6; }
+#no-results td { padding: 36px 16px; text-align: center; color: var(--muted); }
+@media (max-width: 540px) { main { padding: 24px 12px; } .controls { grid-template-columns: 1fr; } }
+@media (prefers-color-scheme: dark) {
+  :root { --page: #151c26; --surface: #1d2735; --text: #e9eef6; --muted: #afbdd0; --line: #3c4a60; --accent: #9dc5ff; }
+  .warning { color: #ffe0ad; background: #402d13; border-color: #9b742f; }
+  .passed { color: #a1e2b9; background: #173c2b; }
+  .failed { color: #ffb6b6; background: #4b2328; }
+  .skipped { color: #f4d18c; background: #42341b; }
+  .missing, .unknown { color: #c6d0df; background: #303e51; }
+}
+@media print { .controls { display: none; } body, main { background: #fff; color: #000; } main { padding: 0; } .table-wrap { overflow: visible; } table { min-width: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Windows desktop UI tests</h1>
+  <p class="intro">Results for the tested pull request. Video start shows where each scenario begins in the recording.</p>
+  <!-- REPORT_WARNING -->
+  <form id="controls" class="controls" hidden>
+    <label for="search">Search scenarios
+      <input id="search" type="search" placeholder="Name or scenario identifier" autocomplete="off">
+    </label>
+    <label for="status">Status
+      <select id="status"><option value="">All statuses</option><!-- STATUS_OPTIONS --></select>
+    </label>
+    <button id="reset" class="reset" type="button">Reset</button>
+  </form>
+  <noscript><p>The complete table is available below. Enable JavaScript to search, filter and sort it.</p></noscript>
+  <p id="result-count" role="status" aria-live="polite" aria-atomic="true"><!-- REPORT_COUNT --></p>
+  <div class="table-wrap" role="region" aria-label="Test results" tabindex="0">
+    <table>
+      <thead><tr>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="title" aria-label="Sort by scenario" disabled>Scenario <span aria-hidden="true">↕</span></button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="status" aria-label="Sort by status" disabled>Status <span aria-hidden="true">↕</span></button></th>
+        <th scope="col" aria-sort="none"><button type="button" data-sort="time" aria-label="Sort by video start" disabled>Video start <span aria-hidden="true">↕</span></button></th>
+      </tr></thead>
+      <tbody id="scenario-rows">
+        <!-- REPORT_ROWS -->
+        <tr id="no-results" <!-- EMPTY_STATE_HIDDEN -->><td colspan="3">No matching scenarios. Clear the search or reset the filters.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+<script>
+(() => {
+  "use strict";
+  const form = document.getElementById("controls");
+  const search = document.getElementById("search");
+  const statusFilter = document.getElementById("status");
+  const body = document.getElementById("scenario-rows");
+  const empty = document.getElementById("no-results");
+  const count = document.getElementById("result-count");
+  const sortButtons = Array.from(document.querySelectorAll("button[data-sort]"));
+  const rows = Array.from(body.querySelectorAll(".scenario"), (element, index) => ({
+    element, index,
+    searchText: `${element.dataset.title} ${element.dataset.slug}`.toLocaleLowerCase("en"),
+    values: {
+      title: element.dataset.title,
+      status: element.dataset.status,
+      time: element.dataset.time ? Number(element.dataset.time) : null
+    }
+  }));
+  const statusOrder = new Map([["Failed", 0], ["Missing", 1], ["Skipped", 2], ["Passed", 3]]);
+  const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  let sortColumn = null;
+  let sortDirection = "ascending";
+
+  function matches(row, query) {
+    return row.searchText.includes(query) && (!statusFilter.value || row.values.status === statusFilter.value);
+  }
+
+  function compareRows(first, second) {
+    if (!sortColumn) return first.index - second.index;
+    const a = first.values[sortColumn];
+    const b = second.values[sortColumn];
+    let order;
+    if (sortColumn === "time") {
+      if (a === null && b === null) return first.index - second.index;
+      if (a === null) return 1;
+      if (b === null) return -1;
+      order = a - b;
+    } else if (sortColumn === "status") {
+      order = (statusOrder.get(a) ?? 4) - (statusOrder.get(b) ?? 4) || collator.compare(a, b);
+    } else {
+      order = collator.compare(a, b);
+    }
+    return order * (sortDirection === "ascending" ? 1 : -1) || first.index - second.index;
+  }
+
+  function render() {
+    const query = search.value.trim().toLocaleLowerCase("en");
+    let visible = 0;
+    for (const row of rows.slice().sort(compareRows)) {
+      row.element.hidden = !matches(row, query);
+      if (!row.element.hidden) visible++;
+      body.appendChild(row.element);
+    }
+    body.appendChild(empty);
+    empty.hidden = visible !== 0;
+    count.textContent = `${visible} of ${rows.length} scenarios`;
+    for (const button of sortButtons) {
+      const active = button.dataset.sort === sortColumn;
+      button.closest("th").setAttribute("aria-sort", active ? sortDirection : "none");
+      button.querySelector("span").textContent = active ? (sortDirection === "ascending" ? "↑" : "↓") : "↕";
+    }
+  }
+
+  form.addEventListener("submit", event => event.preventDefault());
+  search.addEventListener("input", render);
+  statusFilter.addEventListener("change", render);
+  for (const button of sortButtons) {
+    button.addEventListener("click", () => {
+      sortDirection = sortColumn === button.dataset.sort && sortDirection === "ascending" ? "descending" : "ascending";
+      sortColumn = button.dataset.sort;
+      render();
+    });
+    button.disabled = false;
+  }
+  document.getElementById("reset").addEventListener("click", () => {
+    form.reset();
+    sortColumn = null;
+    sortDirection = "ascending";
+    render();
+    search.focus();
+  });
+  form.hidden = false;
+  render();
+})();
+</script>
+</body>
+</html>

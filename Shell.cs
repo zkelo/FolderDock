@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Storage;
 using Windows.Storage.Search;
@@ -10,26 +11,26 @@ namespace FolderDock;
 
 public static class Shell
 {
-    /// Открытие файла с контекстом соседей по папке: просмотрщики («Фото»
-    /// и другие) получают NeighboringFilesQuery и включают листание
-    /// стрелками — ровно как при открытии из Проводника. Обычный
-    /// ShellExecute открывает файл «в вакууме», и стрелки не работают.
-    /// false — запуск не удался (Launcher, в частности, отказывается
-    /// запускать исполняемые файлы) → вызывающий откатывается на Open().
+    /// Opens a file with its neighbors so viewers such as Photos can support
+    /// arrow-key navigation through the folder, just as File Explorer does.
+    /// A plain ShellExecute call omits the NeighboringFilesQuery that these
+    /// viewers use to find other files.
+    /// Returns false if the launch fails, for example because Launcher rejects
+    /// executable files. The caller then falls back to Open().
     public static async Task<bool> OpenWithNeighborsAsync(string path)
     {
         try
         {
-            // «Фото» Windows 11 игнорирует NeighboringFilesQuery при обычном
-            // запуске (баг известен, у Files тот же обход): если картинка
-            // ассоциирована с «Фото» — открываем через URI ms-photos:viewer,
-            // тогда приложение само строит контекст папки и стрелки работают
+            // On Windows 11, Photos ignores NeighboringFilesQuery on a normal
+            // launch. Use the same workaround as the Files app when Photos is
+            // the default viewer. The ms-photos:viewer URI lets Photos discover
+            // neighboring files for arrow-key navigation.
             if (FileAssociation.IsMicrosoftPhotosDefault(Path.GetExtension(path)))
             {
                 var uri = new Uri($"ms-photos:viewer?fileName={Uri.EscapeDataString(path)}");
                 if (await Launcher.LaunchUriAsync(uri))
                     return true;
-                // «Фото» удалено, но ассоциация осталась — идём общим путём
+                // A stale association can outlive Photos. Try the normal launch path.
             }
 
             var directory = Path.GetDirectoryName(path);
@@ -39,17 +40,17 @@ public static class Shell
             var folder = await StorageFolder.GetFolderFromPathAsync(directory);
             var options = new LauncherOptions
             {
-                // Без фильтра типов: приёмник сам выберет, какие соседние
-                // файлы ему интересны. Работает для Windows 10 Photos,
-                // «Кино и ТВ» и других UWP-просмотрщиков
+                // Leave the query unfiltered so the viewer can choose which
+                // neighboring files to include. This works with Photos on
+                // Windows 10, Movies & TV, and other UWP viewers.
                 NeighboringFilesQuery = folder.CreateFileQueryWithOptions(new QueryOptions())
             };
             return await Launcher.LaunchFileAsync(file, options);
         }
         catch (Exception exception)
         {
-            // Папка недоступна/файл исчез/тип не поддержан Launcher'ом —
-            // фолбэк на обычный ShellExecute у вызывающего
+            // The caller falls back to ShellExecute if the folder is inaccessible,
+            // the file disappeared, or Launcher does not support the file type.
             Debug.WriteLine($"FolderDock: neighboring-file launch failed: {exception}");
             return false;
         }
@@ -67,8 +68,8 @@ public static class Shell
         }
         catch (Exception exception)
         {
-            // Ассоциация сломана или файл удалён между показом и кликом;
-            // shell сам показывает свой диалог ошибки в большинстве случаев
+            // The Shell usually shows its own error dialog if the association
+            // is broken or the file disappeared before the user clicked it.
             Debug.WriteLine($"FolderDock: shell launch failed: {exception}");
         }
     }
@@ -76,8 +77,18 @@ public static class Shell
     public static void OpenFolder(string folder) =>
         StartExplorer($"\"{folder}\"");
 
-    public static void RevealInExplorer(string path) =>
-        StartExplorer($"/select,\"{path}\"");
+    public static async Task RevealInExplorerAsync(string path, CancellationToken cancellation)
+    {
+        try
+        {
+            await ExplorerSelection.RevealAsync(path, cancellation);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (Exception exception)
+        {
+            Debug.WriteLine($"FolderDock: selecting the shortcut in Explorer failed: {exception}");
+        }
+    }
 
     private static void StartExplorer(string arguments)
     {
@@ -92,8 +103,8 @@ public static class Shell
         }
         catch (Exception exception)
         {
-            // explorer.exe недоступен только в сильно урезанных средах;
-            // падать из-за вспомогательного действия не стоит
+            // Some minimal Windows installations lack explorer.exe.
+            // A failed attempt to open Explorer should not crash FolderDock.
             Debug.WriteLine($"FolderDock: Explorer launch failed: {exception}");
         }
     }

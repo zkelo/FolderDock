@@ -168,6 +168,25 @@ public sealed class RecursiveFolderSearchTests : IDisposable
     }
 
     [Fact]
+    public async Task StopsAtTheSharedLimitBeforeSortingMatchesFromDifferentFolders()
+    {
+        var root = CreateDirectory("root");
+        var expected = new List<string>();
+        for (var i = 0; i < FolderSearch.MaxResults - 1; i++)
+            expected.Add(CreateFile("root", $"z target {i}.txt"));
+        expected.Add(CreateFile("root", "child", "b target.txt"));
+        CreateFile("root", "child", "deeper", "a target.txt");
+
+        var result = await _search.SearchAsync(root, "target");
+
+        Assert.True(result.LimitReached);
+        Assert.False(result.Failed);
+        Assert.False(result.Incomplete);
+        Assert.Equal(expected.OrderBy(Path.GetFileName, StringComparer.CurrentCultureIgnoreCase),
+            result.Entries.Select(entry => entry.FullPath));
+    }
+
+    [Fact]
     public async Task PreCancelledSearchThrowsCancellation()
     {
         using var cancellation = new CancellationTokenSource();
@@ -180,9 +199,6 @@ public sealed class RecursiveFolderSearchTests : IDisposable
     [Fact]
     public async Task HiddenFilesAndDirectoryContentsAreSkippedOnWindows()
     {
-        if (!OperatingSystem.IsWindows())
-            return;
-
         var root = CreateDirectory("root");
         var hiddenFile = CreateFile("root", "target hidden.txt");
         var hiddenDirectory = CreateDirectory("root", "target hidden folder");

@@ -49,4 +49,13 @@ public sealed class CommandLineTests
         Assert.Equal(CommandLine.FolderFrom(args), CommandLine.FolderFrom(redirected));
         Assert.Equal(CommandLine.IsBackground(args), CommandLine.IsBackground(redirected));
     }
+
+    [Theory]
+    [InlineData("--folder\t\"C:\\My Photos\"", @"C:\My Photos")]
+    [InlineData("\t--folder\t  \"C:\\My\tPhotos\"", "C:\\My\tPhotos")]
+    [InlineData("\"C:\\Program Files\\FolderDock.exe\"\t--folder\tC:\\Photos\t--background", @"C:\Photos")]
+    public void TabSeparatesArgumentsOutsideQuotedPaths(string commandLine, string path)
+    {
+        Assert.Equal(CommandLine.Parse(new[] { "--folder", path }), CommandLine.Parse(commandLine));
+    }
 }

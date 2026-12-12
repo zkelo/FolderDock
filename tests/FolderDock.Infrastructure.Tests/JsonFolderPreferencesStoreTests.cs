@@ -119,7 +119,6 @@ public sealed class JsonFolderPreferencesStoreTests : IDisposable
     [Fact]
     public void WindowsRootAliasesCanBeLookedUpWithoutAccessingTheDriveOrShare()
     {
-        if (!OperatingSystem.IsWindows()) return;
         var drive = new FolderPreferences(FolderSortOrder.DateAdded);
         var share = new FolderPreferences(FolderSortOrder.DateModified);
 

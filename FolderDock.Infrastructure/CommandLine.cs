@@ -7,6 +7,7 @@ public static class CommandLine
 {
     private const string FolderOption = "--folder";
     private const string BackgroundOption = "--background";
+    private static readonly char[] ArgumentSeparators = [' ', '\t'];
 
     public static LaunchRequest Parse(string[] args)
     {
@@ -37,8 +38,7 @@ public static class CommandLine
     {
         if (string.IsNullOrWhiteSpace(commandLine)) return null;
 
-        // Токенизируем, а не ищем подстроку по всей строке: "--folder"
-        // внутри пути к exe не должен давать ложное срабатывание
+        // A directory in the executable path may itself be named "--folder".
         return FolderFrom(Tokenize(commandLine));
     }
 
@@ -48,7 +48,7 @@ public static class CommandLine
         var index = 0;
         while (index < commandLine.Length)
         {
-            while (index < commandLine.Length && commandLine[index] == ' ') index++;
+            while (index < commandLine.Length && ArgumentSeparators.Contains(commandLine[index])) index++;
             if (index >= commandLine.Length) break;
 
             if (commandLine[index] == '"')
@@ -60,10 +60,10 @@ public static class CommandLine
             }
             else
             {
-                var space = commandLine.IndexOf(' ', index);
-                if (space < 0) space = commandLine.Length;
-                tokens.Add(commandLine[index..space]);
-                index = space;
+                var separator = commandLine.IndexOfAny(ArgumentSeparators, index);
+                if (separator < 0) separator = commandLine.Length;
+                tokens.Add(commandLine[index..separator]);
+                index = separator;
             }
         }
         return tokens.ToArray();

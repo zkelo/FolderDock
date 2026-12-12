@@ -1,11 +1,11 @@
-name: Visual checks
+name: Windows desktop UI tests
 
 on:
   pull_request:
   workflow_dispatch:
     inputs:
       pull_request:
-        description: Number of the pull request to compare
+        description: Number of the pull request to test
         type: number
         required: true
 
@@ -13,55 +13,45 @@ permissions:
   contents: read
   pull-requests: read
 
-jobs:
-  revisions:
-    name: Select revisions
-    runs-on: ubuntu-latest
-    outputs:
-      before: ${{ steps.refs.outputs.before }}
-      after: ${{ steps.refs.outputs.after }}
-    steps:
-      - name: Resolve base and tested merge commit
-        id: refs
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ inputs.pull_request }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          MERGE_SHA: ${{ github.sha }}
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
-            read -r BASE_SHA MERGE_SHA < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
-              --jq 'select(.state == "open" and .mergeable != false) | [.base.sha, .merge_commit_sha] | @tsv')
-          fi
-          [[ "$BASE_SHA" =~ ^[a-f0-9]{40}$ && "$MERGE_SHA" =~ ^[a-f0-9]{40}$ ]]
-          echo "before=$BASE_SHA" >> "$GITHUB_OUTPUT"
-          echo "after=$MERGE_SHA" >> "$GITHUB_OUTPUT"
+concurrency:
+  group: desktop-ui-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+jobs:
   capture:
-    name: Capture desktop (${{ matrix.version }})
-    needs: revisions
-    runs-on: ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER || 'windows-latest' }}
+    name: Windows desktop UI tests
+    runs-on: >-
+      ${{ vars.FOLDERDOCK_MIXED_DPI_RUNNER &&
+          fromJSON(format('["self-hosted","Windows",{0}]', toJSON(vars.FOLDERDOCK_MIXED_DPI_RUNNER))) ||
+          'windows-latest' }}
     timeout-minutes: 40
-    outputs:
-      before: ${{ steps.summary.outputs.before }}
-      after: ${{ steps.summary.outputs.after }}
-    strategy:
-      fail-fast: false
-      matrix:
-        version: [before, after]
+    env:
+      EVIDENCE_NAME: evidence-${{ github.run_id }}-${{ github.run_attempt }}
+      PUBLISH_DIR: FolderDock-ui-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Resolve the open PR's test merge for a manual run
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        id: pr
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_NUMBER: ${{ inputs.pull_request }}
         with:
+          script: |
+            const number = Number(process.env.PR_NUMBER)
+            if (!Number.isSafeInteger(number) || number < 1) {
+              throw new Error('Enter a positive PR number.')
+            }
+            const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: number })
+            if (pr.state !== 'open' || pr.mergeable === false || !/^[0-9a-f]{40}$/.test(pr.merge_commit_sha)) {
+              throw new Error('The PR has no available test merge commit.')
+            }
+            core.setOutput('sha', pr.merge_commit_sha)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.sha || github.sha }}
           path: checks
           persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ needs.revisions.outputs[matrix.version] }}
-          path: app
-          persist-credentials: false
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -69,12 +59,21 @@ jobs:
           python-version: '3.13'
       - name: Publish the x64 application
         shell: pwsh
-        run: dotnet publish app/FolderDock.csproj -c Release -r win-x64 -p:Platform=x64 --output "$env:RUNNER_TEMP/app"
+        run: >-
+          dotnet publish checks/FolderDock.csproj -c Release -r win-x64
+          -p:Platform=x64 -p:RuntimeIdentifiers=win-x64
+          --output "$env:RUNNER_TEMP/$env:PUBLISH_DIR"
       - name: Prepare screen recorder
         shell: pwsh
         timeout-minutes: 3
         continue-on-error: true
         run: ./checks/scripts/visual/Install-VisualRecorder.ps1
+      - name: Prepare the portable QuickLook viewer
+        if: ${{ runner.environment == 'github-hosted' }}
+        shell: pwsh
+        timeout-minutes: 5
+        continue-on-error: true
+        run: ./checks/scripts/visual/Install-TestQuickLook.ps1
       - name: Prepare a second monitor on the hosted desktop
         if: ${{ runner.environment == 'github-hosted' }}
         shell: powershell
@@ -84,57 +83,45 @@ jobs:
       - name: Exercise desktop scenarios
         id: scenarios
         shell: powershell
-        run: |
-          $directory = [IO.Directory]::CreateDirectory("$env:RUNNER_TEMP/evidence").FullName
-          powershell.exe -NoProfile -STA -ExecutionPolicy RemoteSigned -File checks/scripts/visual/Invoke-VisualTests.ps1 -AppPath "$env:RUNNER_TEMP/app/FolderDock.exe" -OutputPath $directory -RequireTwoMonitors
-          exit $LASTEXITCODE
-        continue-on-error: ${{ matrix.version == 'before' }}
+        env:
+          REQUIRE_TEST_QUICKLOOK: ${{ runner.environment == 'github-hosted' }}
+        run: ./checks/scripts/visual/Invoke-DesktopScenarios.ps1
+      - name: Diagnose failed desktop host
+        if: ${{ !cancelled() && steps.scenarios.outcome == 'failure' }}
+        shell: powershell
+        run: ./checks/scripts/visual/Get-DesktopCrashEvents.ps1
       - name: Prepare video
         if: ${{ !cancelled() && steps.scenarios.outcome != 'skipped' }}
         id: video
         shell: pwsh
-        env:
-          VERSION: ${{ matrix.version }}
-        run: |
-          $directory = "$env:RUNNER_TEMP/evidence"
-          if (Test-Path "$directory/recordings.mp4") {
-            Copy-Item -LiteralPath "$directory/recordings.mp4" -Destination "$env:RUNNER_TEMP/FolderDock-$env:VERSION.mp4"
-            "available=true" >> $env:GITHUB_OUTPUT
-          }
+        run: ./checks/scripts/visual/Prepare-DesktopRecording.ps1
       - name: Publish playable recording
-        if: ${{ !cancelled() && steps.video.outputs.available == 'true' }}
+        if: ${{ !cancelled() && steps.video.outputs.path != '' }}
         id: clip
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: ${{ runner.temp }}/FolderDock-${{ matrix.version }}.mp4
+          path: ${{ steps.video.outputs.path }}
           archive: false
           if-no-files-found: error
           retention-days: 3
-      - name: Link the recording
-        if: ${{ !cancelled() && steps.clip.outputs.artifact-url }}
-        shell: pwsh
-        env:
-          VIDEO_URL: ${{ steps.clip.outputs.artifact-url }}
-          VERSION: ${{ matrix.version }}
-        run: '"[Watch the $env:VERSION recording]($env:VIDEO_URL)" >> $env:GITHUB_STEP_SUMMARY'
-
-      - name: Collect scenario results and timestamps
+      - name: Generate the scenario table and interactive report
         id: summary
         if: ${{ !cancelled() && steps.scenarios.outcome != 'skipped' }}
         shell: pwsh
-        run: python checks/scripts/visual/compare.py collect "$env:RUNNER_TEMP/evidence" ${{ matrix.version }}
-
-  review:
-    name: Compare scenario results
-    if: ${{ !cancelled() && needs.capture.result != 'skipped' }}
-    needs: capture
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        run: python checks/scripts/visual/visual_report.py "$env:RUNNER_TEMP/$env:EVIDENCE_NAME"
+      - name: Publish the interactive report
+        if: ${{ !cancelled() && steps.summary.outcome != 'skipped' }}
+        id: report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          persist-credentials: false
-      - name: Show results and video timestamps
+          path: ${{ runner.temp }}/${{ env.EVIDENCE_NAME }}/FolderDock-visual-report.html
+          archive: false
+          if-no-files-found: error
+          retention-days: 3
+      - name: Show the report, video and scenario table
+        if: ${{ !cancelled() && steps.scenarios.outcome != 'skipped' }}
+        shell: pwsh
         env:
-          BEFORE: ${{ needs.capture.outputs.before }}
-          AFTER: ${{ needs.capture.outputs.after }}
-        run: python3 scripts/visual/compare.py summarize
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+          VIDEO_URL: ${{ steps.clip.outputs.artifact-url }}
+        run: ./checks/scripts/visual/Write-DesktopSummary.ps1

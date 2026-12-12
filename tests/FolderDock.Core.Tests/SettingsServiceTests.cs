@@ -89,6 +89,27 @@ public sealed class SettingsServiceTests
         Assert.Equal(2, store.Writes);
     }
 
+    [Fact]
+    public void RetryingTheSameViewerAfterAFailedWritePersistsItOnceStorageRecovers()
+    {
+        var store = new FakeSettingsStore { Stored = new(false), WriteFailure = new("write denied") };
+        var settings = new SettingsService(store);
+        settings.Load();
+        var selection = new PreviewSettings("QuickLook");
+
+        Assert.Equal("write denied", settings.SetPreview(selection).Error);
+        Assert.Equal(selection, settings.Current.Preview);
+        Assert.Null(store.Stored.Preview);
+
+        store.WriteFailure = null;
+        Assert.Null(settings.SetPreview(selection).Error);
+        Assert.Equal(new AppSettings(false, selection), store.Stored);
+        Assert.Equal(2, store.Writes);
+
+        settings.SetPreview(selection);
+        Assert.Equal(2, store.Writes);
+    }
+
     private sealed class FakeSettingsStore : ISettingsStore
     {
         public AppSettings Stored { get; set; } = new();

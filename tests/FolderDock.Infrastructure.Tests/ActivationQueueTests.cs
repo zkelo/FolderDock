@@ -26,6 +26,29 @@ public sealed class ActivationQueueTests
     }
 
     [Fact]
+    public void ActivationArrivingDuringRejectedDispatchTriggersAnotherAttempt()
+    {
+        var activations = new ActivationQueue();
+        var scheduled = new List<string>();
+        var attempts = 0;
+        activations.Enqueue("first");
+
+        activations.Start(arguments =>
+        {
+            if (++attempts == 1)
+            {
+                activations.Enqueue("second");
+                return false;
+            }
+            scheduled.Add(arguments);
+            return true;
+        });
+
+        Assert.Equal(new[] { "first", "second" }, scheduled);
+        Assert.Equal(3, attempts);
+    }
+
+    [Fact]
     public void DispatcherCanEnqueueAnotherActivationWithoutReordering()
     {
         var activations = new ActivationQueue();

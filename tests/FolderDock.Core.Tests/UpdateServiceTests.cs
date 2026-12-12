@@ -26,6 +26,20 @@ public sealed class UpdateServiceTests
     }
 
     [Fact]
+    public async Task IgnoresAnInstallerForAnotherVersionEvenWhenListedFirst()
+    {
+        var correct = Asset("FolderDock-Setup-2.0.0-x64.exe");
+        var source = new StubReleaseSource(new ReleaseInfo("v2.0.0", [
+            Asset("FolderDock-Setup-1.0.0-x64.exe"), correct
+        ]));
+        var service = new UpdateService(source, new RecordingInstaller(), "1.0.0", "x64");
+
+        var update = Assert.IsType<UpdateCheckResult.Available>(await service.CheckAsync());
+
+        Assert.Same(correct, update.Installer);
+    }
+
+    [Fact]
     public async Task InstallerNameMatchingIsCaseInsensitive()
     {
         var source = new StubReleaseSource(new ReleaseInfo("V2.0.0", [

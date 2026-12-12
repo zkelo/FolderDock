@@ -4,7 +4,7 @@ public enum PopupDismissalReason
 {
     Explicit,
     Deactivated,
-    ShareCompleted,
     ExternalLaunch,
-    DragCompleted
+    DragCompleted,
+    ShellMenuCompleted
 }

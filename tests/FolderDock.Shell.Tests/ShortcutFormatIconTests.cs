@@ -111,8 +111,7 @@ public sealed class ShortcutFormatIconTests : IDisposable
     {
         public InstalledSettingsFactAttribute()
         {
-            if (!OperatingSystem.IsWindows() ||
-                !new PackageManager().FindPackagesForUser(string.Empty, SettingsPackage).Any())
+            if (!new PackageManager().FindPackagesForUser(string.Empty, SettingsPackage).Any())
                 Skip = "The Windows Settings package is not registered for this user.";
         }
     }

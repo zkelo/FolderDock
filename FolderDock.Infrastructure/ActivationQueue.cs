@@ -44,6 +44,7 @@ public sealed class ActivationQueue
             while (true)
             {
                 string arguments;
+                int queuedAtDispatch;
                 lock (_sync)
                 {
                     if (_pending.Count == 0)
@@ -52,16 +53,21 @@ public sealed class ActivationQueue
                         return;
                     }
                     arguments = _pending.Peek();
+                    queuedAtDispatch = _pending.Count;
                 }
 
-                // A rejected scheduling attempt remains queued for the next
-                // activation instead of silently losing the user's click.
-                if (!dispatch(arguments))
+                var accepted = dispatch(arguments);
+                lock (_sync)
                 {
-                    lock (_sync) _isDraining = false;
-                    return;
+                    if (accepted)
+                        _pending.Dequeue();
+                    else if (_pending.Count == queuedAtDispatch)
+                    {
+                        // No click arrived during dispatch. Keep the head for the next arrival.
+                        _isDraining = false;
+                        return;
+                    }
                 }
-                lock (_sync) _pending.Dequeue();
             }
         }
         catch

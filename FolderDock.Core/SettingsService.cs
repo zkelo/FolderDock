@@ -4,6 +4,7 @@ namespace FolderDock.Core;
 public sealed class SettingsService
 {
     private readonly ISettingsStore _store;
+    private bool _needsSave;
 
     public SettingsService(ISettingsStore store)
     {
@@ -18,6 +19,7 @@ public sealed class SettingsService
         try
         {
             Current = _store.Read();
+            _needsSave = false;
             return new(Current);
         }
         catch (SettingsStoreException exception)
@@ -27,20 +29,28 @@ public sealed class SettingsService
         }
     }
 
-    public SettingsResult SetAutoCheckUpdates(bool enabled)
+    public SettingsResult SetAutoCheckUpdates(bool enabled) =>
+        Save(Current with { AutoCheckUpdates = enabled });
+
+    public SettingsResult SetPreview(PreviewSettings selection) =>
+        Save(Current with { Preview = selection.ViewerId == PreviewSettings.DisabledId ? null : selection });
+
+    private SettingsResult Save(AppSettings next)
     {
-        if (Current.AutoCheckUpdates == enabled)
+        if (!_needsSave && Current == next)
             return new(Current);
 
-        Current = Current with { AutoCheckUpdates = enabled };
+        Current = next;
         try
         {
             _store.Write(Current);
+            _needsSave = false;
             return new(Current);
         }
         catch (SettingsStoreException exception)
         {
-            // A write failure must not undo the user's preference for this session.
+            // Keep the user's choice for this session and allow retrying the same change.
+            _needsSave = true;
             return new(Current, exception.Message);
         }
     }

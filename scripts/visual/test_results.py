@@ -15,7 +15,7 @@ table{border-collapse:collapse;width:100%;table-layout:fixed}td,th{text-align:le
 overflow-wrap:anywhere;border-bottom:1px solid #d5dbe1;padding:.45em}th:first-child{width:14%}
 th:last-child{width:16%}pre{white-space:pre-wrap}img{max-width:100%}details{margin:.6em 0}
 .fail{color:#9e2525}summary{cursor:pointer}"""
-HEADER = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>FolderDock test results</title><style>' + STYLE + '</style>'
+HEADER = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Unit and integration tests | FolderDock</title><style>' + STYLE + '</style>'
 
 
 def browser():
@@ -70,7 +70,7 @@ def main():
     chrome = browser()
     total = 0
     with tempfile.TemporaryDirectory() as directory, destination.open("w", encoding="utf-8") as report:
-        report.write(HEADER + "<h1>Individual test results</h1><p>These images show test-runner results. Desktop scenarios have their own visual comparison.</p>")
+        report.write(HEADER + "<h1>Unit and integration tests</h1><p>The tables and screenshots show .NET test runner results for this platform. Windows desktop UI tests have a separate report.</p>")
         for path in files:
             suite = html.escape(str(path.parent.relative_to(source)))
             cases = sorted(read_cases(path), key=lambda case: (case[1] == "Passed", case[0]))

@@ -3,6 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
+using FolderDock.BuiltInPlugins;
 using FolderDock.Core;
 using FolderDock.Infrastructure;
 using Microsoft.UI.Dispatching;
@@ -18,9 +21,15 @@ public partial class App : Application
     private readonly string _dataDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FolderDock");
     private readonly SettingsService _settings;
+    private readonly PreviewIntegration _preview;
     private readonly FolderPreferencesService _folderPreferences;
     // One client for the application's lifetime keeps pooled connections reusable.
-    private HttpClient? _updateHttp;
+    private readonly HttpClient _updateHttp = new() { Timeout = TimeSpan.FromSeconds(30) };
+    private readonly UpdateCheckCoordinator _updates;
+    private readonly DispatcherQueueTimer _updateTimer;
+    private readonly CancellationTokenSource _shutdown = new();
+    private CancellationTokenSource? _automaticChecks;
+    private UpdateCheckResult? _pendingUpdate;
     private PopupWindow? _popup;
     private ManagerWindow? _manager;
     private bool _startupConfigurationQueued;
@@ -32,17 +41,27 @@ public partial class App : Application
             new WindowsLoginStartupStore(Environment.ProcessPath ?? string.Empty));
         var folderStore = new JsonFolderPreferencesStore(Path.Combine(_dataDirectory, "FolderPreferences"));
         _folderPreferences = new FolderPreferencesService(folderStore);
+        var viewers = new BuiltInPreviewCatalog();
         var settingsPath = Path.Combine(_dataDirectory, "settings.json");
-        _settings = new SettingsService(new JsonSettingsStore(settingsPath));
-        ReportSettingsError(_settings.Load().Error);
+        _settings = new SettingsService(new JsonSettingsStore(settingsPath, viewers.AvailableViewers));
+        SettingsDiagnostics.Report(_settings.Load().Error);
+        _preview = new PreviewIntegration(_settings, viewers);
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();
+        _updates = CreateUpdateChecks();
+        _updateTimer = _uiQueue.CreateTimer();
+        _updateTimer.IsRepeating = true;
+        // Re-evaluate the UTC deadline after sleep or a clock change.
+        _updateTimer.Interval = TimeSpan.FromMinutes(5);
+        _updateTimer.Tick += OnUpdateTimer;
+        _uiQueue.ShutdownStarting += (_, _) => StopUpdateChecks();
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         Route(Environment.CommandLine);
         _activations.Start(arguments => _uiQueue.TryEnqueue(() => Route(arguments)));
+        _uiQueue.TryEnqueue(DispatcherQueuePriority.Low, ConfigureUpdateChecks);
     }
 
     private void Route(string arguments)
@@ -104,10 +123,15 @@ public partial class App : Application
         _popup.PrepareForFirstShow();
     }
 
-    private PopupWindow CreatePopup() => new(
-        new FolderLoadSession(new FileSystemFolderSnapshotReader()),
-        new FolderSearchSession(new FileSystemFolderSearch()),
-        new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences);
+    private PopupWindow CreatePopup()
+    {
+        var popup = new PopupWindow(
+            new FolderLoadSession(new FileSystemFolderSnapshotReader()),
+            new FolderSearchSession(new FileSystemFolderSearch()),
+            new ShellDragDrop(), new FileSystemFolderChangeSource(), _folderPreferences, _preview);
+        popup.Closed += (_, _) => _popup = null;
+        return popup;
+    }
 
     private void TogglePopup(string folder)
     {
@@ -137,21 +161,83 @@ public partial class App : Application
 
     private ManagerWindow CreateManager()
     {
-        _updateHttp ??= new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         var pinnedFolders = new PinnedFolderService(
-            new WindowsFolderShortcutStore(Path.Combine(_dataDirectory, "Shortcuts")));
+            new WindowsFolderShortcutStore(Path.Combine(_dataDirectory, "Shortcuts"),
+                ShortcutFactory.CreateFolderShortcut));
+        var manager = new ManagerWindow(_loginStartup, _settings, pinnedFolders, _updates, _preview);
+        manager.AutomaticCheckPreferenceChanged += ConfigureUpdateChecks;
+        if (_pendingUpdate is { } result)
+        {
+            _pendingUpdate = null;
+            manager.ReceiveAutomaticUpdate(result);
+        }
+        return manager;
+    }
+
+    private UpdateCheckCoordinator CreateUpdateChecks()
+    {
         var updates = new UpdateService(
             new GitHubReleaseSource(_updateHttp, AppInfo.Version),
             new DownloadedUpdateInstaller(_updateHttp, new ProcessUpdateInstallerLauncher(),
                 Path.GetTempPath()),
             AppInfo.Version,
             RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64");
-        return new ManagerWindow(_loginStartup, _settings, pinnedFolders, updates);
+        return new UpdateCheckCoordinator(updates,
+            new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")), TimeProvider.System, _shutdown.Token);
     }
 
-    internal static void ReportSettingsError(string? error)
+    private void ConfigureUpdateChecks()
     {
-        if (error is not null)
-            Trace.WriteLine($"FolderDock: settings persistence failed: {error}");
+        if (!_settings.Current.AutoCheckUpdates)
+        {
+            DisableAutomaticChecks();
+            return;
+        }
+
+        _automaticChecks ??= new CancellationTokenSource();
+        _updateTimer.Start();
+        _ = CheckForUpdatesIfDueAsync();
+    }
+
+    private void OnUpdateTimer(DispatcherQueueTimer sender, object args) => _ = CheckForUpdatesIfDueAsync();
+
+    private async Task CheckForUpdatesIfDueAsync()
+    {
+        if (_automaticChecks is null) return;
+        var token = _automaticChecks.Token;
+        var enabled = _settings.Current.AutoCheckUpdates;
+        try
+        {
+            // Keep the first state-file read and the daily write off the dispatcher.
+            var result = await Task.Run(() => _updates.CheckIfDueAsync(enabled, token), token);
+            if (result is null || token.IsCancellationRequested || !_settings.Current.AutoCheckUpdates) return;
+            if (_manager is not null)
+                _manager.ReceiveAutomaticUpdate(result);
+            else
+                _pendingUpdate = result;
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception exception)
+        {
+            Trace.WriteLine($"FolderDock: background update check failed: {exception}");
+        }
+    }
+
+    private void DisableAutomaticChecks()
+    {
+        _updateTimer.Stop();
+        _automaticChecks?.Cancel();
+        _automaticChecks?.Dispose();
+        _automaticChecks = null;
+        _pendingUpdate = null;
+    }
+
+    private void StopUpdateChecks()
+    {
+        DisableAutomaticChecks();
+        _updateTimer.Tick -= OnUpdateTimer;
+        _shutdown.Cancel();
+        _shutdown.Dispose();
+        _updateHttp.Dispose();
     }
 }

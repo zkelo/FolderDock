@@ -7,17 +7,19 @@ namespace FolderDock.Infrastructure;
 public sealed class JsonSettingsStore : ISettingsStore
 {
     private readonly string _filePath;
+    private readonly HashSet<string> _viewerIds;
 
-    public JsonSettingsStore(string filePath)
+    public JsonSettingsStore(string filePath, IEnumerable<PreviewViewer> availableViewers)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         _filePath = Path.GetFullPath(filePath);
+        _viewerIds = availableViewers.Select(viewer => viewer.Id).ToHashSet(StringComparer.Ordinal);
     }
 
     public AppSettings Read()
     {
         var document = ReadDocument(recoverInvalid: false);
-        return new AppSettings(document.AutoCheckUpdates);
+        return new AppSettings(document.AutoCheckUpdates, ReadPreview(document.Preview));
     }
 
     public void Write(AppSettings settings)
@@ -25,8 +27,30 @@ public sealed class JsonSettingsStore : ISettingsStore
         ArgumentNullException.ThrowIfNull(settings);
         var document = ReadDocument(recoverInvalid: true);
         document.AutoCheckUpdates = settings.AutoCheckUpdates;
+        document.Preview = settings.Preview is { ViewerId: not PreviewSettings.DisabledId } preview
+            ? JsonSerializer.SerializeToElement(new { mode = preview.ViewerId, path = preview.Path, name = preview.Name })
+            : null;
         AtomicJsonFile.Write(_filePath, document);
     }
+
+    private PreviewSettings? ReadPreview(JsonElement? element)
+    {
+        if (element is not { ValueKind: JsonValueKind.Object } value) return null;
+        var id = ReadString(value, "mode");
+        if (id is null || id == PreviewSettings.DisabledId) return null;
+        if (id != PreviewSettings.ExecutableId)
+            return _viewerIds.Contains(id) ? new PreviewSettings(id) : null;
+
+        var path = ReadString(value, "path");
+        if (string.IsNullOrWhiteSpace(path) || path.Contains('\0') || !Path.IsPathFullyQualified(path) ||
+            !string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase))
+            return null;
+        return new PreviewSettings(id, path, ReadString(value, "name"));
+    }
+
+    private static string? ReadString(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString() : null;
 
     private SettingsDocument ReadDocument(bool recoverInvalid)
     {
@@ -55,6 +79,10 @@ public sealed class JsonSettingsStore : ISettingsStore
 
         [JsonPropertyName("autoCheckUpdates")]
         public bool AutoCheckUpdates { get; set; } = true;
+
+        [JsonPropertyName("preview")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public JsonElement? Preview { get; set; }
 
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? OtherPreferences { get; set; }

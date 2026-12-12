@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="FolderDock.Infrastructure.Tests" />
     <ProjectReference Include="../FolderDock.Core/FolderDock.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -4,17 +4,13 @@ using FolderDock.Core;
 
 namespace FolderDock;
 
-/// Результат чтения папки: элементы + признак ошибки доступа.
-/// Позволяет UI отличать «папка пуста» от «нет доступа / диск отключён».
+/// The entries read from a folder and a flag indicating an access failure.
+/// The UI can distinguish an empty folder from denied access or a disconnected drive.
 public sealed record FolderContents(IReadOnlyList<FolderEntry> Entries, bool Failed)
 {
-    public static FolderContents FromSnapshot(FolderSnapshot snapshot) => new(
+    public static FolderContents FromSnapshot(FolderSnapshot snapshot, IReadOnlySet<string>? retainedPaths = null) => new(
         // Reuse the display limit before allocating view entries on the UI thread.
         // Directory enumeration/sorting remains complete in the reader.
-        FolderSearch.Filter(snapshot.Entries, null, entry => entry.Name).Select(entry => new FolderEntry
-        {
-            Name = entry.Name,
-            FullPath = entry.FullPath,
-            IsDirectory = entry.IsDirectory
-        }).ToArray(), snapshot.Failed);
+        snapshot.DisplayEntries(retainedPaths).Select(entry => FolderEntry.FromSnapshot(entry)).ToArray(),
+        snapshot.Failed);
 }

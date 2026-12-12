@@ -3,7 +3,6 @@ namespace FolderDock.Core;
 /// Compares releases and selects an installer without depending on HTTP, JSON or Windows.
 public sealed class UpdateService
 {
-    private const string InstallerPrefix = "FolderDock-Setup-";
     private readonly IReleaseSource _releases;
     private readonly IUpdateInstaller _installer;
     private readonly string _currentVersion;
@@ -42,10 +41,9 @@ public sealed class UpdateService
         if (latest <= current)
             return new UpdateCheckResult.UpToDate(latest);
 
-        var suffix = $"-{_architecture}.exe";
+        var installerName = $"FolderDock-Setup-{latest}-{_architecture}.exe";
         var asset = release.Assets.FirstOrDefault(candidate =>
-            candidate.Name.StartsWith(InstallerPrefix, StringComparison.OrdinalIgnoreCase) &&
-            candidate.Name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+            candidate.Name.Equals(installerName, StringComparison.OrdinalIgnoreCase));
 
         return asset is null
             ? new UpdateCheckResult.Failure(UpdateError.InstallerUnavailable, release.Tag, _architecture)

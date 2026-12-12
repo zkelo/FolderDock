@@ -1,5 +1,8 @@
 # Exercise the real WinUI controls in a temporary fixture folder.
 
+. "$PSScriptRoot/Test-FolderFocus.ps1"
+. "$PSScriptRoot/Test-FolderPresentation.ps1"
+
 function Find-VisibleFolderControl {
     param($Root, [string]$Id, [string]$Name)
 
@@ -100,6 +103,57 @@ function Wait-ClosedFolderPopup {
     }
 }
 
+function Open-FolderInResidentProcess {
+    Start-Process -FilePath $AppPath -ArgumentList ('--folder "{0}"' -f $script:FixturePath)
+    Wait-VisualCondition 'the resident FolderDock process to show the sample folder' {
+        foreach ($window in Get-VisualAppWindows) {
+            if (Find-VisibleFolderControl $window -Name 'Alpha.txt') { return $window }
+        }
+    }
+}
+
+function Find-FolderItemContainer($View, [string] $Name) {
+    $item = Find-VisibleFolderControl $View -Name $Name
+    while ($item -and $item -ne $View) {
+        if ($item.Current.ClassName -in 'ListViewItem', 'GridViewItem' -or
+            $item.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem) { return $item }
+        $item = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($item)
+    }
+}
+
+function Wait-FolderSelection($View, [string] $Name, [bool] $Selected = $true) {
+    try {
+        $null = Wait-VisualCondition "selection on $Name to be $Selected" {
+            $item = Find-FolderItemContainer $View $Name
+            $item -and ([bool]$item.Current.ItemStatus -eq $Selected)
+        }
+    } catch {
+        $focused = [Windows.Automation.AutomationElement]::FocusedElement
+        Write-Host "Keyboard focus: $($focused.Current.ClassName) '$($focused.Current.Name)' [$($focused.Current.AutomationId)]"
+        throw
+    }
+}
+
+function Click-FolderSearch($Popup) {
+    $search = Wait-FolderControl $Popup -Id 'SearchBox'
+    Click-VisualElement $search
+    $null = Wait-VisualCondition 'the search box to receive keyboard focus' { $search.Current.HasKeyboardFocus }
+    return $search
+}
+
+function Assert-FolderOpensOutsideSearch($Popup, [string] $FileName) {
+    $null = Wait-FolderControl $Popup -Name $FileName
+    $search = Wait-FolderControl $Popup -Id 'SearchBox'
+    $null = Wait-VisualCondition 'the folder to receive keyboard input' {
+        [DesktopProbe]::GetForegroundWindow() -eq [IntPtr]$Popup.Current.NativeWindowHandle
+    }
+    if ($search.Current.HasKeyboardFocus) { throw 'Opening the folder focused its search box.' }
+    Send-VisualKeys 'z'
+    if ($search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne '') {
+        throw 'Typing before choosing search changed the query.'
+    }
+}
+
 function Wait-EmptyFolderMessage($Popup) {
     # Allow local runs to use any UI language shipped by the application.
     $resources = Join-Path $PSScriptRoot '../../Strings'
@@ -115,7 +169,7 @@ function Wait-EmptyFolderMessage($Popup) {
 
 function Wait-FolderHeaderLayout($Popup, [bool]$Inline) {
     $null = Wait-VisualCondition "Search field and title inline = $Inline" {
-        $title = Find-VisibleFolderControl $Popup -Name 'Header layout samples'
+        $title = Find-VisibleFolderControl $Popup -Id 'TitleText'
         $search = Find-VisibleFolderControl $Popup -Id 'SearchBox'
         if (!$title -or !$search) { return $false }
         $label = $title.Current.BoundingRectangle
@@ -218,6 +272,10 @@ function Test-DefaultIconPixels($TargetBounds, $ShortcutBounds) {
 }
 
 function Invoke-FolderInteractions {
+    Invoke-FolderFocusChecks
+    Invoke-PresentationScenario 'keep-single-selection' { Test-PresentationSelection }
+    Invoke-PresentationScenario 'keep-group-selection' { Test-PresentationSelection -Multiple }
+    Invoke-PresentationScenario 'keep-scroll-position' { Test-PresentationScroll }
     Invoke-VisualScenario 'grid-list' {
         $popup = Open-VisualPopup
         $grid = Set-FolderTestView $popup 'ItemsGrid'
@@ -289,6 +347,94 @@ function Invoke-FolderInteractions {
         }
     }
 
+    Invoke-VisualScenario 'folder-search-focus' {
+        $popup = Open-VisualPopup -Folder (Join-Path $script:FixturePath 'Documents')
+        Assert-FolderOpensOutsideSearch $popup 'Project notes.txt'
+        Save-VisualFrame 'Folder opens without a search caret'
+
+        $search = Click-FolderSearch $popup
+        Send-VisualKeys 'Project notes'
+        $null = Wait-VisualCondition 'clicking search allows typing a multiword query' {
+            $search.Current.HasKeyboardFocus -and
+                $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq 'Project notes'
+        }
+        Save-VisualFrame 'Search takes focus after a click'
+        Send-VisualKeys '{ESC}'
+        $null = Wait-VisualCondition 'Esc to clear the query' {
+            $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -eq ''
+        }
+        Send-VisualKeys '{ESC}'
+        Wait-ClosedFolderPopup
+
+        $popup = Open-FolderInResidentProcess
+        Assert-FolderOpensOutsideSearch $popup 'Alpha.txt'
+        Save-VisualFrame 'Reopening the resident window clears the previous search focus'
+    }
+
+    Invoke-VisualScenario 'keyboard-folder-selection' {
+        $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Keyboard selection samples')).FullName
+        $names = 1..12 | ForEach-Object { 'Folder {0:D2}' -f $_ }
+        foreach ($name in $names) {
+            $child = [IO.Directory]::CreateDirectory((Join-Path $folder $name)).FullName
+            [IO.File]::WriteAllText((Join-Path $child "$name marker.txt"), 'Opened using Enter.')
+        }
+        $popup = Open-VisualPopup -Folder $folder
+        $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
+        $first = (Wait-FolderControl $grid -Name $names[0]).Current.BoundingRectangle
+        $below = $names | Where-Object {
+            $bounds = (Wait-FolderControl $grid -Name $_).Current.BoundingRectangle
+            [Math]::Abs($bounds.Left - $first.Left) -lt 3 -and $bounds.Top -gt ($first.Top + 3)
+        } | Select-Object -First 1
+        if (!$below) { throw 'The fixture needs a second row in the grid.' }
+
+        $null = Wait-VisualCondition 'the keyboard to target the new folder window' {
+            [DesktopProbe]::GetForegroundWindow() -eq [IntPtr]$popup.Current.NativeWindowHandle -and
+                [Windows.Automation.AutomationElement]::FocusedElement.Current.ProcessId -eq $script:AppProcess.Id
+        }
+        Send-VisualKeys '{RIGHT}'
+        Wait-FolderSelection $grid $names[0]
+        Send-VisualKeys '{DOWN}'
+        Wait-FolderSelection $grid $below
+        Wait-FolderSelection $grid $names[0] $false
+        Send-VisualKeys '{UP}{RIGHT}'
+        Wait-FolderSelection $grid $names[1]
+        Save-VisualFrame 'Arrow keys select a tile in each direction'
+        Start-Sleep -Milliseconds 650 # Keep the selected tile visible in the recording.
+
+        $null = Set-FolderTestView $popup 'ItemsList'
+        $popup = Open-VisualPopup -Folder $folder
+        $list = Wait-FolderControl $popup -Id 'ItemsList'
+        $null = Wait-FolderControl $list -Name $names[0]
+        Send-VisualKeys '{DOWN}{DOWN}'
+        Wait-FolderSelection $list $names[1]
+        Send-VisualKeys '+{DOWN}'
+        Wait-FolderSelection $list $names[1]
+        Wait-FolderSelection $list $names[2]
+        Save-VisualFrame 'Shift and Down select two adjacent rows'
+        Start-Sleep -Milliseconds 650 # Show the range before the next key shrinks it.
+        Send-VisualKeys '+{UP}'
+        Wait-FolderSelection $list $names[2] $false
+        Send-VisualKeys '{ENTER}'
+        $null = Wait-FolderControl $popup -Name "$($names[1]) marker.txt"
+        Save-VisualFrame 'Enter opens the folder selected by keyboard'
+
+        $search = Click-FolderSearch $popup
+        $query = $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+        Send-VisualKeys 'marker'
+        $null = Wait-VisualCondition 'the complete search query' {
+            if ($query.Current.Value -cne 'marker') { throw "Search contains '$($query.Current.Value)'." }
+            $true
+        }
+        $null = Wait-FolderControl $popup -Name "$($names[1]) marker.txt"
+        Send-VisualKeys '{LEFT}'
+        Send-VisualKeys 'x'
+        $null = Wait-VisualCondition 'Left to let the user insert a character before the final letter' {
+            if ($query.Current.Value -cne 'markexr') { throw "Search contains '$($query.Current.Value)'." }
+            $true
+        }
+        Save-VisualFrame 'Left moves the caret within the search query'
+    }
+
     Invoke-VisualScenario 'recursive-search' {
         $popup = Open-VisualPopup
         $list = Set-FolderTestView $popup 'ItemsList'
@@ -351,12 +497,14 @@ function Invoke-FolderInteractions {
 
     Invoke-VisualScenario 'pinned-popup' {
         $popup = Open-VisualPopup
+        $null = Wait-FolderControl $popup -Name 'Alpha.txt'
+        Initialize-ShellGesture
         $button = Wait-FolderControl $popup -Id 'PinToggle'
         $toggle = $button.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
         if ($toggle.Current.ToggleState -ne [System.Windows.Automation.ToggleState]::Off) {
             throw 'A freshly opened popup should start unpinned.'
         }
-        Click-VisualElement $button
+        Click-ExposedPreviewControl $popup 'PinToggle'
         $null = Wait-VisualCondition 'Popup is pinned' {
             $toggle.Current.ToggleState -eq [System.Windows.Automation.ToggleState]::On
         }
@@ -369,7 +517,7 @@ function Invoke-FolderInteractions {
             throw 'Pin state was lost when the popup lost focus.'
         }
         Save-VisualFrame 'pinned-after-click-outside'
-        Click-VisualElement $button
+        Click-ExposedPreviewControl $popup 'PinToggle'
         $null = Wait-VisualCondition 'Popup is unpinned' {
             $toggle.Current.ToggleState -eq [System.Windows.Automation.ToggleState]::Off
         }
@@ -412,6 +560,22 @@ function Invoke-FolderInteractions {
         Send-VisualKeys '{ESC}'
         Wait-ClosedFolderPopup
         Save-VisualFrame 'closed-by-escape'
+    }
+
+    Invoke-VisualScenario 'reopen-after-window-close' {
+        $manager = Open-VisualManager
+        $null = Wait-FolderControl $manager -Id 'StartAtLoginCheck'
+        $popup = Open-FolderInResidentProcess
+        $handle = [IntPtr]$popup.Current.NativeWindowHandle
+        Save-VisualFrame 'folder-before-native-close'
+        if (![DesktopProbe]::RequestClose($handle)) { throw 'Windows rejected the folder window close request.' }
+        $null = Wait-VisualCondition 'Windows to destroy the folder window while the manager stays open' {
+            ![DesktopProbe]::IsWindow($handle) -and
+                (Find-VisibleFolderControl $manager -Id 'StartAtLoginCheck')
+        }
+        Save-VisualFrame 'manager-after-native-close'
+        $null = Open-FolderInResidentProcess
+        Save-VisualFrame 'folder-reopened-in-the-same-process'
     }
 
     Invoke-VisualScenario 'adaptive-search-header' {
@@ -460,7 +624,8 @@ function Invoke-FolderInteractions {
         $opened = $null
         try {
             Save-VisualFrame 'before-open-in-explorer'
-            Click-VisualElement (Wait-FolderControl $popup -Id 'OpenExplorerButton')
+            $openExplorer = Wait-FolderControl $popup -Id 'OpenExplorerButton'
+            $openExplorer.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
             $opened = Wait-VisualCondition 'Explorer at the exact requested folder' {
                 foreach ($window in $shell.Windows()) {
                     if ($window.Document.Folder.Self.Path -eq $folder) { return $window }
