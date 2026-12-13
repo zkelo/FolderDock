@@ -6,6 +6,7 @@
 [![GitHub Release](https://img.shields.io/github/v/release/zkelo/folderdock)](https://github.com/zkelo/FolderDock/releases)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/zkelo/folderdock/total)
 [![CodeFactor](https://www.codefactor.io/repository/github/zkelo/folderdock/badge)](https://www.codefactor.io/repository/github/zkelo/folderdock)
+[![XERJ Corpus Hub contributor](https://hub.xerj.org/contributors/zkelo/badge.svg)](https://hub.xerj.org/contributors/zkelo)
 
 **English** | [Русский](README.ru.md)
 
