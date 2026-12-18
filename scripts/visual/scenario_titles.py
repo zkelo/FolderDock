@@ -58,6 +58,7 @@ TITLES = {
     "background-update-schedule": "Check for updates at background startup and keep the schedule after restarting",
     "automatic-update-preference": "Turn automatic update checks on or off",
     "sign-in-startup-preference": "Change whether FolderDock starts at sign-in",
+    "default-folder-view": "Choose a default view and keep a separate view for one folder",
     "preview-viewer-preference": "Choose a quick preview app, restart FolderDock, and turn preview off",
     "manual-update-check": "Check for updates manually",
     "folder-picker-elevated": "Add a folder while running as administrator",

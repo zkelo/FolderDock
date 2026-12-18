@@ -63,14 +63,34 @@ public sealed class JsonFolderPreferencesStoreTests : IDisposable
     }
 
     [Fact]
-    public void RestoringDefaultsRemovesTheFileOnlyAfterFoldersFirstIsEnabledAgain()
+    public void ExplicitGridSurvivesRestartEvenWhenItMatchedTheDefaultAtSelection()
     {
-        var service = new FolderPreferencesService(_store);
+        var service = new FolderPreferencesService(_store, () => FolderViewMode.Grid);
+        service.Open(_folder);
+        service.SetView(FolderViewMode.List);
+        service.SetView(FolderViewMode.Grid);
+
+        var reopened = new FolderPreferencesService(new JsonFolderPreferencesStore(_directory), () => FolderViewMode.List);
+        Assert.Null(reopened.Open(_folder));
+        Assert.Equal(FolderViewMode.Grid, reopened.CurrentView);
+        Assert.Null(reopened.Open(Path.Combine(_folder, "Archive")));
+        Assert.Equal(FolderViewMode.List, reopened.CurrentView);
+    }
+
+    [Fact]
+    public void SortAndGroupingAloneInheritTheViewAndResettingThemRemovesTheFile()
+    {
+        var service = new FolderPreferencesService(_store, () => FolderViewMode.List);
         Assert.Null(service.Open(_folder));
-        Assert.Null(service.SetView(FolderViewMode.List));
+        Assert.Null(service.SetSort(FolderSortOrder.DateAdded));
         Assert.Null(service.SetFoldersFirst(false));
-        Assert.Null(service.SetView(FolderViewMode.Grid));
-        Assert.Single(Directory.EnumerateFiles(_directory));
+        Assert.Null(service.SetSort(FolderSortOrder.Name));
+        var path = Assert.Single(Directory.EnumerateFiles(_directory));
+        using var saved = JsonDocument.Parse(File.ReadAllText(path));
+        Assert.False(saved.RootElement.TryGetProperty("view", out _));
+        Assert.Null(service.Open(_folder));
+        Assert.Equal(FolderViewMode.List, service.CurrentView);
+        Assert.False(service.Current.FoldersFirst);
 
         Assert.Null(service.SetFoldersFirst(true));
         Assert.Empty(Directory.EnumerateFiles(_directory));

@@ -105,8 +105,27 @@
                     </ListView.ItemTemplate>
                 </ListView>
 
-                <!-- Footer with update controls, version, build time and repository link -->
+                <!-- Preferences, updates and build information -->
                 <StackPanel Grid.Row="2" Spacing="8">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="DefaultViewHeading" x:Uid="DefaultViewHeading"
+                                       Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock x:Uid="DefaultViewHint" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16"
+                                    AutomationProperties.LabeledBy="{Binding ElementName=DefaultViewHeading}">
+                            <RadioButton x:Name="DefaultGridView" x:Uid="DefaultGridView"
+                                         GroupName="DefaultView" MinWidth="0"/>
+                            <RadioButton x:Name="DefaultListView" x:Uid="DefaultListView"
+                                         GroupName="DefaultView" MinWidth="0"/>
+                        </StackPanel>
+                    </Grid>
                     <Grid ColumnSpacing="8" RowSpacing="4" Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>

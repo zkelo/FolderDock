@@ -20,6 +20,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         var settings = OpenStore(path).Read();
 
         Assert.True(settings.AutoCheckUpdates);
+        Assert.Equal(FolderViewMode.Grid, settings.DefaultView);
         Assert.Null(settings.Preview);
         Assert.Empty(Directory.EnumerateFileSystemEntries(_root));
     }
@@ -96,6 +97,40 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Single(json.RootElement.EnumerateObject());
         Assert.Equal(new AppSettings(enabled), store.Read());
         Assert.Equal(new[] { path }, Directory.EnumerateFileSystemEntries(_root));
+    }
+
+    [Fact]
+    public void DefaultViewRoundTripsWithoutChangingTheViewerOrUnrelatedSettings()
+    {
+        var path = WriteSettings("""{"autoCheckUpdates":false,"preview":{"mode":"QuickLook"},"future":42}""");
+        var settings = new SettingsService(OpenStore(path));
+        Assert.Equal(FolderViewMode.Grid, settings.Load().Settings.DefaultView);
+        Assert.Null(settings.SetDefaultView(FolderViewMode.List).Error);
+
+        var restarted = new SettingsService(OpenStore(path));
+        var viewer = new PreviewSettings("QuickLook");
+        Assert.Equal(new AppSettings(false, viewer, FolderViewMode.List), restarted.Load().Settings);
+        Assert.Null(restarted.SetAutoCheckUpdates(true).Error);
+        Assert.Equal(new AppSettings(true, viewer, FolderViewMode.List), OpenStore(path).Read());
+
+        Assert.Null(restarted.SetDefaultView(FolderViewMode.Grid).Error);
+        Assert.Equal(new AppSettings(true, viewer), OpenStore(path).Read());
+        using var saved = JsonDocument.Parse(File.ReadAllText(path));
+        Assert.False(saved.RootElement.TryGetProperty("defaultView", out _));
+        Assert.Equal(42, saved.RootElement.GetProperty("future").GetInt32());
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("42")]
+    [InlineData("\"unknown\"")]
+    public void InvalidDefaultViewFallsBackToGridWithoutDiscardingOtherSettings(string view)
+    {
+        var json = $$"""{"autoCheckUpdates":false,"preview":{"mode":"QuickLook"},"defaultView":{{view}}}""";
+        var path = WriteSettings(json);
+
+        Assert.Equal(new AppSettings(false, new PreviewSettings("QuickLook")), OpenStore(path).Read());
+        Assert.Equal(json, File.ReadAllText(path));
     }
 
     [Fact]

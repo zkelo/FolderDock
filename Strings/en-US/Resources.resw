@@ -80,6 +80,10 @@ Download and install? The app will restart.</value></data>
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>Background startup</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>Could not change background startup: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>Could not configure background startup.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Default folder view</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Folders with a saved view keep it.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Grid</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>List</value></data>
   <!-- Quick preview -->
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Quick preview with Space</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Off</value></data>

@@ -74,6 +74,25 @@ public sealed class SettingsServiceTests
     }
 
     [Fact]
+    public void DefaultViewStaysActiveAfterAFailedSaveAndRetriesWithOtherPreferencesIntact()
+    {
+        var preview = new PreviewSettings("QuickLook");
+        var store = new FakeSettingsStore { Stored = new(false, preview), WriteFailure = new("write denied") };
+        var settings = new SettingsService(store);
+        settings.Load();
+
+        Assert.Equal("write denied", settings.SetDefaultView(FolderViewMode.List).Error);
+        Assert.Equal(new AppSettings(false, preview, FolderViewMode.List), settings.Current);
+        Assert.Equal(FolderViewMode.Grid, store.Stored.DefaultView);
+
+        store.WriteFailure = null;
+        Assert.Null(settings.SetDefaultView(FolderViewMode.List).Error);
+        Assert.Equal(settings.Current, store.Stored);
+        settings.SetDefaultView(FolderViewMode.List);
+        Assert.Equal(2, store.Writes);
+    }
+
+    [Fact]
     public void SubsequentChoiceCanBeSavedAfterStorageRecovers()
     {
         var store = new FakeSettingsStore { WriteFailure = new("write denied") };

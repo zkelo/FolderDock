@@ -51,6 +51,50 @@ function Select-ManagerPreviewOption($Window, [string]$OptionId, [string]$Expect
     $option.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
+function Test-DefaultFolderView([string]$SettingsFile) {
+    Stop-VisualApp
+    $savedSettings = [IO.File]::ReadAllBytes($SettingsFile)
+    try {
+        $parent = Join-Path $script:WorkPath 'Default view samples'
+        $child = [IO.Directory]::CreateDirectory((Join-Path $parent 'Archive')).FullName
+        [IO.File]::WriteAllText((Join-Path $child 'Notes.txt'), 'Notes')
+
+        $window = Open-VisualManager
+        Click-VisualElement (Wait-ManagerControl $window 'DefaultListView')
+        $null = Wait-VisualCondition 'List saved as the default folder view' {
+            ([IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json).defaultView -ceq 'list'
+        }
+        Save-VisualFrame 'List selected as the default folder view'
+
+        $popup = Open-VisualPopup -Folder $parent
+        $list = Wait-FolderControl $popup -Id 'ItemsList'
+        $null = Wait-FolderControl $list -Name 'Archive'
+        Save-VisualFrame 'New folder opens as a list after restart'
+        $null = Set-FolderTestView $popup 'ItemsGrid'
+
+        $popup = Open-VisualPopup -Folder $parent
+        $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
+        $archive = Wait-FolderControl $grid -Name 'Archive'
+        Save-VisualFrame 'This folder remembers its own grid view'
+        Click-VisualElement $archive
+        $list = Wait-FolderControl $popup -Id 'ItemsList'
+        $null = Wait-FolderControl $list -Name 'Notes.txt'
+        Save-VisualFrame 'The subfolder still uses the default list view'
+
+        $window = Open-VisualManager
+        Click-VisualElement (Wait-ManagerControl $window 'DefaultGridView')
+        $null = Wait-VisualCondition 'Grid restored as the default folder view' {
+            $null -eq ([IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json).defaultView
+        }
+        $popup = Open-VisualPopup -Folder $child
+        $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
+        $null = Wait-FolderControl $grid -Name 'Notes.txt'
+        Save-VisualFrame 'The subfolder follows the new grid default'
+    } finally {
+        try { Stop-VisualApp } finally { [IO.File]::WriteAllBytes($SettingsFile, $savedSettings) }
+    }
+}
+
 function Test-ManagerPreviewPreference([string]$SettingsFile) {
     Stop-VisualApp
     $savedSettings = [IO.File]::ReadAllBytes($SettingsFile)
@@ -314,6 +358,10 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
 
     Invoke-VisualScenario -Name 'sign-in-startup-preference' -Action {
         Test-ManagerPreference 'StartAtLoginCheck' 'Background startup'
+    }
+
+    Invoke-VisualScenario -Name 'default-folder-view' -Action {
+        Test-DefaultFolderView $SettingsFile
     }
 
     Invoke-VisualScenario -Name 'preview-viewer-preference' -Action {

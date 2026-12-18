@@ -48,7 +48,7 @@ public sealed partial class PopupWindow : Window
     private int _thumbnailRequestVersion;
     private bool _refreshThumbnails;
 
-    private bool IsGridView => _preferences.Current.View == FolderViewMode.Grid;
+    private bool IsGridView => _preferences.CurrentView == FolderViewMode.Grid;
     private bool _isActive;
     private bool _shellMenuOpen;
     private string? _lastDismissedFolder;

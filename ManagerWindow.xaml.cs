@@ -17,7 +17,7 @@ namespace FolderDock;
 public sealed partial class ManagerWindow : Window
 {
     private const int DefaultWidth = 720;
-    private const int DefaultHeight = 620;
+    private const int DefaultHeight = 668;
 
     private readonly SettingsService _settings;
     private readonly PinnedFolderService _pinnedFolders;
@@ -139,6 +139,10 @@ public sealed partial class ManagerWindow : Window
         // Setting IsChecked can trigger the Checked or Unchecked handler wired in XAML.
         // The handler writes back the same preference.
         AutoUpdateCheck.IsChecked = _settings.Current.AutoCheckUpdates;
+        var selectedView = _settings.Current.DefaultView == FolderViewMode.List ? DefaultListView : DefaultGridView;
+        selectedView.IsChecked = true;
+        DefaultGridView.Checked += OnDefaultViewChecked;
+        DefaultListView.Checked += OnDefaultViewChecked;
         RefreshPreviewSetting();
         ToolTipService.SetToolTip(StartAtLoginCheck, Loc.Get("Startup_Help"));
         RefreshStartupSetting();
@@ -189,6 +193,13 @@ public sealed partial class ManagerWindow : Window
         if (result is LoginStartupResult.Failure failure)
             await ShowDialogAsync(Loc.Get("Startup_ErrorTitle"),
                 Loc.Format("Startup_ErrorBody", failure.Details));
+    }
+
+    private void OnDefaultViewChecked(object sender, RoutedEventArgs e)
+    {
+        if (_isClosed) return;
+        var view = sender == DefaultListView ? FolderViewMode.List : FolderViewMode.Grid;
+        SettingsDiagnostics.Report(_settings.SetDefaultView(view).Error);
     }
 
     private void OnAutoUpdateToggled(object sender, RoutedEventArgs e)

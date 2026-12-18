@@ -39,12 +39,12 @@ public partial class App : Application
         _activations = activations;
         _loginStartup = new LoginStartupService(
             new WindowsLoginStartupStore(Environment.ProcessPath ?? string.Empty));
-        var folderStore = new JsonFolderPreferencesStore(Path.Combine(_dataDirectory, "FolderPreferences"));
-        _folderPreferences = new FolderPreferencesService(folderStore);
         var viewers = new BuiltInPreviewCatalog();
         var settingsPath = Path.Combine(_dataDirectory, "settings.json");
         _settings = new SettingsService(new JsonSettingsStore(settingsPath, viewers.AvailableViewers));
         SettingsDiagnostics.Report(_settings.Load().Error);
+        var folderStore = new JsonFolderPreferencesStore(Path.Combine(_dataDirectory, "FolderPreferences"));
+        _folderPreferences = new FolderPreferencesService(folderStore, () => _settings.Current.DefaultView);
         _preview = new PreviewIntegration(_settings, viewers);
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();

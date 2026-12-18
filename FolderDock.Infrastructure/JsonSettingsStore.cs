@@ -19,7 +19,9 @@ public sealed class JsonSettingsStore : ISettingsStore
     public AppSettings Read()
     {
         var document = ReadDocument(recoverInvalid: false);
-        return new AppSettings(document.AutoCheckUpdates, ReadPreview(document.Preview));
+        var defaultView = document.DefaultView is { ValueKind: JsonValueKind.String } view && view.GetString() == "list"
+            ? FolderViewMode.List : FolderViewMode.Grid;
+        return new AppSettings(document.AutoCheckUpdates, ReadPreview(document.Preview), defaultView);
     }
 
     public void Write(AppSettings settings)
@@ -27,6 +29,8 @@ public sealed class JsonSettingsStore : ISettingsStore
         ArgumentNullException.ThrowIfNull(settings);
         var document = ReadDocument(recoverInvalid: true);
         document.AutoCheckUpdates = settings.AutoCheckUpdates;
+        document.DefaultView = settings.DefaultView == FolderViewMode.List
+            ? JsonSerializer.SerializeToElement("list") : null;
         document.Preview = settings.Preview is { ViewerId: not PreviewSettings.DisabledId } preview
             ? JsonSerializer.SerializeToElement(new { mode = preview.ViewerId, path = preview.Path, name = preview.Name })
             : null;
@@ -79,6 +83,10 @@ public sealed class JsonSettingsStore : ISettingsStore
 
         [JsonPropertyName("autoCheckUpdates")]
         public bool AutoCheckUpdates { get; set; } = true;
+
+        [JsonPropertyName("defaultView")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public JsonElement? DefaultView { get; set; }
 
         [JsonPropertyName("preview")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

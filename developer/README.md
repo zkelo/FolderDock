@@ -135,7 +135,9 @@ Quick preview is off by default. Select **QuickLook** or choose an installed app
 
 Pin as many folders as you like — each one gets its own icon.
 
-The popup remembers the sort order, the **Folders first** setting, and the grid or list view separately for each folder. Defaults are sorting by name, folders first, and grid view. Changing any of these writes `%LOCALAPPDATA%\FolderDock\FolderPreferences\<FolderHash>.json`. The filename uses the SHA-256 hash of the normalized full folder path. Switching only the view to list saves `{"sort":"name","view":"list","foldersFirst":true}`. Sorting by modification date with files and folders mixed saves `{"sort":"dateModified","view":"grid","foldersFirst":false}` in grid view. Older files without `foldersFirst` use `true`. Restoring all defaults removes the file. If a write fails, the choice takes effect for the session. Selecting the same value again retries the write.
+The manager’s **Default folder view** applies when opening a folder or subfolder without a saved view. Choosing **List** writes `"defaultView":"list"` to `%LOCALAPPDATA%\FolderDock\settings.json`. Choosing **Grid** removes this field. A missing or unrecognized value also selects Grid.
+
+FolderDock stores each folder’s preferences in `%LOCALAPPDATA%\FolderDock\FolderPreferences\<FolderHash>.json`. The filename uses the SHA-256 hash of the normalized full folder path. Switching to Grid in the popup saves `{"sort":"name","view":"grid","foldersFirst":true}` with the standard sort options. A saved `view` always takes priority, including in older files and when it matches the current default. Changing only the sort order or **Folders first** leaves an inherited view unset. Restoring sorting by name and folders first removes the file if it has no saved view. Older files without `foldersFirst` use `true`. If a write fails, the choice takes effect for the session. Selecting the same value again retries the write.
 
 ## Localization
 

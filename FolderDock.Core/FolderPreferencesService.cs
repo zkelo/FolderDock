@@ -3,18 +3,26 @@ namespace FolderDock.Core;
 public sealed class FolderPreferencesService
 {
     private readonly IFolderPreferencesStore _store;
+    private readonly Func<FolderViewMode> _getDefaultView;
     private readonly Dictionary<string, FolderPreferences> _unsaved = new(StringComparer.OrdinalIgnoreCase);
     private string? _folder;
+    private FolderViewMode _defaultViewOnOpen;
 
-    public FolderPreferencesService(IFolderPreferencesStore store) =>
+    public FolderPreferencesService(IFolderPreferencesStore store, Func<FolderViewMode> getDefaultView)
+    {
         _store = store ?? throw new ArgumentNullException(nameof(store));
+        _getDefaultView = getDefaultView ?? throw new ArgumentNullException(nameof(getDefaultView));
+    }
 
     public FolderPreferences Current { get; private set; } = new();
+
+    public FolderViewMode CurrentView => Current.ViewOverride ?? _defaultViewOnOpen;
 
     public string? Open(string folder)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(folder);
         _folder = Path.TrimEndingDirectorySeparator(folder);
+        _defaultViewOnOpen = _getDefaultView();
         try
         {
             Current = _unsaved.TryGetValue(_folder, out var pending) ? pending : _store.Read(_folder);
@@ -31,7 +39,8 @@ public sealed class FolderPreferencesService
 
     public string? SetFoldersFirst(bool foldersFirst) => Save(Current with { FoldersFirst = foldersFirst });
 
-    public string? SetView(FolderViewMode view) => Save(Current with { View = view });
+    public string? SetView(FolderViewMode view) =>
+        Save(view == CurrentView ? Current : Current with { ViewOverride = view });
 
     private string? Save(FolderPreferences preferences)
     {
