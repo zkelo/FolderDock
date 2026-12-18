@@ -50,6 +50,8 @@ Switching between grid and list, changing a sort field, and toggling folders-fir
 
 From a newly opened folder, **Down**, **Right** or **Left** selects the first item. The native grid or list then moves keyboard focus and scrolls the item into view. The popup projects focus changes onto the same selection used for dragging and the Shell menu. **Shift+arrow** selects a range in display order, while **Ctrl+arrow** moves focus independently of the selection.
 
+The list and grid use the same [selection and focus styles](../PopupWindow.xaml). The fill follows `FolderEntry.IsSelected` and the left indicator follows `FolderEntry.HasKeyboardFocus`. Only the focused item gets the indicator, including when **Ctrl+arrow** moves focus outside the selection. List padding belongs to the icon and text so the background spans the row.
+
 ## File previews
 
 **Space** previews the keyboard-focused file while the pointer stays in place. Moving the pointer to another file makes it the preview target. Space in an active text field remains available for typing. The manager’s **Test with a file…** action obtains a path from the file picker. Both call `PreviewIntegration.ShowAsync` with that path and use the same saved viewer choice.

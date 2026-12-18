@@ -14,19 +14,25 @@
           Background="Transparent">
         <Grid.Resources>
             <Style x:Key="FolderItemContainerStyle" TargetType="SelectorItem">
-                <!-- The item template draws focus on the same edge as its selection fill. -->
+                <!-- Both templates show keyboard focus separately from selection. -->
                 <Setter Property="UseSystemFocusVisuals" Value="False"/>
+                <Setter Property="Padding" Value="0"/>
             </Style>
             <Style x:Key="SelectionFillStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource SystemControlHighlightListAccentLowBrush}"/>
-                <Setter Property="CornerRadius" Value="4"/>
+                <Setter Property="Opacity" Value="0.4"/>
+                <Setter Property="CornerRadius" Value="5"/>
                 <Setter Property="IsHitTestVisible" Value="False"/>
             </Style>
-            <Style x:Key="ItemOutlineStyle" TargetType="Border">
+            <Style x:Key="FocusIndicatorStyle" TargetType="Border">
                 <!-- This accent resolves to the window text color in Windows contrast themes. -->
-                <Setter Property="BorderBrush" Value="{ThemeResource AccentTextFillColorTertiaryBrush}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="CornerRadius" Value="4"/>
+                <Setter Property="Background" Value="{ThemeResource AccentTextFillColorTertiaryBrush}"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Margin" Value="2,0,0,0"/>
+                <Setter Property="Width" Value="3"/>
+                <Setter Property="Height" Value="20"/>
+                <Setter Property="CornerRadius" Value="2"/>
                 <Setter Property="IsHitTestVisible" Value="False"/>
             </Style>
         </Grid.Resources>
@@ -133,9 +139,9 @@
                                   ToolTipService.ToolTip="{x:Bind DisplayPath}">
                                 <Border Style="{StaticResource SelectionFillStyle}"
                                         Visibility="{x:Bind IsSelected, Mode=OneWay}"/>
-                                <Border Style="{StaticResource ItemOutlineStyle}"
-                                        Opacity="{x:Bind OutlineOpacity, Mode=OneWay}"/>
-                                <StackPanel Padding="4,8" Spacing="4">
+                                <Border Style="{StaticResource FocusIndicatorStyle}"
+                                        Visibility="{x:Bind HasKeyboardFocus, Mode=OneWay}"/>
+                                <StackPanel Padding="6,8" Spacing="4">
                                     <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Width="48" Height="48"
                                            HorizontalAlignment="Center"/>
                                     <TextBlock Text="{x:Bind Name}" FontSize="12"
@@ -159,11 +165,12 @@
                     <ListView.ItemContainerStyle>
                         <Style TargetType="ListViewItem" BasedOn="{StaticResource FolderItemContainerStyle}">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
                         </Style>
                     </ListView.ItemContainerStyle>
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="local:FolderEntry">
-                            <Grid ColumnSpacing="10" Padding="2,4" Background="Transparent"
+                            <Grid ColumnSpacing="10" MinHeight="36" Background="Transparent"
                                   RightTapped="OnItemRightTapped"
                                   ToolTipService.ToolTip="{x:Bind DisplayPath}">
                                 <Grid.ColumnDefinitions>
@@ -172,11 +179,11 @@
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.ColumnSpan="2" Style="{StaticResource SelectionFillStyle}"
                                         Visibility="{x:Bind IsSelected, Mode=OneWay}"/>
-                                <Border Grid.ColumnSpan="2" Style="{StaticResource ItemOutlineStyle}"
-                                        Opacity="{x:Bind OutlineOpacity, Mode=OneWay}"/>
+                                <Border Grid.ColumnSpan="2" Style="{StaticResource FocusIndicatorStyle}"
+                                        Visibility="{x:Bind HasKeyboardFocus, Mode=OneWay}"/>
                                 <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Width="20" Height="20"
-                                       VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                       Margin="13,4,0,4" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="1" Margin="0,4,12,4" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{x:Bind RelativePath}" Visibility="{x:Bind PathVisibility}"
                                                FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis"/>

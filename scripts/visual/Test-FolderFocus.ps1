@@ -97,19 +97,35 @@ function Test-PinArrowSelection([string] $Layout, [string] $Arrow) {
     Start-Sleep -Milliseconds 750
 }
 
-function Get-ItemEdgePixels($Item) {
+function Get-ItemAppearance($Item) {
     $bounds = $Item.Current.BoundingRectangle
     $scale = [DesktopProbe]::MonitorScale([int]$bounds.Left, [int]$bounds.Top) / 100.0
-    # Use a blank column away from the icon and label, crossing the upper edge into the fill.
-    $x = [int]($bounds.Left + 0.81 * $bounds.Width)
-    $y = [int][Math]::Floor($bounds.Top - 3 * $scale)
-    $height = [int]($bounds.Top + $bounds.Height / 2 - $y)
-    $bitmap = [Drawing.Bitmap]::new(1, $height)
+    $bitmap = [Drawing.Bitmap]::new([int]$bounds.Width, [int]$bounds.Height)
     try {
         $graphics = [Drawing.Graphics]::FromImage($bitmap)
-        try { $graphics.CopyFromScreen($x, $y, 0, 0, $bitmap.Size) }
+        try { $graphics.CopyFromScreen([int]$bounds.Left, [int]$bounds.Top, 0, 0, $bitmap.Size) }
         finally { $graphics.Dispose() }
-        for ($row = 0; $row -lt $height; $row++) { $bitmap.GetPixel(0, $row) }
+
+        # The left gutter is clear of icons and text in both templates.
+        $mid = [int]($bitmap.Height / 2)
+        $near = [int](5 * $scale)
+        $far = [int](14 * $scale)
+        $gutter = for ($x = 0; $x -lt [int](11 * $scale); $x++) {
+            [pscustomobject]@{
+                Center = $bitmap.GetPixel($x, $mid)
+                Upper = $bitmap.GetPixel($x, $mid - $near)
+                Lower = $bitmap.GetPixel($x, $mid + $near)
+                Above = $bitmap.GetPixel($x, $mid - $far)
+                Below = $bitmap.GetPixel($x, $mid + $far)
+            }
+        }
+        # Check the area beside the icon and the former list padding above the text.
+        $blank = [int](0.81 * $bitmap.Width)
+        [pscustomobject]@{
+            Gutter = $gutter
+            Body = $bitmap.GetPixel($blank, $mid)
+            Top = $bitmap.GetPixel($blank, [int](6 * $scale))
+        }
     } finally { $bitmap.Dispose() }
 }
 
@@ -118,57 +134,66 @@ function Get-PixelDifference([Drawing.Color]$First, [Drawing.Color]$Second) {
         [Math]::Max([Math]::Abs($First.G - $Second.G), [Math]::Abs($First.B - $Second.B)))
 }
 
-function Assert-ItemEdge($Item, $IdlePixels, [switch] $FocusOnly) {
-    $bounds = $Item.Current.BoundingRectangle
-    $scale = [DesktopProbe]::MonitorScale([int]$bounds.Left, [int]$bounds.Top) / 100.0
-    # One device-independent pixel can straddle two physical pixels between DPI boundaries.
-    $maxStroke = [Math]::Ceiling($scale) + 1
-    $null = Wait-VisualCondition 'one thin outline at the edge of the item' {
-        $pixels = @(Get-ItemEdgePixels $Item)
-        if ($pixels.Count -ne $IdlePixels.Count) { throw 'Item bounds changed while measuring the outline.' }
-        $changed = @(for ($i = 0; $i -lt $pixels.Count; $i++) {
-            if ((Get-PixelDifference $IdlePixels[$i] $pixels[$i]) -ge 12) { $i }
-        })
-        if ($changed.Count -eq 0) { throw 'No visible focus or selection pixels.' }
-        $first = $changed[0]
-        if ($FocusOnly) {
-            if ($changed[-1] - $first + 1 -gt $maxStroke) { throw 'The unselected focus marker contains a second outline or fill.' }
-        } else {
-            $fill = $pixels[-1]
-            if ((Get-PixelDifference $IdlePixels[-1] $fill) -lt 12) { throw 'Selection fill is missing from the item.' }
-            $edges = @(for ($i = $first; $i -lt $pixels.Count; $i++) {
-                if ((Get-PixelDifference $fill $pixels[$i]) -gt 24) { $i }
-            })
-            if (!$edges.Count) { throw 'There is a fill but no visible selection outline.' }
-            $depth = $edges[-1] - $first + 1
-            if ($depth -gt $maxStroke) { throw "Outline spans $depth pixels before the fill (maximum $maxStroke)." }
+function Find-FocusStripe($Appearance) {
+    foreach ($column in $Appearance.Gutter) {
+        $center = $column.Center
+        if ((Get-PixelDifference $center $Appearance.Body) -lt 24) { continue }
+        if ((Get-PixelDifference $center $column.Upper) -le 16 -and
+            (Get-PixelDifference $center $column.Lower) -le 16 -and
+            (Get-PixelDifference $center $column.Above) -ge 24 -and
+            (Get-PixelDifference $center $column.Below) -ge 24) { return $center }
+    }
+}
+
+function Assert-ItemAppearance($Item, $Idle, [ValidateSet('Focused', 'Selected', 'Both')] $State = 'Both') {
+    $expectFill = $State -in 'Selected', 'Both'
+    $expectStripe = $State -in 'Focused', 'Both'
+    $null = Wait-VisualCondition "left focus stripe and selection fill ($State)" {
+        $current = Get-ItemAppearance $Item
+        foreach ($point in 'Body', 'Top') {
+            $difference = Get-PixelDifference $Idle.$point $current.$point
+            if (($difference -ge 12) -ne $expectFill) {
+                throw "Unexpected fill at $point for $State (pixel difference $difference)."
+            }
+        }
+        $stripe = Find-FocusStripe $current
+        if (($null -ne $stripe) -ne $expectStripe) {
+            throw "Unexpected focus stripe for $State."
         }
         $true
     }
 }
 
-function Test-KeyboardOutline([string] $Layout, [string] $Arrow) {
-    $folder = Open-KeyboardTestFolder 'Keyboard outline' $Layout
+function Test-KeyboardIndicator([string] $Layout, [string] $Arrow) {
+    $folder = Open-KeyboardTestFolder 'Keyboard indicator' $Layout
     Send-VisualKeys $Arrow
     Wait-FolderSelection $folder.View 'Alpha.txt'
     $second = Find-FolderItemContainer $folder.View 'Bravo.txt'
     $third = Find-FolderItemContainer $folder.View 'Charlie.txt'
-    $secondIdle = @(Get-ItemEdgePixels $second)
-    $thirdIdle = @(Get-ItemEdgePixels $third)
+    $secondIdle = Get-ItemAppearance $second
+    $thirdIdle = Get-ItemAppearance $third
 
     Send-VisualKeys $Arrow
     Wait-FolderSelection $folder.View 'Bravo.txt'
-    Assert-ItemEdge $second $secondIdle
-    Save-VisualFrame 'One thin outline meets the fill of the keyboard-selected item'
+    Assert-ItemAppearance $second $secondIdle
+    Save-VisualFrame 'The focused item has a short left stripe and a soft selection fill'
     Start-Sleep -Milliseconds 750
 
     Send-VisualKeys "^$Arrow"
     $null = Wait-VisualCondition 'Ctrl+arrow to move focus without selecting the next item' {
         $third.Current.HasKeyboardFocus -and !$third.Current.ItemStatus -and $second.Current.ItemStatus
     }
-    Assert-ItemEdge $third $thirdIdle -FocusOnly
+    Assert-ItemAppearance $third $thirdIdle -State Focused
+    Assert-ItemAppearance $second $secondIdle -State Selected
     Save-VisualFrame 'Ctrl+arrow separates the visible focus marker from the selected file'
     Start-Sleep -Milliseconds 750
+
+    Send-VisualKeys '^ '
+    Wait-FolderSelection $folder.View 'Charlie.txt'
+    Wait-FolderSelection $folder.View 'Bravo.txt'
+    Assert-ItemAppearance $second $secondIdle -State Selected
+    Assert-ItemAppearance $third $thirdIdle
+    Save-VisualFrame 'Only the focused item has a stripe in a multi-selection'
 }
 
 function Move-ToHeaderControl($Popup, [string] $Keys, [string] $Id) {
@@ -255,6 +280,6 @@ function Invoke-FolderFocusChecks {
         $arrow = if ($layout -eq 'Grid') { '{RIGHT}' } else { '{DOWN}' }
         Invoke-VisualScenario "folder-arrows-$($layout.ToLowerInvariant())" { Test-FolderArrows $layout }
         Invoke-VisualScenario "pinned-arrow-$($layout.ToLowerInvariant())" { Test-PinArrowSelection $layout $arrow }
-        Invoke-VisualScenario "keyboard-outline-$($layout.ToLowerInvariant())" { Test-KeyboardOutline $layout $arrow }
+        Invoke-VisualScenario "keyboard-indicator-$($layout.ToLowerInvariant())" { Test-KeyboardIndicator $layout $arrow }
     }
 }

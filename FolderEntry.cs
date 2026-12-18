@@ -17,22 +17,13 @@ public sealed class FolderEntry : INotifyPropertyChanged
 
     public string SelectionStatus => IsSelected ? Loc.Get("Folder_Selected") : string.Empty;
 
-    // The active edge stays distinct inside a multi-selection and during Ctrl+arrow navigation.
-    public double OutlineOpacity
-    {
-        get
-        {
-            if (_hasKeyboardFocus) return 1;
-            return IsSelected ? 0.65 : 0;
-        }
-    }
+    public bool HasKeyboardFocus { get; private set; }
 
-    private bool _hasKeyboardFocus;
     internal void SetKeyboardFocus(bool focused)
     {
-        if (_hasKeyboardFocus == focused) return;
-        _hasKeyboardFocus = focused;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OutlineOpacity)));
+        if (HasKeyboardFocus == focused) return;
+        HasKeyboardFocus = focused;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasKeyboardFocus)));
     }
 
     private bool _isSelected;
@@ -45,7 +36,6 @@ public sealed class FolderEntry : INotifyPropertyChanged
             _isSelected = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SelectionStatus)));
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(OutlineOpacity)));
         }
     }
 
