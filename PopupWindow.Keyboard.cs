@@ -36,25 +36,88 @@ public sealed partial class PopupWindow
         _extendKeyboardSelection = IsKeyDown(VirtualKey.Shift);
         _preserveKeyboardSelection = IsKeyDown(VirtualKey.Control);
         if (args.Key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)) return;
-        if (_dragInProgress || _marquee.IsTracking || _shellMenuOpen || IsKeyDown(VirtualKey.Menu)) return;
+        if (_dragInProgress || _marquee.IsTracking || _shellMenuOpen || SortButton.Flyout.IsOpen ||
+            _previewErrorDialog is not null || IsKeyDown(VirtualKey.Menu)) return;
 
         var view = ActiveItemView;
         if (PopupDiagnostics.IsEnabled)
             PopupDiagnostics.Write(_chrome.Hwnd, "Keyboard navigation", $"key={args.Key} source={args.OriginalSource?.GetType().Name} " +
                 $"focus={FocusedFolderEntry()?.FullPath} selected={_selection.Items.Count}");
+        var focused = FocusManager.GetFocusedElement(Root.XamlRoot) as DependencyObject;
+        if (!IsModifierDown() && TryNavigateHeader(view, focused, args.Key))
+        {
+            args.Handled = true;
+            return;
+        }
+
         if (_displayedEntries.Count == 0) return;
-        if (!CanEnterItemView(view))
+        if (!CanEnterItemView(view, focused))
         {
             _selectAfterNavigation = FocusedFolderEntry() is not null;
             return;
         }
-        var entry = RetainedItem() ?? _displayedEntries[0];
-        if (!FocusItem(view, entry)) return;
+        args.Handled = FocusAndSelectItem(view, RetainedItem() ?? _displayedEntries[0]);
+    }
+
+    private bool TryNavigateHeader(ListViewBase view, DependencyObject? focused, VirtualKey key)
+    {
+        if (focused is null || focused == Root || focused == view)
+            return (key == VirtualKey.Up || _displayedEntries.Count == 0) && SearchBox.Focus(FocusState.Keyboard);
+
+        if (key == VirtualKey.Up && IsInFirstRow(view, focused))
+            return SearchBox.Focus(FocusState.Keyboard);
+
+        if (focused is not Control control ||
+            (control != SearchBox && control != BackButton && control.Parent != HeaderActions)) return false;
+
+        if (key == VirtualKey.Down)
+        {
+            if (control != SearchBox && (Grid.GetRow(SearchBox) != 0 || _displayedEntries.Count == 0))
+                return SearchBox.Focus(FocusState.Keyboard);
+            return _displayedEntries.Count == 0 || FocusAndSelectItem(view, _displayedEntries[0]);
+        }
+
+        if (key == VirtualKey.Up)
+            return control == SearchBox && PinToggle.Focus(FocusState.Keyboard);
+
+        if (control == SearchBox && SearchCanMoveCaret(key)) return false;
+        return FocusAdjacentHeaderControl(control, key == VirtualKey.Right ? 1 : -1);
+    }
+
+    private bool SearchCanMoveCaret(VirtualKey key) =>
+        SearchBox.SelectionLength != 0 || (key == VirtualKey.Left
+            ? SearchBox.SelectionStart > 0
+            : SearchBox.SelectionStart < SearchBox.Text.Length);
+
+    private bool FocusAdjacentHeaderControl(Control current, int direction)
+    {
+        // Keep the same order when the search field wraps below the title.
+        var controls = Header.Children.OfType<Control>().Concat(HeaderActions.Children.OfType<Control>())
+            .Where(control => control.Visibility == Visibility.Visible && control.IsEnabled && control.IsTabStop)
+            .ToList();
+        var index = controls.IndexOf(current);
+        var next = index + direction;
+        return index >= 0 && (uint)next < (uint)controls.Count && controls[next].Focus(FocusState.Keyboard);
+    }
+
+    private static bool IsInFirstRow(ListViewBase view, DependencyObject focused)
+    {
+        if (FolderItemContainer.FromChild(view, focused) is not { } item) return false;
+        if (view.IndexFromContainer(item) == 0) return true;
+
+        // Compare realized tiles. The first visible row after scrolling may be far from row zero.
+        return view is GridView && view.ContainerFromIndex(0) is UIElement first &&
+            Math.Abs(item.TransformToVisual(first).TransformPoint(default).Y) < 1;
+    }
+
+    private bool FocusAndSelectItem(ListViewBase view, FolderEntry entry)
+    {
+        if (!FocusItem(view, entry)) return false;
 
         // The first item may already hold logical focus, in which case WinUI
         // does not raise GotFocus again for this explicit navigation request.
         SelectKeyboardItem(view.Items.IndexOf(entry));
-        args.Handled = true;
+        return true;
     }
 
     private void OnFolderNavigationKeyProcessed(object sender, KeyRoutedEventArgs args)
@@ -69,15 +132,12 @@ public sealed partial class PopupWindow
         if ((uint)index < (uint)_displayedEntries.Count) SelectKeyboardItem(index);
     }
 
-    private bool CanEnterItemView(ListViewBase view)
+    private bool CanEnterItemView(ListViewBase view, DependencyObject? focused)
     {
-        var focused = FocusManager.GetFocusedElement(Root.XamlRoot);
-        if (focused is not DependencyObject element || ReferenceEquals(element, Root) || ReferenceEquals(element, view))
-            return true;
-        // Search and header controls own their arrows. A newly realized item can
-        // already be focused before any selection or keyboard navigation exists.
+        if (focused is null || focused == Root || focused == view) return true;
+        // WinUI may focus a newly realized item before the first keyboard selection.
         return _selection.Items.Count == 0 && _keyboardSelectionCursor is null &&
-            FolderItemContainer.FromChild(view, element) is not null;
+            FolderItemContainer.FromChild(view, focused) is not null;
     }
 
     private static bool FocusItem(ListViewBase view, FolderEntry entry)

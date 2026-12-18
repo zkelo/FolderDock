@@ -58,6 +58,8 @@ All GitHub Actions jobs run on Windows. The required **Core tests** job runs the
 
 The [Windows desktop UI tests workflow](../.github/workflows/visual.yml) runs when a pull request is opened or updated. To run it manually, choose **Run workflow** in Actions and enter the PR number. In either case, one **Windows desktop UI tests** job builds the PR’s merge revision and runs the desktop scenarios once against that build. Local runs also produce a screenshot report by default.
 
+The [keyboard scenarios](../scripts/visual/Test-FolderFocus.ps1) check focus and selection independently in the grid, list and filtered results. They use arrows to reach every header button and return from an empty subfolder with **Enter**. The [adaptive header check](../scripts/visual/Test-FolderInteractions.ps1) also exercises the single-row layout. See [popup keyboard navigation](architecture.md#popup-keyboard-navigation) for the transitions.
+
 The context-menu checks cancel with Esc, dismiss an open menu by clicking outside, and execute the real Shell **Copy** command before clicking outside. They verify the exact copied path and confirm that unpinned popups close while pinned popups stay visible. The outside click does not reactivate the popup first, so it also catches windows left visible but already inactive by a menu command.
 
 Open **Checks → Windows desktop UI tests** in the PR and follow the link to the run summary. Its Markdown table lists **Scenario**, **Status** and **Video start** for each scenario. The summary links directly to the desktop recording `FolderDock UI tests.mp4` and to the self-contained `FolderDock-visual-report.html`. Sign in to GitHub to open them in your browser. Both files are available for three days.

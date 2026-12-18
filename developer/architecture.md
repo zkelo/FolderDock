@@ -34,13 +34,21 @@ icons and localization remain presentation concerns.
   `IsCurrent` after awaiting and confirm the window is still showing that folder.
   Cancelling also invalidates results that already completed but have not rendered.
 
-## File previews
+## Popup keyboard navigation
 
 On open or folder navigation, the focusable XAML root receives keyboard input. Clicking the search box or pressing **Ctrl+F** focuses the editor. Clicking the folder background or title ends editing and preserves the query. A pointer click on the pin keeps the active item and the start of its selection range. The pin remains reachable with **Tab**.
 
+[PopupWindow.Keyboard.cs](../PopupWindow.Keyboard.cs) handles unmodified arrows at the boundaries of the header and item view. **Up** from the root, the first list item or any tile in the first row focuses search. The grid compares the focused tile with the first tile in the layout, so scrolling does not turn a later row into the first row. **Down** in search focuses and selects the first displayed item even if another item was selected. With no results, focus stays in search.
+
+**Up** in search focuses Pin. **Left** and **Right** follow the visible controls in header order, including Back inside a subfolder. The search editor keeps these keys while it can move the caret or collapse a selection. **Down** from a button enters the separate search row when present, or the first item when search is inline. The sort menu handles its own arrows.
+
 Switching between grid and list, changing a sort field, and toggling folders-first grouping keep selected entries by full path. The popup captures a visible file or folder and its distance from the top of the viewport, then restores that position in the new order or layout. A visible keyboard-focused item takes priority, followed by a visible selected item and the first visible item. Scrolling away from the selection therefore preserves the reading position. At either end of the list Windows clamps the scroll offset to the available range. When a new sort would move a selected item or the viewport anchor beyond the 500 displayed entries, the folder listing reserves space for those paths and keeps the new sort order.
 
-The first arrow focuses the first item. The native grid or list then moves keyboard focus and scrolls the item into view. The popup projects focus changes onto the same selection used for dragging and the Shell menu. **Shift+arrow** selects a range in display order, while **Ctrl+arrow** moves focus independently of the selection. **Space** previews the keyboard-focused file while the pointer stays in place. Moving the pointer to another file makes it the preview target. Space in an active text field remains available for typing. The manager’s **Test with a file…** action obtains a path from the file picker. Both call `PreviewIntegration.ShowAsync` with that path and use the same saved viewer choice.
+From a newly opened folder, **Down**, **Right** or **Left** selects the first item. The native grid or list then moves keyboard focus and scrolls the item into view. The popup projects focus changes onto the same selection used for dragging and the Shell menu. **Shift+arrow** selects a range in display order, while **Ctrl+arrow** moves focus independently of the selection.
+
+## File previews
+
+**Space** previews the keyboard-focused file while the pointer stays in place. Moving the pointer to another file makes it the preview target. Space in an active text field remains available for typing. The manager’s **Test with a file…** action obtains a path from the file picker. Both call `PreviewIntegration.ShowAsync` with that path and use the same saved viewer choice.
 
 The [preview catalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs) dispatches requests using the saved viewer ID. [QuickLook](../BuiltInPlugins/QuickLook/QuickLookPlugin.cs) is the only program-specific plugin. It sends the path to the running QuickLook process. The **Choose an installed application…** option uses the stored executable path and passes the file path as a single argument. In both cases, the external viewer reads the file and controls its window. The popup uses process identification to follow focus. Saved process identities combine the process ID with the start time so a recycled ID cannot identify a previous viewer. A plugin that cannot reach its viewer reports the viewer name for the localized recovery message. The popup dismisses its current error dialog when switching folders or closing the window. The manager and settings store use the same registry of viewer IDs as the dispatcher. [Registration and plugin contract](preview-plugins.md)
 
