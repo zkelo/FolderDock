@@ -16,7 +16,6 @@ public sealed partial class PopupWindow
 {
     private readonly PopupHeaderNavigation _headerNavigation;
     private readonly KeyboardSelection<FolderEntry> _keyboardSelection = new();
-    private Native.POINT? _keyboardSelectionCursor;
     private FolderEntry? _keyboardFocusEntry;
     private bool _changingPresentation;
     private bool _selectOnTabFocus;
@@ -51,11 +50,15 @@ public sealed partial class PopupWindow
         if (GetFocusArea(view, focused, arrow) is not { } origin) return false;
 
         var action = ResolveArrow(origin, arrow);
+        // Only native item movement needs the target selected after WinUI processes the key.
+        _selectAfterNavigation = action == PopupArrowAction.PassThrough &&
+            origin is PopupFocusArea.FirstRow or PopupFocusArea.Item;
         return action switch
         {
-            PopupArrowAction.PassThrough => HandleDefaultArrow(view, origin),
+            PopupArrowAction.PassThrough => false,
             PopupArrowAction.KeepFocus => true,
             PopupArrowAction.FocusSearch => SearchBox.Focus(FocusState.Keyboard),
+            PopupArrowAction.EnterItems => FocusAndSelectItem(view, RetainedItem() ?? _displayedEntries[0]),
             PopupArrowAction.SelectFirstItem => FocusAndSelectItem(view, _displayedEntries[0]),
             PopupArrowAction.PreviousHeaderControl => _headerNavigation.FocusPrevious(focused),
             PopupArrowAction.NextHeaderControl => _headerNavigation.FocusNext(focused),
@@ -82,31 +85,20 @@ public sealed partial class PopupWindow
         if (focused == SearchBox) return PopupFocusArea.Search;
         if (_headerNavigation.Contains(focused)) return PopupFocusArea.HeaderButton;
         if (FolderItemContainer.FromChild(view, focused) is not { } item) return null;
+        // A newly realized item can have WinUI focus before the user has navigated.
+        if (_selection.Items.Count == 0 && _keyboardSelection.Current is null) return PopupFocusArea.Folder;
         return arrow == PopupArrow.Up && FolderItemContainer.IsInFirstRow(view, item)
             ? PopupFocusArea.FirstRow : PopupFocusArea.Item;
     }
 
     private PopupArrowAction ResolveArrow(PopupFocusArea origin, PopupArrow arrow)
     {
-        if (IsModifierDown()) return PopupArrowAction.PassThrough;
         var navigation = new PopupArrowNavigation(
             HasItems: _displayedEntries.Count > 0,
             SearchOnSeparateRow: Grid.GetRow(SearchBox) != 0);
         return navigation.Resolve(origin, arrow,
-            canMoveCaret: origin == PopupFocusArea.Search && _headerNavigation.CanMoveCaret(arrow));
-    }
-
-    private bool HandleDefaultArrow(ListViewBase view, PopupFocusArea origin)
-    {
-        if (_displayedEntries.Count == 0 || origin is PopupFocusArea.Search or PopupFocusArea.HeaderButton)
-            return false;
-
-        // WinUI may focus a newly realized item before the first keyboard selection.
-        if (origin == PopupFocusArea.Folder || (_selection.Items.Count == 0 && _keyboardSelectionCursor is null))
-            return FocusAndSelectItem(view, RetainedItem() ?? _displayedEntries[0]);
-
-        _selectAfterNavigation = true;
-        return false;
+            canMoveCaret: origin == PopupFocusArea.Search && _headerNavigation.CanMoveCaret(arrow),
+            modified: IsModifierDown());
     }
 
     private bool FocusAndSelectItem(ListViewBase view, FolderEntry entry)
@@ -165,7 +157,7 @@ public sealed partial class PopupWindow
         SetItemFocus(_displayedEntries[index]);
         _selection.Replace(_keyboardSelection.Move(_displayedEntries, index, _selection.Items,
             extend: _extendKeyboardSelection, preserve: _preserveKeyboardSelection));
-        _keyboardSelectionCursor = Native.GetCursorPos(out var cursor) ? cursor : null;
+        RememberKeyboardPreviewCursor();
     }
 
     private void OnFolderItemLostFocus(object sender, RoutedEventArgs args) => SetItemFocus(FocusedFolderEntry());
@@ -297,7 +289,7 @@ public sealed partial class PopupWindow
         if (view.ContainerFromItem(entry) is UIElement container && container.Focus(FocusState.Programmatic))
         {
             SetItemFocus(entry);
-            _keyboardSelectionCursor = Native.GetCursorPos(out var cursor) ? cursor : null;
+            RememberKeyboardPreviewCursor();
         }
     }
 
@@ -320,6 +312,6 @@ public sealed partial class PopupWindow
         SetItemFocus(null);
         _returnFocusAfterSort = false;
         _keyboardSelection.Reset();
-        _keyboardSelectionCursor = null;
+        ForgetKeyboardPreviewCursor();
     }
 }

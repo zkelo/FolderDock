@@ -9,20 +9,27 @@ public enum PopupArrowAction
     PassThrough,
     KeepFocus,
     FocusSearch,
+    EnterItems,
     SelectFirstItem,
     PreviousHeaderControl,
     NextHeaderControl
 }
 
-/// Routes unmodified arrows across the folder, search editor and header.
+/// Routes arrows across the folder, search editor and header.
 /// PassThrough leaves normal editing and item navigation to the host.
 public readonly record struct PopupArrowNavigation(bool HasItems, bool SearchOnSeparateRow)
 {
-    public PopupArrowAction Resolve(PopupFocusArea origin, PopupArrow arrow, bool canMoveCaret = false) =>
+    public PopupArrowAction Resolve(PopupFocusArea origin, PopupArrow arrow,
+        bool canMoveCaret = false, bool modified = false) =>
         (origin, arrow) switch
         {
+            // Modified arrows can start a selection, but never cross into the header.
+            (PopupFocusArea.Folder, _) when modified && HasItems => PopupArrowAction.EnterItems,
+            _ when modified => PopupArrowAction.PassThrough,
+
             (PopupFocusArea.Folder, _) when !HasItems => PopupArrowAction.FocusSearch,
             (PopupFocusArea.Folder or PopupFocusArea.FirstRow, PopupArrow.Up) => PopupArrowAction.FocusSearch,
+            (PopupFocusArea.Folder, _) => PopupArrowAction.EnterItems,
 
             (PopupFocusArea.Search, PopupArrow.Down) =>
                 HasItems ? PopupArrowAction.SelectFirstItem : PopupArrowAction.KeepFocus,

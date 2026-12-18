@@ -9,7 +9,9 @@ public sealed class PopupArrowNavigationTests
 
     [Theory]
     [InlineData(PopupFocusArea.Folder, PopupArrow.Up, PopupArrowAction.FocusSearch)]
-    [InlineData(PopupFocusArea.Folder, PopupArrow.Down, PopupArrowAction.PassThrough)]
+    [InlineData(PopupFocusArea.Folder, PopupArrow.Down, PopupArrowAction.EnterItems)]
+    [InlineData(PopupFocusArea.Folder, PopupArrow.Left, PopupArrowAction.EnterItems)]
+    [InlineData(PopupFocusArea.Folder, PopupArrow.Right, PopupArrowAction.EnterItems)]
     [InlineData(PopupFocusArea.FirstRow, PopupArrow.Up, PopupArrowAction.FocusSearch)]
     [InlineData(PopupFocusArea.FirstRow, PopupArrow.Right, PopupArrowAction.PassThrough)]
     [InlineData(PopupFocusArea.Item, PopupArrow.Up, PopupArrowAction.PassThrough)]
@@ -45,6 +47,20 @@ public sealed class PopupArrowNavigationTests
         var empty = new PopupArrowNavigation(HasItems: false, SearchOnSeparateRow: true);
 
         Assert.Equal(PopupArrowAction.FocusSearch, empty.Resolve(PopupFocusArea.Folder, arrow));
+    }
+
+    [Theory]
+    [InlineData(PopupFocusArea.Folder, PopupArrow.Up, true, PopupArrowAction.EnterItems)]
+    [InlineData(PopupFocusArea.Folder, PopupArrow.Down, false, PopupArrowAction.PassThrough)]
+    [InlineData(PopupFocusArea.FirstRow, PopupArrow.Up, true, PopupArrowAction.PassThrough)]
+    [InlineData(PopupFocusArea.Search, PopupArrow.Right, true, PopupArrowAction.PassThrough)]
+    [InlineData(PopupFocusArea.HeaderButton, PopupArrow.Down, true, PopupArrowAction.PassThrough)]
+    public void ModifiedArrowsStayInTheirOwnArea(
+        PopupFocusArea origin, PopupArrow arrow, bool hasItems, PopupArrowAction expected)
+    {
+        var navigation = new PopupArrowNavigation(hasItems, SearchOnSeparateRow: false);
+
+        Assert.Equal(expected, navigation.Resolve(origin, arrow, modified: true));
     }
 
     [Fact]
