@@ -21,28 +21,41 @@ public readonly record struct PopupArrowNavigation(bool HasItems, bool SearchOnS
 {
     public PopupArrowAction Resolve(PopupFocusArea origin, PopupArrow arrow,
         bool canMoveCaret = false, bool modified = false) =>
-        (origin, arrow) switch
+        origin switch
         {
             // Modified arrows can start a selection, but never cross into the header.
-            (PopupFocusArea.Folder, _) when modified && HasItems => PopupArrowAction.EnterItems,
+            PopupFocusArea.Folder when modified && HasItems => PopupArrowAction.EnterItems,
             _ when modified => PopupArrowAction.PassThrough,
+            PopupFocusArea.Folder => FromFolder(arrow),
+            PopupFocusArea.FirstRow when arrow == PopupArrow.Up => PopupArrowAction.FocusSearch,
+            PopupFocusArea.Search => FromSearch(arrow, canMoveCaret),
+            PopupFocusArea.HeaderButton => FromHeaderButton(arrow),
+            _ => PopupArrowAction.PassThrough
+        };
 
-            (PopupFocusArea.Folder, _) when !HasItems => PopupArrowAction.FocusSearch,
-            (PopupFocusArea.Folder or PopupFocusArea.FirstRow, PopupArrow.Up) => PopupArrowAction.FocusSearch,
-            (PopupFocusArea.Folder, _) => PopupArrowAction.EnterItems,
+    private PopupArrowAction FromFolder(PopupArrow arrow) =>
+        !HasItems || arrow == PopupArrow.Up ? PopupArrowAction.FocusSearch : PopupArrowAction.EnterItems;
 
-            (PopupFocusArea.Search, PopupArrow.Down) =>
-                HasItems ? PopupArrowAction.SelectFirstItem : PopupArrowAction.KeepFocus,
-            (PopupFocusArea.Search, PopupArrow.Up) => PopupArrowAction.NextHeaderControl,
-            (PopupFocusArea.Search, _) when canMoveCaret => PopupArrowAction.PassThrough,
+    private PopupArrowAction FromSearch(PopupArrow arrow, bool canMoveCaret) =>
+        arrow switch
+        {
+            PopupArrow.Up => PopupArrowAction.NextHeaderControl,
+            PopupArrow.Down => HasItems ? PopupArrowAction.SelectFirstItem : PopupArrowAction.KeepFocus,
+            _ when canMoveCaret => PopupArrowAction.PassThrough,
+            _ => AlongHeader(arrow)
+        };
 
-            (PopupFocusArea.HeaderButton, PopupArrow.Down) =>
-                SearchOnSeparateRow || !HasItems ? PopupArrowAction.FocusSearch : PopupArrowAction.SelectFirstItem,
-            (PopupFocusArea.Search or PopupFocusArea.HeaderButton, PopupArrow.Left) =>
-                PopupArrowAction.PreviousHeaderControl,
-            (PopupFocusArea.Search or PopupFocusArea.HeaderButton, PopupArrow.Right) =>
-                PopupArrowAction.NextHeaderControl,
+    private PopupArrowAction FromHeaderButton(PopupArrow arrow)
+    {
+        if (arrow != PopupArrow.Down) return AlongHeader(arrow);
+        return SearchOnSeparateRow || !HasItems ? PopupArrowAction.FocusSearch : PopupArrowAction.SelectFirstItem;
+    }
 
+    private static PopupArrowAction AlongHeader(PopupArrow arrow) =>
+        arrow switch
+        {
+            PopupArrow.Left => PopupArrowAction.PreviousHeaderControl,
+            PopupArrow.Right => PopupArrowAction.NextHeaderControl,
             _ => PopupArrowAction.PassThrough
         };
 }

@@ -51,9 +51,12 @@ public sealed class PopupArrowNavigationTests
 
     [Theory]
     [InlineData(PopupFocusArea.Folder, PopupArrow.Up, true, PopupArrowAction.EnterItems)]
+    [InlineData(PopupFocusArea.Folder, PopupArrow.Right, true, PopupArrowAction.EnterItems)]
     [InlineData(PopupFocusArea.Folder, PopupArrow.Down, false, PopupArrowAction.PassThrough)]
     [InlineData(PopupFocusArea.FirstRow, PopupArrow.Up, true, PopupArrowAction.PassThrough)]
     [InlineData(PopupFocusArea.Search, PopupArrow.Right, true, PopupArrowAction.PassThrough)]
+    [InlineData(PopupFocusArea.Search, PopupArrow.Down, true, PopupArrowAction.PassThrough)]
+    [InlineData(PopupFocusArea.HeaderButton, PopupArrow.Left, true, PopupArrowAction.PassThrough)]
     [InlineData(PopupFocusArea.HeaderButton, PopupArrow.Down, true, PopupArrowAction.PassThrough)]
     public void ModifiedArrowsStayInTheirOwnArea(
         PopupFocusArea origin, PopupArrow arrow, bool hasItems, PopupArrowAction expected)

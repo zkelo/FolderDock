@@ -38,7 +38,7 @@ icons and localization remain presentation concerns.
 
 On open or folder navigation, the focusable XAML root receives keyboard input. Clicking the search box or pressing **Ctrl+F** focuses the editor. Clicking the folder background or title ends editing and preserves the query. A pointer click on the pin keeps the active item and the start of its selection range. The pin remains reachable with **Tab**.
 
-[PopupArrowNavigation](../FolderDock.Core/PopupArrowNavigation.cs) maps the arrow, modifier state and focus area to an action. The [unit tests](../tests/FolderDock.Core.Tests/PopupArrowNavigationTests.cs) exercise both header layouts, empty results and the boundary between editing and navigation. The rule uses no Windows types.
+[PopupArrowNavigation](../FolderDock.Core/PopupArrowNavigation.cs) routes an arrow according to the current focus area. The folder, search box and header buttons each have their own rules. A modified arrow can start a selection in the folder. Otherwise the focused control handles it. The [unit tests](../tests/FolderDock.Core.Tests/PopupArrowNavigationTests.cs) exercise both header layouts, empty results and the boundary between editing and navigation. The rule uses no Windows types.
 
 [PopupWindow.Keyboard.cs](../PopupWindow.Keyboard.cs) translates WinUI input and applies the chosen action. WinUI handles caret movement, selection modifiers and scrolling within a view. [PopupHeaderNavigation](../PopupHeaderNavigation.cs) reads the caret and finds the next available control. It captures the control order once and checks visibility and availability on each move. [FolderItemContainer](../FolderItemContainer.cs) measures the first row.
 
