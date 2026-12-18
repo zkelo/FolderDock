@@ -37,7 +37,7 @@ function Click-ExposedPreviewControl($Popup, [string] $Id) {
         [DesktopProbe]::GetForegroundWindow() -eq $folderHandle
     }
     if ($Id -eq 'SearchBox') {
-        # Moving the pointer before WinUI processes the click can anchor Space to the file.
+        # Wait for the search field to take keyboard input before testing Space.
         $search = Wait-FolderControl $Popup -Id $Id
         $null = Wait-VisualCondition 'search focus before moving the preview pointer' { $search.Current.HasKeyboardFocus }
     }
@@ -251,8 +251,13 @@ function Test-PreviewExecutable([string] $SettingsFile) {
         Save-VisualFrame 'A space is preserved when typing a search query'
         $relativePath = Join-Path 'Archive' $fileName
         $null = Wait-FolderControl $list -Name $relativePath
+        # Leave the editor first so the click must cause an observable focus transition.
+        Move-ToHeaderControl $popup '{UP}' 'PinToggle'
         Click-ExposedPreviewControl $popup 'SearchBox'
         Test-FilePreview $popup $list $relativePath $archivedReport
+        if ($search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -cne 'Weekly report') {
+            throw 'Previewing the search result changed the query.'
+        }
         $null = Wait-FolderControl $list -Name $relativePath
         Save-VisualFrame 'The original search results remain visible after preview closes'
         Test-PreviewErrorOnFolderSwitch $SettingsFile $archive $folder

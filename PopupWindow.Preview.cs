@@ -33,6 +33,19 @@ public sealed partial class PopupWindow
         if (SearchBox.FocusState == FocusState.Keyboard) RememberSearchCursor();
     }
 
+    private void RememberSearchPress(PointerRoutedEventArgs args)
+    {
+        // The pointer can already be over a file when WinUI dispatches the search click.
+        var position = args.GetCurrentPoint(Root).Position;
+        var scale = Root.XamlRoot.RasterizationScale;
+        var cursor = new Native.POINT
+        {
+            X = (int)Math.Round(position.X * scale),
+            Y = (int)Math.Round(position.Y * scale)
+        };
+        _searchCursor = Native.ClientToScreen(_chrome.Hwnd, ref cursor) ? cursor : null;
+    }
+
     private void RememberSearchCursor()
     {
         if (Native.GetCursorPos(out var cursor)) _searchCursor = cursor;

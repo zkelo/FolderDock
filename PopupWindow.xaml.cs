@@ -109,7 +109,7 @@ public sealed partial class PopupWindow : Window
         }
 
         ResetKeyboardSelection();
-        if (IsPointerWithin(args, SearchBox)) RememberSearchCursor();
+        if (IsPointerWithin(args, SearchBox)) RememberSearchPress(args);
         else if (SearchBox.FocusState != FocusState.Unfocused) Root.Focus(FocusState.Pointer);
     }
 
