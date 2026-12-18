@@ -211,6 +211,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `Localization.cs` | `Loc.Get`/`Loc.Format` — access to .resw strings |
 | `Strings/<lang>/Resources.resw` | UI strings per language (en-US, ru, uk) |
 | `FolderDock.Core/SettingsService.cs` | Active preferences and fallback after persistence failures |
+| [FolderViewPolicy](../FolderDock.Core/FolderViewPolicy.cs) | Initial folder view, validation and switching between Grid and List |
 | [FolderPreferences](../FolderDock.Core/FolderPreferences.cs) / [FolderPreferencesService](../FolderDock.Core/FolderPreferencesService.cs) | Per-folder choices, view switching and the default captured when opening a folder |
 | `FolderDock.Infrastructure/JsonSettingsStore.cs` | Compatible JSON settings reads and atomic writes |
 | [FolderViewJson](../FolderDock.Infrastructure/FolderViewJson.cs) | Shared JSON names for global and per-folder views |

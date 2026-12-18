@@ -11,11 +11,11 @@ internal static class FolderViewJson
     public static FolderViewMode ReadDefault(JsonElement? element)
     {
         var name = element is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
-        return Parse(name) ?? AppSettings.InitialFolderView;
+        return Parse(name) ?? FolderViewPolicy.Initial;
     }
 
     public static JsonElement? WriteDefault(FolderViewMode view) =>
-        view == AppSettings.InitialFolderView ? null : JsonSerializer.SerializeToElement(Format(view));
+        view == FolderViewPolicy.Initial ? null : JsonSerializer.SerializeToElement(Format(view));
 
     public static FolderViewMode? ReadOverride(string? name)
     {

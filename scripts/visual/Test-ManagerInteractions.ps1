@@ -84,6 +84,10 @@ function Test-DefaultFolderView([string]$SettingsFile) {
         [IO.File]::WriteAllText((Join-Path $child 'Notes.txt'), 'Notes')
 
         Select-ManagerDefaultView 'List'
+        $popup = Open-FolderInResidentProcess -Folder $parent -ExpectedItem 'Archive'
+        $null = Wait-FolderViewItem $popup 'List' 'Archive'
+        Save-VisualFrame 'The running app uses the new default immediately'
+
         $popup = Open-VisualPopup -Folder $parent
         $null = Wait-FolderViewItem $popup 'List' 'Archive'
         Save-VisualFrame 'New folder opens as a list after restart'

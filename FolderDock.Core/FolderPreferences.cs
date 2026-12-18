@@ -9,7 +9,7 @@ public sealed record FolderPreferences(
 
     public FolderPreferences WithView(FolderViewMode view, FolderViewMode defaultView)
     {
-        if (!Enum.IsDefined(view)) throw new ArgumentOutOfRangeException(nameof(view));
+        FolderViewPolicy.RequireValid(view);
         return view == ResolveView(defaultView) ? this : this with { ViewOverride = view };
     }
 }

@@ -32,11 +32,8 @@ public sealed class SettingsService
     public SettingsResult SetAutoCheckUpdates(bool enabled) =>
         Save(Current with { AutoCheckUpdates = enabled });
 
-    public SettingsResult SetDefaultView(FolderViewMode view)
-    {
-        if (!Enum.IsDefined(view)) throw new ArgumentOutOfRangeException(nameof(view));
-        return Save(Current with { DefaultView = view });
-    }
+    public SettingsResult SetDefaultView(FolderViewMode view) =>
+        Save(Current with { DefaultView = FolderViewPolicy.RequireValid(view) });
 
     public SettingsResult SetPreview(PreviewSettings selection) =>
         Save(Current with { Preview = selection.ViewerId == PreviewSettings.DisabledId ? null : selection });

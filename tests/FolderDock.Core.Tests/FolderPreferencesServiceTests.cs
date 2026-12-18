@@ -97,6 +97,23 @@ public sealed class FolderPreferencesServiceTests
     }
 
     [Fact]
+    public void InvalidDefaultOnOpenDoesNotRedirectWritesToAnotherFolder()
+    {
+        var store = new FakeStore();
+        var defaultView = FolderViewMode.List;
+        var service = new FolderPreferencesService(store, () => defaultView);
+        service.Open("Photos");
+
+        defaultView = (FolderViewMode)(-1);
+        Assert.Throws<ArgumentOutOfRangeException>(() => service.Open("Downloads"));
+
+        Assert.Equal(FolderViewMode.List, service.CurrentView);
+        Assert.Null(service.ToggleView());
+        Assert.Equal(FolderViewMode.Grid, store.Read("Photos").ViewOverride);
+        Assert.Equal(new FolderPreferences(), store.Read("Downloads"));
+    }
+
+    [Fact]
     public void EditingPreferencesPreservesOtherChoicesAndFollowsTheSelectedFolder()
     {
         var store = new FakeStore();
