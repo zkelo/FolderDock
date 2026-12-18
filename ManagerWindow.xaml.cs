@@ -197,8 +197,8 @@ public sealed partial class ManagerWindow : Window
 
     private void OnDefaultViewChecked(object sender, RoutedEventArgs e)
     {
-        if (_isClosed) return;
-        var view = sender == DefaultListView ? FolderViewMode.List : FolderViewMode.Grid;
+        if (_isClosed || sender is not RadioButton selected) return;
+        var view = selected == DefaultListView ? FolderViewMode.List : FolderViewMode.Grid;
         SettingsDiagnostics.Report(_settings.SetDefaultView(view).Error);
     }
 
