@@ -84,6 +84,13 @@ function Test-FolderLanguage([string] $Language) {
                 if ($control) { throw "Expected '$expected', found '$($control.Current.Name)'." }
             }
         }
+        if ($env:FOLDERDOCK_PR_NUMBER) {
+            $template = $resources.SelectSingleNode('//data[@name="Build_TestPullRequest"]/value').InnerText
+            $label = Wait-FolderControl $popup -Id 'TestBuildLabel'
+            if ($label.Current.Name -cne ($template -f $env:FOLDERDOCK_PR_NUMBER)) {
+                throw "Incorrect $Language PR label: $($label.Current.Name)"
+            }
+        }
         Save-VisualFrame "$Language search, pin control and empty folder"
         Start-Sleep -Milliseconds 650
     } finally {
@@ -134,7 +141,8 @@ function Test-VisibleFocusContrast($Item) {
     $stripe = Find-FocusStripe $current
     if ($null -eq $stripe) { return $false }
     $ratio = Get-ContrastRatio (Get-RelativeLuminance $stripe) (Get-RelativeLuminance $current.Body)
-    return $ratio -ge 3
+    if ($ratio -lt 3) { throw "Contrast ratio $ratio for stripe $stripe against $($current.Body)." }
+    return $true
 }
 
 function Test-FolderHighContrast {
@@ -159,13 +167,15 @@ function Test-FolderHighContrast {
         }
         Send-VisualKeys '{RIGHT}'
         Wait-FolderSelection $window.View 'Bravo.txt'
-        $null = Wait-VisualCondition 'a visible contrasting selection in the system palette' {
+        Assert-ItemAppearance $second $secondIdle
+        $null = Wait-VisualCondition 'focus to contrast with the selected tile by at least 3:1' {
             Test-VisibleFocusContrast $second
         }
         Send-VisualKeys '^{RIGHT}'
         $null = Wait-VisualCondition 'Ctrl+Right to focus Charlie and preserve the selection on Bravo' {
             $third.Current.HasKeyboardFocus -and !$third.Current.ItemStatus -and $second.Current.ItemStatus
         }
+        Assert-ItemAppearance $second $secondIdle -State Selected
         Assert-ItemAppearance $third $thirdIdle -State Focused
         $null = Wait-VisualCondition 'focus to contrast with the unselected tile by at least 3:1' {
             Test-VisibleFocusContrast $third

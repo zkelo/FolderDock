@@ -125,6 +125,7 @@ function Get-ItemAppearance($Item) {
             Gutter = $gutter
             Body = $bitmap.GetPixel($blank, $mid)
             Top = $bitmap.GetPixel($blank, [int](6 * $scale))
+            End = $bitmap.GetPixel($bitmap.Width - [int](10 * $scale), $mid)
         }
     } finally { $bitmap.Dispose() }
 }
@@ -150,7 +151,7 @@ function Assert-ItemAppearance($Item, $Idle, [ValidateSet('Focused', 'Selected',
     $expectStripe = $State -in 'Focused', 'Both'
     $null = Wait-VisualCondition "left focus stripe and selection fill ($State)" {
         $current = Get-ItemAppearance $Item
-        foreach ($point in 'Body', 'Top') {
+        foreach ($point in 'Body', 'Top', 'End') {
             $difference = Get-PixelDifference $Idle.$point $current.$point
             if (($difference -ge 12) -ne $expectFill) {
                 throw "Unexpected fill at $point for $State (pixel difference $difference)."
@@ -210,13 +211,28 @@ function Move-ToFolderItem($View, [string] $Keys, [string] $Name) {
     }
 }
 
+function Assert-PopupBuildLabel($Popup, $View) {
+    if (!$env:FOLDERDOCK_PR_NUMBER) { return }
+    $label = Wait-FolderControl $Popup -Id 'TestBuildLabel'
+    $null = Wait-VisualCondition 'the PR label below the folder contents' {
+        $bounds = $label.Current.BoundingRectangle
+        $label.Current.Name.EndsWith("PR #$env:FOLDERDOCK_PR_NUMBER") -and
+            $bounds.Top -ge $View.Current.BoundingRectangle.Bottom -and
+            $bounds.Bottom -le $Popup.Current.BoundingRectangle.Bottom
+    }
+}
+
 function Test-FilteredResultArrows($Popup, $View, $Search) {
     Send-VisualKeys 'b'
     $null = Wait-VisualCondition 'only the matching file to remain' {
         (Find-VisibleFolderControl $View -Name 'Bravo.txt') -and
             !(Find-VisibleFolderControl $View -Name 'Alpha.txt')
     }
+    Assert-PopupBuildLabel $Popup $View
+    $result = Find-FolderItemContainer $View 'Bravo.txt'
+    $idle = Get-ItemAppearance $result
     Move-ToFolderItem $View '{DOWN}' 'Bravo.txt'
+    Assert-ItemAppearance $result $idle
     Move-ToHeaderControl $Popup '{UP}' 'SearchBox'
     if ($Search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne 'b') {
         throw 'Keyboard navigation changed the search query.'
@@ -232,6 +248,7 @@ function Test-FilteredResultArrows($Popup, $View, $Search) {
 function Test-FolderArrows([string] $Layout) {
     $folder = Open-KeyboardTestFolder 'Folder arrows' $Layout
     $popup = $folder.Popup
+    Assert-PopupBuildLabel $popup $folder.View
     $search = Click-FolderSearch $popup
     Move-ToFolderItem $folder.View '{DOWN}' 'Alpha.txt'
     if ($Layout -eq 'Grid') {
@@ -259,6 +276,7 @@ function Test-EmptyFolderArrows {
     Move-ToFolderItem $grid '{DOWN}' 'Empty'
     Send-VisualKeys '{ENTER}'
     Wait-EmptyFolderMessage $popup
+    Assert-PopupBuildLabel $popup $grid
 
     Move-ToHeaderControl $popup '{UP}' 'SearchBox'
     Move-ToHeaderControl $popup '{DOWN}' 'SearchBox'

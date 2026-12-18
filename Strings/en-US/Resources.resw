@@ -23,6 +23,7 @@
 
 After pinning, clicking the icon opens the folder as a popup.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Error</value></data>
+  <data name="Build_TestPullRequest" xml:space="preserve"><value>Test build · PR #{0}</value></data>
   <data name="Build_Label" xml:space="preserve"><value>Build: {0}</value></data>
 
   <!-- Popup window -->

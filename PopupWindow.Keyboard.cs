@@ -150,7 +150,7 @@ public sealed partial class PopupWindow
         if (PopupDiagnostics.IsEnabled)
             PopupDiagnostics.Write(_chrome.Hwnd, "Item focus", $"path={entry?.FullPath} follows={_selectOnTabFocus} " +
                 $"changing={_changingPresentation} active={view == ActiveItemView}");
-        // Keep the focus outline in sync even when layout or a header action
+        // Keep the focus indicator in sync even when layout or a header action
         // restores focus without changing the user's selection.
         SetItemFocus(entry);
         if (!_selectOnTabFocus || _changingPresentation || entry is null || view != ActiveItemView) return;

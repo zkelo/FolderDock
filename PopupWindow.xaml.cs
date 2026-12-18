@@ -91,6 +91,7 @@ public sealed partial class PopupWindow : Window
             RefreshContents, () => _chrome.IsVisible && !_dragInProgress && !_marquee.IsTracking);
         Closed += OnClosed;
         InitializeHeaderLabels();
+        InitializeBuildLabel();
         Activated += OnActivationChanged;
     }
 
@@ -128,10 +129,17 @@ public sealed partial class PopupWindow : Window
     {
         if (_chrome.IsVisible) return;
         var (width, height) = PopupLayout.Measure(0, IsGridView, separateSearchRow: true);
-        var size = new Windows.Foundation.Size(width, height);
+        var size = new Windows.Foundation.Size(width, height + MeasureBuildLabel(width));
         Root.Measure(size);
-        Root.Arrange(new Windows.Foundation.Rect(0, 0, width, height));
+        Root.Arrange(new Windows.Foundation.Rect(0, 0, size.Width, size.Height));
         Root.UpdateLayout();
+    }
+
+    private void InitializeBuildLabel()
+    {
+        if (AppInfo.PullRequestNumber is not { } number) return;
+        TestBuildLabel.Text = Loc.Format("Build_TestPullRequest", number);
+        TestBuildLabel.Visibility = Visibility.Visible;
     }
 
     private void InitializeHeaderLabels()
@@ -495,8 +503,17 @@ public sealed partial class PopupWindow : Window
             var inlineSearch = PlaceSearchInHeader(availableWidth);
             var (_, height) = PopupLayout.Measure(searchMode ? FolderSearch.MaxResults : count,
                 IsGridView, separateSearchRow: !inlineSearch);
-            return searchMode ? height + 40 : height; // Room for incomplete search and result limit messages.
+            if (searchMode) height += 40; // Room for incomplete search and result limit messages.
+            return height + MeasureBuildLabel(availableWidth);
         });
+    }
+
+    private int MeasureBuildLabel(int width)
+    {
+        if (TestBuildLabel.Visibility == Visibility.Collapsed) return 0;
+        var contentWidth = Math.Max(0, width - Root.BorderThickness.Left - Root.BorderThickness.Right);
+        TestBuildLabel.Measure(new Windows.Foundation.Size(contentWidth, double.PositiveInfinity));
+        return (int)Math.Ceiling(TestBuildLabel.DesiredSize.Height);
     }
 
     private bool PlaceSearchInHeader(int width)

@@ -90,15 +90,6 @@ jobs:
           INSTALLER_PATH: ${{ steps.package.outputs.installer }}
           DISPLAY_VERSION: ${{ steps.package.outputs.display_version }}
         run: ./scripts/Test-InstallerUpgrade.ps1 -Installer "./$env:INSTALLER_PATH" -ExpectedVersion $env:DISPLAY_VERSION
-      - name: Upload portable PR build
-        if: github.event_name == 'pull_request'
-        id: portable
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: FolderDock-PR-${{ github.event.number }}-${{ matrix.runtime }}-portable-${{ github.run_number }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/FolderDock-${{ matrix.runtime }}/
-          if-no-files-found: error
-          retention-days: 3
       - name: Upload PR installer
         if: github.event_name == 'pull_request'
         id: installer
@@ -109,28 +100,23 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
-      - name: Show PR build downloads
+      - name: Show the PR installer download
         if: github.event_name == 'pull_request'
         shell: pwsh
         env:
           PR_NUMBER: ${{ github.event.number }}
           BUILD_PLATFORM: ${{ matrix.platform }}
           BUILD_SHA: ${{ github.sha }}
-          PORTABLE_URL: ${{ steps.portable.outputs.artifact-url }}
           INSTALLER_URL: ${{ steps.installer.outputs.artifact-url }}
         run: |
           @"
           ## PR #$env:PR_NUMBER - Windows $env:BUILD_PLATFORM
 
-          | Download | Contents |
-          | --- | --- |
-          | [Installer]($env:INSTALLER_URL) | ZIP containing the setup executable |
-          | [Portable build]($env:PORTABLE_URL) | ZIP containing the complete application folder |
+          [Download the Windows $env:BUILD_PLATFORM installer]($env:INSTALLER_URL)
 
           Built from PR merge commit: $env:BUILD_SHA
 
-          These unsigned test builds are retained for up to 3 days and deleted when the PR closes or merges.
-          Sign in to GitHub to download them.
-          Extract the ZIP before use. Keep all files together for a portable build.
-          The installer replaces an existing FolderDock installation.
+          Sign in to GitHub and extract the ZIP before running the unsigned installer.
+          It replaces an existing FolderDock installation.
+          The download expires after 3 days or when this PR closes or merges.
           "@ | Add-Content -Path $env:GITHUB_STEP_SUMMARY

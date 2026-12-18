@@ -9,7 +9,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 function Assert-ProductVersion([string] $Path, [string] $Expected) {
-    $actual = (Get-Item -LiteralPath $Path).VersionInfo.ProductVersion
+    # Inno Setup pads the version resource with spaces.
+    $actual = (Get-Item -LiteralPath $Path).VersionInfo.ProductVersion.TrimEnd(' ')
     if ($actual -cne $Expected) { throw "Expected $Path to report '$Expected', found '$actual'." }
     Write-Host "$Path product version: $actual"
 }

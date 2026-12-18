@@ -13,32 +13,48 @@
           BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
           Background="Transparent">
         <Grid.Resources>
-            <Style x:Key="FolderItemContainerStyle" TargetType="SelectorItem">
-                <!-- Both templates show keyboard focus separately from selection. -->
-                <Setter Property="UseSystemFocusVisuals" Value="False"/>
-                <Setter Property="Padding" Value="0"/>
-            </Style>
-            <Style x:Key="SelectionFillStyle" TargetType="Border">
-                <Setter Property="Background" Value="{ThemeResource SystemControlHighlightListAccentLowBrush}"/>
-                <Setter Property="Opacity" Value="0.4"/>
-                <Setter Property="CornerRadius" Value="5"/>
-                <Setter Property="IsHitTestVisible" Value="False"/>
-            </Style>
-            <Style x:Key="FocusIndicatorStyle" TargetType="Border">
-                <!-- This accent resolves to the window text color in Windows contrast themes. -->
-                <Setter Property="Background" Value="{ThemeResource AccentTextFillColorTertiaryBrush}"/>
-                <Setter Property="HorizontalAlignment" Value="Left"/>
-                <Setter Property="VerticalAlignment" Value="Center"/>
-                <Setter Property="Margin" Value="2,0,0,0"/>
-                <Setter Property="Width" Value="3"/>
-                <Setter Property="Height" Value="20"/>
-                <Setter Property="CornerRadius" Value="2"/>
-                <Setter Property="IsHitTestVisible" Value="False"/>
-            </Style>
+            <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Default">
+                        <SolidColorBrush x:Key="FolderFocusBrush" Color="{ThemeResource SystemAccentColorLight2}"/>
+                        <SolidColorBrush x:Key="FolderSelectionBrush" Color="{ThemeResource SystemAccentColor}" Opacity="0.18"/>
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Light">
+                        <SolidColorBrush x:Key="FolderFocusBrush" Color="{ThemeResource SystemAccentColorDark1}"/>
+                        <SolidColorBrush x:Key="FolderSelectionBrush" Color="{ThemeResource SystemAccentColor}" Opacity="0.14"/>
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="HighContrast">
+                        <!-- Keep the stripe legible on both selected and unselected backgrounds. -->
+                        <SolidColorBrush x:Key="FolderFocusBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
+                        <SolidColorBrush x:Key="FolderSelectionBrush" Color="{ThemeResource SystemColorWindowTextColor}" Opacity="0.2"/>
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
+                <Style x:Key="FolderItemContainerStyle" TargetType="SelectorItem">
+                    <!-- Both templates show keyboard focus separately from selection. -->
+                    <Setter Property="UseSystemFocusVisuals" Value="False"/>
+                    <Setter Property="Padding" Value="0"/>
+                </Style>
+                <Style x:Key="SelectionFillStyle" TargetType="Border">
+                    <Setter Property="Background" Value="{ThemeResource FolderSelectionBrush}"/>
+                    <Setter Property="CornerRadius" Value="5"/>
+                    <Setter Property="IsHitTestVisible" Value="False"/>
+                </Style>
+                <Style x:Key="FocusIndicatorStyle" TargetType="Border">
+                    <Setter Property="Background" Value="{ThemeResource FolderFocusBrush}"/>
+                    <Setter Property="HorizontalAlignment" Value="Left"/>
+                    <Setter Property="VerticalAlignment" Value="Center"/>
+                    <Setter Property="Margin" Value="2,0,0,0"/>
+                    <Setter Property="Width" Value="3"/>
+                    <Setter Property="Height" Value="20"/>
+                    <Setter Property="CornerRadius" Value="2"/>
+                    <Setter Property="IsHitTestVisible" Value="False"/>
+                </Style>
+            </ResourceDictionary>
         </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="Escape" Invoked="OnDismissAccelerator"/>
@@ -207,5 +223,9 @@
                        FontSize="11" Opacity="0.6" TextWrapping="Wrap" MaxLines="2"
                        Visibility="Collapsed"/>
         </Grid>
+
+        <TextBlock x:Name="TestBuildLabel" Grid.Row="2" Visibility="Collapsed"
+                   Margin="8,0,8,7" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
     </Grid>
 </Window>
