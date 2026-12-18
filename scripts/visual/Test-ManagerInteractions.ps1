@@ -301,6 +301,13 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
         $null = Wait-ManagerControl $window 'AutoUpdateCheck'
         $null = Wait-ManagerControl $window 'CheckUpdatesButton'
         $null = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $window }
+        if ($env:FOLDERDOCK_PR_NUMBER) {
+            $marker = "(PR #$env:FOLDERDOCK_PR_NUMBER)"
+            $version = Wait-ManagerControl $window 'VersionText'
+            if (!$version.Current.Name.EndsWith($marker) -or !$window.Current.Name.EndsWith($marker)) {
+                throw "Expected $marker in the manager title and version. Found '$($window.Current.Name)' and '$($version.Current.Name)'."
+            }
+        }
         Save-VisualFrame 'Folder manager and settings'
     }
 

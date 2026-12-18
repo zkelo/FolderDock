@@ -33,12 +33,18 @@
     <!-- AppInfo.ReadBuildTimestamp reads this ISO 8601 build timestamp in UTC. -->
     <BuildTimestampUtc>$([System.DateTime]::UtcNow.ToString("o"))</BuildTimestampUtc>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(FolderDockPullRequest)' != ''">
+    <Version Condition="'$(Version)' == ''">$(VersionPrefix)</Version>
+    <InformationalVersion>$(Version)+PR.$(FolderDockPullRequest)</InformationalVersion>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <!-- Precompiled code reduces JIT compilation on first launch. -->
     <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="BuildTimestampUtc" Value="$(BuildTimestampUtc)" />
+    <AssemblyMetadata Include="PullRequestNumber" Value="$(FolderDockPullRequest)"
+                      Condition="'$(FolderDockPullRequest)' != ''" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Assets\FolderDock.ico">

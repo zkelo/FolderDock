@@ -202,10 +202,9 @@ public sealed partial class ManagerWindow : Window
 
     private void ApplyAppInfo()
     {
-        // Of the three footer details, only the version belongs in the window title.
-        Title = $"FolderDock {AppInfo.Version}";
-
-        VersionText.Text = $"v{AppInfo.Version}";
+        Title = $"FolderDock {AppInfo.DisplayVersion}";
+        if (AppInfo.PullRequestNumber is not null) TitleBarText.Text = Title;
+        VersionText.Text = $"v{AppInfo.DisplayVersion}";
         var stamp = AppInfo.BuildStampText;
         if (stamp.Length > 0)
         {

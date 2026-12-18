@@ -78,10 +78,10 @@ public sealed partial class ManagerWindow
                 break;
 
             case UpdateCheckResult.UpToDate:
-                ShowUpdateStatus(Loc.Format("Update_UpToDateStatus", AppInfo.Version));
+                ShowUpdateStatus(Loc.Format("Update_UpToDateStatus", AppInfo.DisplayVersion));
                 if (!silentWhenUpToDate)
                     await ShowDialogAsync(Loc.Get("Update_CheckTitle"),
-                        Loc.Format("Update_UpToDateDialog", AppInfo.Version));
+                        Loc.Format("Update_UpToDateDialog", AppInfo.DisplayVersion));
                 break;
 
             case UpdateCheckResult.Available available:
@@ -98,7 +98,7 @@ public sealed partial class ManagerWindow
         var dialog = new ContentDialog
         {
             Title = Loc.Get("Update_DialogTitle"),
-            Content = Loc.Format("Update_DialogBody", update.LatestVersion, AppInfo.Version),
+            Content = Loc.Format("Update_DialogBody", update.LatestVersion, AppInfo.DisplayVersion),
             PrimaryButtonText = Loc.Get("Update_Now"),
             CloseButtonText = Loc.Get("Update_Later"),
             DefaultButton = ContentDialogButton.Primary,
