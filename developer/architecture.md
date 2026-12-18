@@ -38,7 +38,11 @@ icons and localization remain presentation concerns.
 
 On open or folder navigation, the focusable XAML root receives keyboard input. Clicking the search box or pressing **Ctrl+F** focuses the editor. Clicking the folder background or title ends editing and preserves the query. A pointer click on the pin keeps the active item and the start of its selection range. The pin remains reachable with **Tab**.
 
-[PopupWindow.Keyboard.cs](../PopupWindow.Keyboard.cs) handles unmodified arrows at the boundaries of the header and item view. **Up** from the root, the first list item or any tile in the first row focuses search. The grid compares the focused tile with the first tile in the layout, so scrolling does not turn a later row into the first row. **Down** in search focuses and selects the first displayed item even if another item was selected. With no results, focus stays in search.
+[PopupArrowNavigation](../FolderDock.Core/PopupArrowNavigation.cs) maps an unmodified arrow and a focus area to an action. Its [unit tests](../tests/FolderDock.Core.Tests/PopupArrowNavigationTests.cs) exercise both header layouts, empty results and the boundary between editing and navigation. The rule uses no Windows types.
+
+[PopupWindow.Keyboard.cs](../PopupWindow.Keyboard.cs) translates WinUI input, leaves modified arrows to the existing selection and editing handlers, and applies the chosen action. [PopupHeaderNavigation](../PopupHeaderNavigation.cs) reads the caret and finds the next available control. It captures the control order once and checks visibility and availability on each move. [FolderItemContainer](../FolderItemContainer.cs) measures the first row.
+
+**Up** from the root, the first list item or any tile in the first row focuses search. The grid compares the focused tile with the first tile in the layout, so scrolling does not turn a later row into the first row. **Down** in search focuses and selects the first displayed item even if another item was selected. With no results, focus stays in search.
 
 **Up** in search focuses Pin. **Left** and **Right** follow the visible controls in header order, including Back inside a subfolder. The search editor keeps these keys while it can move the caret or collapse a selection. **Down** from a button enters the separate search row when present, or the first item when search is inline. The sort menu handles its own arrows.
 

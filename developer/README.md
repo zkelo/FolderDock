@@ -98,7 +98,7 @@ Output: `bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\publish\FolderDock.e
 
 ## Tests
 
-Core tests cover popup sessions, navigation and search state, cancelled and stale requests, login-startup policy, settings fallback, available shortcuts, release selection, and dependency boundaries. Infrastructure tests cover launch parsing, activation buffering, directory snapshots, recursive search, JSON settings compatibility, GitHub response parsing, and installer download failure and cancellation. HTTP responses and installer launches are simulated; filesystem tests use temporary directories. The preview tests use a Windows test executable to check the file argument and the lifetime of the viewer process.
+[Popup arrow tests](../tests/FolderDock.Core.Tests/PopupArrowNavigationTests.cs) cover the navigation rules without starting WinUI. Core tests also cover popup sessions, navigation and search state, cancelled and stale requests, login-startup policy, settings fallback, available shortcuts, release selection, and dependency boundaries. Infrastructure tests cover launch parsing, activation buffering, directory snapshots, recursive search, JSON settings compatibility, GitHub response parsing, and installer download failure and cancellation. HTTP responses and installer launches are simulated; filesystem tests use temporary directories. The preview tests use a Windows test executable to check the file argument and the lifetime of the viewer process.
 
 ```powershell
 dotnet test tests/FolderDock.Core.Tests/FolderDock.Core.Tests.csproj -c Release
@@ -179,6 +179,8 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `FolderDock.Infrastructure/WindowsLoginStartupStore.cs` | Current-user Windows registry adapter |
 | `App.xaml(.cs)` | Dependency composition and activation routing: popup or manager |
 | `PopupWindow.xaml(.cs)` | Popup presentation, input handling, adaptive search header and session integration |
+| [PopupArrowNavigation](../FolderDock.Core/PopupArrowNavigation.cs) | Choose the next action from the focus area, arrow direction, search state and layout |
+| [PopupWindow.Keyboard.cs](../PopupWindow.Keyboard.cs) and [PopupHeaderNavigation](../PopupHeaderNavigation.cs) | Translate keyboard input, move focus between visible controls and synchronize item selection |
 | `FolderDock.Core/` | Application rules, request sessions, contracts and results (`net8.0`) |
 | `FolderDock.Infrastructure/` | Filesystem, registry, settings, update and activation adapters (`net8.0`) |
 | `FolderDock.Infrastructure/FileSystemFolderSearch.cs` | Each search keeps its own stack of folders, skips inaccessible subfolders and checks for cancellation. It collects up to 500 matches across the tree, then sorts them. |

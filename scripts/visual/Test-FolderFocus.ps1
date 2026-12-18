@@ -171,58 +171,58 @@ function Test-KeyboardOutline([string] $Layout, [string] $Arrow) {
     Start-Sleep -Milliseconds 750
 }
 
-function Wait-HeaderFocus($Popup, [string] $Id) {
+function Move-ToHeaderControl($Popup, [string] $Keys, [string] $Id) {
+    Send-VisualKeys $Keys
     $control = Wait-FolderControl $Popup -Id $Id
-    $null = Wait-VisualCondition "keyboard focus on $Id" { $control.Current.HasKeyboardFocus }
+    $null = Wait-VisualCondition "keyboard focus on $Id after $Keys" { $control.Current.HasKeyboardFocus }
 }
 
-function Wait-ArrowTarget($View, [string] $Name) {
-    $null = Wait-VisualCondition "keyboard focus and selection on $Name" {
+function Move-ToFolderItem($View, [string] $Keys, [string] $Name) {
+    Send-VisualKeys $Keys
+    $null = Wait-VisualCondition "keyboard focus and selection on $Name after $Keys" {
         $item = Find-FolderItemContainer $View $Name
         $item -and $item.Current.HasKeyboardFocus -and $item.Current.ItemStatus
     }
+}
+
+function Test-FilteredResultArrows($Popup, $View, $Search) {
+    Send-VisualKeys 'b'
+    $null = Wait-VisualCondition 'only the matching file to remain' {
+        (Find-VisibleFolderControl $View -Name 'Bravo.txt') -and
+            !(Find-VisibleFolderControl $View -Name 'Alpha.txt')
+    }
+    Move-ToFolderItem $View '{DOWN}' 'Bravo.txt'
+    Move-ToHeaderControl $Popup '{UP}' 'SearchBox'
+    if ($Search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne 'b') {
+        throw 'Keyboard navigation changed the search query.'
+    }
+    Save-VisualFrame 'Up returns from the first result without clearing search'
+
+    # Ctrl+F selects the query. Right collapses the selection before leaving the editor.
+    Move-ToHeaderControl $Popup '^f' 'SearchBox'
+    Move-ToHeaderControl $Popup '{RIGHT}' 'SearchBox'
+    Move-ToHeaderControl $Popup '{RIGHT}' 'PinToggle'
 }
 
 function Test-FolderArrows([string] $Layout) {
     $folder = Open-KeyboardTestFolder 'Folder arrows' $Layout
     $popup = $folder.Popup
     $search = Click-FolderSearch $popup
-    Send-VisualKeys '{DOWN}'
-    Wait-ArrowTarget $folder.View 'Alpha.txt'
+    Move-ToFolderItem $folder.View '{DOWN}' 'Alpha.txt'
     if ($Layout -eq 'Grid') {
-        Send-VisualKeys '{RIGHT}'
-        Wait-ArrowTarget $folder.View 'Bravo.txt'
+        Move-ToFolderItem $folder.View '{RIGHT}' 'Bravo.txt'
     }
-    Send-VisualKeys '{UP}'
-    Wait-HeaderFocus $popup 'SearchBox'
+    Move-ToHeaderControl $popup '{UP}' 'SearchBox'
     foreach ($id in 'PinToggle', 'ViewToggle', 'SortButton', 'OpenExplorerButton', 'CloseButton') {
-        Send-VisualKeys '{RIGHT}'
-        Wait-HeaderFocus $popup $id
+        Move-ToHeaderControl $popup '{RIGHT}' $id
     }
     Save-VisualFrame 'Right reaches every header action without activating it'
-    Send-VisualKeys '{LEFT}'
-    Wait-HeaderFocus $popup 'OpenExplorerButton'
-    Send-VisualKeys '{DOWN}'
-    Wait-HeaderFocus $popup 'SearchBox'
-    Send-VisualKeys '{DOWN}'
-    Wait-ArrowTarget $folder.View 'Alpha.txt'
+    Move-ToHeaderControl $popup '{LEFT}' 'OpenExplorerButton'
+    Move-ToHeaderControl $popup '{DOWN}' 'SearchBox'
+    Move-ToFolderItem $folder.View '{DOWN}' 'Alpha.txt'
     Wait-FolderSelection $folder.View 'Bravo.txt' $false
-    Send-VisualKeys '{UP}'
-    Wait-HeaderFocus $popup 'SearchBox'
-
-    Send-VisualKeys 'b'
-    $null = Wait-VisualCondition 'only the matching file to remain' {
-        (Find-VisibleFolderControl $folder.View -Name 'Bravo.txt') -and
-            !(Find-VisibleFolderControl $folder.View -Name 'Alpha.txt')
-    }
-    Send-VisualKeys '{DOWN}'
-    Wait-ArrowTarget $folder.View 'Bravo.txt'
-    Send-VisualKeys '{UP}'
-    Wait-HeaderFocus $popup 'SearchBox'
-    if ($search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ne 'b') {
-        throw 'Keyboard navigation changed the search query.'
-    }
-    Save-VisualFrame 'Up returns from the first result without clearing search'
+    Move-ToHeaderControl $popup '{UP}' 'SearchBox'
+    Test-FilteredResultArrows $popup $folder.View $search
 }
 
 function Test-EmptyFolderArrows {
@@ -231,23 +231,18 @@ function Test-EmptyFolderArrows {
     $popup = Open-VisualPopup -Folder $path
     $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
     Assert-FolderOpensOutsideSearch $popup 'Empty'
-    Send-VisualKeys '{DOWN}'
-    Wait-ArrowTarget $grid 'Empty'
+    Move-ToFolderItem $grid '{DOWN}' 'Empty'
     Send-VisualKeys '{ENTER}'
     Wait-EmptyFolderMessage $popup
-    Send-VisualKeys '{UP}'
-    Wait-HeaderFocus $popup 'SearchBox'
-    Send-VisualKeys '{DOWN}'
-    Wait-HeaderFocus $popup 'SearchBox'
-    Send-VisualKeys '{UP}'
-    Wait-HeaderFocus $popup 'PinToggle'
-    Send-VisualKeys '{LEFT}'
-    Wait-HeaderFocus $popup 'SearchBox'
-    Send-VisualKeys '{LEFT}'
-    Wait-HeaderFocus $popup 'BackButton'
+
+    Move-ToHeaderControl $popup '{UP}' 'SearchBox'
+    Move-ToHeaderControl $popup '{DOWN}' 'SearchBox'
+    Move-ToHeaderControl $popup '{UP}' 'PinToggle'
+    Move-ToHeaderControl $popup '{LEFT}' 'SearchBox'
+    Move-ToHeaderControl $popup '{LEFT}' 'BackButton'
     Save-VisualFrame 'Back is reachable even in an empty subfolder'
     Send-VisualKeys '{ENTER}'
-    $null = Wait-FolderControl $popup -Name 'Empty'
+    $null = Wait-FolderControl $grid -Name 'Empty'
     $null = Wait-VisualCondition 'Back to disappear at the root' {
         !(Find-VisibleFolderControl $popup -Id 'BackButton')
     }

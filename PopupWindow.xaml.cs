@@ -70,6 +70,7 @@ public sealed partial class PopupWindow : Window
         _folderLoads = folderLoads;
         _folderSearch = folderSearch;
         InitializeComponent();
+        _headerNavigation = new PopupHeaderNavigation(BackButton, SearchBox, HeaderActions);
         // SystemBackdrop keeps the background blur live and follows the Windows theme,
         // window focus and accessibility settings.
         SystemBackdrop = new DesktopAcrylicBackdrop();
