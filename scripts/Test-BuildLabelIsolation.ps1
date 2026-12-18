@@ -31,7 +31,7 @@ function Get-ResourceIndex([string] $Directory) {
         Sort-Object FullName -Descending | Select-Object -First 1
     if (!$makePri) { throw 'Cannot find MakePri in the Windows SDK.' }
 
-    $index = Join-Path $Directory 'resources.pri'
+    $index = Join-Path $Directory 'FolderDock.pri'
     $dump = Join-Path $env:RUNNER_TEMP ("FolderDock-" + [guid]::NewGuid() + ".xml")
     try {
         & $makePri.FullName dump /if $index /of $dump /dt detailed /o | Out-Host
@@ -49,6 +49,6 @@ foreach ($method in 'get_PullRequestNumber', 'ApplyBuildTitle', 'InitializeBuild
 }
 
 $resources = Get-ResourceIndex $SourceDir
-if (!$resources.Contains('Search_Placeholder')) { throw 'Missing application strings in resources.pri.' }
+if (!$resources.Contains('Search_Placeholder')) { throw 'Missing application strings in FolderDock.pri.' }
 Assert-LabelMarker 'Build_TestPullRequest' ($resources.Contains('Build_TestPullRequest'))
-Write-Host "Verified FolderDock.dll and resources.pri in $SourceDir. PR label included: $($ExpectPullRequest.IsPresent)."
+Write-Host "Verified FolderDock.dll and FolderDock.pri in $SourceDir. PR label included: $($ExpectPullRequest.IsPresent)."
