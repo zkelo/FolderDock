@@ -34,6 +34,10 @@ icons and localization remain presentation concerns.
   `IsCurrent` after awaiting and confirm the window is still showing that folder.
   Cancelling also invalidates results that already completed but have not rendered.
 
+## Build-specific presentation
+
+Only builds with a `FolderDockPullRequest` number compile the [presentation extensions](../PullRequestBuild/) and their localized resource map. The manager uses the display version, while update checks use the numeric version. The PR extension adds a row and label to the folder window and measures it during warmup and resizing. Without these extensions, the compiler removes the optional partial methods and their calls. The shared XAML contains no label or reserved row.
+
 ## Popup keyboard navigation
 
 On open or folder navigation, the focusable XAML root receives keyboard input. Clicking the search box or pressing **Ctrl+F** focuses the editor. Clicking the folder background or title ends editing and preserves the query. A pointer click on the pin keeps the active item and the start of its selection range. The pin remains reachable with **Tab**.

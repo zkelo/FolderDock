@@ -52,6 +52,8 @@ PR builds show the pull request number in the manager title, footer and update d
 
 [Build-TestInstaller.ps1](../scripts/Build-TestInstaller.ps1) checks the app and installer versions for both architectures. The x64 upgrade test also checks the registered version. Both PR workflows pass `FolderDockPullRequest` to MSBuild. Release builds omit it and retain their normal names and signing metadata.
 
+[FolderDock.csproj](../FolderDock.csproj) excludes [the label code](../PullRequestBuild/) and `Strings/*/PullRequest.resw` when the PR number is absent. Both variants use the Release configuration. For each architecture, [CI](../.github/workflows/tests.yml) also publishes an unmarked build on a separate runner without uploading it. [Test-BuildLabelIsolation.ps1](../scripts/Test-BuildLabelIsolation.ps1) reads the method table in `FolderDock.dll` and the localized strings in `resources.pri`. It checks that only PR builds contain the label methods and translations. The release workflow repeats this check before signing.
+
 These are unsigned test builds. Extract the downloaded ZIP and run the installer. It replaces the previous installation in the same scope. Test-build downloads are published only for PR events.
 
 Closing a PR from a branch in this repository triggers cleanup of its builds. A push to `main` also cleans up builds for closed PRs, including merged forks. A sweep scheduled every 15 minutes catches fork PRs closed without merging and any builds uploaded after closure. Cleanup checks the current PR state and also recognizes older portable archives.
@@ -147,10 +149,10 @@ The popup remembers the sort order, the **Folders first** setting, and the grid 
 
 UI languages: **English (en-US, default)**, **Русский (ru)**, **Українська (uk)**. The language follows the Windows preferred-languages list; missing strings fall back to English.
 
-All strings live in one file per language: `Strings/<BCP-47 tag>/Resources.resw`. To add a language:
+Each language directory under `Strings/` contains `Resources.resw` for the application and `PullRequest.resw` for the PR-only label. To add a language, follow these steps.
 
 1. Copy `Strings/en-US/` to `Strings/<your tag>/` (e.g. `Strings/de-DE/`).
-2. Translate the `<value>` elements — keys must stay identical across languages.
+2. Translate the `<value>` elements in both files. Keep the keys identical across languages.
 3. Rebuild. That's it — no code changes: WinUI PRI picks the folder up automatically.
 
 Key conventions: keys with a dot (`AddFolderLabel.Text`) bind to XAML elements via `x:Uid`; plain keys (`Update_Checking`) are used from code via `Loc.Get`/`Loc.Format` (`{0}`, `{1}` are placeholders — keep them in translations).

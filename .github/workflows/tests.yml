@@ -39,6 +39,28 @@ jobs:
         if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         uses: ./.github/actions/test-report
 
+  release-contents:
+    name: Release contents (${{ matrix.platform }})
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        platform: [x64, ARM64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish without a pull request number
+        env:
+          BUILD_PLATFORM: ${{ matrix.platform }}
+        run: >
+          dotnet publish FolderDock.csproj -c Release
+          -r "win-$($env:BUILD_PLATFORM.ToLowerInvariant())" -p:Platform=$env:BUILD_PLATFORM
+          --output "$env:RUNNER_TEMP/FolderDock-release"
+      - name: Check that the release omits the PR label code and translations
+        run: ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "$env:RUNNER_TEMP/FolderDock-release"
+
   windows-build:
     name: Windows ${{ matrix.platform }} build
     runs-on: windows-latest
@@ -71,6 +93,12 @@ jobs:
           -r $env:TARGET_RUNTIME -p:RuntimeIdentifiers=$env:TARGET_RUNTIME -p:Platform=$env:BUILD_PLATFORM
           -p:Version=$env:BUILD_VERSION -p:FolderDockPullRequest=$env:FOLDERDOCK_PR_NUMBER
           --output "$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME"
+      - name: Verify the build label code and translations
+        env:
+          TARGET_RUNTIME: ${{ matrix.runtime }}
+        run: >
+          ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME"
+          -ExpectPullRequest:([bool]$env:FOLDERDOCK_PR_NUMBER)
       - name: Validate installer
         id: package
         env:

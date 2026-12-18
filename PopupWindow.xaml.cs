@@ -129,18 +129,15 @@ public sealed partial class PopupWindow : Window
     {
         if (_chrome.IsVisible) return;
         var (width, height) = PopupLayout.Measure(0, IsGridView, separateSearchRow: true);
-        var size = new Windows.Foundation.Size(width, height + MeasureBuildLabel(width));
+        AddBuildLabelHeight(width, ref height);
+        var size = new Windows.Foundation.Size(width, height);
         Root.Measure(size);
         Root.Arrange(new Windows.Foundation.Rect(0, 0, size.Width, size.Height));
         Root.UpdateLayout();
     }
 
-    private void InitializeBuildLabel()
-    {
-        if (AppInfo.PullRequestNumber is not { } number) return;
-        TestBuildLabel.Text = Loc.Format("Build_TestPullRequest", number);
-        TestBuildLabel.Visibility = Visibility.Visible;
-    }
+    partial void InitializeBuildLabel();
+    partial void AddBuildLabelHeight(int width, ref int height);
 
     private void InitializeHeaderLabels()
     {
@@ -504,16 +501,9 @@ public sealed partial class PopupWindow : Window
             var (_, height) = PopupLayout.Measure(searchMode ? FolderSearch.MaxResults : count,
                 IsGridView, separateSearchRow: !inlineSearch);
             if (searchMode) height += 40; // Room for incomplete search and result limit messages.
-            return height + MeasureBuildLabel(availableWidth);
+            AddBuildLabelHeight(availableWidth, ref height);
+            return height;
         });
-    }
-
-    private int MeasureBuildLabel(int width)
-    {
-        if (TestBuildLabel.Visibility == Visibility.Collapsed) return 0;
-        var contentWidth = Math.Max(0, width - Root.BorderThickness.Left - Root.BorderThickness.Right);
-        TestBuildLabel.Measure(new Windows.Foundation.Size(contentWidth, double.PositiveInfinity));
-        return (int)Math.Ceiling(TestBuildLabel.DesiredSize.Height);
     }
 
     private bool PlaceSearchInHeader(int width)

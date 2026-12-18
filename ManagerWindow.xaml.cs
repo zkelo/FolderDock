@@ -200,10 +200,12 @@ public sealed partial class ManagerWindow : Window
         if (changed) AutomaticCheckPreferenceChanged?.Invoke();
     }
 
+    partial void ApplyBuildTitle();
+
     private void ApplyAppInfo()
     {
         Title = $"FolderDock {AppInfo.DisplayVersion}";
-        if (AppInfo.PullRequestNumber is not null) TitleBarText.Text = Title;
+        ApplyBuildTitle();
         VersionText.Text = $"v{AppInfo.DisplayVersion}";
         var stamp = AppInfo.BuildStampText;
         if (stamp.Length > 0)

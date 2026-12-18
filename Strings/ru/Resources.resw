@@ -23,7 +23,6 @@
 
 После закрепления клик по значку откроет папку каскадом.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Ошибка</value></data>
-  <data name="Build_TestPullRequest" xml:space="preserve"><value>Тестовая сборка · PR #{0}</value></data>
   <data name="Build_Label" xml:space="preserve"><value>Сборка: {0}</value></data>
 
   <!-- Popup window -->

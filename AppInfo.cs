@@ -6,17 +6,14 @@ using System.Reflection;
 namespace FolderDock;
 
 /// Application metadata displayed in the UI.
-public static class AppInfo
+public static partial class AppInfo
 {
     public const string RepositoryUrl = "https://github.com/zkelo/FolderDock";
 
     /// The update service and GitHub client need the numeric version without build metadata.
     public static string Version { get; } = ReadVersion();
 
-    public static string? PullRequestNumber { get; } = ReadMetadata("PullRequestNumber");
-
-    public static string DisplayVersion =>
-        PullRequestNumber is { } number ? $"{Version} (PR #{number})" : Version;
+    public static string DisplayVersion { get; } = Version;
 
     /// Build time in UTC, or null if the assembly lacks the timestamp,
     /// as can happen when a local build skips the MSBuild target.

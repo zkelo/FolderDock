@@ -33,6 +33,10 @@
     <!-- AppInfo.ReadBuildTimestamp reads this ISO 8601 build timestamp in UTC. -->
     <BuildTimestampUtc>$([System.DateTime]::UtcNow.ToString("o"))</BuildTimestampUtc>
   </PropertyGroup>
+  <!-- PR builds also use Release configuration. Only the PR number opts into their UI. -->
+  <PropertyGroup Condition="'$(FolderDockPullRequest)' == ''">
+    <DefaultItemExcludes>$(DefaultItemExcludes);PullRequestBuild\**;Strings\*\PullRequest.resw</DefaultItemExcludes>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(FolderDockPullRequest)' != ''">
     <Version Condition="'$(Version)' == ''">$(VersionPrefix)</Version>
     <InformationalVersion>$(Version)+PR.$(FolderDockPullRequest)</InformationalVersion>

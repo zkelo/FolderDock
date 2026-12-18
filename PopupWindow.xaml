@@ -54,7 +54,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="Escape" Invoked="OnDismissAccelerator"/>
@@ -223,9 +222,5 @@
                        FontSize="11" Opacity="0.6" TextWrapping="Wrap" MaxLines="2"
                        Visibility="Collapsed"/>
         </Grid>
-
-        <TextBlock x:Name="TestBuildLabel" Grid.Row="2" Visibility="Collapsed"
-                   Margin="8,0,8,7" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"
-                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
     </Grid>
 </Window>

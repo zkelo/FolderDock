@@ -85,7 +85,9 @@ function Test-FolderLanguage([string] $Language) {
             }
         }
         if ($env:FOLDERDOCK_PR_NUMBER) {
-            $template = $resources.SelectSingleNode('//data[@name="Build_TestPullRequest"]/value').InnerText
+            $labelFile = Join-Path $PSScriptRoot "../../Strings/$languageFolder/PullRequest.resw"
+            $labels = [xml][IO.File]::ReadAllText($labelFile)
+            $template = $labels.SelectSingleNode('//data[@name="Build_TestPullRequest"]/value').InnerText
             $label = Wait-FolderControl $popup -Id 'TestBuildLabel'
             if ($label.Current.Name -cne ($template -f $env:FOLDERDOCK_PR_NUMBER)) {
                 throw "Incorrect $Language PR label: $($label.Current.Name)"
