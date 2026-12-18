@@ -56,6 +56,8 @@ public sealed partial class ManagerWindow : Window
         WindowAumid.Apply(WindowNative.GetWindowHandle(this), WindowAumid.AppId);
         SetAppIcon();
         ApplyAppInfo();
+        InitializeDefaultViewOption(DefaultGridView, FolderViewMode.Grid);
+        InitializeDefaultViewOption(DefaultListView, FolderViewMode.List);
         InitializePreviewOptions();
         ApplySettings();
         PinsList.ItemsSource = _pins;
@@ -139,10 +141,6 @@ public sealed partial class ManagerWindow : Window
         // Setting IsChecked can trigger the Checked or Unchecked handler wired in XAML.
         // The handler writes back the same preference.
         AutoUpdateCheck.IsChecked = _settings.Current.AutoCheckUpdates;
-        var selectedView = _settings.Current.DefaultView == FolderViewMode.List ? DefaultListView : DefaultGridView;
-        selectedView.IsChecked = true;
-        DefaultGridView.Checked += OnDefaultViewChecked;
-        DefaultListView.Checked += OnDefaultViewChecked;
         RefreshPreviewSetting();
         ToolTipService.SetToolTip(StartAtLoginCheck, Loc.Get("Startup_Help"));
         RefreshStartupSetting();
@@ -195,11 +193,14 @@ public sealed partial class ManagerWindow : Window
                 Loc.Format("Startup_ErrorBody", failure.Details));
     }
 
-    private void OnDefaultViewChecked(object sender, RoutedEventArgs e)
+    private void InitializeDefaultViewOption(RadioButton option, FolderViewMode view)
     {
-        if (_isClosed || sender is not RadioButton selected) return;
-        var view = selected == DefaultListView ? FolderViewMode.List : FolderViewMode.Grid;
-        SettingsDiagnostics.Report(_settings.SetDefaultView(view).Error);
+        option.IsChecked = _settings.Current.DefaultView == view;
+        option.Checked += (_, _) =>
+        {
+            if (_isClosed) return;
+            SettingsDiagnostics.Report(_settings.SetDefaultView(view).Error);
+        };
     }
 
     private void OnAutoUpdateToggled(object sender, RoutedEventArgs e)

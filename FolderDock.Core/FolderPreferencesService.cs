@@ -6,7 +6,7 @@ public sealed class FolderPreferencesService
     private readonly Func<FolderViewMode> _getDefaultView;
     private readonly Dictionary<string, FolderPreferences> _unsaved = new(StringComparer.OrdinalIgnoreCase);
     private string? _folder;
-    private FolderViewMode _defaultViewOnOpen;
+    private FolderViewMode _defaultViewOnOpen = AppSettings.InitialFolderView;
 
     public FolderPreferencesService(IFolderPreferencesStore store, Func<FolderViewMode> getDefaultView)
     {
@@ -16,7 +16,7 @@ public sealed class FolderPreferencesService
 
     public FolderPreferences Current { get; private set; } = new();
 
-    public FolderViewMode CurrentView => Current.ViewOverride ?? _defaultViewOnOpen;
+    public FolderViewMode CurrentView => Current.ResolveView(_defaultViewOnOpen);
 
     public string? Open(string folder)
     {
@@ -39,8 +39,11 @@ public sealed class FolderPreferencesService
 
     public string? SetFoldersFirst(bool foldersFirst) => Save(Current with { FoldersFirst = foldersFirst });
 
+    public string? ToggleView() =>
+        SetView(CurrentView == FolderViewMode.Grid ? FolderViewMode.List : FolderViewMode.Grid);
+
     public string? SetView(FolderViewMode view) =>
-        Save(view == CurrentView ? Current : Current with { ViewOverride = view });
+        Save(Current.WithView(view, _defaultViewOnOpen));
 
     private string? Save(FolderPreferences preferences)
     {

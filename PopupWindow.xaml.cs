@@ -691,7 +691,7 @@ public sealed partial class PopupWindow : Window
         ResetDragGestures();
         ChangePresentation(() =>
         {
-            SettingsDiagnostics.Report(_preferences.SetView(IsGridView ? FolderViewMode.List : FolderViewMode.Grid));
+            SettingsDiagnostics.Report(_preferences.ToggleView());
             RenderFolderView();
             ResizeToFit();
         }, returnFocus: true);

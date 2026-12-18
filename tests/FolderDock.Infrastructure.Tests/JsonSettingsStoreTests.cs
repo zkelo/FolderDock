@@ -100,7 +100,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void DefaultViewRoundTripsWithoutChangingTheViewerOrUnrelatedSettings()
+    public void ListUsesTheStableNameAndSurvivesAnUnrelatedSettingsChange()
     {
         var path = WriteSettings("""{"autoCheckUpdates":false,"preview":{"mode":"QuickLook"},"future":42}""");
         var settings = new SettingsService(OpenStore(path));
@@ -111,13 +111,26 @@ public sealed class JsonSettingsStoreTests : IDisposable
         var viewer = new PreviewSettings("QuickLook");
         Assert.Equal(new AppSettings(false, viewer, FolderViewMode.List), restarted.Load().Settings);
         Assert.Null(restarted.SetAutoCheckUpdates(true).Error);
-        Assert.Equal(new AppSettings(true, viewer, FolderViewMode.List), OpenStore(path).Read());
 
-        Assert.Null(restarted.SetDefaultView(FolderViewMode.Grid).Error);
-        Assert.Equal(new AppSettings(true, viewer), OpenStore(path).Read());
+        using var saved = JsonDocument.Parse(File.ReadAllText(path));
+        Assert.Equal("list", saved.RootElement.GetProperty("defaultView").GetString());
+        Assert.Equal(42, saved.RootElement.GetProperty("future").GetInt32());
+        Assert.Equal(new AppSettings(true, viewer, FolderViewMode.List), OpenStore(path).Read());
+    }
+
+    [Fact]
+    public void ReturningToGridRemovesOnlyTheDefaultView()
+    {
+        var path = WriteSettings("""{"defaultView":"list","preview":{"mode":"QuickLook"},"future":42}""");
+        var settings = new SettingsService(OpenStore(path));
+        Assert.Equal(FolderViewMode.List, settings.Load().Settings.DefaultView);
+
+        Assert.Null(settings.SetDefaultView(FolderViewMode.Grid).Error);
+
         using var saved = JsonDocument.Parse(File.ReadAllText(path));
         Assert.False(saved.RootElement.TryGetProperty("defaultView", out _));
         Assert.Equal(42, saved.RootElement.GetProperty("future").GetInt32());
+        Assert.Equal(new AppSettings(true, new PreviewSettings("QuickLook")), OpenStore(path).Read());
     }
 
     [Theory]

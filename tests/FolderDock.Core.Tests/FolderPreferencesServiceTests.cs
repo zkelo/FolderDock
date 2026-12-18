@@ -21,7 +21,7 @@ public sealed class FolderPreferencesServiceTests
     }
 
     [Fact]
-    public void ChangingTheDefaultOnlyAffectsFoldersWithoutAViewOverrideOnTheirNextOpen()
+    public void ChangingTheDefaultPreservesBothExplicitViewsWithoutWritingFolderFiles()
     {
         var store = new FakeStore();
         var defaultView = FolderViewMode.Grid;
@@ -29,13 +29,8 @@ public sealed class FolderPreferencesServiceTests
         service.Open("Downloads");
         service.SetView(FolderViewMode.List);
         service.Open("Photos");
-        service.SetView(FolderViewMode.List);
-        service.SetView(FolderViewMode.Grid);
-
-        var child = Path.Combine("Photos", "Archive");
-        service.Open(child);
-        service.SetSort(FolderSortOrder.DateAdded);
-        service.SetFoldersFirst(false);
+        service.ToggleView();
+        service.ToggleView();
         var writes = store.Writes;
 
         foreach (var next in new[] { FolderViewMode.List, FolderViewMode.Grid, FolderViewMode.List })
@@ -45,17 +40,15 @@ public sealed class FolderPreferencesServiceTests
             Assert.Equal(FolderViewMode.List, service.CurrentView);
             service.Open("Photos");
             Assert.Equal(FolderViewMode.Grid, service.CurrentView);
-            service.Open(child);
+            service.Open(Path.Combine("Photos", "Archive"));
             Assert.Equal(next, service.CurrentView);
-            Assert.Equal(FolderSortOrder.DateAdded, service.Current.Sort);
-            Assert.False(service.Current.FoldersFirst);
         }
 
         Assert.Equal(writes, store.Writes);
     }
 
     [Fact]
-    public void ChangingTheDefaultDoesNotSwitchAnOpenFolderOrPinItsViewWhenSorting()
+    public void SortingAndGroupingKeepTheInheritedViewUntilTheNextOpen()
     {
         var defaultView = FolderViewMode.List;
         var service = new FolderPreferencesService(new FakeStore(), () => defaultView);
@@ -63,9 +56,44 @@ public sealed class FolderPreferencesServiceTests
 
         defaultView = FolderViewMode.Grid;
         service.SetSort(FolderSortOrder.DateModified);
+        service.SetFoldersFirst(false);
         Assert.Equal(FolderViewMode.List, service.CurrentView);
+        Assert.Null(service.Current.ViewOverride);
+
         service.Open("Downloads");
         Assert.Equal(FolderViewMode.Grid, service.CurrentView);
+        Assert.Equal(FolderSortOrder.DateModified, service.Current.Sort);
+        Assert.False(service.Current.FoldersFirst);
+    }
+
+    [Fact]
+    public void RepeatingTheCurrentViewRetriesAFailedToggle()
+    {
+        var store = new FakeStore { WriteFailure = new("write denied") };
+        var service = new FolderPreferencesService(store, () => FolderViewMode.List);
+        service.Open("Downloads");
+
+        Assert.Equal("write denied", service.ToggleView());
+        Assert.Equal(FolderViewMode.Grid, service.CurrentView);
+
+        store.WriteFailure = null;
+        Assert.Null(service.SetView(FolderViewMode.Grid));
+        Assert.Equal(FolderViewMode.Grid, store.Read("Downloads").ViewOverride);
+        Assert.Equal(2, store.Writes);
+    }
+
+    [Fact]
+    public void InvalidViewDoesNotReplaceTheCurrentFolderChoice()
+    {
+        var store = new FakeStore();
+        var service = new FolderPreferencesService(store, () => FolderViewMode.List);
+        service.Open("Downloads");
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => service.SetView((FolderViewMode)(-1)));
+
+        Assert.Equal(FolderViewMode.List, service.CurrentView);
+        Assert.Null(service.Current.ViewOverride);
+        Assert.Equal(0, store.Writes);
     }
 
     [Fact]

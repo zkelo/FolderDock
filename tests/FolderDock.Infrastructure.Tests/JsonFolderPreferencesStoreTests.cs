@@ -51,15 +51,22 @@ public sealed class JsonFolderPreferencesStoreTests : IDisposable
         Assert.Equal(preferences, new JsonFolderPreferencesStore(_directory).Read(_folder));
     }
 
-    [Fact]
-    public void LegacyPreferencesKeepTheirSortAndViewWithFoldersFirst()
+    [Theory]
+    [InlineData("grid", FolderViewMode.List, FolderViewMode.Grid)]
+    [InlineData("list", FolderViewMode.Grid, FolderViewMode.List)]
+    public void LegacyViewTakesPriorityAndMissingGroupingDefaultsToFoldersFirst(
+        string savedView, FolderViewMode defaultView, FolderViewMode expectedView)
     {
         _store.Write(_folder, new FolderPreferences(FolderSortOrder.DateAdded));
         var path = Assert.Single(Directory.EnumerateFiles(_directory));
-        File.WriteAllText(path, """{"sort":"dateModified","view":"list"}""");
+        File.WriteAllText(path, $$"""{"sort":"dateModified","view":"{{savedView}}"}""");
+        var service = new FolderPreferencesService(_store, () => defaultView);
 
-        Assert.Equal(new FolderPreferences(FolderSortOrder.DateModified, FolderViewMode.List, FoldersFirst: true),
-            _store.Read(_folder));
+        Assert.Null(service.Open(_folder));
+
+        Assert.Equal(expectedView, service.CurrentView);
+        Assert.Equal(new FolderPreferences(FolderSortOrder.DateModified, expectedView, FoldersFirst: true),
+            service.Current);
     }
 
     [Fact]

@@ -74,7 +74,20 @@ public sealed class SettingsServiceTests
     }
 
     [Fact]
-    public void DefaultViewStaysActiveAfterAFailedSaveAndRetriesWithOtherPreferencesIntact()
+    public void InvalidDefaultViewLeavesTheSessionAndStoreUnchanged()
+    {
+        var store = new FakeSettingsStore { Stored = new(DefaultView: FolderViewMode.List) };
+        var settings = new SettingsService(store);
+        settings.Load();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => settings.SetDefaultView((FolderViewMode)(-1)));
+
+        Assert.Equal(FolderViewMode.List, settings.Current.DefaultView);
+        Assert.Equal(0, store.Writes);
+    }
+
+    [Fact]
+    public void RetryingTheDefaultViewPreservesOtherSettings()
     {
         var preview = new PreviewSettings("QuickLook");
         var store = new FakeSettingsStore { Stored = new(false, preview), WriteFailure = new("write denied") };

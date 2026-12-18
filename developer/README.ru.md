@@ -211,7 +211,9 @@ dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Releas
 | `Localization.cs` | `Loc.Get`/`Loc.Format` — доступ к строкам .resw |
 | `Strings/<язык>/Resources.resw` | Строки UI по языкам (en-US, ru, uk) |
 | `FolderDock.Core/SettingsService.cs` | Действующие настройки и поведение при ошибках сохранения |
+| [FolderPreferences](../FolderDock.Core/FolderPreferences.cs) / [FolderPreferencesService](../FolderDock.Core/FolderPreferencesService.cs) | Индивидуальные настройки, переключение вида и общий вид на момент открытия папки |
 | `FolderDock.Infrastructure/JsonSettingsStore.cs` | Совместимое чтение JSON-настроек и атомарная запись |
+| [FolderViewJson](../FolderDock.Infrastructure/FolderViewJson.cs) | Общий формат записи вида для приложения и отдельных папок |
 | `FolderDock.Core/PinnedFolderService.cs` | Доступные цели ярлыков и сценарий создания ярлыка |
 | `WindowsFolderShortcutStore.cs` | Адаптер каталога ярлыков Windows |
 | `FolderDock.Core/UpdateCheckCoordinator.cs` | Определяет срок следующей автоматической проверки |
