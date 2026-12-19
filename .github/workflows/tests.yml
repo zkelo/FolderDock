@@ -40,7 +40,7 @@ jobs:
         uses: ./.github/actions/test-report
 
   release-contents:
-    name: Release contents (${{ matrix.platform }})
+    name: Exclude PR info from release builds
     if: github.event_name == 'pull_request'
     runs-on: windows-latest
     strategy:
