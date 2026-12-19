@@ -40,7 +40,7 @@ Only builds with a `FolderDockPullRequest` number compile the [presentation exte
 
 ## Popup keyboard navigation
 
-On open or folder navigation, the focusable XAML root receives keyboard input. Clicking the search box or pressing **Ctrl+F** focuses the editor. Clicking the folder background or title ends editing and preserves the query. A pointer click on the pin keeps the active item and the start of its selection range. The pin remains reachable with **Tab**.
+On open or folder navigation, the focusable XAML root receives keyboard input. Clicking the search box or pressing **Ctrl+F** focuses the editor. Clicking the folder background or title ends editing and preserves the query. Pin, View and Sort preserve the active item and the start of its selection range. WinUI cancels a click if the pressed button loses focus, including when a user reaches the button with the keyboard first. The popup waits for pointer release on Pin and View before returning arrow navigation to the folder. Sort keeps focus for its flyout. All header buttons expose their localized tooltip as their accessible name.
 
 [PopupArrowNavigation](../FolderDock.Core/PopupArrowNavigation.cs) routes an arrow according to the current focus area. The folder, search box and header buttons each have their own rules. A modified arrow can start a selection in the folder. Otherwise the focused control handles it. The [unit tests](../tests/FolderDock.Core.Tests/PopupArrowNavigationTests.cs) exercise both header layouts, empty results and the boundary between editing and navigation. The rule uses no Windows types.
 

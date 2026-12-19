@@ -52,6 +52,15 @@ function Wait-FolderRowOrder {
     }
 }
 
+function Click-FolderSortOption($Popup, [string] $MenuItemId, [string] $EnglishName) {
+    # Give WinUI time to deliver focus changes between pointer down and up.
+    Click-VisualElement (Wait-FolderControl $Popup -Id 'SortButton') -HoldMilliseconds 150
+
+    $option = Wait-VisualMenuItem $MenuItemId $EnglishName
+    Save-VisualFrame "sort-menu-$MenuItemId"
+    Click-VisualElement $option
+}
+
 function Set-FolderTestSort {
     param($Popup, [string]$MenuItemId, [string]$EnglishName, [ValidateSet('On', 'Off')] [string]$ExpectedToggleState)
 
@@ -271,6 +280,40 @@ function Test-DefaultIconPixels($TargetBounds, $ShortcutBounds) {
     } finally { $target.Dispose(); $shortcut.Dispose() }
 }
 
+function Test-OpenInExplorer([ValidateSet('Mouse', 'Keyboard')] [string] $Mode) {
+    $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath "Reveal in Explorer $Mode")).FullName
+    [IO.File]::WriteAllText((Join-Path $folder 'Explorer sample.txt'), 'Explorer sample.')
+    $popup = Open-VisualPopup -Folder $folder
+    $null = Wait-FolderControl $popup -Name 'Explorer sample.txt'
+    $shell = New-Object -ComObject Shell.Application
+    $previous = @($shell.Windows() | ForEach-Object { $_.HWND })
+    $opened = $null
+    try {
+        Save-VisualFrame 'before-open-in-explorer'
+        if ($Mode -eq 'Keyboard') {
+            Move-ToFolderAction $popup 'OpenExplorerButton'
+            Send-VisualKeys '{ENTER}'
+        } else {
+            $null = Click-FolderSearch $popup
+            Click-VisualElement (Wait-FolderControl $popup -Id 'OpenExplorerButton') -HoldMilliseconds 150
+        }
+        $opened = Wait-VisualCondition 'Explorer at the exact requested folder' {
+            foreach ($window in $shell.Windows()) {
+                if ($window.Document.Folder.Self.Path -eq $folder) { return $window }
+            }
+        }
+        Wait-ClosedFolderPopup
+        $null = Wait-VisualCondition 'Explorer window with the fixture in the foreground' {
+            [DesktopProbe]::GetForegroundWindow() -eq [IntPtr]$opened.HWND
+        }
+        Save-VisualFrame 'explorer-showing-requested-folder'
+    } finally {
+        if ($opened -and $opened.HWND -notin $previous -and $opened.Document.Folder.Self.Path -eq $folder) {
+            $opened.Quit()
+        }
+    }
+}
+
 function Invoke-FolderInteractions {
     Invoke-FolderFocusChecks
     Invoke-PresentationScenario 'keep-single-selection' { Test-PresentationSelection }
@@ -337,7 +380,8 @@ function Invoke-FolderInteractions {
         $null = Wait-FolderControl $popup -Name 'Project notes.txt'
         $back = Wait-FolderControl $popup -Id 'BackButton'
         Save-VisualFrame 'inside-documents'
-        Click-VisualElement $back
+        $null = Click-FolderSearch $popup
+        Click-VisualElement $back -HoldMilliseconds 150
 
         $list = Wait-FolderControl $popup -Id 'ItemsList'
         $null = Wait-FolderControl $list -Name 'Documents'
@@ -477,7 +521,7 @@ function Invoke-FolderInteractions {
         Wait-FolderRowOrder $popup 'Documents' 'Alpha.txt' 'Bravo.txt'
         Save-VisualFrame 'sorted-by-name'
 
-        Set-FolderTestSort $popup 'SortByDateModified' 'Date modified'
+        Click-FolderSortOption $popup 'SortByDateModified' 'Date modified'
         Wait-FolderRowOrder $popup 'Documents' 'Bravo.txt' 'Alpha.txt'
         Save-VisualFrame 'sorted-by-modified-time'
 
@@ -549,7 +593,8 @@ function Invoke-FolderInteractions {
         $popup = Open-VisualPopup
         $null = Wait-FolderControl $popup -Name 'Alpha.txt'
         Save-VisualFrame 'before-close-button'
-        Click-VisualElement (Wait-FolderControl $popup -Id 'CloseButton')
+        $null = Click-FolderSearch $popup
+        Click-VisualElement (Wait-FolderControl $popup -Id 'CloseButton') -HoldMilliseconds 150
         Wait-ClosedFolderPopup
         Save-VisualFrame 'closed-by-button'
 
@@ -560,6 +605,13 @@ function Invoke-FolderInteractions {
         Send-VisualKeys '{ESC}'
         Wait-ClosedFolderPopup
         Save-VisualFrame 'closed-by-escape'
+
+        $popup = Open-VisualPopup
+        $null = Wait-FolderControl $popup -Name 'Alpha.txt'
+        Move-ToFolderAction $popup 'CloseButton'
+        Send-VisualKeys '{ENTER}'
+        Wait-ClosedFolderPopup
+        Save-VisualFrame 'Enter on Close dismisses the folder'
     }
 
     Invoke-VisualScenario 'reopen-after-window-close' {
@@ -615,34 +667,19 @@ function Invoke-FolderInteractions {
         Set-FolderTestSort $popup 'SortByDateAdded' 'Date added'
         Wait-FolderRowOrder $popup 'C.txt' 'A.txt' 'B.txt'
         Save-VisualFrame 'sorted-by-creation-time'
+
+        $grid = Set-FolderTestView $popup 'ItemsGrid'
+        $null = Wait-FolderControl $grid -Name 'C.txt'
+        $null = Click-FolderSearch $popup
+        Move-ToFolderItem $grid '{DOWN}' 'C.txt'
+        Click-FolderSortOption $popup 'SortByName' 'Name'
+        $null = Wait-VisualCondition 'A.txt to be the first tile after sorting by name' {
+            (Get-TopPresentationItem $grid) -eq 'A.txt'
+        }
+        Wait-FolderSelection $grid 'C.txt'
+        Save-VisualFrame 'Grid sorted by name with C.txt still selected'
     }
 
-    Invoke-VisualScenario 'open-current-folder-in-explorer' {
-        $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Reveal in Explorer')).FullName
-        [IO.File]::WriteAllText((Join-Path $folder 'Explorer sample.txt'), 'Explorer sample.')
-        $popup = Open-VisualPopup -Folder $folder
-        $null = Wait-FolderControl $popup -Name 'Explorer sample.txt'
-        $shell = New-Object -ComObject Shell.Application
-        $previous = @($shell.Windows() | ForEach-Object { $_.HWND })
-        $opened = $null
-        try {
-            Save-VisualFrame 'before-open-in-explorer'
-            $openExplorer = Wait-FolderControl $popup -Id 'OpenExplorerButton'
-            $openExplorer.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
-            $opened = Wait-VisualCondition 'Explorer at the exact requested folder' {
-                foreach ($window in $shell.Windows()) {
-                    if ($window.Document.Folder.Self.Path -eq $folder) { return $window }
-                }
-            }
-            Wait-ClosedFolderPopup
-            $null = Wait-VisualCondition 'Explorer window with the fixture in the foreground' {
-                [DesktopProbe]::GetForegroundWindow() -eq [IntPtr]$opened.HWND
-            }
-            Save-VisualFrame 'explorer-showing-requested-folder'
-        } finally {
-            if ($opened -and $opened.HWND -notin $previous -and $opened.Document.Folder.Self.Path -eq $folder) {
-                $opened.Quit()
-            }
-        }
-    }
+    Invoke-VisualScenario 'open-current-folder-in-explorer' { Test-OpenInExplorer 'Mouse' }
+    Invoke-VisualScenario 'keyboard-open-in-explorer' { Test-OpenInExplorer 'Keyboard' }
 }

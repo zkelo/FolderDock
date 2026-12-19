@@ -76,7 +76,16 @@ function Test-FolderLanguage([string] $Language) {
         $popup = Open-VisualPopup -Folder $folder
         $languageFolder = $Language.Split('-')[0]
         $resources = [xml][IO.File]::ReadAllText((Join-Path $PSScriptRoot "../../Strings/$languageFolder/Resources.resw"))
-        foreach ($label in @{ EmptyText = 'Folder_Empty'; SearchBox = 'Search_Placeholder'; PinToggle = 'Tooltip_PinPopup' }.GetEnumerator()) {
+        $expectedLabels = @{
+            EmptyText = 'Folder_Empty'
+            SearchBox = 'Search_Placeholder'
+            PinToggle = 'Tooltip_PinPopup'
+            ViewToggle = 'Tooltip_ViewToggle'
+            SortButton = 'Tooltip_SortBy'
+            OpenExplorerButton = 'Tooltip_OpenInExplorer'
+            CloseButton = 'Tooltip_ClosePopup'
+        }
+        foreach ($label in $expectedLabels.GetEnumerator()) {
             $expected = $resources.SelectSingleNode("//data[@name='$($label.Value)']/value").InnerText
             $null = Wait-VisualCondition "$($label.Key) in $Language" {
                 $control = Find-VisibleFolderControl $popup -Id $label.Key
@@ -93,7 +102,7 @@ function Test-FolderLanguage([string] $Language) {
                 throw "Incorrect $Language PR label: $($label.Current.Name)"
             }
         }
-        Save-VisualFrame "$Language search, pin control and empty folder"
+        Save-VisualFrame "$Language header controls and empty folder"
         Start-Sleep -Milliseconds 650
     } finally {
         Set-WinUserLanguageList -LanguageList $original -Force -ErrorAction Stop
