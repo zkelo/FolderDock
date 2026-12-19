@@ -174,6 +174,23 @@ function Find-VisualElement {
     }
 }
 
+function Wait-VisualMenuItem([string] $MenuItemId, [string] $EnglishName) {
+    # A pointer-opened flyout can have its own window and no focused menu item.
+    $position = @{ Bounds = $null }
+    Wait-VisualCondition "a visible and stationary menu item $MenuItemId" {
+        foreach ($window in Get-VisualAppWindows) {
+            $item = Find-VisualElement $window -Id $MenuItemId
+            if (!$item -and $EnglishName) { $item = Find-VisualElement $window -Name $EnglishName }
+            if (!$item -or $item.Current.ControlType -ne [Windows.Automation.ControlType]::MenuItem) { continue }
+
+            # Let the opening animation finish before clicking the option.
+            $bounds = $item.Current.BoundingRectangle
+            if ($bounds.Width -gt 0 -and $bounds.Height -gt 0 -and $bounds.Equals($position.Bounds)) { return $item }
+            $position.Bounds = $bounds
+        }
+    }
+}
+
 function Click-VisualPoint([int] $X, [int] $Y, [switch] $Right, [int] $HoldMilliseconds = 0) {
     if (![DesktopProbe]::SetCursorPos($X, $Y)) { throw 'Could not move the cursor on the interactive desktop.' }
     $down = 2

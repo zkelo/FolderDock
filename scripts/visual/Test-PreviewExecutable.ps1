@@ -132,7 +132,7 @@ function Test-ManagerPreviewWithExecutable([string] $SettingsFile, [string] $Sam
     Save-VisualFrame 'External viewer selected in the folder manager'
     $test = Wait-ManagerControl $manager 'TestPreview'
     $null = Wait-VisualCondition 'the manager to enable Test with a file' { $test.Current.IsEnabled }
-    $test.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Click-VisualElement $test -HoldMilliseconds 150
     Submit-PreviewPicker $Sample 'Choose a document using Test with a file'
     Assert-ExternalFilePreview ([IntPtr]$manager.Current.NativeWindowHandle) $Sample
 }
@@ -201,6 +201,17 @@ function Test-ArrowAfterPointerPreview {
     Move-ToFolderItem $folder.View '{RIGHT}' 'Bravo.txt'
     Wait-FolderSelection $folder.View 'Alpha.txt' $false
     Save-VisualFrame 'The next arrow advances from the focused file even after pointer movement and Space'
+
+    Move-ToPreviewFile $folder.View 'Alpha.txt'
+    Move-ToFolderAction $folder.Popup 'SortButton'
+    Send-VisualKeys ' '
+    $null = Wait-VisualMenuItem 'SortByName' 'Name'
+    Save-VisualFrame 'Space opens the focused sort menu while the pointer is over a file'
+    Send-VisualKeys '{ESC}'
+    $null = Wait-VisualCondition 'Esc to return focus to Sort without closing the folder' {
+        (Find-VisibleFolderControl $folder.Popup -Id 'SortButton').Current.HasKeyboardFocus
+    }
+    Wait-FolderSelection $folder.View 'Bravo.txt'
 }
 
 function Test-PreviewExecutable([string] $SettingsFile) {

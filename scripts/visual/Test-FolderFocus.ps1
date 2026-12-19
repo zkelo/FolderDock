@@ -17,6 +17,18 @@ function Open-KeyboardTestFolder([string] $Label, [string] $Layout) {
     [pscustomobject]@{ Popup = $popup; View = $view }
 }
 
+function Wait-OnlyFolderItem($View, [string] $Name) {
+    $listItem = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)
+    Wait-VisualCondition "a single visible result for $Name" {
+        if ($View.FindAll([Windows.Automation.TreeScope]::Descendants, $listItem).Count -ne 1) { return }
+        $item = Find-FolderItemContainer $View $Name
+        if (!$item -or $item.Current.IsOffscreen) { return }
+        $bounds = $item.Current.BoundingRectangle
+        if ($bounds.Width -gt 0 -and $bounds.Height -gt 0) { return $item }
+    }
+}
+
 function Test-ClickOutsideSearch {
     $folder = Open-KeyboardTestFolder 'Search focus' 'Grid'
     $search = Click-FolderSearch $folder.Popup
@@ -40,14 +52,7 @@ function Test-ClickOutsideSearch {
             $true
         }
     }
-    $listItem = [Windows.Automation.PropertyCondition]::new(
-        [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)
-    $null = Wait-VisualCondition 'Bravo.txt to be the only search result' {
-        $folder.View.FindAll([Windows.Automation.TreeScope]::Descendants, $listItem).Count -eq 1 -and
-            (Find-VisibleFolderControl $folder.View -Name 'Bravo.txt')
-    }
-
-    $tile = (Find-FolderItemContainer $folder.View 'Bravo.txt').Current.BoundingRectangle
+    $tile = (Wait-OnlyFolderItem $folder.View 'Bravo.txt').Current.BoundingRectangle
     $bounds = $folder.View.Current.BoundingRectangle
     $x = ($tile.Right + $bounds.Right) / 2
     if ($x -le $tile.Right + 3) { throw 'No background area beside the only search result.' }
@@ -203,6 +208,44 @@ function Move-ToHeaderControl($Popup, [string] $Keys, [string] $Id) {
     $null = Wait-VisualCondition "keyboard focus on $Id after $Keys" { $control.Current.HasKeyboardFocus }
 }
 
+function Move-ToFolderAction($Popup, [string] $Id) {
+    Move-ToHeaderControl $Popup '^f' 'SearchBox'
+    Move-ToHeaderControl $Popup '{UP}' 'PinToggle'
+    if ($Id -eq 'PinToggle') { return }
+    foreach ($action in 'ViewToggle', 'SortButton', 'OpenExplorerButton', 'CloseButton') {
+        Move-ToHeaderControl $Popup '{RIGHT}' $action
+        if ($action -eq $Id) { return }
+    }
+    throw "Unknown folder action: $Id"
+}
+
+function Test-PinButtonInput {
+    $popup = (Open-KeyboardTestFolder 'Pin input' 'Grid').Popup
+    $pin = Wait-FolderControl $popup -Id 'PinToggle'
+    Move-ToFolderAction $popup 'PinToggle'
+    Send-VisualKeys ' '
+    $null = Wait-VisualCondition 'Space to pin the folder' { (Get-CheckboxState $pin) -eq 'On' }
+    Move-ToFolderAction $popup 'PinToggle'
+    Save-VisualFrame 'Pin is checked and has keyboard focus'
+    Click-VisualElement $pin -HoldMilliseconds 150
+    $null = Wait-VisualCondition 'a mouse click on the focused pin to unpin the folder' {
+        (Get-CheckboxState $pin) -eq 'Off'
+    }
+}
+
+function Test-ViewButtonInput {
+    $popup = (Open-KeyboardTestFolder 'View input' 'Grid').Popup
+    Move-ToFolderAction $popup 'ViewToggle'
+    Save-VisualFrame 'The view button has keyboard focus'
+    Click-VisualElement (Wait-FolderControl $popup -Id 'ViewToggle') -HoldMilliseconds 150
+    $list = Wait-FolderControl $popup -Id 'ItemsList'
+    $null = Wait-FolderControl $list -Name 'Alpha.txt'
+    Move-ToFolderAction $popup 'ViewToggle'
+    Send-VisualKeys ' '
+    $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
+    $null = Wait-FolderControl $grid -Name 'Alpha.txt'
+}
+
 function Move-ToFolderItem($View, [string] $Keys, [string] $Name) {
     Send-VisualKeys $Keys
     $null = Wait-VisualCondition "keyboard focus and selection on $Name after $Keys" {
@@ -224,12 +267,9 @@ function Assert-PopupBuildLabel($Popup, $View) {
 
 function Test-FilteredResultArrows($Popup, $View, $Search) {
     Send-VisualKeys 'b'
-    $null = Wait-VisualCondition 'only the matching file to remain' {
-        (Find-VisibleFolderControl $View -Name 'Bravo.txt') -and
-            !(Find-VisibleFolderControl $View -Name 'Alpha.txt')
-    }
+    # The unfiltered view also contains Bravo until WinUI replaces its containers.
+    $result = Wait-OnlyFolderItem $View 'Bravo.txt'
     Assert-PopupBuildLabel $Popup $View
-    $result = Find-FolderItemContainer $View 'Bravo.txt'
     $idle = Get-ItemAppearance $result
     Move-ToFolderItem $View '{DOWN}' 'Bravo.txt'
     Assert-ItemAppearance $result $idle
@@ -292,6 +332,8 @@ function Test-EmptyFolderArrows {
 }
 
 function Invoke-FolderFocusChecks {
+    Invoke-VisualScenario 'pin-button-input' { Test-PinButtonInput }
+    Invoke-VisualScenario 'view-button-input' { Test-ViewButtonInput }
     Invoke-VisualScenario 'folder-arrows-empty' { Test-EmptyFolderArrows }
     Invoke-VisualScenario 'search-click-outside' { Test-ClickOutsideSearch }
     foreach ($layout in 'Grid', 'List') {
