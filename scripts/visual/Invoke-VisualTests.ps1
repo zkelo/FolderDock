@@ -132,7 +132,6 @@ try {
         [IO.File]::WriteAllText((Join-Path $script:FixturePath $file), $file)
     }
 
-    # The manager must not open an unsolicited update prompt over the UI under test.
     $settingsFolder = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FolderDock'
     $settingsFile = Join-Path $settingsFolder 'settings.json'
     [IO.Directory]::CreateDirectory($settingsFolder) | Out-Null
@@ -140,7 +139,9 @@ try {
     $savedSettings = Save-VisualFile $settingsFile
     $savedUpdateCheck = Save-VisualFile $updateCheckFile
     [IO.File]::WriteAllText($settingsFile, '{"autoCheckUpdates":false}')
-    [IO.File]::Delete($updateCheckFile)
+    # Toggling "Check daily" should not trigger a release prompt over the checkbox.
+    $recentCheck = @{ lastCheckUtc = [DateTimeOffset]::UtcNow.ToString('O') } | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText($updateCheckFile, $recentCheck)
     $startupValues = @(
         Save-RegistryValue 'Software\Microsoft\Windows\CurrentVersion\Run' 'FolderDock'
         Save-RegistryValue 'Software\FolderDock' 'StartupConfigured'
