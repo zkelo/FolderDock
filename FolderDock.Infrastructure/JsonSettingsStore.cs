@@ -19,7 +19,10 @@ public sealed class JsonSettingsStore : ISettingsStore
     public AppSettings Read()
     {
         var document = ReadDocument(recoverInvalid: false);
-        return new AppSettings(document.AutoCheckUpdates, ReadPreview(document.Preview));
+        return new AppSettings(
+            document.AutoCheckUpdates,
+            ReadPreview(document.Preview),
+            FolderViewJson.ReadDefault(document.DefaultView));
     }
 
     public void Write(AppSettings settings)
@@ -27,9 +30,8 @@ public sealed class JsonSettingsStore : ISettingsStore
         ArgumentNullException.ThrowIfNull(settings);
         var document = ReadDocument(recoverInvalid: true);
         document.AutoCheckUpdates = settings.AutoCheckUpdates;
-        document.Preview = settings.Preview is { ViewerId: not PreviewSettings.DisabledId } preview
-            ? JsonSerializer.SerializeToElement(new { mode = preview.ViewerId, path = preview.Path, name = preview.Name })
-            : null;
+        document.DefaultView = FolderViewJson.WriteDefault(settings.DefaultView);
+        document.Preview = WritePreview(settings.Preview);
         AtomicJsonFile.Write(_filePath, document);
     }
 
@@ -46,6 +48,12 @@ public sealed class JsonSettingsStore : ISettingsStore
             !string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase))
             return null;
         return new PreviewSettings(id, path, ReadString(value, "name"));
+    }
+
+    private static JsonElement? WritePreview(PreviewSettings? preview)
+    {
+        if (preview is null || preview.ViewerId == PreviewSettings.DisabledId) return null;
+        return JsonSerializer.SerializeToElement(new { mode = preview.ViewerId, path = preview.Path, name = preview.Name });
     }
 
     private static string? ReadString(JsonElement element, string property) =>
@@ -79,6 +87,10 @@ public sealed class JsonSettingsStore : ISettingsStore
 
         [JsonPropertyName("autoCheckUpdates")]
         public bool AutoCheckUpdates { get; set; } = true;
+
+        [JsonPropertyName("defaultView")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public JsonElement? DefaultView { get; set; }
 
         [JsonPropertyName("preview")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

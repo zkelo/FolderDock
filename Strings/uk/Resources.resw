@@ -80,6 +80,10 @@
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>Фоновий запуск</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>Не вдалося змінити фоновий запуск: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>Не вдалося налаштувати фоновий запуск.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Вигляд за замовчуванням</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Збережений вигляд окремих папок не зміниться.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Сітка</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Список</value></data>
   <!-- Quick preview -->
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Швидкий перегляд клавішею пробілу</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Вимкнено</value></data>

@@ -17,7 +17,7 @@ namespace FolderDock;
 public sealed partial class ManagerWindow : Window
 {
     private const int DefaultWidth = 720;
-    private const int DefaultHeight = 620;
+    private const int DefaultHeight = 668;
 
     private readonly SettingsService _settings;
     private readonly PinnedFolderService _pinnedFolders;
@@ -56,6 +56,8 @@ public sealed partial class ManagerWindow : Window
         WindowAumid.Apply(WindowNative.GetWindowHandle(this), WindowAumid.AppId);
         SetAppIcon();
         ApplyAppInfo();
+        InitializeDefaultViewOption(DefaultGridView, FolderViewMode.Grid);
+        InitializeDefaultViewOption(DefaultListView, FolderViewMode.List);
         InitializePreviewOptions();
         ApplySettings();
         PinsList.ItemsSource = _pins;
@@ -189,6 +191,16 @@ public sealed partial class ManagerWindow : Window
         if (result is LoginStartupResult.Failure failure)
             await ShowDialogAsync(Loc.Get("Startup_ErrorTitle"),
                 Loc.Format("Startup_ErrorBody", failure.Details));
+    }
+
+    private void InitializeDefaultViewOption(RadioButton option, FolderViewMode view)
+    {
+        option.IsChecked = _settings.Current.DefaultView == view;
+        option.Checked += (_, _) =>
+        {
+            if (_isClosed) return;
+            SettingsDiagnostics.Report(_settings.SetDefaultView(view).Error);
+        };
     }
 
     private void OnAutoUpdateToggled(object sender, RoutedEventArgs e)
