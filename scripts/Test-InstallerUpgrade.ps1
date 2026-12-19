@@ -1,5 +1,8 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)] [string] $Installer)
+param(
+    [Parameter(Mandatory)] [string] $Installer,
+    [string] $ExpectedVersion
+)
 
 $ErrorActionPreference = 'Stop'
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
@@ -45,6 +48,12 @@ function Install-InDirectory([string] $directory) {
     Invoke-InstallerProcess $installerPath ($silent + @('/ALLUSERS', '/NOICONS', "/DIR=$directory"))
     if (!(Test-Path -LiteralPath (Join-Path $directory 'FolderDock.exe') -PathType Leaf)) {
         throw "FolderDock was not installed at $directory."
+    }
+    if ($ExpectedVersion) {
+        $displayVersion = Get-ItemPropertyValue -LiteralPath "HKLM:\$key" -Name 'DisplayVersion'
+        if ($displayVersion -cne $ExpectedVersion) {
+            throw "Expected installed version '$ExpectedVersion', found '$displayVersion'."
+        }
     }
     $registered = (Get-ItemPropertyValue -LiteralPath "HKLM:\$key" -Name 'UninstallString').Trim('"')
     if ([IO.Path]::GetDirectoryName($registered) -ne $directory) {

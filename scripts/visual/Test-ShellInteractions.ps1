@@ -475,8 +475,9 @@ function Invoke-ShellDrag($From, $To, [string]$Operation, [scriptblock]$CheckTar
             [VisualShellGesture]::Key(0x1b, $true)
             $escapeDown = $true
             $null = Wait-VisualCondition 'FolderDock to finish the drag while Escape and the mouse are held' {
+                # Get-Content allows FolderDock to append the completion event during a read.
                 [IO.File]::Exists($CompletionLog) -and
-                    [IO.File]::ReadAllText($CompletionLog) -match 'RequestDismiss .*reason=DragCompleted\b'
+                    (Get-Content -LiteralPath $CompletionLog -Raw -ErrorAction Stop) -match 'RequestDismiss .*reason=DragCompleted\b'
             }
         }
         foreach ($key in $keys) {

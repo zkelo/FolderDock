@@ -123,6 +123,13 @@ jobs:
           -c Release -r win-arm64 -p:Platform=ARM64
           -p:Version=$env:RELEASE_VERSION
 
+      - name: Check that both releases omit pull request labels
+        if: steps.semver.outputs.new_version != ''
+        shell: pwsh
+        run: |
+          ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "bin/x64/Release/$env:TFM/win-x64/publish"
+          ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "bin/ARM64/Release/$env:TFM/win-arm64/publish"
+
       # Code signing with SignPath Foundation
       # Submit both executables (x64 and ARM64) together so one approval covers both.
       - name: Stage unsigned executables

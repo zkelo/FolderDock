@@ -70,6 +70,7 @@ public sealed partial class PopupWindow : Window
         _folderLoads = folderLoads;
         _folderSearch = folderSearch;
         InitializeComponent();
+        _headerNavigation = new PopupHeaderNavigation(BackButton, SearchBox, HeaderActions);
         // SystemBackdrop keeps the background blur live and follows the Windows theme,
         // window focus and accessibility settings.
         SystemBackdrop = new DesktopAcrylicBackdrop();
@@ -82,6 +83,9 @@ public sealed partial class PopupWindow : Window
         Root.AddHandler(UIElement.PointerWheelChangedEvent,
             new PointerEventHandler((_, _) => _presentationVersion++), true);
         Root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(OnFolderPointerPressed), true);
+        var returnFocus = new PointerEventHandler(OnDisplayButtonReleased);
+        PinToggle.AddHandler(UIElement.PointerReleasedEvent, returnFocus, true);
+        ViewToggle.AddHandler(UIElement.PointerReleasedEvent, returnFocus, true);
         _gridDragSource = new FileDragSource(ItemsGrid, _chrome.Hwnd, DragEntry);
         _listDragSource = new FileDragSource(ItemsList, _chrome.Hwnd, DragEntry);
         _marquee = new MarqueeSelection(ItemsHost, () => IsGridView ? ItemsGrid : ItemsList,
@@ -90,6 +94,7 @@ public sealed partial class PopupWindow : Window
             RefreshContents, () => _chrome.IsVisible && !_dragInProgress && !_marquee.IsTracking);
         Closed += OnClosed;
         InitializeHeaderLabels();
+        InitializeBuildLabel();
         Activated += OnActivationChanged;
     }
 
@@ -99,16 +104,20 @@ public sealed partial class PopupWindow : Window
         _selectOnTabFocus = false;
         _selectAfterNavigation = false;
         _previewFocus.Reset("folder pointer press");
+
+        // WinUI cancels a pressed button if it loses focus before release.
         if (IsPointerWithin(args, PinToggle) || IsPointerWithin(args, ViewToggle) || IsPointerWithin(args, SortButton))
-        {
-            // Display controls keep the active item and the start of its selection range.
-            if (FocusedFolderEntry() is null) Root.Focus(FocusState.Pointer);
             return;
-        }
 
         ResetKeyboardSelection();
-        if (IsPointerWithin(args, SearchBox)) RememberSearchCursor();
+        if (IsPointerWithin(args, SearchBox)) RememberSearchPress(args);
         else if (SearchBox.FocusState != FocusState.Unfocused) Root.Focus(FocusState.Pointer);
+    }
+
+    private void OnDisplayButtonReleased(object sender, PointerRoutedEventArgs args)
+    {
+        // After a pin or view click, arrows should move through the folder again.
+        if (FocusedFolderEntry() is null) Root.Focus(FocusState.Pointer);
     }
 
     private static bool IsPointerWithin(PointerRoutedEventArgs args, UIElement target)
@@ -127,24 +136,23 @@ public sealed partial class PopupWindow : Window
     {
         if (_chrome.IsVisible) return;
         var (width, height) = PopupLayout.Measure(0, IsGridView, separateSearchRow: true);
+        AddBuildLabelHeight(width, ref height);
         var size = new Windows.Foundation.Size(width, height);
         Root.Measure(size);
-        Root.Arrange(new Windows.Foundation.Rect(0, 0, width, height));
+        Root.Arrange(new Windows.Foundation.Rect(0, 0, size.Width, size.Height));
         Root.UpdateLayout();
     }
 
+    partial void InitializeBuildLabel();
+    partial void AddBuildLabelHeight(int width, ref int height);
+
     private void InitializeHeaderLabels()
     {
-        // Set localized tooltips in code because x:Uid cannot assign plain text to this attached property.
-        ToolTipService.SetToolTip(BackButton, Loc.Get("Tooltip_Back"));
-        ToolTipService.SetToolTip(ViewToggle, Loc.Get("Tooltip_ViewToggle"));
-        var sortLabel = Loc.Get("Tooltip_SortBy");
-        ToolTipService.SetToolTip(SortButton, sortLabel);
-        AutomationProperties.SetName(SortButton, sortLabel);
-        ToolTipService.SetToolTip(OpenExplorerButton, Loc.Get("Tooltip_OpenInExplorer"));
-        var closeLabel = Loc.Get("Tooltip_ClosePopup");
-        ToolTipService.SetToolTip(CloseButton, closeLabel);
-        AutomationProperties.SetName(CloseButton, closeLabel);
+        SetHeaderButtonLabel(BackButton, "Tooltip_Back");
+        SetHeaderButtonLabel(ViewToggle, "Tooltip_ViewToggle");
+        SetHeaderButtonLabel(SortButton, "Tooltip_SortBy");
+        SetHeaderButtonLabel(OpenExplorerButton, "Tooltip_OpenInExplorer");
+        SetHeaderButtonLabel(CloseButton, "Tooltip_ClosePopup");
         var searchLabel = Loc.Get("Search_Placeholder");
         SearchBox.PlaceholderText = searchLabel;
         AutomationProperties.SetName(SearchBox, searchLabel);
@@ -154,9 +162,14 @@ public sealed partial class PopupWindow : Window
     private void RenderPinState()
     {
         PinToggle.IsChecked = _session.IsPinned;
-        var label = Loc.Get(_session.IsPinned ? "Tooltip_UnpinPopup" : "Tooltip_PinPopup");
-        ToolTipService.SetToolTip(PinToggle, label);
-        AutomationProperties.SetName(PinToggle, label);
+        SetHeaderButtonLabel(PinToggle, _session.IsPinned ? "Tooltip_UnpinPopup" : "Tooltip_PinPopup");
+    }
+
+    private static void SetHeaderButtonLabel(Control button, string resourceKey)
+    {
+        var label = Loc.Get(resourceKey);
+        ToolTipService.SetToolTip(button, label);
+        AutomationProperties.SetName(button, label);
     }
 
     public bool IsOpenFor(string folder) =>
@@ -494,7 +507,9 @@ public sealed partial class PopupWindow : Window
             var inlineSearch = PlaceSearchInHeader(availableWidth);
             var (_, height) = PopupLayout.Measure(searchMode ? FolderSearch.MaxResults : count,
                 IsGridView, separateSearchRow: !inlineSearch);
-            return searchMode ? height + 40 : height; // Room for incomplete search and result limit messages.
+            if (searchMode) height += 40; // Room for incomplete search and result limit messages.
+            AddBuildLabelHeight(availableWidth, ref height);
+            return height;
         });
     }
 

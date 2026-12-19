@@ -27,28 +27,20 @@ function New-VisualManagerShortcut($Shell, [string]$Path, [string]$Target) {
     $shortcut.Save()
 }
 
-function Select-ManagerPreviewOption($Window, [string]$OptionId, [string]$ExpectedName) {
+function Select-ManagerPreviewOption($Window, [string]$OptionId, [string]$ExpectedName, [switch]$ByMouse) {
     $selector = Wait-ManagerControl $Window 'PreviewSelector'
-    $selector.SetFocus()
-    Send-VisualKeys ' '
-    $option = Wait-VisualCondition "preview menu option $OptionId" {
-        $inWindow = Find-VisualElement $Window -Id $OptionId
-        if ($inWindow) { return $inWindow }
-        $focused = [Windows.Automation.AutomationElement]::FocusedElement
-        if ($focused -and $focused.Current.ProcessId -eq $Window.Current.ProcessId -and
-            $focused.Current.ControlType -eq [Windows.Automation.ControlType]::MenuItem) {
-            # A WinUI flyout may have its own window. Look for siblings of the focused menu item.
-            $menu = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($focused)
-            if ($menu) { Find-VisualElement $menu -Id $OptionId }
-        }
+    if ($ByMouse) {
+        Click-VisualElement $selector -HoldMilliseconds 150
+    } else {
+        $selector.SetFocus()
+        Send-VisualKeys ' '
     }
+    $option = Wait-VisualMenuItem $OptionId
     if ($ExpectedName -and $option.Current.Name -cne $ExpectedName) {
         throw "Expected preview option '$ExpectedName', found '$($option.Current.Name)'."
     }
     Save-VisualFrame "Preview menu - $($option.Current.Name)"
-    # The flyout animates its placement. Invoke the visible item itself so the
-    # executable picker cannot miss a click at the item's previous position.
-    $option.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    Click-VisualElement $option
 }
 
 function Invoke-WithSavedManagerSettings([string]$SettingsFile, [scriptblock]$Action) {
@@ -118,7 +110,7 @@ function Test-ManagerPreviewPreference([string]$SettingsFile) {
             $selector.Current.ItemStatus -cin @('Off', 'Выключен', 'Вимкнено')
         }
         $pluginName = 'QuickLook'
-        Select-ManagerPreviewOption $window 'QuickLookOption' -ExpectedName $pluginName
+        Select-ManagerPreviewOption $window 'QuickLookOption' -ExpectedName $pluginName -ByMouse
         $null = Wait-VisualCondition 'the manager to display and save the selected QuickLook plugin' {
             $settings = [IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json
             $settings.preview.mode -ceq 'QuickLook' -and $test.Current.IsEnabled -and
@@ -354,6 +346,13 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
         $null = Wait-ManagerControl $window 'AutoUpdateCheck'
         $null = Wait-ManagerControl $window 'CheckUpdatesButton'
         $null = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $window }
+        if ($env:FOLDERDOCK_PR_NUMBER) {
+            $marker = "(PR #$env:FOLDERDOCK_PR_NUMBER)"
+            $version = Wait-ManagerControl $window 'VersionText'
+            if (!$version.Current.Name.EndsWith($marker) -or !$window.Current.Name.EndsWith($marker)) {
+                throw "Expected $marker in the manager title and version. Found '$($window.Current.Name)' and '$($version.Current.Name)'."
+            }
+        }
         Save-VisualFrame 'Folder manager and settings'
     }
 

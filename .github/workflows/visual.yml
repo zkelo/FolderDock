@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 40
     env:
       EVIDENCE_NAME: evidence-${{ github.run_id }}-${{ github.run_attempt }}
+      FOLDERDOCK_PR_NUMBER: ${{ github.event.pull_request.number || inputs.pull_request }}
       PUBLISH_DIR: FolderDock-ui-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Resolve the open PR's test merge for a manual run
@@ -61,7 +62,7 @@ jobs:
         shell: pwsh
         run: >-
           dotnet publish checks/FolderDock.csproj -c Release -r win-x64
-          -p:Platform=x64 -p:RuntimeIdentifiers=win-x64
+          -p:Platform=x64 -p:RuntimeIdentifiers=win-x64 -p:FolderDockPullRequest=$env:FOLDERDOCK_PR_NUMBER
           --output "$env:RUNNER_TEMP/$env:PUBLISH_DIR"
       - name: Prepare screen recorder
         shell: pwsh

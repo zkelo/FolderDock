@@ -50,10 +50,10 @@ function Test-FolderTheme([string] $Theme) {
         }
         Send-VisualKeys '{RIGHT}'
         Wait-FolderSelection $window.View 'Alpha.txt'
-        $idle = @(Get-ItemEdgePixels $tile)
+        $idle = Get-ItemAppearance $tile
         Send-VisualKeys '{RIGHT}'
         Wait-FolderSelection $window.View 'Bravo.txt'
-        Assert-ItemEdge $tile $idle
+        Assert-ItemAppearance $tile $idle
         Save-VisualFrame "Keyboard selection in the $Theme theme"
         Start-Sleep -Milliseconds 650
     } finally {
@@ -76,7 +76,16 @@ function Test-FolderLanguage([string] $Language) {
         $popup = Open-VisualPopup -Folder $folder
         $languageFolder = $Language.Split('-')[0]
         $resources = [xml][IO.File]::ReadAllText((Join-Path $PSScriptRoot "../../Strings/$languageFolder/Resources.resw"))
-        foreach ($label in @{ EmptyText = 'Folder_Empty'; SearchBox = 'Search_Placeholder'; PinToggle = 'Tooltip_PinPopup' }.GetEnumerator()) {
+        $expectedLabels = @{
+            EmptyText = 'Folder_Empty'
+            SearchBox = 'Search_Placeholder'
+            PinToggle = 'Tooltip_PinPopup'
+            ViewToggle = 'Tooltip_ViewToggle'
+            SortButton = 'Tooltip_SortBy'
+            OpenExplorerButton = 'Tooltip_OpenInExplorer'
+            CloseButton = 'Tooltip_ClosePopup'
+        }
+        foreach ($label in $expectedLabels.GetEnumerator()) {
             $expected = $resources.SelectSingleNode("//data[@name='$($label.Value)']/value").InnerText
             $null = Wait-VisualCondition "$($label.Key) in $Language" {
                 $control = Find-VisibleFolderControl $popup -Id $label.Key
@@ -84,7 +93,16 @@ function Test-FolderLanguage([string] $Language) {
                 if ($control) { throw "Expected '$expected', found '$($control.Current.Name)'." }
             }
         }
-        Save-VisualFrame "$Language search, pin control and empty folder"
+        if ($env:FOLDERDOCK_PR_NUMBER) {
+            $labelFile = Join-Path $PSScriptRoot "../../Strings/$languageFolder/PullRequest.resw"
+            $labels = [xml][IO.File]::ReadAllText($labelFile)
+            $template = $labels.SelectSingleNode('//data[@name="Build_TestPullRequest"]/value').InnerText
+            $label = Wait-FolderControl $popup -Id 'TestBuildLabel'
+            if ($label.Current.Name -cne ($template -f $env:FOLDERDOCK_PR_NUMBER)) {
+                throw "Incorrect $Language PR label: $($label.Current.Name)"
+            }
+        }
+        Save-VisualFrame "$Language header controls and empty folder"
         Start-Sleep -Milliseconds 650
     } finally {
         Set-WinUserLanguageList -LanguageList $original -Force -ErrorAction Stop
@@ -129,14 +147,13 @@ function Get-ContrastRatio([double] $First, [double] $Second) {
     return ([Math]::Max($First, $Second) + 0.05) / ([Math]::Min($First, $Second) + 0.05)
 }
 
-function Test-VisibleFocusContrast($Item, $Idle) {
-    $pixels = @(Get-ItemEdgePixels $Item)
-    if ($pixels.Count -ne $Idle.Count) { return $false }
-    for ($i = 0; $i -lt $pixels.Count; $i++) {
-        $ratio = Get-ContrastRatio (Get-RelativeLuminance $pixels[$i]) (Get-RelativeLuminance $Idle[$i])
-        if ($ratio -ge 3) { return $true }
-    }
-    return $false
+function Test-VisibleFocusContrast($Item) {
+    $current = Get-ItemAppearance $Item
+    $stripe = Find-FocusStripe $current
+    if ($null -eq $stripe) { return $false }
+    $ratio = Get-ContrastRatio (Get-RelativeLuminance $stripe) (Get-RelativeLuminance $current.Body)
+    if ($ratio -lt 3) { throw "Contrast ratio $ratio for stripe $stripe against $($current.Body)." }
+    return $true
 }
 
 function Test-FolderHighContrast {
@@ -151,26 +168,28 @@ function Test-FolderHighContrast {
         Wait-FolderSelection $window.View 'Alpha.txt'
         $second = Find-FolderItemContainer $window.View 'Bravo.txt'
         $third = Find-FolderItemContainer $window.View 'Charlie.txt'
-        $secondIdle = @(Get-ItemEdgePixels $second)
-        $thirdIdle = @(Get-ItemEdgePixels $third)
+        $secondIdle = Get-ItemAppearance $second
+        $thirdIdle = Get-ItemAppearance $third
         $palette = foreach ($index in 5, 15) { # COLOR_WINDOW, COLOR_BTNFACE
             [Drawing.ColorTranslator]::FromWin32([FolderDockVisual.ContrastScheme]::GetSysColor($index))
         }
-        if (!($palette | Where-Object { (Get-PixelDifference $_ $secondIdle[-1]) -le 12 })) {
+        if (!($palette | Where-Object { (Get-PixelDifference $_ $secondIdle.Body) -le 12 })) {
             throw 'The folder surface does not use a Windows contrast-theme background color.'
         }
         Send-VisualKeys '{RIGHT}'
         Wait-FolderSelection $window.View 'Bravo.txt'
-        $null = Wait-VisualCondition 'a visible contrasting selection in the system palette' {
-            Test-VisibleFocusContrast $second $secondIdle
+        Assert-ItemAppearance $second $secondIdle
+        $null = Wait-VisualCondition 'focus to contrast with the selected tile by at least 3:1' {
+            Test-VisibleFocusContrast $second
         }
         Send-VisualKeys '^{RIGHT}'
         $null = Wait-VisualCondition 'Ctrl+Right to focus Charlie and preserve the selection on Bravo' {
             $third.Current.HasKeyboardFocus -and !$third.Current.ItemStatus -and $second.Current.ItemStatus
         }
-        Assert-ItemEdge $third $thirdIdle -FocusOnly
+        Assert-ItemAppearance $second $secondIdle -State Selected
+        Assert-ItemAppearance $third $thirdIdle -State Focused
         $null = Wait-VisualCondition 'focus to contrast with the unselected tile by at least 3:1' {
-            Test-VisibleFocusContrast $third $thirdIdle
+            Test-VisibleFocusContrast $third
         }
         Save-VisualFrame 'Windows contrast theme with separate selection and keyboard focus'
         Start-Sleep -Milliseconds 650
