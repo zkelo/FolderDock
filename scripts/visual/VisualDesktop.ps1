@@ -174,20 +174,24 @@ function Find-VisualElement {
     }
 }
 
-function Click-VisualPoint([int] $X, [int] $Y, [switch] $Right) {
+function Click-VisualPoint([int] $X, [int] $Y, [switch] $Right, [int] $HoldMilliseconds = 0) {
     if (![DesktopProbe]::SetCursorPos($X, $Y)) { throw 'Could not move the cursor on the interactive desktop.' }
     $down = 2
     $up = 4
     if ($Right) { $down = 8; $up = 16 }
     [DesktopProbe]::mouse_event($down, 0, 0, 0, [UIntPtr]::Zero)
-    [DesktopProbe]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
+    try {
+        if ($HoldMilliseconds -gt 0) { Start-Sleep -Milliseconds $HoldMilliseconds }
+    } finally {
+        [DesktopProbe]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
+    }
 }
 
-function Click-VisualElement($Element) {
+function Click-VisualElement($Element, [int] $HoldMilliseconds = 0) {
     if (!$Element) { throw 'Cannot click a missing element.' }
     $rect = $Element.Current.BoundingRectangle
     if ($rect.IsEmpty -or $Element.Current.IsOffscreen) { throw 'Cannot click an off-screen element.' }
-    Click-VisualPoint ($rect.X + $rect.Width / 2) ($rect.Y + $rect.Height / 2)
+    Click-VisualPoint ($rect.X + $rect.Width / 2) ($rect.Y + $rect.Height / 2) -HoldMilliseconds $HoldMilliseconds
 }
 
 function Send-VisualKeys([string] $Keys) {

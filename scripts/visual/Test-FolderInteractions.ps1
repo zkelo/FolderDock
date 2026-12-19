@@ -52,6 +52,28 @@ function Wait-FolderRowOrder {
     }
 }
 
+function Click-FolderSortOption($Popup, [string] $MenuItemId, [string] $EnglishName) {
+    # Give WinUI time to deliver focus changes between pointer down and up.
+    Click-VisualElement (Wait-FolderControl $Popup -Id 'SortButton') -HoldMilliseconds 150
+
+    # A pointer-opened flyout can have its own window and no focused menu item.
+    $position = @{ Bounds = $null }
+    $option = Wait-VisualCondition "a visible $MenuItemId after clicking SortButton" {
+        foreach ($window in Get-VisualAppWindows) {
+            $item = Find-VisibleFolderControl $window -Id $MenuItemId
+            if (!$item) { $item = Find-VisibleFolderControl $window -Name $EnglishName }
+            if (!$item -or $item.Current.ControlType -ne [Windows.Automation.ControlType]::MenuItem) { continue }
+
+            # Let the opening animation finish before clicking the option.
+            $bounds = $item.Current.BoundingRectangle
+            if ($bounds.Equals($position.Bounds)) { return $item }
+            $position.Bounds = $bounds
+        }
+    }
+    Save-VisualFrame "sort-menu-$MenuItemId"
+    Click-VisualElement $option
+}
+
 function Set-FolderTestSort {
     param($Popup, [string]$MenuItemId, [string]$EnglishName, [ValidateSet('On', 'Off')] [string]$ExpectedToggleState)
 
@@ -477,7 +499,7 @@ function Invoke-FolderInteractions {
         Wait-FolderRowOrder $popup 'Documents' 'Alpha.txt' 'Bravo.txt'
         Save-VisualFrame 'sorted-by-name'
 
-        Set-FolderTestSort $popup 'SortByDateModified' 'Date modified'
+        Click-FolderSortOption $popup 'SortByDateModified' 'Date modified'
         Wait-FolderRowOrder $popup 'Documents' 'Bravo.txt' 'Alpha.txt'
         Save-VisualFrame 'sorted-by-modified-time'
 
