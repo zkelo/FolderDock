@@ -101,7 +101,11 @@ public sealed partial class PopupWindow : Window
         _selectOnTabFocus = false;
         _selectAfterNavigation = false;
         _previewFocus.Reset("folder pointer press");
-        if (IsPointerWithin(args, PinToggle) || IsPointerWithin(args, ViewToggle) || IsPointerWithin(args, SortButton))
+
+        // Moving focus away from the pressed button cancels the click that opens its flyout.
+        if (IsPointerWithin(args, SortButton)) return;
+
+        if (IsPointerWithin(args, PinToggle) || IsPointerWithin(args, ViewToggle))
         {
             // Display controls keep the active item and the start of its selection range.
             if (FocusedFolderEntry() is null) Root.Focus(FocusState.Pointer);

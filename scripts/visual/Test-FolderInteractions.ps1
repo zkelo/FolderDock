@@ -637,6 +637,17 @@ function Invoke-FolderInteractions {
         Set-FolderTestSort $popup 'SortByDateAdded' 'Date added'
         Wait-FolderRowOrder $popup 'C.txt' 'A.txt' 'B.txt'
         Save-VisualFrame 'sorted-by-creation-time'
+
+        $grid = Set-FolderTestView $popup 'ItemsGrid'
+        $null = Wait-FolderControl $grid -Name 'C.txt'
+        $null = Click-FolderSearch $popup
+        Move-ToFolderItem $grid '{DOWN}' 'C.txt'
+        Click-FolderSortOption $popup 'SortByName' 'Name'
+        $null = Wait-VisualCondition 'A.txt to be the first tile after sorting by name' {
+            (Get-TopPresentationItem $grid) -eq 'A.txt'
+        }
+        Wait-FolderSelection $grid 'C.txt'
+        Save-VisualFrame 'Grid sorted by name with C.txt still selected'
     }
 
     Invoke-VisualScenario 'open-current-folder-in-explorer' {
