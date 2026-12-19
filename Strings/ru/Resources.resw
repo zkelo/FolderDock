@@ -80,6 +80,10 @@
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>Фоновый запуск</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>Не удалось изменить фоновый запуск: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>Не удалось настроить фоновый запуск.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Вид по умолчанию</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Сохранённый вид отдельных папок не изменится.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Сетка</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Список</value></data>
   <!-- Quick preview -->
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Быстрый просмотр по пробелу</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Выключен</value></data>

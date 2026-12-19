@@ -51,10 +51,65 @@ function Select-ManagerPreviewOption($Window, [string]$OptionId, [string]$Expect
     $option.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
-function Test-ManagerPreviewPreference([string]$SettingsFile) {
+function Invoke-WithSavedManagerSettings([string]$SettingsFile, [scriptblock]$Action) {
     Stop-VisualApp
-    $savedSettings = [IO.File]::ReadAllBytes($SettingsFile)
+    $savedSettings = Save-VisualFile $SettingsFile
     try {
+        & $Action
+    } finally {
+        try { Stop-VisualApp } finally { Restore-VisualFile $savedSettings }
+    }
+}
+
+function Select-ManagerDefaultView([ValidateSet('Grid', 'List')] [string]$View) {
+    $window = Open-VisualManager
+    $option = Wait-ManagerControl $window "Default${View}View"
+    Click-VisualElement $option
+    $null = Wait-VisualCondition "$View selected in the folder manager" {
+        $selection = $option.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern)
+        $selection.Current.IsSelected
+    }
+    Save-VisualFrame "$View selected as the default folder view"
+}
+
+function Wait-FolderViewItem($Popup, [ValidateSet('Grid', 'List')] [string]$View, [string]$Name) {
+    $container = Wait-FolderControl $Popup -Id "Items$View"
+    Wait-FolderControl $container -Name $Name
+}
+
+function Test-DefaultFolderView([string]$SettingsFile) {
+    Invoke-WithSavedManagerSettings $SettingsFile {
+        $parent = Join-Path $script:WorkPath 'Default view samples'
+        $child = [IO.Directory]::CreateDirectory((Join-Path $parent 'Archive')).FullName
+        [IO.File]::WriteAllText((Join-Path $child 'Notes.txt'), 'Notes')
+
+        Select-ManagerDefaultView 'List'
+        $popup = Open-FolderInResidentProcess -Folder $parent -ExpectedItem 'Archive'
+        $null = Wait-FolderViewItem $popup 'List' 'Archive'
+        Save-VisualFrame 'The running app uses the new default immediately'
+
+        $popup = Open-VisualPopup -Folder $parent
+        $null = Wait-FolderViewItem $popup 'List' 'Archive'
+        Save-VisualFrame 'New folder opens as a list after restart'
+
+        $null = Set-FolderTestView $popup 'ItemsGrid'
+        $popup = Open-VisualPopup -Folder $parent
+        $archive = Wait-FolderViewItem $popup 'Grid' 'Archive'
+        Save-VisualFrame 'This folder remembers its own grid view'
+
+        Click-VisualElement $archive
+        $null = Wait-FolderViewItem $popup 'List' 'Notes.txt'
+        Save-VisualFrame 'The subfolder still uses the default list view'
+
+        Select-ManagerDefaultView 'Grid'
+        $popup = Open-VisualPopup -Folder $child
+        $null = Wait-FolderViewItem $popup 'Grid' 'Notes.txt'
+        Save-VisualFrame 'The subfolder follows the new grid default'
+    }
+}
+
+function Test-ManagerPreviewPreference([string]$SettingsFile) {
+    Invoke-WithSavedManagerSettings $SettingsFile {
         $window = Open-VisualManager
         $test = Wait-ManagerControl $window 'TestPreview'
         if ($test.Current.IsEnabled) { throw 'Preview should be off in the initial test settings.' }
@@ -85,8 +140,6 @@ function Test-ManagerPreviewPreference([string]$SettingsFile) {
             $null -eq $settings.preview -and !$test.Current.IsEnabled
         }
         Save-VisualFrame 'Quick preview turned off in the folder manager'
-    } finally {
-        try { Stop-VisualApp } finally { [IO.File]::WriteAllBytes($SettingsFile, $savedSettings) }
     }
 }
 
@@ -321,6 +374,10 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
 
     Invoke-VisualScenario -Name 'sign-in-startup-preference' -Action {
         Test-ManagerPreference 'StartAtLoginCheck' 'Background startup'
+    }
+
+    Invoke-VisualScenario -Name 'default-folder-view' -Action {
+        Test-DefaultFolderView $SettingsFile
     }
 
     Invoke-VisualScenario -Name 'preview-viewer-preference' -Action {

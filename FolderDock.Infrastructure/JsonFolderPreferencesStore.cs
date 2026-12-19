@@ -52,33 +52,31 @@ public sealed class JsonFolderPreferencesStore : IFolderPreferencesStore
 
     private sealed record Document(
         [property: JsonPropertyName("sort")] string? Sort,
-        [property: JsonPropertyName("view")] string? View,
+        [property: JsonPropertyName("view"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? View,
         [property: JsonPropertyName("foldersFirst")] bool FoldersFirst = true)
     {
-        public FolderPreferences ToPreferences() => new(Sort switch
+        public FolderPreferences ToPreferences() =>
+            new(ReadSort(Sort), FolderViewJson.ReadOverride(View), FoldersFirst);
+
+        public static Document From(FolderPreferences preferences) => new(
+            WriteSort(preferences.Sort),
+            FolderViewJson.WriteOverride(preferences.ViewOverride),
+            preferences.FoldersFirst);
+
+        private static FolderSortOrder ReadSort(string? sort) => sort switch
         {
             "name" => FolderSortOrder.Name,
             "dateAdded" => FolderSortOrder.DateAdded,
             "dateModified" => FolderSortOrder.DateModified,
-            _ => throw new JsonException($"Unknown folder sort order '{Sort}'.")
-        }, View switch
-        {
-            "grid" => FolderViewMode.Grid,
-            "list" => FolderViewMode.List,
-            _ => throw new JsonException($"Unknown folder view '{View}'.")
-        }, FoldersFirst);
+            _ => throw new JsonException($"Unknown folder sort order '{sort}'.")
+        };
 
-        public static Document From(FolderPreferences preferences) => new(preferences.Sort switch
+        private static string WriteSort(FolderSortOrder sort) => sort switch
         {
             FolderSortOrder.Name => "name",
             FolderSortOrder.DateAdded => "dateAdded",
             FolderSortOrder.DateModified => "dateModified",
-            _ => throw new ArgumentOutOfRangeException(nameof(preferences), preferences.Sort, null)
-        }, preferences.View switch
-        {
-            FolderViewMode.Grid => "grid",
-            FolderViewMode.List => "list",
-            _ => throw new ArgumentOutOfRangeException(nameof(preferences), preferences.View, null)
-        }, preferences.FoldersFirst);
+            _ => throw new ArgumentOutOfRangeException(nameof(sort), sort, null)
+        };
     }
 }

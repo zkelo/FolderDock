@@ -104,10 +104,12 @@ function Wait-ClosedFolderPopup {
 }
 
 function Open-FolderInResidentProcess {
-    Start-Process -FilePath $AppPath -ArgumentList ('--folder "{0}"' -f $script:FixturePath)
-    Wait-VisualCondition 'the resident FolderDock process to show the sample folder' {
+    param([string]$Folder = $script:FixturePath, [string]$ExpectedItem = 'Alpha.txt')
+
+    Start-Process -FilePath $AppPath -ArgumentList ('--folder "{0}"' -f $Folder)
+    Wait-VisualCondition "the resident FolderDock process to show $ExpectedItem in $Folder" {
         foreach ($window in Get-VisualAppWindows) {
-            if (Find-VisibleFolderControl $window -Name 'Alpha.txt') { return $window }
+            if (Find-VisibleFolderControl $window -Name $ExpectedItem) { return $window }
         }
     }
 }
