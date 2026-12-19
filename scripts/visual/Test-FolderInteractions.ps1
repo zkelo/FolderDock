@@ -588,6 +588,9 @@ function Invoke-FolderInteractions {
         $null = Wait-FolderControl $grid -Name 'Sample-01.txt'
         Wait-FolderHeaderLayout $popup $true
         Save-VisualFrame 'wide-grid-inline-search'
+        Move-ToHeaderControl $popup '^f' 'SearchBox'
+        Move-ToHeaderControl $popup '{UP}' 'PinToggle'
+        Move-ToFolderItem $grid '{DOWN}' 'Sample-01.txt'
         $list = Set-FolderTestView $popup 'ItemsList'
         $null = Wait-FolderControl $list -Name 'Sample-01.txt'
         Wait-FolderHeaderLayout $popup $false

@@ -46,17 +46,25 @@ Installers are available for **x64** and **ARM64**. Releases publish only `Folde
 
 ### Pull request builds
 
-Each successful PR build provides **x64** and **ARM64** installers and portable application archives for 3 days. Open the PR's **Checks**, select **Unit and integration tests and builds**, and follow the download links in the run summary or choose a file under **Artifacts**. Sign in to GitHub to download. Artifact names include the PR number, architecture, package type, workflow run number, and attempt; the summary records the tested merge commit.
+Each successful PR build publishes two Windows installers, one for **x64** and one for **ARM64**, for up to 3 days. Open the PR's **Checks**, select **Unit and integration tests and builds**, and follow the download links in the run summary or choose a file under **Artifacts**. Sign in to GitHub to download. Artifact names include the PR number, architecture, package type, workflow run number, and attempt; the summary records the tested merge commit.
 
-These are unsigned test builds. Extract the downloaded ZIP, then run the setup executable or `FolderDock.exe` from the complete portable folder. The installer replaces the previous installation in the same scope. Portable copies share the app's settings and running instance. Test-build downloads are published only for PR events.
+PR builds show the pull request number in the manager title, footer and update dialogs. Both folder views display **Test build · PR #31** (with the actual PR number) below the contents, including empty folders and search results. The window reserves the measured label height only for PR builds. For example, PR #31 produces `FolderDock-Setup-1.0.0-PR-31-arm64.exe`. The installer and Windows display `1.0.0 (PR #31)`. The installed application reports `1.0.0+PR.31` in its file properties. The numeric version used for updates stays unchanged.
 
-Closing a PR from a branch in this repository triggers cleanup of its builds. A push to `main` also cleans up builds for closed PRs, including merged forks. A sweep scheduled every 15 minutes catches fork PRs closed without merging and any builds uploaded after closure. Cleanup checks the current PR state and applies only to the build archives named above.
+[Build-TestInstaller.ps1](../scripts/Build-TestInstaller.ps1) checks the app and installer versions for both architectures. The x64 upgrade test also checks the registered version. Both PR workflows pass `FolderDockPullRequest` to MSBuild. Release builds omit it and retain their normal names and signing metadata.
+
+[FolderDock.csproj](../FolderDock.csproj) excludes [the label code](../PullRequestBuild/) and `Strings/*/PullRequest.resw` when the PR number is absent. Both variants use the Release configuration. For each architecture, [CI](../.github/workflows/tests.yml) also publishes an unmarked build on a separate runner without uploading it. [Test-BuildLabelIsolation.ps1](../scripts/Test-BuildLabelIsolation.ps1) reads the method table in `FolderDock.dll` and the localized strings in `FolderDock.pri`. It checks that only PR builds contain the label methods and translations. The release workflow repeats this check before signing.
+
+These are unsigned test builds. Extract the downloaded ZIP and run the installer. It replaces the previous installation in the same scope. Test-build downloads are published only for PR events.
+
+Closing a PR from a branch in this repository triggers cleanup of its builds. A push to `main` also cleans up builds for closed PRs, including merged forks. A sweep scheduled every 15 minutes catches fork PRs closed without merging and any builds uploaded after closure. Cleanup checks the current PR state and also recognizes older portable archives.
 
 All GitHub Actions jobs run on Windows. The required **Core tests** job runs the Core, Infrastructure and Shell suites on Windows x64 in parallel with the x64 and ARM64 package builds. A new commit in a PR cancels superseded build and desktop UI runs for that PR.
 
 ### Windows desktop UI tests
 
 The [Windows desktop UI tests workflow](../.github/workflows/visual.yml) runs when a pull request is opened or updated. To run it manually, choose **Run workflow** in Actions and enter the PR number. In either case, one **Windows desktop UI tests** job builds the PR’s merge revision and runs the desktop scenarios once against that build. Local runs also produce a screenshot report by default.
+
+The [keyboard scenarios](../scripts/visual/Test-FolderFocus.ps1) check focus and selection independently in the grid, list and filtered results. They verify the left focus bar and the selection background separately, including after **Ctrl+arrow** and **Ctrl+Space**. They use arrows to reach every header button and return from an empty subfolder with **Enter**. The [preview test](../scripts/visual/Test-PreviewExecutable.ps1) checks that the next arrow advances from a deselected file after the pointer moves and the user presses **Space**. The [adaptive header check](../scripts/visual/Test-FolderInteractions.ps1) also exercises the single-row layout. See [popup keyboard navigation](architecture.md#popup-keyboard-navigation) for the transitions.
 
 The context-menu checks cancel with Esc, dismiss an open menu by clicking outside, and execute the real Shell **Copy** command before clicking outside. They verify the exact copied path and confirm that unpinned popups close while pinned popups stay visible. The outside click does not reactivate the popup first, so it also catches windows left visible but already inactive by a menu command.
 
@@ -70,7 +78,7 @@ Each scenario starts with a two-second title and ends with its result. **Unit an
 
 New desktop scenarios use `Invoke-VisualScenario` to capture the initial and final states and the point of failure. Use `Save-VisualFrame` at significant intermediate states. Popup placement is checked on each connected monitor. The PR workflow tries to create a second monitor on GitHub-hosted runners and passes `-RequireTwoMonitors`. An unavailable second display fails the secondary placement check. Local runs without this flag can record it as skipped. On a disposable Windows test desktop, run `powershell.exe -NoProfile -STA -File scripts/visual/Invoke-VisualTests.ps1 -AppPath <published-FolderDock.exe> -OutputPath <empty-evidence-directory>`. The test interacts with Explorer and records the entire desktop. For local MP4 recording, make Python 3, `ffmpeg` with `libx264` available on `PATH`. To run only placement scenarios, add `-PlacementOnly`. To use a dedicated test desktop for PRs, set `FOLDERDOCK_MIXED_DPI_RUNNER` to its Windows runner label.
 
-Five system-appearance scenarios run on disposable GitHub-hosted desktops. One switches the session to its Windows contrast scheme, checks the folder background against the system palette and measures a contrast ratio of at least 3:1 for keyboard focus and selection. They check the visible tile background and keyboard selection in the Windows light and dark themes. With Russian and Ukrainian as the preferred app language, they check the empty-folder message and the names of the search and pin controls. Each scenario restores the original profile settings. Local and self-hosted runs mark these checks as skipped.
+Five system-appearance scenarios run on disposable GitHub-hosted desktops. One switches the session to its Windows contrast scheme, checks the folder background against the system palette and measures a contrast ratio of at least 3:1 between the focus bar and each of the selected and unselected backgrounds. They check the visible tile background and keyboard selection in the Windows light and dark themes. With Russian and Ukrainian as the preferred app language, they check the empty-folder message and the names of the search and pin controls. Each scenario restores the original profile settings. Local and self-hosted runs mark these checks as skipped.
 
 ## Building (on Windows)
 
@@ -96,7 +104,7 @@ Output: `bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\publish\FolderDock.e
 
 ## Tests
 
-Core tests cover popup sessions, navigation and search state, cancelled and stale requests, login-startup policy, settings fallback, available shortcuts, release selection, and dependency boundaries. Infrastructure tests cover launch parsing, activation buffering, directory snapshots, recursive search, JSON settings compatibility, GitHub response parsing, and installer download failure and cancellation. HTTP responses and installer launches are simulated; filesystem tests use temporary directories. The preview tests use a Windows test executable to check the file argument and the lifetime of the viewer process.
+[Popup arrow tests](../tests/FolderDock.Core.Tests/PopupArrowNavigationTests.cs) cover the navigation rules without starting WinUI. Core tests also cover popup sessions, navigation and search state, cancelled and stale requests, login-startup policy, settings fallback, available shortcuts, release selection, and dependency boundaries. Infrastructure tests cover launch parsing, activation buffering, directory snapshots, recursive search, JSON settings compatibility, GitHub response parsing, and installer download failure and cancellation. HTTP responses and installer launches are simulated; filesystem tests use temporary directories. The preview tests use a Windows test executable to check the file argument and the lifetime of the viewer process.
 
 ```powershell
 dotnet test tests/FolderDock.Core.Tests/FolderDock.Core.Tests.csproj -c Release
@@ -108,7 +116,7 @@ dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Releas
 
 External actions are pinned to full commit hashes. When upgrading an action, check its runtime and inputs, then update the hash and the version comment together. Keep GitHub expressions in step inputs or environment variables. The [desktop workflow](../.github/workflows/visual.yml) calls PowerShell scripts for the test run, crash diagnostics, recording and summary.
 
-Core tests reference only `FolderDock.Core`; infrastructure tests reference `FolderDock.Infrastructure`. Architecture tests inspect compiled dependencies and guard Core against filesystem, registry, network, process, serialization, and native/COM dependencies. They also reject references from Infrastructure back to the UI. [CI](../.github/workflows/tests.yml) runs all three suites on Windows x64 and builds the WinUI app with ReadyToRun and its installer for both x64 and ARM64. On a clean GitHub-hosted Windows x64 runner, [Test-InstallerUpgrade.ps1](../scripts/Test-InstallerUpgrade.ps1) installs the package for all users, upgrades into a second directory, verifies the files, uninstall registration, login startup path and Windows Startup Apps setting, then runs the uninstaller and checks cleanup. Their unsigned installers and portable builds are available for up to three days on PRs. The [security workflow](../.github/workflows/security-scanning.yml) scans the C# sources and GitHub Actions with Semgrep and publishes a report for each.
+Core tests reference only `FolderDock.Core`; infrastructure tests reference `FolderDock.Infrastructure`. Architecture tests inspect compiled dependencies and guard Core against filesystem, registry, network, process, serialization, and native/COM dependencies. They also reject references from Infrastructure back to the UI. [CI](../.github/workflows/tests.yml) runs all three suites on Windows x64 and builds the WinUI app with ReadyToRun and its installer for both x64 and ARM64. On a clean GitHub-hosted Windows x64 runner, [Test-InstallerUpgrade.ps1](../scripts/Test-InstallerUpgrade.ps1) installs the package for all users, upgrades into a second directory, verifies the files, uninstall registration, login startup path and Windows Startup Apps setting, then runs the uninstaller and checks cleanup. The [security workflow](../.github/workflows/security-scanning.yml) scans the C# sources and GitHub Actions with Semgrep and publishes a report for each.
 
 Windows integration tests exercise the QuickLook named-pipe exchange. Desktop checks cover launching a user-selected executable. The [QuickLook scenario](../scripts/visual/Test-QuickLookPreview.ps1) opens one file from the grid and another from the list in the same folder window. A separate test process verifies both commands and paths, then displays each file. Like QuickLook, it lets Windows assign the pipe owner. The log reports ownership checks, request progress and the exit code.
 
@@ -141,10 +149,10 @@ The popup remembers the sort order, the **Folders first** setting, and the grid 
 
 UI languages: **English (en-US, default)**, **Русский (ru)**, **Українська (uk)**. The language follows the Windows preferred-languages list; missing strings fall back to English.
 
-All strings live in one file per language: `Strings/<BCP-47 tag>/Resources.resw`. To add a language:
+Each language directory under `Strings/` contains `Resources.resw` for the application and `PullRequest.resw` for the PR-only label. To add a language, follow these steps.
 
 1. Copy `Strings/en-US/` to `Strings/<your tag>/` (e.g. `Strings/de-DE/`).
-2. Translate the `<value>` elements — keys must stay identical across languages.
+2. Translate the `<value>` elements in both files. Keep the keys identical across languages.
 3. Rebuild. That's it — no code changes: WinUI PRI picks the folder up automatically.
 
 Key conventions: keys with a dot (`AddFolderLabel.Text`) bind to XAML elements via `x:Uid`; plain keys (`Update_Checking`) are used from code via `Loc.Get`/`Loc.Format` (`{0}`, `{1}` are placeholders — keep them in translations).
@@ -177,6 +185,8 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `FolderDock.Infrastructure/WindowsLoginStartupStore.cs` | Current-user Windows registry adapter |
 | `App.xaml(.cs)` | Dependency composition and activation routing: popup or manager |
 | `PopupWindow.xaml(.cs)` | Popup presentation, input handling, adaptive search header and session integration |
+| [PopupArrowNavigation](../FolderDock.Core/PopupArrowNavigation.cs) | Choose the next action from the focus area, arrow direction, search state and layout |
+| [PopupWindow.Keyboard.cs](../PopupWindow.Keyboard.cs) and [PopupHeaderNavigation](../PopupHeaderNavigation.cs) | Translate keyboard input, move focus between visible controls and synchronize item selection |
 | `FolderDock.Core/` | Application rules, request sessions, contracts and results (`net8.0`) |
 | `FolderDock.Infrastructure/` | Filesystem, registry, settings, update and activation adapters (`net8.0`) |
 | `FolderDock.Infrastructure/FileSystemFolderSearch.cs` | Each search keeps its own stack of folders, skips inaccessible subfolders and checks for cancellation. It collects up to 500 matches across the tree, then sorts them. |

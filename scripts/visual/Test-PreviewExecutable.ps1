@@ -36,6 +36,11 @@ function Click-ExposedPreviewControl($Popup, [string] $Id) {
     $null = Wait-VisualCondition "the original popup to have foreground input after clicking $Id" {
         [DesktopProbe]::GetForegroundWindow() -eq $folderHandle
     }
+    if ($Id -eq 'SearchBox') {
+        # Wait for the search field to take keyboard input before testing Space.
+        $search = Wait-FolderControl $Popup -Id $Id
+        $null = Wait-VisualCondition 'search focus before moving the preview pointer' { $search.Current.HasKeyboardFocus }
+    }
 }
 
 function Write-PreviewPopupState($Popup) {
@@ -181,6 +186,23 @@ function Test-PreviewErrorOnFolderSwitch([string] $SettingsFile, [string] $First
     Test-FilePreview $popup $nextView 'Meeting notes.txt' (Join-Path $NextFolder 'Meeting notes.txt')
 }
 
+function Test-ArrowAfterPointerPreview {
+    $folder = Open-KeyboardTestFolder 'Pointer preview' 'Grid'
+    Move-ToFolderItem $folder.View '{RIGHT}' 'Alpha.txt'
+    Send-VisualKeys '^ '
+    Wait-FolderSelection $folder.View 'Alpha.txt' $false
+
+    # Space over the title has no preview target. The keyboard still owns Alpha.
+    $title = (Wait-FolderControl $folder.Popup -Id 'TitleText').Current.BoundingRectangle
+    if (![DesktopProbe]::SetCursorPos(($title.Left + $title.Width / 2), ($title.Top + $title.Height / 2))) {
+        throw 'Could not move the pointer over the folder title.'
+    }
+    Send-VisualKeys ' '
+    Move-ToFolderItem $folder.View '{RIGHT}' 'Bravo.txt'
+    Wait-FolderSelection $folder.View 'Alpha.txt' $false
+    Save-VisualFrame 'The next arrow advances from the focused file even after pointer movement and Space'
+}
+
 function Test-PreviewExecutable([string] $SettingsFile) {
     Initialize-ShellGesture
     $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Preview samples')).FullName
@@ -201,6 +223,7 @@ function Test-PreviewExecutable([string] $SettingsFile) {
     try {
         [Environment]::SetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', $previewLog, 'Process')
         Test-ManagerPreviewWithExecutable $SettingsFile $sample
+        Test-ArrowAfterPointerPreview
 
         # Exercise hover with the default keyboard focus, without clicking the file.
         $popup = Open-VisualPopup -Folder $folder
@@ -228,8 +251,13 @@ function Test-PreviewExecutable([string] $SettingsFile) {
         Save-VisualFrame 'A space is preserved when typing a search query'
         $relativePath = Join-Path 'Archive' $fileName
         $null = Wait-FolderControl $list -Name $relativePath
+        # Leave the editor first so the click must cause an observable focus transition.
+        Move-ToHeaderControl $popup '{UP}' 'PinToggle'
         Click-ExposedPreviewControl $popup 'SearchBox'
         Test-FilePreview $popup $list $relativePath $archivedReport
+        if ($search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -cne 'Weekly report') {
+            throw 'Previewing the search result changed the query.'
+        }
         $null = Wait-FolderControl $list -Name $relativePath
         Save-VisualFrame 'The original search results remain visible after preview closes'
         Test-PreviewErrorOnFolderSwitch $SettingsFile $archive $folder
@@ -241,7 +269,7 @@ function Test-PreviewExecutable([string] $SettingsFile) {
             } catch { Write-Warning "Could not read the popup log: $($_.Exception.Message)" }
         } else { Write-Warning 'The FolderDock child process did not write a popup log.' }
         if ($popup) {
-            try { Write-PreviewPopupState $popup } catch { Write-Warning "Could not inspect popup: $($_.Exception.Message)" }
+            try { Write-PreviewPopupState (Get-PopupElement) } catch { Write-Warning "Could not inspect popup: $($_.Exception.Message)" }
             try { Save-VisualFrame 'Preview scenario failure before cleanup' } catch { Write-Warning "Could not capture popup: $($_.Exception.Message)" }
         }
         throw

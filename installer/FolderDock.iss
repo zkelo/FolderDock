@@ -5,6 +5,9 @@
 #ifndef Version
   #define Version "0.0.0"
 #endif
+#ifndef DisplayVersion
+  #define DisplayVersion Version
+#endif
 #ifndef Arch
   #define Arch "x64"
 #endif
@@ -20,7 +23,7 @@
 [Setup]
 AppId={{7B7C2A4E-6F1D-4A0B-9E64-3C55D1A9F0DC}
 AppName={#MyAppName}
-AppVersion={#Version}
+AppVersion={#DisplayVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
@@ -55,7 +58,7 @@ UninstallDisplayName={#MyAppName}
 VersionInfoProductName={#MyAppName}
 VersionInfoVersion={#Version}
 VersionInfoProductVersion={#Version}
-VersionInfoProductTextVersion={#Version}
+VersionInfoProductTextVersion={#DisplayVersion}
 
 #if Arch == "arm64"
 ArchitecturesAllowed=arm64

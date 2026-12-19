@@ -39,9 +39,34 @@ jobs:
         if: ${{ !cancelled() && steps.core.outcome != 'skipped' }}
         uses: ./.github/actions/test-report
 
+  release-contents:
+    name: Release contents (${{ matrix.platform }})
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, ARM64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish without a pull request number
+        env:
+          BUILD_PLATFORM: ${{ matrix.platform }}
+        run: >
+          dotnet publish FolderDock.csproj -c Release
+          -r "win-$($env:BUILD_PLATFORM.ToLowerInvariant())" -p:Platform=$env:BUILD_PLATFORM
+          --output "$env:RUNNER_TEMP/FolderDock-release"
+      - name: Check that the release omits the PR label code and translations
+        run: ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "$env:RUNNER_TEMP/FolderDock-release"
+
   windows-build:
     name: Windows ${{ matrix.platform }} build
     runs-on: windows-latest
+    env:
+      FOLDERDOCK_PR_NUMBER: ${{ github.event.pull_request.number }}
     strategy:
       fail-fast: false
       matrix:
@@ -63,71 +88,62 @@ jobs:
           TARGET_RUNTIME: ${{ matrix.runtime }}
           BUILD_PLATFORM: ${{ matrix.platform }}
           BUILD_VERSION: ${{ steps.version.outputs.version }}
-        id: publish
         run: >
           dotnet publish FolderDock.csproj -c Release
           -r $env:TARGET_RUNTIME -p:RuntimeIdentifiers=$env:TARGET_RUNTIME -p:Platform=$env:BUILD_PLATFORM
-          -p:Version=$env:BUILD_VERSION
+          -p:Version=$env:BUILD_VERSION -p:FolderDockPullRequest=$env:FOLDERDOCK_PR_NUMBER
           --output "$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME"
+      - name: Verify the build label code and translations
+        env:
+          TARGET_RUNTIME: ${{ matrix.runtime }}
+        run: >
+          ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME"
+          -ExpectPullRequest:([bool]$env:FOLDERDOCK_PR_NUMBER)
       - name: Validate installer
         id: package
         env:
           TARGET_RUNTIME: ${{ matrix.runtime }}
           INSTALLER_ARCH: ${{ matrix.platform == 'ARM64' && 'arm64' || 'x64' }}
           BUILD_VERSION: ${{ steps.version.outputs.version }}
-        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
         shell: pwsh
         run: >
-          iscc installer\FolderDock.iss /DVersion=$env:BUILD_VERSION
-          /DArch=$env:INSTALLER_ARCH
-          /DSourceDir="$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME"
+          ./scripts/Build-TestInstaller.ps1 -Version $env:BUILD_VERSION -Arch $env:INSTALLER_ARCH
+          -SourceDir "$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME"
+          -PullRequestNumber "$env:FOLDERDOCK_PR_NUMBER"
       - name: Check install, upgrade and uninstall
         if: ${{ !cancelled() && steps.package.outcome == 'success' && matrix.platform == 'x64' && runner.environment == 'github-hosted' }}
         shell: pwsh
         env:
-          BUILD_VERSION: ${{ steps.version.outputs.version }}
-        run: ./scripts/Test-InstallerUpgrade.ps1 -Installer "./FolderDock-Setup-$env:BUILD_VERSION-x64.exe"
-      - name: Upload portable PR build
-        if: github.event_name == 'pull_request'
-        id: portable
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: FolderDock-PR-${{ github.event.number }}-${{ matrix.runtime }}-portable-${{ github.run_number }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/FolderDock-${{ matrix.runtime }}/
-          if-no-files-found: error
-          retention-days: 3
+          INSTALLER_PATH: ${{ steps.package.outputs.installer }}
+          DISPLAY_VERSION: ${{ steps.package.outputs.display_version }}
+        run: ./scripts/Test-InstallerUpgrade.ps1 -Installer "./$env:INSTALLER_PATH" -ExpectedVersion $env:DISPLAY_VERSION
       - name: Upload PR installer
         if: github.event_name == 'pull_request'
         id: installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: FolderDock-PR-${{ github.event.number }}-${{ matrix.runtime }}-installer-${{ github.run_number }}-${{ github.run_attempt }}
-          path: FolderDock-Setup-${{ steps.version.outputs.version }}-${{ matrix.platform == 'ARM64' && 'arm64' || 'x64' }}.exe
+          path: ${{ steps.package.outputs.installer }}
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
-      - name: Show PR build downloads
+      - name: Show the PR installer download
         if: github.event_name == 'pull_request'
         shell: pwsh
         env:
           PR_NUMBER: ${{ github.event.number }}
           BUILD_PLATFORM: ${{ matrix.platform }}
           BUILD_SHA: ${{ github.sha }}
-          PORTABLE_URL: ${{ steps.portable.outputs.artifact-url }}
           INSTALLER_URL: ${{ steps.installer.outputs.artifact-url }}
         run: |
           @"
           ## PR #$env:PR_NUMBER - Windows $env:BUILD_PLATFORM
 
-          | Download | Contents |
-          | --- | --- |
-          | [Installer]($env:INSTALLER_URL) | ZIP containing the setup executable |
-          | [Portable build]($env:PORTABLE_URL) | ZIP containing the complete application folder |
+          [Download the Windows $env:BUILD_PLATFORM installer]($env:INSTALLER_URL)
 
           Built from PR merge commit: $env:BUILD_SHA
 
-          These unsigned test builds are retained for up to 3 days and deleted when the PR closes or merges.
-          Sign in to GitHub to download them.
-          Extract the ZIP before use. Keep all files together for a portable build.
-          The installer replaces an existing FolderDock installation.
+          Sign in to GitHub and extract the ZIP before running the unsigned installer.
+          It replaces an existing FolderDock installation.
+          The download expires after 3 days or when this PR closes or merges.
           "@ | Add-Content -Path $env:GITHUB_STEP_SUMMARY

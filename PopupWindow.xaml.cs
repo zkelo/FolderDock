@@ -70,6 +70,7 @@ public sealed partial class PopupWindow : Window
         _folderLoads = folderLoads;
         _folderSearch = folderSearch;
         InitializeComponent();
+        _headerNavigation = new PopupHeaderNavigation(BackButton, SearchBox, HeaderActions);
         // SystemBackdrop keeps the background blur live and follows the Windows theme,
         // window focus and accessibility settings.
         SystemBackdrop = new DesktopAcrylicBackdrop();
@@ -90,6 +91,7 @@ public sealed partial class PopupWindow : Window
             RefreshContents, () => _chrome.IsVisible && !_dragInProgress && !_marquee.IsTracking);
         Closed += OnClosed;
         InitializeHeaderLabels();
+        InitializeBuildLabel();
         Activated += OnActivationChanged;
     }
 
@@ -107,7 +109,7 @@ public sealed partial class PopupWindow : Window
         }
 
         ResetKeyboardSelection();
-        if (IsPointerWithin(args, SearchBox)) RememberSearchCursor();
+        if (IsPointerWithin(args, SearchBox)) RememberSearchPress(args);
         else if (SearchBox.FocusState != FocusState.Unfocused) Root.Focus(FocusState.Pointer);
     }
 
@@ -127,11 +129,15 @@ public sealed partial class PopupWindow : Window
     {
         if (_chrome.IsVisible) return;
         var (width, height) = PopupLayout.Measure(0, IsGridView, separateSearchRow: true);
+        AddBuildLabelHeight(width, ref height);
         var size = new Windows.Foundation.Size(width, height);
         Root.Measure(size);
-        Root.Arrange(new Windows.Foundation.Rect(0, 0, width, height));
+        Root.Arrange(new Windows.Foundation.Rect(0, 0, size.Width, size.Height));
         Root.UpdateLayout();
     }
+
+    partial void InitializeBuildLabel();
+    partial void AddBuildLabelHeight(int width, ref int height);
 
     private void InitializeHeaderLabels()
     {
@@ -494,7 +500,9 @@ public sealed partial class PopupWindow : Window
             var inlineSearch = PlaceSearchInHeader(availableWidth);
             var (_, height) = PopupLayout.Measure(searchMode ? FolderSearch.MaxResults : count,
                 IsGridView, separateSearchRow: !inlineSearch);
-            return searchMode ? height + 40 : height; // Room for incomplete search and result limit messages.
+            if (searchMode) height += 40; // Room for incomplete search and result limit messages.
+            AddBuildLabelHeight(availableWidth, ref height);
+            return height;
         });
     }
 

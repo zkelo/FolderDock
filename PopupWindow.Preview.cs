@@ -22,6 +22,7 @@ public sealed partial class PopupWindow
     private readonly SemaphoreSlim _previewErrorGate = new(1, 1);
     private ContentDialog? _previewErrorDialog;
     private Native.POINT? _searchCursor;
+    private Native.POINT? _keyboardPreviewCursor;
     private string? _previewKeyPath;
     private string? _lastPreviewPath;
     private bool _previewPending;
@@ -32,10 +33,28 @@ public sealed partial class PopupWindow
         if (SearchBox.FocusState == FocusState.Keyboard) RememberSearchCursor();
     }
 
+    private void RememberSearchPress(PointerRoutedEventArgs args)
+    {
+        // The pointer can already be over a file when WinUI dispatches the search click.
+        var position = args.GetCurrentPoint(Root).Position;
+        var scale = Root.XamlRoot.RasterizationScale;
+        var cursor = new Native.POINT
+        {
+            X = (int)Math.Round(position.X * scale),
+            Y = (int)Math.Round(position.Y * scale)
+        };
+        _searchCursor = Native.ClientToScreen(_chrome.Hwnd, ref cursor) ? cursor : null;
+    }
+
     private void RememberSearchCursor()
     {
         if (Native.GetCursorPos(out var cursor)) _searchCursor = cursor;
     }
+
+    private void RememberKeyboardPreviewCursor() =>
+        _keyboardPreviewCursor = Native.GetCursorPos(out var cursor) ? cursor : null;
+
+    private void ForgetKeyboardPreviewCursor() => _keyboardPreviewCursor = null;
 
     private string? PreviewPathForSpace()
     {
@@ -44,11 +63,11 @@ public sealed partial class PopupWindow
         var scale = Root.XamlRoot.RasterizationScale;
         if (SearchOwnsSpace(cursor, scale)) return null;
 
-        if (_keyboardSelectionCursor is { } anchor)
+        if (_keyboardPreviewCursor is { } anchor)
         {
             if (FocusedFolderEntry() is { } entry && CursorStayedNear(cursor, anchor, scale))
                 return entry.IsDirectory ? null : entry.FullPath;
-            _keyboardSelectionCursor = null;
+            ForgetKeyboardPreviewCursor();
         }
 
         var window = Native.GetAncestor(Native.WindowFromPoint(cursor), Native.GA_ROOT);
