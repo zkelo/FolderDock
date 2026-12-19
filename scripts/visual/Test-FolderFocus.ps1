@@ -206,6 +206,7 @@ function Move-ToHeaderControl($Popup, [string] $Keys, [string] $Id) {
     Send-VisualKeys $Keys
     $control = Wait-FolderControl $Popup -Id $Id
     $null = Wait-VisualCondition "keyboard focus on $Id after $Keys" { $control.Current.HasKeyboardFocus }
+    if ([string]::IsNullOrWhiteSpace($control.Current.Name)) { throw "$Id has no accessible name." }
 }
 
 function Move-ToFolderAction($Popup, [string] $Id) {
@@ -220,7 +221,8 @@ function Move-ToFolderAction($Popup, [string] $Id) {
 }
 
 function Test-PinButtonInput {
-    $popup = (Open-KeyboardTestFolder 'Pin input' 'Grid').Popup
+    $folder = Open-KeyboardTestFolder 'Pin input' 'Grid'
+    $popup = $folder.Popup
     $pin = Wait-FolderControl $popup -Id 'PinToggle'
     Move-ToFolderAction $popup 'PinToggle'
     Send-VisualKeys ' '
@@ -231,6 +233,7 @@ function Test-PinButtonInput {
     $null = Wait-VisualCondition 'a mouse click on the focused pin to unpin the folder' {
         (Get-CheckboxState $pin) -eq 'Off'
     }
+    Move-ToFolderItem $folder.View '{RIGHT}' 'Alpha.txt'
 }
 
 function Test-ViewButtonInput {
@@ -240,10 +243,11 @@ function Test-ViewButtonInput {
     Click-VisualElement (Wait-FolderControl $popup -Id 'ViewToggle') -HoldMilliseconds 150
     $list = Wait-FolderControl $popup -Id 'ItemsList'
     $null = Wait-FolderControl $list -Name 'Alpha.txt'
+    Move-ToFolderItem $list '{DOWN}' 'Alpha.txt'
     Move-ToFolderAction $popup 'ViewToggle'
     Send-VisualKeys ' '
     $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
-    $null = Wait-FolderControl $grid -Name 'Alpha.txt'
+    Wait-FolderSelection $grid 'Alpha.txt'
 }
 
 function Move-ToFolderItem($View, [string] $Keys, [string] $Name) {
