@@ -48,6 +48,10 @@ function Invoke-WithSavedManagerSettings([string]$SettingsFile, [scriptblock]$Ac
     $savedSettings = Save-VisualFile $SettingsFile
     try {
         & $Action
+    } catch {
+        # Capture the folder or manager before restoring settings stops the process.
+        Write-VisualFailureContext
+        throw
     } finally {
         try { Stop-VisualApp } finally { Restore-VisualFile $savedSettings }
     }
@@ -69,6 +73,24 @@ function Wait-FolderViewItem($Popup, [ValidateSet('Grid', 'List')] [string]$View
     Wait-FolderControl $container -Name $Name
 }
 
+function Open-GridSubfolder($Popup, [string]$Name) {
+    $grid = Wait-FolderControl $Popup -Id 'ItemsGrid'
+    $position = @{ Bounds = $null }
+    $tile = Wait-VisualCondition "a stationary $Name tile in the active grid" {
+        if ([DesktopProbe]::GetForegroundWindow() -ne [IntPtr]$Popup.Current.NativeWindowHandle) { return }
+        $item = Find-FolderItemContainer $grid $Name
+        if (!$item -or $item.Current.IsOffscreen) { return }
+
+        # The popup can resize after the item label first becomes visible.
+        $bounds = $item.Current.BoundingRectangle
+        if ($bounds.Width -gt 0 -and $bounds.Height -gt 0 -and $bounds.Equals($position.Bounds)) { return $item }
+        $position.Bounds = $bounds
+    }
+    Save-VisualFrame 'This folder remembers its own grid view'
+    Click-VisualElement $tile -HoldMilliseconds 150
+    $null = Wait-FolderControl $Popup -Id 'BackButton'
+}
+
 function Test-DefaultFolderView([string]$SettingsFile) {
     Invoke-WithSavedManagerSettings $SettingsFile {
         $parent = Join-Path $script:WorkPath 'Default view samples'
@@ -86,10 +108,7 @@ function Test-DefaultFolderView([string]$SettingsFile) {
 
         $null = Set-FolderTestView $popup 'ItemsGrid'
         $popup = Open-VisualPopup -Folder $parent
-        $archive = Wait-FolderViewItem $popup 'Grid' 'Archive'
-        Save-VisualFrame 'This folder remembers its own grid view'
-
-        Click-VisualElement $archive
+        Open-GridSubfolder $popup 'Archive'
         $null = Wait-FolderViewItem $popup 'List' 'Notes.txt'
         Save-VisualFrame 'The subfolder still uses the default list view'
 
