@@ -8,13 +8,13 @@ public sealed class SettingsServiceTests
     [Fact]
     public void StoredPreferenceIsLoadedWithoutWritingItBack()
     {
-        var store = new FakeSettingsStore { Stored = new(false) };
+        var store = new FakeSettingsStore { Stored = new(true) };
         var settings = new SettingsService(store);
 
         var result = settings.Load();
 
-        Assert.Equal(new AppSettings(false), settings.Current);
-        Assert.Equal(new SettingsResult(new(false)), result);
+        Assert.Equal(new AppSettings(true), settings.Current);
+        Assert.Equal(new SettingsResult(new(true)), result);
         Assert.Equal(0, store.Writes);
     }
 
@@ -26,7 +26,7 @@ public sealed class SettingsServiceTests
 
         var result = settings.Load();
 
-        Assert.True(settings.Current.AutoCheckUpdates);
+        Assert.False(settings.Current.AutoInstallUpdates);
         Assert.Equal("invalid settings", result.Error);
         Assert.Equal(0, store.Writes);
     }
@@ -34,25 +34,25 @@ public sealed class SettingsServiceTests
     [Fact]
     public void InitialControlBindingDoesNotPersistAnUnchangedValue()
     {
-        var store = new FakeSettingsStore { Stored = new(false) };
+        var store = new FakeSettingsStore { Stored = new(true) };
         var settings = new SettingsService(store);
         settings.Load();
 
-        settings.SetAutoCheckUpdates(false);
+        settings.SetAutoInstallUpdates(true);
 
         Assert.Equal(0, store.Writes);
     }
 
     [Fact]
-    public void ChangingPreferencePersistsItAndUpdatesTheCurrentSession()
+    public void EnablingAutomaticInstallationPersistsItAndUpdatesTheCurrentSession()
     {
         var store = new FakeSettingsStore();
         var settings = new SettingsService(store);
         settings.Load();
 
-        var result = settings.SetAutoCheckUpdates(false);
+        var result = settings.SetAutoInstallUpdates(true);
 
-        Assert.Equal(new AppSettings(false), settings.Current);
+        Assert.Equal(new AppSettings(true), settings.Current);
         Assert.Equal(settings.Current, store.Stored);
         Assert.Null(result.Error);
         Assert.Equal(1, store.Writes);
@@ -65,10 +65,10 @@ public sealed class SettingsServiceTests
         var settings = new SettingsService(store);
         settings.Load();
 
-        var result = settings.SetAutoCheckUpdates(false);
+        var result = settings.SetAutoInstallUpdates(true);
 
-        Assert.False(settings.Current.AutoCheckUpdates);
-        Assert.True(store.Stored.AutoCheckUpdates);
+        Assert.True(settings.Current.AutoInstallUpdates);
+        Assert.False(store.Stored.AutoInstallUpdates);
         Assert.Equal("write denied", result.Error);
         Assert.Equal(settings.Current, result.Settings);
     }
@@ -111,10 +111,10 @@ public sealed class SettingsServiceTests
         var store = new FakeSettingsStore { WriteFailure = new("write denied") };
         var settings = new SettingsService(store);
         settings.Load();
-        settings.SetAutoCheckUpdates(false);
+        settings.SetAutoInstallUpdates(true);
         store.WriteFailure = null;
 
-        var result = settings.SetAutoCheckUpdates(true);
+        var result = settings.SetAutoInstallUpdates(false);
 
         Assert.Null(result.Error);
         Assert.Equal(settings.Current, store.Stored);
@@ -124,7 +124,7 @@ public sealed class SettingsServiceTests
     [Fact]
     public void RetryingTheSameViewerAfterAFailedWritePersistsItOnceStorageRecovers()
     {
-        var store = new FakeSettingsStore { Stored = new(false), WriteFailure = new("write denied") };
+        var store = new FakeSettingsStore { Stored = new(true), WriteFailure = new("write denied") };
         var settings = new SettingsService(store);
         settings.Load();
         var selection = new PreviewSettings("QuickLook");
@@ -135,7 +135,7 @@ public sealed class SettingsServiceTests
 
         store.WriteFailure = null;
         Assert.Null(settings.SetPreview(selection).Error);
-        Assert.Equal(new AppSettings(false, selection), store.Stored);
+        Assert.Equal(new AppSettings(true, selection), store.Stored);
         Assert.Equal(2, store.Writes);
 
         settings.SetPreview(selection);

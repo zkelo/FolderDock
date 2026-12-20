@@ -9,7 +9,7 @@ namespace FolderDock;
 
 public sealed partial class ManagerWindow
 {
-    internal event Action? AutomaticCheckPreferenceChanged;
+    internal event Action? AutomaticInstallPreferenceChanged;
     private UpdateCheckResult? _pendingUpdate;
     private UpdateCheckResult? _lastPresentedUpdate;
 
@@ -25,7 +25,7 @@ public sealed partial class ManagerWindow
 
     internal void ReceiveAutomaticUpdate(UpdateCheckResult result)
     {
-        if (_isClosed || !_settings.Current.AutoCheckUpdates || _updateCheckRunning ||
+        if (_isClosed || _updateCheckRunning ||
             ReferenceEquals(result, _lastPresentedUpdate)) return;
         // A release can be ready before the manager has a XamlRoot to host its dialog.
         if (!ManagerRoot.IsLoaded)
@@ -82,6 +82,10 @@ public sealed partial class ManagerWindow
                 if (!silentWhenUpToDate)
                     await ShowDialogAsync(Loc.Get("Update_CheckTitle"),
                         Loc.Format("Update_UpToDateDialog", AppInfo.DisplayVersion));
+                break;
+
+            case UpdateCheckResult.Installing:
+                ShowUpdateStatus(Loc.Get("Update_Installing"));
                 break;
 
             case UpdateCheckResult.Available available:

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using FolderDock.Core;
 
 namespace FolderDock.Infrastructure;
@@ -21,8 +22,8 @@ public sealed class DownloadedUpdateInstaller : IUpdateInstaller
     public async Task InstallAsync(ReleaseAsset installer, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(installer);
-        if (!InstallerAssetValidation.IsValid(installer.Name, installer.DownloadUrl))
-            throw new ArgumentException("The installer must have a file name and an HTTPS download URL.",
+        if (!InstallerAssetValidation.IsValid(installer))
+            throw new ArgumentException("Expected a FolderDock release installer with a SHA-256 digest.",
                 nameof(installer));
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -34,7 +35,7 @@ public sealed class DownloadedUpdateInstaller : IUpdateInstaller
         var launched = false;
         try
         {
-            await DownloadAsync(installer.DownloadUrl, path, cancellationToken).ConfigureAwait(false);
+            await DownloadAndVerifyAsync(installer, path, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             _launcher.Launch(path);
             launched = true;
@@ -46,12 +47,26 @@ public sealed class DownloadedUpdateInstaller : IUpdateInstaller
         }
     }
 
-    private async Task DownloadAsync(string url, string path, CancellationToken cancellationToken)
+    private async Task DownloadAndVerifyAsync(ReleaseAsset installer, string path,
+        CancellationToken cancellationToken)
     {
-        await using var source = await _http.GetStreamAsync(url, cancellationToken).ConfigureAwait(false);
+        const int bufferSize = 81920;
+        await using var source = await _http.GetStreamAsync(installer.DownloadUrl, cancellationToken)
+            .ConfigureAwait(false);
         await using var target = new FileStream(path, FileMode.CreateNew, FileAccess.Write,
-            FileShare.None, bufferSize: 81920, useAsync: true);
-        await source.CopyToAsync(target, cancellationToken).ConfigureAwait(false);
+            FileShare.None, bufferSize, useAsync: true);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var buffer = new byte[bufferSize];
+        int count;
+        while ((count = await source.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) != 0)
+        {
+            hash.AppendData(buffer, 0, count);
+            await target.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
+        }
+
+        var actual = $"sha256:{Convert.ToHexString(hash.GetHashAndReset())}";
+        if (!actual.Equals(installer.Digest, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The installer does not match the SHA-256 digest published by GitHub.");
     }
 
     private static void TryRemoveDownload(string directory)

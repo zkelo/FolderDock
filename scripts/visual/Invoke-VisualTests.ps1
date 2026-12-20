@@ -138,8 +138,8 @@ try {
     $updateCheckFile = Join-Path $settingsFolder 'update-check.json'
     $savedSettings = Save-VisualFile $settingsFile
     $savedUpdateCheck = Save-VisualFile $updateCheckFile
-    [IO.File]::WriteAllText($settingsFile, '{"autoCheckUpdates":false}')
-    # Toggling "Check daily" should not trigger a release prompt over the checkbox.
+    [IO.File]::WriteAllText($settingsFile, '{"autoInstallUpdates":false}')
+    # Keep automatic checks out of the UI tests, especially when testing the installation preference.
     $recentCheck = @{ lastCheckUtc = [DateTimeOffset]::UtcNow.ToString('O') } | ConvertTo-Json -Compress
     [IO.File]::WriteAllText($updateCheckFile, $recentCheck)
     $startupValues = @(

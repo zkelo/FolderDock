@@ -38,9 +38,11 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 
 ## Updates
 
-**Check daily** is on by default. FolderDock checks for a new release every 24 hours while it runs, even with the manager closed. If a check was due while FolderDock was stopped or your PC was asleep, it runs the next time FolderDock starts or shortly after the PC wakes.
+FolderDock checks GitHub for updates every 24 hours while it runs, even with the manager closed. If the PC was asleep or FolderDock was stopped, it catches up after wake or on the next launch. You can also use **Check for updates** at any time.
 
-When a release is available, the manager offers it if the window is open or the next time you open it during that session. FolderDock downloads and runs the installer only after you confirm. You can turn off **Check daily** and use **Check for updates** at any time.
+Turn on **Install automatically** to let FolderDock download, verify and install new versions in the background. FolderDock restarts without opening the manager. Windows may ask for administrator approval if the app is installed for all users.
+
+Automatic installation is off by default. In that case the manager asks for confirmation before downloading. If it is closed, you’ll see the offer the next time you open it during that session.
 
 ## For developers
 

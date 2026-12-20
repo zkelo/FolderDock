@@ -61,8 +61,9 @@ public sealed class GitHubReleaseSource : IReleaseSource
                 if (entry.ValueKind != JsonValueKind.Object) continue;
                 var name = ReadString(entry, "name");
                 var url = ReadString(entry, "browser_download_url");
-                if (name is not null && url is not null && InstallerAssetValidation.IsValid(name, url))
-                    assets.Add(new ReleaseAsset(name, url));
+                if (name is null || url is null) continue;
+                var asset = new ReleaseAsset(name, url, ReadString(entry, "digest"));
+                if (InstallerAssetValidation.IsValid(asset, tag)) assets.Add(asset);
             }
         }
         return new ReleaseInfo(tag, assets);
