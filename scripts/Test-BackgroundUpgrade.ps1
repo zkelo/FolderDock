@@ -77,7 +77,7 @@ function Remove-TestInstallation {
             [IO.File]::Delete($log)
             return
         } catch [IO.IOException] {
-            # Retry until the helper closes the log.
+            Write-Verbose "Waiting for Inno Setup to close its log. $($_.Exception.Message)"
         }
     } while ($timer.Elapsed.TotalSeconds -lt 30)
     throw 'The test uninstaller did not finish cleanup within 30 seconds.'

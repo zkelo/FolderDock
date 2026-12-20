@@ -25,51 +25,33 @@ public sealed class UpdateCheckCoordinatorTests
         Assert.Equal(1, source.Calls);
     }
 
-    [Fact]
-    public async Task ResidentProcessInstallsOnceEvenWhenTheJoiningWindowCloses()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AutomaticInstallationOutlivesTheManagerWhetherItStartsOrJoinsTheCheck(bool scheduled)
     {
         var source = new ReleaseSource(Task.FromResult(NewRelease));
         var installer = new PausedInstaller();
-        using var coordinator = Create(source, new CheckStore(), new Clock(), installer);
+        var store = new CheckStore { LastCheckUtc = scheduled ? null : Start };
+        using var coordinator = Create(source, store, new Clock(), installer);
         coordinator.SetAutomaticInstallation(true);
         using var window = new CancellationTokenSource();
 
-        var automatic = coordinator.CheckIfDueAsync();
-        await installer.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        var joined = coordinator.CheckManuallyAsync(window.Token);
-        window.Cancel();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => joined);
-        var reopened = coordinator.CheckManuallyAsync();
-        Assert.Null(await coordinator.CheckIfDueAsync());
-        installer.Finish.SetResult();
-
-        var result = Assert.IsType<UpdateCheckResult.Installing>(await automatic);
-        Assert.Equal(new Version(2, 0, 0), result.LatestVersion);
-        Assert.Same(result, await reopened);
-        Assert.Equal(1, source.Calls);
-        Assert.Equal(1, installer.Calls);
-        Assert.Same(Installer, installer.Launched);
-    }
-
-    [Fact]
-    public async Task ManualCheckWithAutomaticInstallationAlsoSurvivesClosingTheWindow()
-    {
-        var installer = new PausedInstaller();
-        var source = new ReleaseSource(Task.FromResult(NewRelease));
-        using var coordinator = Create(source, new CheckStore { LastCheckUtc = Start }, new Clock(), installer);
-        coordinator.SetAutomaticInstallation(true);
-        using var window = new CancellationTokenSource();
-
+        var background = scheduled ? coordinator.CheckIfDueAsync() : null;
         var manual = coordinator.CheckManuallyAsync(window.Token);
         await installer.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
         window.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => manual);
-        var nextWindow = coordinator.CheckManuallyAsync();
+        var reopened = coordinator.CheckManuallyAsync();
+        Assert.Null(await coordinator.CheckIfDueAsync());
         installer.Finish.SetResult();
 
-        Assert.IsType<UpdateCheckResult.Installing>(await nextWindow);
-        Assert.Same(Installer, installer.Launched);
+        var result = Assert.IsType<UpdateCheckResult.Installing>(await reopened);
+        if (background is not null) Assert.Same(result, await background);
+        Assert.Equal(new Version(2, 0, 0), result.LatestVersion);
         Assert.Equal(1, source.Calls);
+        Assert.Equal(1, installer.Calls);
+        Assert.Same(Installer, installer.Launched);
     }
 
     [Fact]
