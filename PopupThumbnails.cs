@@ -93,7 +93,7 @@ internal sealed class PopupThumbnails(
     {
         CompositionTarget.Rendering -= OnRendering;
         var version = _version;
-        if (!queue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        if (!queue.TryEnqueue(DispatcherQueuePriority.Normal, () =>
         {
             if (_version != version) return;
             _scheduled = false;
@@ -114,8 +114,20 @@ internal sealed class PopupThumbnails(
             return;
 
         _visible = range;
-        _images.Update(_entries, range.First, range.Last, _refresh);
+        _images.Update(_entries, range.First, range.Last, _refresh, PreferredIndex(range.First, range.Last));
         _refresh = false;
+    }
+
+    private int PreferredIndex(int first, int last)
+    {
+        var selected = -1;
+        for (var index = first; index <= last; index++)
+        {
+            var entry = _entries[index];
+            if (entry.HasKeyboardFocus) return index;
+            if (selected < 0 && entry.IsSelected) selected = index;
+        }
+        return selected;
     }
 
     private static void SetImage(FolderEntry entry, BitmapSource? image)

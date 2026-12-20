@@ -17,12 +17,12 @@ internal sealed class ThumbnailWindow<TItem, TImage>(
     private Dictionary<TItem, Request> _previous = new(ReferenceEqualityComparer.Instance);
     private int _readers;
 
-    public void Update(IReadOnlyList<TItem> items, int first, int last, bool refresh)
+    public void Update(IReadOnlyList<TItem> items, int first, int last, bool refresh, int preferredIndex = -1)
     {
         _pending.Clear();
         // Reuse both dictionaries as each scroll moves overlapping requests into the next window.
         (_previous, _window) = (_window, _previous);
-        foreach (var index in PrioritizedIndices(items.Count, first, last))
+        foreach (var index in PrioritizedIndices(items.Count, first, last, preferredIndex))
         {
             var item = items[index];
             _previous.Remove(item, out var request);
@@ -49,9 +49,12 @@ internal sealed class ThumbnailWindow<TItem, TImage>(
 
     public void Clear() => Update(Array.Empty<TItem>(), 0, -1, refresh: false);
 
-    private static IEnumerable<int> PrioritizedIndices(int count, int first, int last)
+    private static IEnumerable<int> PrioritizedIndices(int count, int first, int last, int preferredIndex)
     {
-        for (var index = first; index <= last; index++) yield return index;
+        if (preferredIndex >= first && preferredIndex <= last) yield return preferredIndex;
+        for (var index = first; index <= last; index++)
+            if (index != preferredIndex) yield return index;
+
         var page = last - first + 1;
         for (var distance = 1; distance <= page; distance++)
         {

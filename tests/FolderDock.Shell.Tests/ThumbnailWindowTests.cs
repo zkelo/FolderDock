@@ -78,14 +78,15 @@ public sealed class ThumbnailWindowTests
         });
 
         window.Update(items, 0, 9, refresh: false);
-        window.Update(items, 990, 999, refresh: false);
+        window.Update(items, 990, 999, refresh: false, preferredIndex: 999);
         Assert.Equal(3, outstanding.Count);
         Assert.All(outstanding, request => Assert.True(request.Token.IsCancellationRequested));
         Assert.Empty(displayed);
 
         outstanding[0].Result.SetResult("obsolete");
         await complete.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        Assert.Equal(items[990..], displayed.Take(10));
+        Assert.Equal(items[999], displayed[0]);
+        Assert.Equal(items[990..999], displayed.Skip(1).Take(9));
         Assert.Equal(items[980..], displayed.Order());
         outstanding[1].Result.SetResult("obsolete");
         outstanding[2].Result.SetResult("obsolete");
