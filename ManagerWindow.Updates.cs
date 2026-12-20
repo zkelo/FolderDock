@@ -9,7 +9,6 @@ namespace FolderDock;
 
 public sealed partial class ManagerWindow
 {
-    internal event Action? AutomaticInstallPreferenceChanged;
     private UpdateCheckResult? _pendingUpdate;
     private UpdateCheckResult? _lastPresentedUpdate;
 
@@ -126,7 +125,7 @@ public sealed partial class ManagerWindow
         catch (Exception ex)
         {
             if (_isClosed) return;
-            ShowUpdateStatus(Loc.Get("Update_DownloadFailed"));
+            ShowUpdateStatus(Loc.Get("Update_InstallFailed"));
             await ShowDialogAsync(Loc.Get("Update_ErrorTitle"), ex.Message);
         }
     }

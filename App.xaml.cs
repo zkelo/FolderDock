@@ -48,7 +48,7 @@ public partial class App : Application
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();
         _updates = CreateUpdateChecks();
-        ApplyUpdatePreference();
+        _updates.SetAutomaticInstallation(_settings.Current.AutoInstallUpdates);
         _updateTimer = _uiQueue.CreateTimer();
         _updateTimer.IsRepeating = true;
         // Re-evaluate the UTC deadline after sleep or a clock change.
@@ -165,7 +165,6 @@ public partial class App : Application
             new WindowsFolderShortcutStore(Path.Combine(_dataDirectory, "Shortcuts"),
                 ShortcutFactory.CreateFolderShortcut));
         var manager = new ManagerWindow(_loginStartup, _settings, pinnedFolders, _updates, _preview);
-        manager.AutomaticInstallPreferenceChanged += ApplyUpdatePreference;
         if (_pendingUpdate is { } result)
         {
             _pendingUpdate = null;
@@ -194,9 +193,6 @@ public partial class App : Application
         return new UpdateCheckCoordinator(updates,
             new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")), TimeProvider.System, _shutdown.Token);
     }
-
-    private void ApplyUpdatePreference() =>
-        _updates.SetAutomaticInstallation(_settings.Current.AutoInstallUpdates);
 
     private void StartUpdateChecks()
     {

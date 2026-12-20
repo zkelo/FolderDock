@@ -78,6 +78,25 @@ public sealed class DownloadedUpdateInstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task StalledResponseBodyTimesOutAndReleasesTheDownloadDirectory()
+    {
+        using var body = new StalledStream();
+        using var http = new HttpClient(new StubHandler((_, _) =>
+            new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(body) }))
+        {
+            Timeout = TimeSpan.FromSeconds(1)
+        };
+        var launcher = new RecordingLauncher();
+
+        var download = new DownloadedUpdateInstaller(http, launcher, _directory).InstallAsync(Installer);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => download.WaitAsync(TimeSpan.FromSeconds(10)));
+
+        Assert.True(body.ReadStarted);
+        Assert.Null(launcher.Path);
+        Assert.Empty(Directory.EnumerateFileSystemEntries(_directory));
+    }
+
+    [Fact]
     public async Task FailedLaunchRemovesDownloadedFile()
     {
         using var http = new HttpClient(new StubHandler((_, _) => Response(Payload)));
@@ -155,14 +174,28 @@ public sealed class DownloadedUpdateInstallerTests : IDisposable
         if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
     }
 
+    private sealed class StalledStream : MemoryStream
+    {
+        public bool ReadStarted { get; private set; }
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer,
+            CancellationToken cancellationToken = default)
+        {
+            ReadStarted = true;
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return 0;
+        }
+    }
+
     private sealed class RecordingLauncher(Action<string>? launch = null) : IInstallerLauncher
     {
         public string? Path { get; private set; }
 
-        public void Launch(string installerPath)
+        public Task LaunchAsync(string installerPath)
         {
             Path = installerPath;
             launch?.Invoke(installerPath);
+            return Task.CompletedTask;
         }
     }
 

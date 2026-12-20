@@ -16,7 +16,7 @@
   <data name="ManagerIntro.Text" xml:space="preserve"><value>Add a folder to get a shortcut. Right-click it in the list → "Pin to taskbar". Clicking the icon opens the folder contents in a popup.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Add folder</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Check for updates</value></data>
-  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Install automatically</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Install updates automatically</value></data>
   <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock checks for updates daily. Enable this option to download and install updates in the background and restart FolderDock automatically. Windows may ask for administrator approval.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Show shortcut</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Shortcut created</value></data>
@@ -65,7 +65,7 @@ Download and install? The app will restart.</value></data>
   <data name="Update_Later" xml:space="preserve"><value>Later</value></data>
   <data name="Update_Downloading" xml:space="preserve"><value>Downloading v{0}…</value></data>
   <data name="Update_Installing" xml:space="preserve"><value>Installing…</value></data>
-  <data name="Update_DownloadFailed" xml:space="preserve"><value>Failed to download the update</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Could not install the update</value></data>
   <data name="Update_ErrorTitle" xml:space="preserve"><value>Update error</value></data>
   <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
   <data name="UpdateErr_BadTag" xml:space="preserve"><value>Unrecognized release tag: "{0}"</value></data>
@@ -96,5 +96,5 @@ Download and install? The app will restart.</value></data>
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Details: {0}</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>The file to preview could not be found.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Choose a preview application in FolderDock settings.</value></data>
-  <data name="Preview_SaveFailed" xml:space="preserve"><value>The preview choice applies to this session. Could not save it for the next launch. {0}</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>This choice applies to this session. Could not save it for the next launch. {0}</value></data>
 </root>

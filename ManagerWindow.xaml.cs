@@ -202,11 +202,15 @@ public sealed partial class ManagerWindow : Window
         };
     }
 
-    private void OnAutoInstallToggled(object sender, RoutedEventArgs e)
+    private async void OnAutoInstallToggled(object sender, RoutedEventArgs e)
     {
         if (_isClosed) return;
-        SettingsDiagnostics.Report(_settings.SetAutoInstallUpdates(AutoInstallCheck.IsChecked == true).Error);
-        AutomaticInstallPreferenceChanged?.Invoke();
+        var enabled = AutoInstallCheck.IsChecked == true;
+        // Revoke permission before a slow settings write can delay cancellation.
+        _updates.SetAutomaticInstallation(enabled);
+        var result = _settings.SetAutoInstallUpdates(enabled);
+        if (result.Error is { } error)
+            await ShowDialogAsync(Loc.Get("Dialog_ErrorTitle"), Loc.Format("Settings_SaveFailed", error));
     }
 
     partial void ApplyBuildTitle();

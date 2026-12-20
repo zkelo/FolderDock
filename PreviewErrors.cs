@@ -11,7 +11,7 @@ internal static class PreviewErrors
         PreviewException { Reason: PreviewFailure.NotConfigured } => Loc.Get("Preview_ConfigMissing"),
         PreviewException { Reason: PreviewFailure.FileMissing } => Loc.Get("Preview_FileMissing"),
         ViewerUnavailableException unavailable => FormatUnavailable(unavailable),
-        SettingsStoreException => Loc.Format("Preview_SaveFailed", error.Message),
+        SettingsStoreException => Loc.Format("Settings_SaveFailed", error.Message),
         _ => Loc.Format("Preview_FailureDetails", error.Message)
     };
 

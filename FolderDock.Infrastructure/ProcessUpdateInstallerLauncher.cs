@@ -10,12 +10,17 @@ public sealed class ProcessUpdateInstallerLauncher : IInstallerLauncher
     private const string UninstallKey =
         @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{7B7C2A4E-6F1D-4A0B-9E64-3C55D1A9F0DC}_is1";
 
-    public void Launch(string installerPath)
+    public async Task LaunchAsync(string installerPath)
     {
         var start = CreateStartInfo(installerPath, AppContext.BaseDirectory,
             ReadUninstaller(Registry.CurrentUser), ReadUninstaller(Registry.LocalMachine));
         using var process = Process.Start(start)
             ?? throw new InvalidOperationException("Windows could not start the FolderDock installer.");
+
+        // A successful upgrade normally stops this process. Observe any early Setup failure.
+        await process.WaitForExitAsync().ConfigureAwait(false);
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException($"FolderDock Setup exited with code {process.ExitCode}.");
     }
 
     private static string? ReadUninstaller(RegistryKey hive)

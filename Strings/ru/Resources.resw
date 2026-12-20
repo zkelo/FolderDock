@@ -16,7 +16,7 @@
   <data name="ManagerIntro.Text" xml:space="preserve"><value>Добавь папку — получишь ярлык. ПКМ по строке в списке → «Закрепить на панели задач». Клик по значку откроет содержимое папки во всплывающем окне.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Добавить папку</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Проверить обновления</value></data>
-  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Устанавливать автоматически</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Устанавливать обновления автоматически</value></data>
   <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock проверяет обновления раз в сутки. Если включить эту настройку, программа сама скачает и установит обновление в фоновом режиме, а затем перезапустится. Windows может запросить разрешение администратора.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Показать ярлык</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Ярлык создан</value></data>
@@ -65,7 +65,7 @@
   <data name="Update_Later" xml:space="preserve"><value>Позже</value></data>
   <data name="Update_Downloading" xml:space="preserve"><value>Скачивание v{0}…</value></data>
   <data name="Update_Installing" xml:space="preserve"><value>Установка запущена…</value></data>
-  <data name="Update_DownloadFailed" xml:space="preserve"><value>Не удалось скачать обновление</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Не удалось установить обновление</value></data>
   <data name="Update_ErrorTitle" xml:space="preserve"><value>Ошибка обновления</value></data>
   <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
   <data name="UpdateErr_BadTag" xml:space="preserve"><value>Непонятный тег релиза: «{0}»</value></data>
@@ -96,5 +96,5 @@
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Подробности: {0}</value></data>
   <data name="Preview_FileMissing" xml:space="preserve"><value>Не удалось найти файл для просмотра.</value></data>
   <data name="Preview_ConfigMissing" xml:space="preserve"><value>Выберите программу просмотра в настройках FolderDock.</value></data>
-  <data name="Preview_SaveFailed" xml:space="preserve"><value>Выбор действует в этом сеансе. Сохранить его для следующего запуска не удалось. {0}</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Выбор действует в этом сеансе. Сохранить его для следующего запуска не удалось. {0}</value></data>
 </root>

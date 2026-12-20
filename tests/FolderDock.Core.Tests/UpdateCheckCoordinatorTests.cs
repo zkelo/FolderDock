@@ -52,6 +52,27 @@ public sealed class UpdateCheckCoordinatorTests
     }
 
     [Fact]
+    public async Task ManualCheckWithAutomaticInstallationAlsoSurvivesClosingTheWindow()
+    {
+        var installer = new PausedInstaller();
+        var source = new ReleaseSource(Task.FromResult(NewRelease));
+        using var coordinator = Create(source, new CheckStore { LastCheckUtc = Start }, new Clock(), installer);
+        coordinator.SetAutomaticInstallation(true);
+        using var window = new CancellationTokenSource();
+
+        var manual = coordinator.CheckManuallyAsync(window.Token);
+        await installer.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        window.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => manual);
+        var nextWindow = coordinator.CheckManuallyAsync();
+        installer.Finish.SetResult();
+
+        Assert.IsType<UpdateCheckResult.Installing>(await nextWindow);
+        Assert.Same(Installer, installer.Launched);
+        Assert.Equal(1, source.Calls);
+    }
+
+    [Fact]
     public async Task RevokingPermissionDuringTheQueryKeepsTheOfferAndSkipsTheDownload()
     {
         var response = new TaskCompletionSource<ReleaseInfo>(TaskCreationOptions.RunContinuationsAsynchronously);

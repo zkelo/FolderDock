@@ -37,7 +37,7 @@ public sealed class DownloadedUpdateInstaller : IUpdateInstaller
         {
             await DownloadAndVerifyAsync(installer, path, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
-            _launcher.Launch(path);
+            await _launcher.LaunchAsync(path).ConfigureAwait(false);
             launched = true;
         }
         finally
@@ -57,9 +57,13 @@ public sealed class DownloadedUpdateInstaller : IUpdateInstaller
             FileShare.None, bufferSize, useAsync: true);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer = new byte[bufferSize];
-        int count;
-        while ((count = await source.ReadAsync(buffer.AsMemory(), cancellationToken).ConfigureAwait(false)) != 0)
+        // HttpClient's timeout ends at the response headers for streamed downloads.
+        using var idle = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        while (true)
         {
+            idle.CancelAfter(_http.Timeout);
+            var count = await source.ReadAsync(buffer.AsMemory(), idle.Token).ConfigureAwait(false);
+            if (count == 0) break;
             hash.AppendData(buffer, 0, count);
             await target.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
         }

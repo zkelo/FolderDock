@@ -61,6 +61,28 @@ function Invoke-Setup([string] $File, [string[]] $Arguments) {
     } finally { $process.Dispose() }
 }
 
+function Remove-TestInstallation {
+    $uninstaller = Join-Path $installDir 'unins000.exe'
+    if (!(Test-Path -LiteralPath $uninstaller)) { return }
+    Invoke-Setup $uninstaller $silent
+
+    # Inno's temporary helper outlives unins000.exe and keeps its log open.
+    $log = Join-Path $build 'unins000.exe.log'
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        Start-Sleep -Milliseconds 250
+        if ((Test-Path -LiteralPath $uninstaller) -or (Test-Path -LiteralPath $app) -or
+            (Test-Path "HKLM:\$key")) { continue }
+        try {
+            [IO.File]::Delete($log)
+            return
+        } catch [IO.IOException] {
+            # Retry until the helper closes the log.
+        }
+    } while ($timer.Elapsed.TotalSeconds -lt 30)
+    throw 'The test uninstaller did not finish cleanup within 30 seconds.'
+}
+
 function Publish-TestRelease {
     $digest = (Get-FileHash -LiteralPath $installerPath -Algorithm SHA256).Hash.ToLowerInvariant()
     $release = @{
@@ -122,8 +144,7 @@ try {
 } finally {
     if (Test-Path -LiteralPath $requests) { Get-Content -LiteralPath $requests -ErrorAction Continue | Out-Host }
     try {
-        $uninstaller = Join-Path $installDir 'unins000.exe'
-        if (Test-Path -LiteralPath $uninstaller) { Invoke-Setup $uninstaller $silent }
+        Remove-TestInstallation
     } finally {
         if (Test-Path -LiteralPath $data) { Remove-Item -LiteralPath $data -Recurse -Force }
         if (Test-Path -LiteralPath "$data-$id") { Move-Item -LiteralPath "$data-$id" -Destination $data }
