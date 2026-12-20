@@ -7,6 +7,26 @@ namespace FolderDock.Core.Tests;
 public sealed class FolderSearchSessionTests
 {
     [Fact]
+    public async Task ReorderPreservesSearchStatusWithoutRepeatingTraversal()
+    {
+        var search = new ControlledSearch();
+        var session = new FolderSearchSession(search);
+        var result = new RecursiveSearchResult(
+            [new("b", "docs/b", false), new("a", "docs/a", false)], false, true, true);
+
+        var sorted = await session.ReorderAsync(result, FolderSortOrder.Name, true);
+
+        Assert.NotNull(sorted);
+        Assert.Empty(search.Requests);
+        Assert.True(sorted.Result.Incomplete);
+        Assert.True(sorted.Result.LimitReached);
+        Assert.Equal("a", sorted.Result.Entries[0].Name);
+        Assert.Equal("b", result.Entries[0].Name);
+        session.Cancel();
+        Assert.False(session.IsCurrent(sorted));
+    }
+
+    [Fact]
     public async Task NewQueryCancelsThePreviousSearchAndRejectsItsLateResult()
     {
         var search = new ControlledSearch();

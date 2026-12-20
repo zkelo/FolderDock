@@ -35,19 +35,33 @@ public sealed class FolderSnapshotTests
     }
 
     [Fact]
-    public void RetentionUsesTheSamePathComparisonOnBothSidesOfTheLimit()
+    public void ReorderingALargeListingKeepsEveryEntryAndDoesNotMutateTheSource()
     {
-        var entries = Enumerable.Range(0, FolderSearch.MaxResults + 1)
-            .Select(i => new FolderSnapshotEntry($"item-{i}", $"/root/item-{i}", false)).ToArray();
-        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            entries[^2].FullPath.ToUpperInvariant(),
-            entries[^1].FullPath.ToUpperInvariant(),
-            "/root/deleted"
-        };
+        const int count = 10_000;
+        var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var entries = Enumerable.Range(0, count)
+            .Select(i => new FolderSnapshotEntry($"item-{i:D4}", $"/root/item-{i:D4}", false,
+                start.AddSeconds(i), start.AddSeconds(-i))).ToArray();
 
-        var visible = new FolderSnapshot(entries, false).DisplayEntries(paths);
+        var modified = FolderSnapshotEntry.InDisplayOrder(entries, FolderSortOrder.DateModified, false);
+        var added = FolderSnapshotEntry.InDisplayOrder(modified, FolderSortOrder.DateAdded, false);
 
-        Assert.Equal(entries.Take(FolderSearch.MaxResults - 2).Concat(entries.TakeLast(2)), visible);
+        Assert.Equal(count, modified.Length);
+        Assert.Equal("item-0000", entries[0].Name);
+        Assert.Equal(entries.Reverse(), modified);
+        Assert.Equal(entries, added);
+        Assert.Same(entries[^1], modified[0]);
+    }
+
+    [Fact]
+    public void ADateMissingFromOneFieldDoesNotBorrowTheOtherTimestamp()
+    {
+        var time = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var created = new FolderSnapshotEntry("a", "/a", false, CreationTimeUtc: time);
+        var modified = new FolderSnapshotEntry("z", "/z", false, LastWriteTimeUtc: time);
+        var entries = new[] { created, modified };
+
+        Assert.Same(created, FolderSnapshotEntry.InDisplayOrder(entries, FolderSortOrder.DateAdded, true)[0]);
+        Assert.Same(modified, FolderSnapshotEntry.InDisplayOrder(entries, FolderSortOrder.DateModified, true)[0]);
     }
 }

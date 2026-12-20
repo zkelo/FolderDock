@@ -30,7 +30,7 @@ public sealed partial class ManagerWindow
             {
                 _readShortcutsAgain = false;
                 var shortcuts = await Task.Run(ReadShortcuts, _lifetimeToken);
-                if (!_isClosed && !_readShortcutsAgain && shortcuts is not null)
+                if (!_isClosed && !_readShortcutsAgain && shortcuts is not null && !HasSamePins(shortcuts))
                 {
                     _pins = new ObservableCollection<PinInfo>(shortcuts.Select(PinInfo.FromShortcut));
                     PinsList.ItemsSource = _pins;
@@ -44,12 +44,24 @@ public sealed partial class ManagerWindow
         finally { _readingShortcuts = false; }
     }
 
+    private bool HasSamePins(IReadOnlyList<FolderShortcut> shortcuts)
+    {
+        if (_pins.Count != shortcuts.Count) return false;
+        for (var index = 0; index < shortcuts.Count; index++)
+        {
+            var pin = _pins[index];
+            var shortcut = shortcuts[index];
+            if (pin.Name != shortcut.Name || pin.Folder != shortcut.FolderPath || pin.Lnk != shortcut.ShortcutPath)
+                return false;
+        }
+        return true;
+    }
+
     private IReadOnlyList<FolderShortcut>? ReadShortcuts()
     {
         try
         {
-            // Shell links are opened and released on the same worker. Only data
-            // crosses back to the UI, including for unavailable network folders.
+            // Only data crosses back to the UI, including for unavailable network folders.
             return _pinnedFolders.GetAvailable(_lifetimeToken);
         }
         catch (FolderShortcutException exception)
@@ -103,13 +115,12 @@ public sealed partial class ManagerWindow
 
         try
         {
-            ShellContextMenu.Show(WindowNative.GetWindowHandle(this), pin.Lnk);
+            if (ShellContextMenu.Show(WindowNative.GetWindowHandle(this), pin.Lnk))
+                _ = RefreshShortcutsAsync();
         }
         catch (Exception exception)
         {
             Trace.WriteLine($"FolderDock: shortcut context menu failed: {exception}");
         }
-
-        _ = RefreshShortcutsAsync();
     }
 }

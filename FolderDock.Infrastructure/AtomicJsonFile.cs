@@ -6,7 +6,7 @@ namespace FolderDock.Infrastructure;
 
 internal static class AtomicJsonFile
 {
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions Options = SettingsJsonContext.Default.Options;
     // Windows can reject replacement while this process holds the destination open.
     private static readonly object FileAccessGate = new();
 
@@ -15,7 +15,7 @@ internal static class AtomicJsonFile
         lock (FileAccessGate)
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-            return JsonSerializer.Deserialize<T>(stream);
+            return JsonSerializer.Deserialize<T>(stream, Options);
         }
     }
 

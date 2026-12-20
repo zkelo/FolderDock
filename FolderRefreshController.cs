@@ -9,6 +9,7 @@ namespace FolderDock;
 /// <summary>Watches the visible folder and schedules a refresh after filesystem activity settles.</summary>
 internal sealed class FolderRefreshController : IDisposable
 {
+    private static readonly TimeSpan RegistrationBudget = TimeSpan.FromMilliseconds(40);
     private readonly DispatcherQueue _queue;
     private readonly IFolderChangeSource _changes;
     private readonly Action _refresh;
@@ -17,7 +18,7 @@ internal sealed class FolderRefreshController : IDisposable
     private IFolderChangeSubscription? _subscription;
     private string? _folder;
     private bool _recursive;
-    private FolderSortOrder _sortOrder;
+    private Action? _onReady;
     private FolderRefreshDispatcher? _notifications;
     private bool _disposed;
 
@@ -34,47 +35,64 @@ internal sealed class FolderRefreshController : IDisposable
         _timer.Tick += OnTick;
     }
 
-    public void Watch(string folder, bool recursive, FolderSortOrder sortOrder)
+    public bool IsWatching => _subscription?.IsWatching == true;
+
+    public void Watch(string folder, bool recursive, Action read)
     {
         if (_disposed) return;
-        if (_folder == folder && _recursive == recursive && _sortOrder == sortOrder
-            && (_subscription is null || _subscription.IsWatching))
+        if (_folder == folder && _recursive == recursive && (_subscription is null || IsWatching))
+        {
+            if (_onReady is null) read();
+            else _onReady = read;
             return;
+        }
 
         Stop();
         _folder = folder;
         _recursive = recursive;
-        _sortOrder = sortOrder;
+        _onReady = read;
         _notifications = new FolderRefreshDispatcher(action => _queue.TryEnqueue(() => action()), RestartTimer);
-        _ = StartWatchingAsync(folder, recursive, sortOrder, _notifications);
+        _ = StartWatchingAsync(folder, recursive, _notifications);
     }
 
-    private async Task StartWatchingAsync(string folder, bool recursive, FolderSortOrder sortOrder,
-        FolderRefreshDispatcher notifications)
+    private async Task StartWatchingAsync(string folder, bool recursive, FolderRefreshDispatcher notifications)
     {
+        // Register before enumerating to avoid a second full read on every open.
+        // Network paths may take longer. In that case start reading and reconcile once registered.
+        var opening = Task.Run(() => _changes.Watch(folder, recursive, notifications.Request));
+        if (await Task.WhenAny(opening, Task.Delay(RegistrationBudget)) != opening && _notifications == notifications)
+            BeginRead();
+
+        IFolderChangeSubscription subscription;
         try
         {
-            // Opening a watcher can access a network path; keep that work off
-            // the UI thread and dispose results belonging to an earlier view.
-            var subscription = await Task.Run(() =>
-                _changes.Watch(folder, recursive, notifications.Request, sortOrder));
-            if (_notifications != notifications)
-            {
-                subscription.Dispose();
-                return;
-            }
-            _subscription = subscription;
-            // Close the gap between the initial folder read and registration.
-            notifications.Request();
+            subscription = await opening;
         }
         catch (FolderWatchException ex)
         {
             if (_notifications != notifications) return;
+            var read = _onReady;
             Stop();
-            // Folder loading reports access failures separately. A failed watcher
-            // must not prevent opening a folder or starting a drag.
             Debug.WriteLine($"FolderDock: folder monitoring unavailable: {ex.Message}");
+            read?.Invoke();
+            return;
         }
+
+        if (_notifications != notifications)
+        {
+            subscription.Dispose();
+            return;
+        }
+        _subscription = subscription;
+        if (_onReady is null) notifications.Request();
+        else BeginRead();
+    }
+
+    private void BeginRead()
+    {
+        var read = _onReady;
+        _onReady = null;
+        read?.Invoke();
     }
 
     private void RestartTimer()
@@ -94,6 +112,7 @@ internal sealed class FolderRefreshController : IDisposable
 
     public void Stop()
     {
+        _onReady = null;
         _notifications?.Stop();
         _notifications = null;
         _timer.Stop();

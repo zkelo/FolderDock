@@ -1,12 +1,32 @@
 using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace FolderDock;
 
 internal sealed record ShellIcon(int Width, int Height, byte[] Pixels)
 {
     private static readonly Guid Pbgra32 = new("6fddc324-4e03-4bfe-b185-3d77768dc910");
+
+    private static readonly SemaphoreSlim InternetIconReader = new(1, 1);
+
+    internal static async Task<ShellIcon> ReadAsync(string path, int size, CancellationToken token)
+    {
+        // Concurrent requests to the Internet Shortcut handler can return blank icons.
+        // Serialize only that handler and let obsolete requests leave the queue on scroll.
+        var internetShortcut = path.EndsWith(".url", StringComparison.OrdinalIgnoreCase);
+        if (internetShortcut) await InternetIconReader.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            return await Task.Run(() => Read(path, size), token).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (internetShortcut) InternetIconReader.Release();
+        }
+    }
 
     internal static ShellIcon Read(string path, int size)
     {

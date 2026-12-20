@@ -55,7 +55,7 @@ On open or folder navigation, the focusable XAML root receives keyboard input. C
 
 **Up** in search focuses Pin. **Left** and **Right** follow the visible controls in header order, including Back inside a subfolder. The search editor keeps these keys while it can move the caret or collapse a selection. **Down** from a button enters the separate search row when present, or the first item when search is inline. The sort menu handles its own arrows.
 
-Switching between grid and list, changing a sort field, and toggling folders-first grouping keep selected entries by full path. The popup captures a visible file or folder and its distance from the top of the viewport, then restores that position in the new order or layout. A visible keyboard-focused item takes priority, followed by a visible selected item and the first visible item. Scrolling away from the selection therefore preserves the reading position. At either end of the list Windows clamps the scroll offset to the available range. When a new sort would move a selected item or the viewport anchor beyond the 500 displayed entries, the folder listing reserves space for those paths and keeps the new sort order.
+Switching between grid and list, changing a sort field, and toggling folders-first grouping keep selected entries by full path. The popup captures a visible file or folder and its distance from the top of the viewport, then restores that position in the new order or layout. A visible keyboard-focused item takes priority, followed by a visible selected item and the first visible item. Scrolling away from the selection therefore preserves the reading position. At either end of the list Windows clamps the scroll offset to the available range. The path index covers the entire listing, including offscreen rows.
 
 From the folder root, **Down**, **Right** or **Left** restores the last active item or selects the first one if there is no previous selection. The native grid or list then moves keyboard focus and scrolls the item into view. The popup projects focus changes onto the same selection used for dragging and the Shell menu. **Shift+arrow** selects a range in display order, while **Ctrl+arrow** moves focus independently of the selection.
 
@@ -71,9 +71,9 @@ The [preview catalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs) dispatches req
 
 ## Folder loading
 
-[FileSystemFolderEntry](../FolderDock.Infrastructure/FileSystemFolderEntry.cs) enumerates visible entries lazily and checks cancellation. The listing sorts all direct children before limiting the display. Search stops after 500 matches, then applies the same [ordering rules](../FolderDock.Core/FolderSnapshot.cs). It never descends into reparse points. When entries move past the display limit, only retained paths that still exist displace other rows. [Listing tests](../tests/FolderDock.Core.Tests/FolderSnapshotTests.cs)
+[FileSystemFolderEntry](../FolderDock.Infrastructure/FileSystemFolderEntry.cs) enumerates visible entries lazily and checks cancellation. The listing includes all visible direct children and retains both timestamps so sorting a monitored folder can reuse its snapshot. Search stops after 500 matches, then applies the same [ordering rules](../FolderDock.Core/FolderSnapshot.cs). It never descends into reparse points. [Listing tests](../tests/FolderDock.Core.Tests/FolderSnapshotTests.cs)
 
-[PopupWindow.Contents.cs](../PopupWindow.Contents.cs) switches between listing and search results. [FolderContents](../FolderContents.cs) reuses unchanged rows to preserve bindings. [PopupThumbnails](../PopupThumbnails.cs) waits for the first frame and invalidates queued work when the view changes. [PopupWindow.Header.cs](../PopupWindow.Header.cs) lays out the header and renders sort and view preferences.
+[PopupWindow.Contents.cs](../PopupWindow.Contents.cs) switches between listing and search results. [FolderContents](../FolderContents.cs) prepares a path index and reuses unchanged rows on a worker. Only the active view receives the rows. Hiding the popup drops the index and its images. [PopupThumbnails](../PopupThumbnails.cs) waits for the first frame and passes visible indices to [ThumbnailWindow](../ThumbnailWindow.cs). See the [performance audit](performance.md) for measurements and limits. [PopupWindow.Header.cs](../PopupWindow.Header.cs) lays out the header and renders sort and view preferences.
 
 The application owns the manager and reusable folder window. A native close releases the folder window so a later activation creates a fresh one. The application loads global settings at startup. Warming the popup does not
 read per-folder preferences. Listing and thumbnail requests start after the
@@ -119,7 +119,7 @@ reopening, hiding or closing. The window also invalidates stale drag completions
 `IFolderChangeSource` belongs to Core; its filesystem adapter reports
 changes, while `FolderRefreshController` coalesces notifications before posting work to
 the UI queue. Watcher registration runs off the UI thread and stale registrations
-are disposed. Unhealthy subscriptions are replaced on the next refresh; failed
+are disposed. A read normally starts after registration. If registration takes more than 40 ms, reading proceeds and a follow-up refresh closes the gap. A change to either timestamp or the hidden flag also invalidates the listing. Unhealthy subscriptions are replaced on the next refresh; failed
 registration remains a graceful fallback. Recursive observation is enabled for
 search results only.
 

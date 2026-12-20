@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using FolderDock.Core;
 using Microsoft.UI.Xaml;
@@ -107,7 +106,7 @@ public sealed partial class PopupWindow
 
         // The first item may already hold logical focus, in which case WinUI
         // does not raise GotFocus again for this explicit navigation request.
-        SelectKeyboardItem(view, entry);
+        SelectKeyboardItem(entry);
         return true;
     }
 
@@ -117,9 +116,8 @@ public sealed partial class PopupWindow
         _selectAfterNavigation = false;
         // ListView/GridView has already processed the arrow, including virtualization.
         // Consume its actual target before KeyUp; GotFocus may be delivered later.
-        var view = ActiveItemView;
         if (_changingPresentation || FocusedFolderEntry() is not { } entry) return;
-        SelectKeyboardItem(view, entry);
+        SelectKeyboardItem(entry);
     }
 
     private static bool FocusItem(ListViewBase view, FolderEntry entry)
@@ -147,16 +145,16 @@ public sealed partial class PopupWindow
         SetItemFocus(entry);
         if (!_selectOnTabFocus || _changingPresentation || entry is null || view != ActiveItemView) return;
         _selectOnTabFocus = false;
-        SelectKeyboardItem(view, entry);
+        SelectKeyboardItem(entry);
     }
 
-    private void SelectKeyboardItem(ListViewBase view, FolderEntry entry)
+    private void SelectKeyboardItem(FolderEntry entry)
     {
-        var index = view.Items.IndexOf(entry);
+        var index = _displayed.IndexOf(entry);
         if ((uint)index >= (uint)_displayedEntries.Count) return;
         SetItemFocus(_displayedEntries[index]);
         _selection.Replace(_keyboardSelection.Move(_displayedEntries, index, _selection.Items,
-            extend: _extendKeyboardSelection, preserve: _preserveKeyboardSelection));
+            extend: _extendKeyboardSelection, preserve: _preserveKeyboardSelection, indexOf: _displayed.IndexOf));
         RememberKeyboardPreviewCursor();
     }
 
@@ -200,20 +198,10 @@ public sealed partial class PopupWindow
         });
     }
 
-    private IReadOnlySet<string> RetainedDisplayPaths()
-    {
-        var paths = _selection.Items.Select(entry => entry.FullPath).ToHashSet(StringComparer.Ordinal);
-        if (_keyboardSelection.Current is { } focused) paths.Add(focused.FullPath);
-        if (FolderViewport.Capture(ActiveItemView, _keyboardSelection.Current).Anchor is { } anchor)
-            paths.Add(anchor.Path);
-        return paths;
-    }
-
     private FolderEntry? RetainedItem()
     {
-        var path = _keyboardSelection.Current?.FullPath;
-        return _displayedEntries.FirstOrDefault(entry => entry.FullPath == path)
-            ?? _displayedEntries.FirstOrDefault(entry => entry.IsSelected);
+        return _displayed.Find(_keyboardSelection.Current?.FullPath)
+            ?? _selection.Items.MinBy(_displayed.IndexOf);
     }
 
     private void ChangePresentation(Action update, bool returnFocus)
@@ -250,7 +238,7 @@ public sealed partial class PopupWindow
             _changingPresentation = true;
             try
             {
-                if (viewport.TryRestore(view, _displayedEntries, _chrome.Hwnd))
+                if (viewport.TryRestore(view, _displayed, _chrome.Hwnd))
                 {
                     if (restoreFocus) RestoreVisibleItemFocus(view, viewport);
                     CancelPresentationRestore();

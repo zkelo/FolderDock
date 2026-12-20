@@ -6,6 +6,6 @@ public static class FolderSearch
 
     public static string NormalizeQuery(string? query) => query?.Trim() ?? string.Empty;
 
-    public static bool MatchesName(string name, string normalizedQuery) =>
+    public static bool MatchesName(ReadOnlySpan<char> name, ReadOnlySpan<char> normalizedQuery) =>
         normalizedQuery.Length > 0 && name.Contains(normalizedQuery, StringComparison.CurrentCultureIgnoreCase);
 }

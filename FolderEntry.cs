@@ -53,9 +53,9 @@ public sealed class FolderEntry : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     // Only the data bound to a row determines whether its current view can be reused.
-    internal bool Matches(FolderEntry other) =>
+    internal bool Matches(FolderSnapshotEntry other, string? searchRoot) =>
         FullPath == other.FullPath && Name == other.Name &&
-        IsDirectory == other.IsDirectory && RelativePath == other.RelativePath;
+        IsDirectory == other.IsDirectory && (searchRoot is null) == (RelativePath is null);
 
     internal static FolderEntry FromSnapshot(FolderSnapshotEntry entry, string? searchRoot = null) => new()
     {

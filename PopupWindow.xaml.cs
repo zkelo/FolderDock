@@ -29,7 +29,8 @@ public sealed partial class PopupWindow : Window
     private readonly FolderRefreshController _folderRefresh;
     private int _popupGeneration;
     private bool _dragInProgress;
-    private IReadOnlyList<FolderEntry> _displayedEntries = Array.Empty<FolderEntry>();
+    private FolderContents _displayed = FolderContents.Empty;
+    private IReadOnlyList<FolderEntry> _displayedEntries => _displayed.Entries;
     private readonly FolderNavigation _navigation = new();
 
     private bool IsGridView => _preferences.CurrentView == FolderViewMode.Grid;
@@ -56,7 +57,7 @@ public sealed partial class PopupWindow : Window
         // window focus and accessibility settings.
         SystemBackdrop = new DesktopAcrylicBackdrop();
         _chrome = new PopupChrome(this);
-        _thumbnails = new PopupThumbnails(DispatcherQueue, () => _chrome.IsVisible);
+        _thumbnails = new PopupThumbnails(DispatcherQueue, () => _chrome.IsVisible, () => ActiveItemView);
         _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue, _preview,
             () => RequestDismiss(PopupDismissalReason.Deactivated));
         Root.PreviewKeyDown += OnFolderNavigationKeyDown;
@@ -70,7 +71,7 @@ public sealed partial class PopupWindow : Window
         ViewToggle.AddHandler(UIElement.PointerReleasedEvent, returnFocus, true);
         _gridDragSource = new FileDragSource(ItemsGrid, _chrome.Hwnd, DragEntry);
         _listDragSource = new FileDragSource(ItemsList, _chrome.Hwnd, DragEntry);
-        _marquee = new MarqueeSelection(ItemsHost, () => IsGridView ? ItemsGrid : ItemsList,
+        _marquee = new MarqueeSelection(ItemsHost, () => ActiveItemView,
             SelectionRectangle, _selection, _chrome.Hwnd);
         _folderRefresh = new FolderRefreshController(DispatcherQueue, folderChanges,
             RefreshContents, () => _chrome.IsVisible && !_dragInProgress && !_marquee.IsTracking);
@@ -164,7 +165,6 @@ public sealed partial class PopupWindow : Window
         ResetSearch();
         PrepareContentsLoad(rootFolder);
         ShowPopup();
-        UpdateFolderMonitor();
         StartContentsLoad();
         if (PopupDiagnostics.IsEnabled)
             _chrome.LogState("ShowForFolder end", $"generation={_popupGeneration}");
@@ -203,6 +203,8 @@ public sealed partial class PopupWindow : Window
             _activation.RecordDismissal(root);
         CancelContentsLoad();
         _chrome.Hide();
+        ResetKeyboardSelection();
+        ReleaseContents();
         _chrome.LogState("AppWindow.Hide returned");
     }
 
@@ -287,10 +289,10 @@ public sealed partial class PopupWindow : Window
         _dragInProgress = true;
         // Pending reads must not replace the source control while WinUI owns
         // its pointer gesture and the destination is reading the Shell data.
-        CancelContentsLoad();
+        CancelReads();
         try
         {
-            await _fileDragDrop.StartAsync(source, pointer, _selection.PathsFor(path, _displayedEntries));
+            await _fileDragDrop.StartAsync(source, pointer, _selection.PathsFor(path, _displayed));
         }
         catch (OperationCanceledException)
         {

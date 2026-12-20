@@ -79,13 +79,25 @@ public sealed class FolderChangeSourceTests : IDisposable
     }
 
     [Fact]
-    public async Task ObservesTimestampChangesWhenSortingByDateModified()
+    public async Task ObservesEntriesBecomingHidden()
+    {
+        var file = Path.Combine(_root, "visible.txt");
+        File.WriteAllText(file, "existing");
+        var changed = NewNotification();
+        using var subscription = _source.Watch(_root, false, () => changed.TrySetResult());
+
+        File.SetAttributes(file, FileAttributes.Hidden);
+
+        await changed.Task.WaitAsync(NotificationTimeout);
+    }
+
+    [Fact]
+    public async Task ObservesLastWriteChangesBeforeAnySortSwitch()
     {
         var file = Path.Combine(_root, "existing.txt");
         File.WriteAllText(file, "existing");
         var changed = NewNotification();
-        using var subscription = _source.Watch(_root, false,
-            () => changed.TrySetResult(), FolderSortOrder.DateModified);
+        using var subscription = _source.Watch(_root, false, () => changed.TrySetResult());
 
         File.AppendAllText(file, " updated");
 
@@ -93,13 +105,12 @@ public sealed class FolderChangeSourceTests : IDisposable
     }
 
     [Fact]
-    public async Task ObservesWindowsCreationTimeChangesWhenSortingByDateAdded()
+    public async Task ObservesCreationTimeChangesBeforeAnySortSwitch()
     {
         var file = Path.Combine(_root, "existing.txt");
         File.WriteAllText(file, "existing");
         var changed = NewNotification();
-        using var subscription = _source.Watch(_root, false,
-            () => changed.TrySetResult(), FolderSortOrder.DateAdded);
+        using var subscription = _source.Watch(_root, false, () => changed.TrySetResult());
 
         File.SetCreationTimeUtc(file, DateTime.UtcNow.AddDays(-1));
 

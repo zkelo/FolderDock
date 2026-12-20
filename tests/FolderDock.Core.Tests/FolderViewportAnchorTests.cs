@@ -34,17 +34,20 @@ public sealed class FolderViewportAnchorTests
     }
 
     [Fact]
-    public void ReorderingALargeFolderIncludesSelectedAndVisiblePathsBeyondTheLimit()
+    public void FocusedItemCanAnchorTheLastRowsAfterReorderingALargeFolder()
     {
-        var entries = Enumerable.Range(0, FolderSearch.MaxResults + 20)
-            .Select(i => new FolderSnapshotEntry($"item-{i}", $"/root/item-{i}", false)).ToArray();
-        var sorted = new FolderSnapshot(entries, false);
-        var retained = new HashSet<string> { entries[1].FullPath, entries[^2].FullPath, entries[^1].FullPath, "/missing/deleted" };
-        var visible = sorted.DisplayEntries(retained).ToArray();
+        var entries = Enumerable.Range(0, 2_000).Reverse()
+            .Select(i => new FolderSnapshotEntry($"item-{i:D4}", $"/root/item-{i:D4}", false)).ToArray();
+        var focused = entries[0].FullPath;
+        var sorted = FolderSnapshotEntry.InDisplayOrder(entries, FolderSortOrder.Name, true);
+        var visible = sorted.TakeLast(8)
+            .Select((item, index) => new FolderViewportAnchor(item.FullPath, index * 32, 32, true));
 
-        Assert.Equal(FolderSearch.MaxResults, visible.Length);
-        Assert.Equal(entries.Take(FolderSearch.MaxResults - 2).Concat(entries.TakeLast(2)), visible);
-        Assert.Equal(entries.Take(FolderSearch.MaxResults), sorted.DisplayEntries());
+        var anchor = FolderViewportAnchor.Choose(visible, focused);
+
+        Assert.NotNull(anchor);
+        Assert.Equal(focused, anchor.Path);
+        Assert.Equal(7 * 32, anchor.Top);
     }
 
     [Theory]

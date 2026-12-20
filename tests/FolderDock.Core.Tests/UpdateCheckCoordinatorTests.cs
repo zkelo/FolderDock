@@ -12,6 +12,30 @@ public sealed class UpdateCheckCoordinatorTests
     private static readonly ReleaseInfo NewRelease = new("v2.0.0", [Installer]);
 
     [Fact]
+    public async Task IdleChecksSkipInitializationAndAllActualChecksShareOneService()
+    {
+        var clock = new Clock();
+        var store = new CheckStore { LastCheckUtc = Start };
+        var source = new ReleaseSource();
+        var creations = 0;
+        using var coordinator = new UpdateCheckCoordinator(() =>
+        {
+            Interlocked.Increment(ref creations);
+            return new UpdateService(source, new UnexpectedInstaller(), "1.0.0", "x64");
+        }, store, clock);
+
+        coordinator.SetAutomaticInstallation(true);
+        Assert.Null(await coordinator.CheckIfDueAsync());
+        Assert.Equal(0, creations);
+
+        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckManuallyAsync());
+        clock.Now = Start.AddDays(1);
+        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync());
+        Assert.Equal(1, creations);
+        Assert.Equal(2, source.Calls);
+    }
+
+    [Fact]
     public async Task DefaultDailyCheckReportsTheNewVersionWithoutInstallingIt()
     {
         var source = new ReleaseSource(Task.FromResult(NewRelease));
@@ -280,7 +304,7 @@ public sealed class UpdateCheckCoordinatorTests
 
     private static UpdateCheckCoordinator Create(IReleaseSource source, CheckStore store, Clock clock,
         IUpdateInstaller? installer = null, Action<Exception>? reportFailure = null) =>
-        new(new UpdateService(source, installer ?? new UnexpectedInstaller(), "1.0.0", "x64"),
+        new(() => new UpdateService(source, installer ?? new UnexpectedInstaller(), "1.0.0", "x64"),
             store, clock, reportFailure: reportFailure);
 
     private sealed class Clock : TimeProvider

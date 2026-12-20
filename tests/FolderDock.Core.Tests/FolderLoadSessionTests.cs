@@ -6,6 +6,25 @@ namespace FolderDock.Core.Tests;
 public sealed class FolderLoadSessionTests
 {
     [Fact]
+    public async Task ReorderUsesTheCompleteSnapshotWithoutTouchingTheReader()
+    {
+        var reader = new ControlledReader();
+        var session = new FolderLoadSession(reader);
+        var entries = Enumerable.Range(1, 2000)
+            .Select(i => new FolderSnapshotEntry($"file-{i}", $"folder/{i}", false, DateTime.UnixEpoch.AddMinutes(i)))
+            .ToArray();
+
+        var sorted = await session.ReorderAsync(new FolderSnapshot(entries, false), FolderSortOrder.DateModified, true);
+
+        Assert.NotNull(sorted);
+        Assert.Empty(reader.Requests);
+        Assert.Equal(entries.Reverse(), sorted.Snapshot.Entries);
+        Assert.Equal("file-1", entries[0].Name);
+        session.Cancel();
+        Assert.False(session.IsCurrent(sorted));
+    }
+
+    [Fact]
     public async Task ReopeningTheSamePathRejectsTheOlderRead()
     {
         var reader = new ControlledReader();

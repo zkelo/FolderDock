@@ -18,6 +18,7 @@
     <!-- Exercise the production Windows integration without launching WinUI. -->
     <ProjectReference Include="../../FolderDock.Core/FolderDock.Core.csproj" />
     <Compile Include="../../FolderRefreshDispatcher.cs" Link="FolderRefreshDispatcher.cs" />
+    <Compile Include="../../ThumbnailWindow.cs" Link="ThumbnailWindow.cs" />
     <ProjectReference Include="../../FolderDock.Infrastructure/FolderDock.Infrastructure.csproj" />
     <Compile Include="../../FolderAumid.cs" Link="FolderAumid.cs" />
     <Compile Include="../../PropertyStoreInterop.cs" Link="PropertyStoreInterop.cs" />

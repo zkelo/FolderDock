@@ -33,5 +33,5 @@ public sealed class JsonUpdateCheckStore : IUpdateCheckStore
     public void WriteLastCheckUtc(DateTimeOffset checkedAtUtc) =>
         AtomicJsonFile.Write(_filePath, new Document(checkedAtUtc.ToUniversalTime()));
 
-    private sealed record Document([property: JsonPropertyName("lastCheckUtc")] DateTimeOffset? LastCheckUtc);
+    internal sealed record Document([property: JsonPropertyName("lastCheckUtc")] DateTimeOffset? LastCheckUtc);
 }

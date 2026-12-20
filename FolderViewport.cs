@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using FolderDock.Core;
 using Microsoft.UI.Xaml;
@@ -16,12 +15,7 @@ internal sealed record FolderViewport(FolderViewportAnchor? Anchor, double Offse
     {
         var scroller = Scroller(view);
         if (scroller?.Content is not UIElement content || view.ItemsPanelRoot is not { } panel) return new(null, 0);
-        (int First, int Last) visibleRange = panel switch
-        {
-            ItemsStackPanel list => (list.FirstVisibleIndex, list.LastVisibleIndex),
-            ItemsWrapGrid grid => (grid.FirstVisibleIndex, grid.LastVisibleIndex),
-            _ => (-1, -1)
-        };
+        var visibleRange = VisibleRange(panel);
         var visible = panel.Children.OfType<SelectorItem>()
             .Select(container => (Item: view.ItemFromContainer(container) as FolderEntry,
                 Bounds: ContentBounds(container, content), Index: view.IndexFromContainer(container)))
@@ -34,13 +28,13 @@ internal sealed record FolderViewport(FolderViewportAnchor? Anchor, double Offse
         return new(FolderViewportAnchor.Choose(visible, focused?.FullPath), scroller.VerticalOffset);
     }
 
-    public bool TryRestore(ListViewBase view, IReadOnlyList<FolderEntry> entries, nint owner)
+    public bool TryRestore(ListViewBase view, FolderContents contents, nint owner)
     {
         view.UpdateLayout();
         var scroller = Scroller(view);
         if (scroller?.Content is not UIElement content) return Anchor is null;
         var offset = Offset;
-        if (FindAnchorEntry(entries) is { } item)
+        if (contents.Find(Anchor?.Path) is { } item)
         {
             if (!TryMeasureAnchor(view, item, content, out var bounds)) return false;
             offset = Anchor!.OffsetAfterLayout(bounds.Top, bounds.Height,
@@ -50,9 +44,6 @@ internal sealed record FolderViewport(FolderViewportAnchor? Anchor, double Offse
         scroller.ChangeView(null, Math.Clamp(offset, 0, scroller.ScrollableHeight), null, true);
         return true;
     }
-
-    private FolderEntry? FindAnchorEntry(IReadOnlyList<FolderEntry> entries) =>
-        Anchor is { } anchor ? entries.FirstOrDefault(entry => entry.FullPath == anchor.Path) : null;
 
     private static bool TryMeasureAnchor(ListViewBase view, FolderEntry item, UIElement content, out Rect bounds)
     {
@@ -84,7 +75,14 @@ internal sealed record FolderViewport(FolderViewportAnchor? Anchor, double Offse
     private static Rect ContentBounds(FrameworkElement element, UIElement content) =>
         element.TransformToVisual(content).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
 
-    private static ScrollViewer? Scroller(ListViewBase view)
+    internal static (int First, int Last) VisibleRange(Panel? panel) => panel switch
+    {
+        ItemsStackPanel list => (list.FirstVisibleIndex, list.LastVisibleIndex),
+        ItemsWrapGrid grid => (grid.FirstVisibleIndex, grid.LastVisibleIndex),
+        _ => (-1, -1)
+    };
+
+    internal static ScrollViewer? Scroller(ListViewBase view)
     {
         for (DependencyObject? element = view.ItemsPanelRoot; element is not null; element = VisualTreeHelper.GetParent(element))
             if (element is ScrollViewer scroller) return scroller;

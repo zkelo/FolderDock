@@ -156,7 +156,7 @@ internal sealed class MarqueeSelection : IDisposable
                 origin.X + container.ActualWidth, topInContent + container.ActualHeight));
         }
 
-        _selection.Replace(_session.ItemsIn(bounds));
+        _selection.ReplaceWithSet(_session.ItemsIn(bounds));
     }
 
     private void OnReleased(object sender, PointerRoutedEventArgs e)

@@ -7,6 +7,5 @@ public interface IFolderChangeSource
     /// Notifications may arrive on a worker thread. Dispose the subscription when
     /// leaving the folder; a callback already in flight can still complete.
     /// </remarks>
-    IFolderChangeSubscription Watch(string folder, bool recursive, Action changed,
-        FolderSortOrder sortOrder = FolderSortOrder.Name);
+    IFolderChangeSubscription Watch(string folder, bool recursive, Action changed);
 }

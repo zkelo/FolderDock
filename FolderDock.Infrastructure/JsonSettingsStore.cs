@@ -58,7 +58,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         }
     }
 
-    private sealed class SettingsDocument
+    internal sealed class SettingsDocument
     {
         public SettingsDocument() { }
 

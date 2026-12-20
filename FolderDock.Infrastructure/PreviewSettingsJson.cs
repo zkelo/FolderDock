@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using FolderDock.Core;
 
 namespace FolderDock.Infrastructure;
@@ -25,8 +26,14 @@ internal sealed class PreviewSettingsJson(IEnumerable<PreviewViewer> availableVi
     public static JsonElement? Write(PreviewSettings? preview)
     {
         if (preview is null || preview.ViewerId == PreviewSettings.DisabledId) return null;
-        return JsonSerializer.SerializeToElement(new { mode = preview.ViewerId, path = preview.Path, name = preview.Name });
+        var selection = new Selection(preview.ViewerId, preview.Path, preview.Name);
+        return JsonSerializer.SerializeToElement(selection, SettingsJsonContext.Default.Selection);
     }
+
+    internal sealed record Selection(
+        [property: JsonPropertyName("mode")] string Mode,
+        [property: JsonPropertyName("path")] string? Path,
+        [property: JsonPropertyName("name")] string? Name);
 
     private static string? ReadString(JsonElement element, string property) =>
         element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String

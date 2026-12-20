@@ -123,7 +123,8 @@ public static class DesktopProbe
 }
 '@
 
-function Wait-VisualCondition([string] $Description, [scriptblock] $Condition, [int] $TimeoutSeconds = 12) {
+function Wait-VisualCondition([string] $Description, [scriptblock] $Condition, [int] $TimeoutSeconds = 12,
+    [int] $PollMilliseconds = 150) {
     $timer = [Diagnostics.Stopwatch]::StartNew()
     $lastError = ''
     do {
@@ -133,7 +134,7 @@ function Wait-VisualCondition([string] $Description, [scriptblock] $Condition, [
         } catch {
             $lastError = $_.Exception.Message
         }
-        Start-Sleep -Milliseconds 150
+        Start-Sleep -Milliseconds $PollMilliseconds
     } while ($timer.Elapsed.TotalSeconds -lt $TimeoutSeconds)
     throw "Timed out waiting for $Description. $lastError"
 }

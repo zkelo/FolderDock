@@ -13,11 +13,20 @@ public sealed class PinnedFolderService
     public IReadOnlyList<FolderShortcut> GetAvailable(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var available = new List<FolderShortcut>();
-        foreach (var shortcut in _shortcuts.ReadAll(cancellationToken))
+        var pins = _shortcuts.ReadAll(cancellationToken);
+        var available = new List<FolderShortcut>(pins.Count);
+        // Different links can point at the same network folder. Probe each exact
+        // target once per refresh, including those that cannot be reached.
+        var targets = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var shortcut in pins)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (_shortcuts.FolderExists(shortcut.FolderPath)) available.Add(shortcut);
+            if (!targets.TryGetValue(shortcut.FolderPath, out var exists))
+            {
+                exists = _shortcuts.FolderExists(shortcut.FolderPath);
+                targets.Add(shortcut.FolderPath, exists);
+            }
+            if (exists) available.Add(shortcut);
         }
         cancellationToken.ThrowIfCancellationRequested();
         return available;

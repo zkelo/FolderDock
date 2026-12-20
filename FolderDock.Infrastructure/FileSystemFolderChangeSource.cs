@@ -5,13 +5,12 @@ namespace FolderDock.Infrastructure;
 
 public sealed class FileSystemFolderChangeSource : IFolderChangeSource
 {
-    public IFolderChangeSubscription Watch(string folder, bool recursive, Action changed,
-        FolderSortOrder sortOrder = FolderSortOrder.Name)
+    public IFolderChangeSubscription Watch(string folder, bool recursive, Action changed)
     {
         ArgumentNullException.ThrowIfNull(changed);
         try
         {
-            return new Subscription(folder, recursive, changed, sortOrder);
+            return new Subscription(folder, recursive, changed);
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException or ArgumentException or SecurityException)
@@ -31,18 +30,15 @@ public sealed class FileSystemFolderChangeSource : IFolderChangeSource
             Volatile.Read(ref _disposed) == 0 && Volatile.Read(ref _failed) == 0
             && _watcher.EnableRaisingEvents;
 
-        public Subscription(string folder, bool recursive, Action changed, FolderSortOrder sortOrder)
+        public Subscription(string folder, bool recursive, Action changed)
         {
             _changed = changed;
             _watcher = new FileSystemWatcher(folder)
             {
                 IncludeSubdirectories = recursive,
-                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | (sortOrder switch
-                {
-                    FolderSortOrder.DateAdded => NotifyFilters.CreationTime,
-                    FolderSortOrder.DateModified => NotifyFilters.LastWrite,
-                    _ => 0
-                })
+                // A later sort may use either timestamp from the current snapshot.
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Attributes
+                    | NotifyFilters.CreationTime | NotifyFilters.LastWrite
             };
             _watcher.Changed += OnEntryChanged;
             _watcher.Created += OnEntryChanged;

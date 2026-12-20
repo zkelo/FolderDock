@@ -23,17 +23,30 @@ public sealed class FolderSearchSession
 
     public bool IsSearching => _requests.IsPending;
 
-    public async Task<FolderSearchCompletion?> SearchAsync(
+    public Task<FolderSearchCompletion?> SearchAsync(
         string folder, string query, FolderSortOrder sortOrder = FolderSortOrder.Name, bool foldersFirst = true)
     {
         ArgumentNullException.ThrowIfNull(folder);
         ArgumentNullException.ThrowIfNull(query);
-        var completion = await _requests.RunAsync(async token =>
+        return RunAsync(async token =>
         {
             await Task.Delay(_debounceInterval, _timeProvider, token).ConfigureAwait(false);
             return await _search.SearchAsync(folder, query, sortOrder, foldersFirst, token).ConfigureAwait(false);
-        }).ConfigureAwait(false);
+        });
+    }
 
+    public Task<FolderSearchCompletion?> ReorderAsync(RecursiveSearchResult result, FolderSortOrder order, bool foldersFirst)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return RunAsync(token => Task.Run(() => result with
+        {
+            Entries = FolderSnapshotEntry.InDisplayOrder(result.Entries, order, foldersFirst, token)
+        }, token));
+    }
+
+    private async Task<FolderSearchCompletion?> RunAsync(Func<CancellationToken, Task<RecursiveSearchResult>> search)
+    {
+        var completion = await _requests.RunAsync(search).ConfigureAwait(false);
         return completion is null ? null
             : new FolderSearchCompletion(completion.RequestId, completion.Result);
     }

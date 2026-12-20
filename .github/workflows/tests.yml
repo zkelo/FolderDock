@@ -46,7 +46,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [x64, ARM64]
+        include:
+          - platform: x64
+            runtime: win-x64
+          - platform: ARM64
+            runtime: win-arm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -54,10 +58,11 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Publish without a pull request number
         env:
+          TARGET_RUNTIME: ${{ matrix.runtime }}
           BUILD_PLATFORM: ${{ matrix.platform }}
         run: >
           dotnet publish FolderDock.csproj -c Release
-          -r "win-$($env:BUILD_PLATFORM.ToLowerInvariant())" -p:Platform=$env:BUILD_PLATFORM
+          -r $env:TARGET_RUNTIME -p:Platform=$env:BUILD_PLATFORM
           --output "$env:RUNNER_TEMP/FolderDock-release"
       - name: Check that the release omits the PR label code and translations
         run: ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "$env:RUNNER_TEMP/FolderDock-release"
@@ -96,9 +101,9 @@ jobs:
       - name: Verify the build label code and translations
         env:
           TARGET_RUNTIME: ${{ matrix.runtime }}
-        run: >
-          ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME"
-          -ExpectPullRequest:([bool]$env:FOLDERDOCK_PR_NUMBER)
+        run: |
+          $expectPullRequest = [bool]$env:FOLDERDOCK_PR_NUMBER
+          ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "$env:RUNNER_TEMP/FolderDock-$env:TARGET_RUNTIME" -ExpectPullRequest:$expectPullRequest
       - name: Validate installer
         id: package
         env:
