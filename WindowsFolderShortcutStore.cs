@@ -73,5 +73,5 @@ internal sealed class WindowsFolderShortcutStore : IFolderShortcutStore
 
     private static bool IsStorageFailure(Exception exception) =>
         exception is IOException or UnauthorizedAccessException or SecurityException or COMException ||
-        exception is AggregateException aggregate && aggregate.InnerExceptions.All(IsStorageFailure);
+        (exception is AggregateException aggregate && aggregate.InnerExceptions.All(IsStorageFailure));
 }

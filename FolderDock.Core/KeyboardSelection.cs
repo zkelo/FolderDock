@@ -35,23 +35,20 @@ public sealed class KeyboardSelection<T> where T : class
             return new[] { current };
         }
 
-        var start = index;
-        if (_anchor is not null && indexOf is not null)
-        {
-            var position = indexOf(_anchor);
-            if (position >= 0) start = position;
-        }
-        else if (_anchor is not null)
-        {
-            for (var i = 0; i < displayed.Count; i++)
-            {
-                if (!EqualityComparer<T>.Default.Equals(displayed[i], _anchor)) continue;
-                start = i;
-                break;
-            }
-        }
+        var anchorIndex = FindAnchor(displayed, indexOf);
+        var start = anchorIndex < 0 ? index : anchorIndex;
         if (start == index) _anchor = current;
         var range = displayed.Skip(Math.Min(start, index)).Take(Math.Abs(start - index) + 1);
         return preserve ? selected.Union(range) : range;
+    }
+
+    private int FindAnchor(IReadOnlyList<T> displayed, Func<T, int>? indexOf)
+    {
+        if (_anchor is null) return -1;
+        if (indexOf is not null) return indexOf(_anchor);
+
+        for (var index = 0; index < displayed.Count; index++)
+            if (EqualityComparer<T>.Default.Equals(displayed[index], _anchor)) return index;
+        return -1;
     }
 }

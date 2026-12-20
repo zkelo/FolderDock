@@ -72,14 +72,9 @@ public sealed partial class PopupWindow
 
     private async Task ReadContentsAsync(string folder, bool preserveView, bool reorder)
     {
-        var preferences = _preferences.Current;
         var previous = _contents ?? FolderContents.Empty;
-        // Never cancel a filesystem refresh in favor of sorting an outdated snapshot.
-        var reuse = reorder && !_readingFolder && _contents is { Snapshot.Failed: false };
-        _readingFolder = !reuse;
-        var completion = reuse
-            ? await _folderLoads.ReorderAsync(previous.Snapshot, preferences.Sort, preferences.FoldersFirst)
-            : await _folderLoads.LoadAsync(folder, preferences.Sort, preferences.FoldersFirst);
+        var reuse = reorder && CanReuseListing();
+        var completion = await RequestListingAsync(folder, reuse ? previous.Snapshot : null);
         if (completion is null || !_folderLoads.IsCurrent(completion)) return;
 
         // Only immutable row data is accessed here. No UI objects or images are created on this worker.
@@ -90,6 +85,18 @@ public sealed partial class PopupWindow
         _contents = contents;
         ShowFolder(contents, preserveView, refreshImages: preserveView && !reuse);
         if (previous.Entries.Length != contents.Entries.Length) ResizeToFit();
+    }
+
+    // Never cancel a filesystem refresh in favor of sorting an outdated snapshot.
+    private bool CanReuseListing() => !_readingFolder && _contents is { Snapshot.Failed: false };
+
+    private Task<FolderLoadCompletion?> RequestListingAsync(string folder, FolderSnapshot? cached)
+    {
+        _readingFolder = cached is null;
+        var preferences = _preferences.Current;
+        return cached is null
+            ? _folderLoads.LoadAsync(folder, preferences.Sort, preferences.FoldersFirst)
+            : _folderLoads.ReorderAsync(cached, preferences.Sort, preferences.FoldersFirst);
     }
 
     private void ShowFolder(FolderContents contents, bool preserveView, bool refreshImages)
@@ -111,6 +118,12 @@ public sealed partial class PopupWindow
         if (SearchBox.Text.Length > 0) RememberSearchCursor();
         var wasSearching = _navigation.HasSearchQuery;
         if (!_navigation.SetSearchQuery(SearchBox.Text)) return;
+        RefreshQuery();
+        if (wasSearching != _navigation.HasSearchQuery) ResizeToFit();
+    }
+
+    private void RefreshQuery()
+    {
         ResetKeyboardSelection();
         CancelReads();
         _searchResult = null;
@@ -118,13 +131,13 @@ public sealed partial class PopupWindow
         ReplaceEntries(FolderContents.Empty);
 
         // A recursive scan already visits the root. Reconcile its listing only when leaving search.
-        if (!_navigation.HasSearchQuery && _contents is { } cached)
+        var cached = _navigation.HasSearchQuery ? null : _contents;
+        if (cached is not null)
             ShowFolder(cached, preserveView: false, refreshImages: false);
         else
             ShowLoadingStatus(_navigation.HasSearchQuery ? "Search_InProgress" : "Folder_Loading");
 
-        StartContentsLoad(preserveView: !_navigation.HasSearchQuery && _contents is not null);
-        if (wasSearching != _navigation.HasSearchQuery) ResizeToFit();
+        StartContentsLoad(preserveView: cached is not null);
     }
 
     private void CancelReads()

@@ -203,8 +203,13 @@ function Test-PresentationScroll {
     Assert-FolderOpensOutsideSearch $popup 'File 0001.txt'
     Write-Host "Large folder ($count files), launch to keyboard input: $($elapsed.ElapsedMilliseconds) ms"
     Send-VisualKeys '{RIGHT}'
-    Wait-FolderSelection $grid 'File 0001.txt'
     $scroll = $grid.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
+    # WinUI may still bring the first keyboard selection into view after updating ItemStatus.
+    $null = Wait-VisualCondition 'the first tile to have focus, selection and a completed layout' {
+        $first = Find-FolderItemContainer $grid 'File 0001.txt'
+        $first -and $first.Current.HasKeyboardFocus -and $scroll.Current.VerticallyScrollable -and
+            (Test-CompleteFolderItem $grid 'Grid' 'File 0001.txt' 'File 0002.txt')
+    }
     $elapsed.Restart()
     $scroll.SetScrollPercent(-1, 65)
     $anchor = Wait-VisualCondition 'a grid row beyond the first 500 files' {
