@@ -177,10 +177,9 @@
                                 <TextBlock x:Uid="CheckUpdatesLabel"/>
                             </StackPanel>
                         </Button>
-                        <CheckBox x:Name="AutoUpdateCheck" MinHeight="28"
-                                  VerticalAlignment="Center"
-                                  Checked="OnAutoUpdateToggled" Unchecked="OnAutoUpdateToggled">
-                            <TextBlock x:Uid="AutoUpdateLabel" FontSize="12"/>
+                        <CheckBox x:Name="AutoInstallCheck" MinHeight="28"
+                                  VerticalAlignment="Center" Click="OnAutoInstallToggled">
+                            <TextBlock x:Uid="AutoInstallLabel" FontSize="12"/>
                         </CheckBox>
                     </StackPanel>
 

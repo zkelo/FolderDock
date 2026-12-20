@@ -193,7 +193,7 @@ function Test-BackgroundUpdateSchedule([string] $AppPath, [string] $SettingsFile
     $settings = Save-VisualFile $SettingsFile
     $schedule = Save-VisualFile $stateFile
     try {
-        [IO.File]::WriteAllText($SettingsFile, '{"autoCheckUpdates":true}')
+        [IO.File]::WriteAllText($SettingsFile, '{}')
         [IO.File]::Delete($stateFile)
         $firstState = Start-BackgroundUpdateProbe $AppPath $stateFile
         Save-VisualFrame 'FolderDock recorded an update check with the manager closed'
@@ -208,15 +208,15 @@ function Test-BackgroundUpdateSchedule([string] $AppPath, [string] $SettingsFile
 }
 
 function Get-SavedPreference([string]$Id) {
-    if ($Id -eq 'AutoUpdateCheck') {
+    if ($Id -eq 'AutoInstallCheck') {
         $settingsPath = Join-Path $env:LOCALAPPDATA 'FolderDock/settings.json'
-        return (Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json).autoCheckUpdates
+        return (Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json).autoInstallUpdates
     }
     $runKey = 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run'
     return [bool]([Microsoft.Win32.Registry]::GetValue($runKey, 'FolderDock', $null))
 }
 
-function Test-ManagerPreference([string]$Id, [string]$Caption) {
+function Test-ManagerPreference([string]$Id, [string]$Caption, [switch]$Restart) {
     $window = Open-VisualManager
     $checkbox = Wait-ManagerControl $window $Id
     $initial = Get-CheckboxState $checkbox
@@ -228,6 +228,15 @@ function Test-ManagerPreference([string]$Id, [string]$Caption) {
             (Get-CheckboxState $checkbox) -eq $opposite -and (Get-SavedPreference $Id) -eq ($opposite -eq 'On')
         }
         Save-VisualFrame "$Caption - changed to $opposite"
+        if ($Restart) {
+            Stop-VisualApp
+            $window = Open-VisualManager
+            $checkbox = Wait-ManagerControl $window $Id
+            $null = Wait-VisualCondition "$Caption restored after restarting FolderDock" {
+                (Get-CheckboxState $checkbox) -eq $opposite
+            }
+            Save-VisualFrame "$Caption - still $opposite after restart"
+        }
     }
     finally {
         if ((Get-CheckboxState $checkbox) -ne $initial) { Click-VisualElement $checkbox }
@@ -362,7 +371,7 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
     Invoke-VisualScenario -Name 'manager-window' -Action {
         $window = Open-VisualManager
         $null = Wait-ManagerControl $window 'StartAtLoginCheck'
-        $null = Wait-ManagerControl $window 'AutoUpdateCheck'
+        $null = Wait-ManagerControl $window 'AutoInstallCheck'
         $null = Wait-ManagerControl $window 'CheckUpdatesButton'
         $null = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $window }
         if ($env:FOLDERDOCK_PR_NUMBER) {
@@ -380,7 +389,9 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
     }
 
     Invoke-VisualScenario -Name 'automatic-update-preference' -Action {
-        Test-ManagerPreference 'AutoUpdateCheck' 'Automatic update checks'
+        Invoke-WithSavedManagerSettings $SettingsFile {
+            Test-ManagerPreference 'AutoInstallCheck' 'Automatic installation' -Restart
+        }
     }
 
     Invoke-VisualScenario -Name 'sign-in-startup-preference' -Action {

@@ -29,8 +29,8 @@ public sealed class SettingsService
         }
     }
 
-    public SettingsResult SetAutoCheckUpdates(bool enabled) =>
-        Save(Current with { AutoCheckUpdates = enabled });
+    public SettingsResult SetAutoInstallUpdates(bool enabled) =>
+        Save(Current with { AutoInstallUpdates = enabled });
 
     public SettingsResult SetDefaultView(FolderViewMode view) =>
         Save(Current with { DefaultView = FolderViewPolicy.RequireValid(view) });

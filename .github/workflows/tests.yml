@@ -117,6 +117,17 @@ jobs:
           INSTALLER_PATH: ${{ steps.package.outputs.installer }}
           DISPLAY_VERSION: ${{ steps.package.outputs.display_version }}
         run: ./scripts/Test-InstallerUpgrade.ps1 -Installer "./$env:INSTALLER_PATH" -ExpectedVersion $env:DISPLAY_VERSION
+      - name: Verify unattended upgrade with the manager closed
+        if: ${{ success() && matrix.platform == 'x64' && runner.environment == 'github-hosted' }}
+        timeout-minutes: 10
+        shell: pwsh
+        env:
+          INSTALLER_PATH: ${{ steps.package.outputs.installer }}
+          BUILD_VERSION: ${{ steps.version.outputs.version }}
+          DISPLAY_VERSION: ${{ steps.package.outputs.display_version }}
+        run: >
+          ./scripts/Test-BackgroundUpgrade.ps1 -Installer "./$env:INSTALLER_PATH"
+          -Version $env:BUILD_VERSION -ExpectedVersion $env:DISPLAY_VERSION
       - name: Upload PR installer
         if: github.event_name == 'pull_request'
         id: installer

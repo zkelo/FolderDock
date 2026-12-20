@@ -138,9 +138,8 @@ public sealed partial class ManagerWindow : Window
 
     private void ApplySettings()
     {
-        // Setting IsChecked can trigger the Checked or Unchecked handler wired in XAML.
-        // The handler writes back the same preference.
-        AutoUpdateCheck.IsChecked = _settings.Current.AutoCheckUpdates;
+        AutoInstallCheck.IsChecked = _settings.Current.AutoInstallUpdates;
+        ToolTipService.SetToolTip(AutoInstallCheck, Loc.Get("AutoInstall_Help"));
         RefreshPreviewSetting();
         ToolTipService.SetToolTip(StartAtLoginCheck, Loc.Get("Startup_Help"));
         RefreshStartupSetting();
@@ -203,13 +202,15 @@ public sealed partial class ManagerWindow : Window
         };
     }
 
-    private void OnAutoUpdateToggled(object sender, RoutedEventArgs e)
+    private async void OnAutoInstallToggled(object sender, RoutedEventArgs e)
     {
         if (_isClosed) return;
-        var enabled = AutoUpdateCheck.IsChecked == true;
-        var changed = enabled != _settings.Current.AutoCheckUpdates;
-        SettingsDiagnostics.Report(_settings.SetAutoCheckUpdates(enabled).Error);
-        if (changed) AutomaticCheckPreferenceChanged?.Invoke();
+        var enabled = AutoInstallCheck.IsChecked == true;
+        // Revoke permission before a slow settings write can delay cancellation.
+        _updates.SetAutomaticInstallation(enabled);
+        var result = _settings.SetAutoInstallUpdates(enabled);
+        if (result.Error is { } error)
+            await ShowDialogAsync(Loc.Get("Dialog_ErrorTitle"), Loc.Format("Settings_SaveFailed", error));
     }
 
     partial void ApplyBuildTitle();

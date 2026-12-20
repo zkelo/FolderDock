@@ -7,6 +7,10 @@ namespace FolderDock.Infrastructure.Tests;
 
 public sealed class GitHubReleaseSourceTests
 {
+    private const string Name = "FolderDock-Setup-2.0.0-x64.exe";
+    private const string Download = "https://github.com/zkelo/FolderDock/releases/download/v2.0.0/" + Name;
+    private const string Digest = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+
     [Fact]
     public async Task ReadsReleaseAndSendsGitHubHeaders()
     {
@@ -16,10 +20,9 @@ public sealed class GitHubReleaseSourceTests
                 request.RequestUri!.AbsoluteUri);
             Assert.Contains(request.Headers.UserAgent, value => value.Product?.Name == "FolderDock");
             Assert.Contains(request.Headers.Accept, value => value.MediaType == "application/vnd.github+json");
-            return Json("""
+            return Json($$"""
                 { "tag_name": "v2.0.0", "assets": [
-                  { "name": "FolderDock-Setup-2.0.0-x64.exe",
-                    "browser_download_url": "https://example.test/setup.exe" }
+                  { "name": "{{Name}}", "browser_download_url": "{{Download}}", "digest": "{{Digest}}" }
                 ] }
                 """);
         });
@@ -28,8 +31,7 @@ public sealed class GitHubReleaseSourceTests
         var release = await new GitHubReleaseSource(http, "1.0.0").GetLatestAsync();
 
         Assert.Equal("v2.0.0", release.Tag);
-        Assert.Equal(new ReleaseAsset("FolderDock-Setup-2.0.0-x64.exe", "https://example.test/setup.exe"),
-            Assert.Single(release.Assets));
+        Assert.Equal(new ReleaseAsset(Name, Download, Digest), Assert.Single(release.Assets));
     }
 
     [Theory]
@@ -49,7 +51,7 @@ public sealed class GitHubReleaseSourceTests
     [Fact]
     public async Task MalformedAndUnsafeAssetsAreSkipped()
     {
-        using var http = new HttpClient(new StubHandler((_, _) => Json("""
+        using var http = new HttpClient(new StubHandler((_, _) => Json($$"""
             { "tag_name": "v2.0.0", "assets": [
               null, 42, {},
               { "name": 3, "browser_download_url": "https://example.test/a" },
@@ -57,13 +59,47 @@ public sealed class GitHubReleaseSourceTests
               { "name": "../setup.exe", "browser_download_url": "https://example.test/a" },
               { "name": "folder\\setup.exe", "browser_download_url": "https://example.test/a" },
               { "name": "setup.exe", "browser_download_url": "file:///tmp/setup.exe" },
-              { "name": "setup.exe", "browser_download_url": "https://example.test/setup.exe" }
+              { "name": "{{Name}}", "browser_download_url": "{{Download}}" },
+              { "name": "{{Name}}", "browser_download_url": "{{Download}}", "digest": 1 },
+              { "name": "{{Name}}", "browser_download_url": "{{Download}}", "digest": "sha256:abc" },
+              { "name": "{{Name}}", "browser_download_url": "https://example.test/setup.exe", "digest": "{{Digest}}" },
+              { "name": "{{Name}}", "browser_download_url": "{{Download}}", "digest": "{{Digest}}" }
             ] }
             """)));
 
         var release = await new GitHubReleaseSource(http, "1.0.0").GetLatestAsync();
 
-        Assert.Single(release.Assets);
+        Assert.Equal(new ReleaseAsset(Name, Download, Digest), Assert.Single(release.Assets));
+    }
+
+    [Fact]
+    public async Task AcceptsAnArm64InstallerPublishedWithoutATagPrefix()
+    {
+        const string name = "FolderDock-Setup-2.0.0-arm64.exe";
+        const string url = "https://github.com/zkelo/FolderDock/releases/download/2.0.0/" + name;
+        using var http = new HttpClient(new StubHandler((_, _) => Json($$"""
+            { "tag_name": "2.0.0", "assets": [
+              { "name": "{{name}}", "browser_download_url": "{{url}}", "digest": "{{Digest}}" }
+            ] }
+            """)));
+
+        var release = await new GitHubReleaseSource(http, "1.0.0").GetLatestAsync();
+
+        Assert.Equal(new ReleaseAsset(name, url, Digest), Assert.Single(release.Assets));
+    }
+
+    [Fact]
+    public async Task IgnoresAnOtherwiseValidInstallerFromAnotherRelease()
+    {
+        using var http = new HttpClient(new StubHandler((_, _) => Json($$"""
+            { "tag_name": "v3.0.0", "assets": [
+              { "name": "{{Name}}", "browser_download_url": "{{Download}}", "digest": "{{Digest}}" }
+            ] }
+            """)));
+
+        var release = await new GitHubReleaseSource(http, "1.0.0").GetLatestAsync();
+
+        Assert.Empty(release.Assets);
     }
 
     [Theory]

@@ -24,11 +24,10 @@ public partial class App : Application
     private readonly PreviewIntegration _preview;
     private readonly FolderPreferencesService _folderPreferences;
     // One client for the application's lifetime keeps pooled connections reusable.
-    private readonly HttpClient _updateHttp = new() { Timeout = TimeSpan.FromSeconds(30) };
+    private readonly HttpClient _updateHttp = CreateUpdateClient();
     private readonly UpdateCheckCoordinator _updates;
     private readonly DispatcherQueueTimer _updateTimer;
     private readonly CancellationTokenSource _shutdown = new();
-    private CancellationTokenSource? _automaticChecks;
     private UpdateCheckResult? _pendingUpdate;
     private PopupWindow? _popup;
     private ManagerWindow? _manager;
@@ -49,6 +48,7 @@ public partial class App : Application
         InitializeComponent();
         _uiQueue = DispatcherQueue.GetForCurrentThread();
         _updates = CreateUpdateChecks();
+        _updates.SetAutomaticInstallation(_settings.Current.AutoInstallUpdates);
         _updateTimer = _uiQueue.CreateTimer();
         _updateTimer.IsRepeating = true;
         // Re-evaluate the UTC deadline after sleep or a clock change.
@@ -61,7 +61,7 @@ public partial class App : Application
     {
         Route(Environment.CommandLine);
         _activations.Start(arguments => _uiQueue.TryEnqueue(() => Route(arguments)));
-        _uiQueue.TryEnqueue(DispatcherQueuePriority.Low, ConfigureUpdateChecks);
+        _uiQueue.TryEnqueue(DispatcherQueuePriority.Low, StartUpdateChecks);
     }
 
     private void Route(string arguments)
@@ -165,13 +165,21 @@ public partial class App : Application
             new WindowsFolderShortcutStore(Path.Combine(_dataDirectory, "Shortcuts"),
                 ShortcutFactory.CreateFolderShortcut));
         var manager = new ManagerWindow(_loginStartup, _settings, pinnedFolders, _updates, _preview);
-        manager.AutomaticCheckPreferenceChanged += ConfigureUpdateChecks;
         if (_pendingUpdate is { } result)
         {
             _pendingUpdate = null;
             manager.ReceiveAutomaticUpdate(result);
         }
         return manager;
+    }
+
+    static partial void ConfigureUpdateTransport(ref HttpMessageHandler? handler);
+
+    private static HttpClient CreateUpdateClient()
+    {
+        HttpMessageHandler? handler = null;
+        ConfigureUpdateTransport(ref handler);
+        return new HttpClient(handler ?? new HttpClientHandler()) { Timeout = TimeSpan.FromSeconds(30) };
     }
 
     private UpdateCheckCoordinator CreateUpdateChecks()
@@ -186,15 +194,8 @@ public partial class App : Application
             new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")), TimeProvider.System, _shutdown.Token);
     }
 
-    private void ConfigureUpdateChecks()
+    private void StartUpdateChecks()
     {
-        if (!_settings.Current.AutoCheckUpdates)
-        {
-            DisableAutomaticChecks();
-            return;
-        }
-
-        _automaticChecks ??= new CancellationTokenSource();
         _updateTimer.Start();
         _ = CheckForUpdatesIfDueAsync();
     }
@@ -203,14 +204,12 @@ public partial class App : Application
 
     private async Task CheckForUpdatesIfDueAsync()
     {
-        if (_automaticChecks is null) return;
-        var token = _automaticChecks.Token;
-        var enabled = _settings.Current.AutoCheckUpdates;
+        var token = _shutdown.Token;
         try
         {
             // Keep the first state-file read and the daily write off the dispatcher.
-            var result = await Task.Run(() => _updates.CheckIfDueAsync(enabled, token), token);
-            if (result is null || token.IsCancellationRequested || !_settings.Current.AutoCheckUpdates) return;
+            var result = await Task.Run(() => _updates.CheckIfDueAsync(token), token);
+            if (result is null || token.IsCancellationRequested) return;
             if (_manager is not null)
                 _manager.ReceiveAutomaticUpdate(result);
             else
@@ -223,20 +222,12 @@ public partial class App : Application
         }
     }
 
-    private void DisableAutomaticChecks()
-    {
-        _updateTimer.Stop();
-        _automaticChecks?.Cancel();
-        _automaticChecks?.Dispose();
-        _automaticChecks = null;
-        _pendingUpdate = null;
-    }
-
     private void StopUpdateChecks()
     {
-        DisableAutomaticChecks();
+        _updateTimer.Stop();
         _updateTimer.Tick -= OnUpdateTimer;
         _shutdown.Cancel();
+        _updates.Dispose();
         _shutdown.Dispose();
         _updateHttp.Dispose();
     }

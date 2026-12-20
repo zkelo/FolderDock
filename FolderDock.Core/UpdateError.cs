@@ -6,5 +6,6 @@ public enum UpdateError
     InvalidCurrentVersion,
     InstallerUnavailable,
     ReleaseUnavailable,
-    HttpFailure
+    HttpFailure,
+    InstallationFailed
 }

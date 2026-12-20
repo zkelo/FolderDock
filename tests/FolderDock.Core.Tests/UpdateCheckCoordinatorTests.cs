@@ -8,16 +8,102 @@ public sealed class UpdateCheckCoordinatorTests
     private static readonly DateTimeOffset Start = new(2026, 1, 15, 9, 0, 0, TimeSpan.Zero);
     private static readonly ReleaseInfo Release = new("1.0.0", []);
 
-    [Fact]
-    public async Task DisabledChecksDoNotRecordOrRequestAnUpdate()
-    {
-        var store = new CheckStore();
-        var source = new ReleaseSource();
-        var coordinator = Create(source, store, new Clock());
+    private static readonly ReleaseAsset Installer = new("FolderDock-Setup-2.0.0-x64.exe", "https://example.test/installer");
+    private static readonly ReleaseInfo NewRelease = new("v2.0.0", [Installer]);
 
-        Assert.Null(await coordinator.CheckIfDueAsync(false));
-        Assert.Null(store.LastCheckUtc);
-        Assert.Equal(0, source.Calls);
+    [Fact]
+    public async Task DefaultDailyCheckReportsTheNewVersionWithoutInstallingIt()
+    {
+        var source = new ReleaseSource(Task.FromResult(NewRelease));
+        using var coordinator = Create(source, new CheckStore(), new Clock());
+
+        var update = Assert.IsType<UpdateCheckResult.Available>(await coordinator.CheckIfDueAsync());
+
+        Assert.Equal(new Version(2, 0, 0), update.LatestVersion);
+        Assert.Same(Installer, update.Installer);
+        Assert.Null(await coordinator.CheckIfDueAsync());
+        Assert.Equal(1, source.Calls);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AutomaticInstallationOutlivesTheManagerWhetherItStartsOrJoinsTheCheck(bool scheduled)
+    {
+        var source = new ReleaseSource(Task.FromResult(NewRelease));
+        var installer = new PausedInstaller();
+        var store = new CheckStore { LastCheckUtc = scheduled ? null : Start };
+        using var coordinator = Create(source, store, new Clock(), installer);
+        coordinator.SetAutomaticInstallation(true);
+        using var window = new CancellationTokenSource();
+
+        var background = scheduled ? coordinator.CheckIfDueAsync() : null;
+        var manual = coordinator.CheckManuallyAsync(window.Token);
+        await installer.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        window.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => manual);
+        var reopened = coordinator.CheckManuallyAsync();
+        Assert.Null(await coordinator.CheckIfDueAsync());
+        installer.Finish.SetResult();
+
+        var result = Assert.IsType<UpdateCheckResult.Installing>(await reopened);
+        if (background is not null) Assert.Same(result, await background);
+        Assert.Equal(new Version(2, 0, 0), result.LatestVersion);
+        Assert.Equal(1, source.Calls);
+        Assert.Equal(1, installer.Calls);
+        Assert.Same(Installer, installer.Launched);
+    }
+
+    [Fact]
+    public async Task RevokingPermissionDuringTheQueryKeepsTheOfferAndSkipsTheDownload()
+    {
+        var response = new TaskCompletionSource<ReleaseInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var coordinator = Create(new ReleaseSource(response.Task), new CheckStore(), new Clock());
+        coordinator.SetAutomaticInstallation(true);
+        var check = coordinator.CheckIfDueAsync();
+
+        coordinator.SetAutomaticInstallation(false);
+        response.SetResult(NewRelease);
+
+        Assert.IsType<UpdateCheckResult.Available>(await check);
+    }
+
+    [Fact]
+    public async Task DisablingAutomaticInstallationCancelsTheDownloadButKeepsTheDailySchedule()
+    {
+        var installer = new PausedInstaller();
+        var clock = new Clock();
+        var source = new ReleaseSource(Task.FromResult(NewRelease));
+        using var coordinator = Create(source, new CheckStore(), clock, installer);
+        coordinator.SetAutomaticInstallation(true);
+        var automatic = coordinator.CheckIfDueAsync();
+        await installer.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        coordinator.SetAutomaticInstallation(false);
+        Assert.IsType<UpdateCheckResult.Available>(await automatic.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Null(installer.Launched);
+        Assert.Null(await coordinator.CheckIfDueAsync());
+        clock.Now = Start.AddDays(1);
+        Assert.IsType<UpdateCheckResult.Available>(await coordinator.CheckIfDueAsync());
+        Assert.Equal(2, source.Calls);
+        Assert.Equal(1, installer.Calls);
+    }
+
+    [Fact]
+    public async Task AFailedAutomaticInstallDoesNotRetryOnEveryTimerTick()
+    {
+        var installer = new PausedInstaller();
+        installer.Finish.SetException(new InvalidDataException("Invalid installer"));
+        var source = new ReleaseSource(Task.FromResult(NewRelease));
+        using var coordinator = Create(source, new CheckStore(), new Clock(), installer);
+        coordinator.SetAutomaticInstallation(true);
+
+        var result = Assert.IsType<UpdateCheckResult.Failure>(await coordinator.CheckIfDueAsync());
+
+        Assert.Equal(UpdateError.InstallationFailed, result.Error);
+        Assert.Null(installer.Launched);
+        Assert.Null(await coordinator.CheckIfDueAsync());
+        Assert.Equal(1, installer.Calls);
     }
 
     [Fact]
@@ -28,17 +114,17 @@ public sealed class UpdateCheckCoordinatorTests
         var source = new ReleaseSource();
         var coordinator = Create(source, store, clock);
 
-        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync(true));
+        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync());
         Assert.Equal(Start, store.LastCheckUtc);
 
         clock.Now = Start.AddDays(1).AddTicks(-1);
         var restarted = Create(source, store, clock);
-        Assert.Null(await restarted.CheckIfDueAsync(true));
+        Assert.Null(await restarted.CheckIfDueAsync());
         Assert.Equal(1, source.Calls);
         Assert.Equal(Start, store.LastCheckUtc);
 
         clock.Now = Start.AddDays(1);
-        Assert.IsType<UpdateCheckResult.UpToDate>(await restarted.CheckIfDueAsync(true));
+        Assert.IsType<UpdateCheckResult.UpToDate>(await restarted.CheckIfDueAsync());
         Assert.Equal(clock.Now, store.LastCheckUtc);
         Assert.Equal(2, source.Calls);
     }
@@ -50,9 +136,9 @@ public sealed class UpdateCheckCoordinatorTests
         var source = new ReleaseSource();
         var coordinator = Create(source, store, new Clock());
 
-        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync(true));
+        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync());
         Assert.Equal(Start, store.LastCheckUtc);
-        Assert.Null(await coordinator.CheckIfDueAsync(true));
+        Assert.Null(await coordinator.CheckIfDueAsync());
         Assert.Equal(1, source.Calls);
     }
 
@@ -66,8 +152,8 @@ public sealed class UpdateCheckCoordinatorTests
         var coordinator = Create(source, store, clock);
 
         Assert.Equal(new UpdateCheckResult.Failure(UpdateError.HttpFailure, "HTTP 503"),
-            await coordinator.CheckIfDueAsync(true));
-        Assert.Null(await Create(source, store, clock).CheckIfDueAsync(true));
+            await coordinator.CheckIfDueAsync());
+        Assert.Null(await Create(source, store, clock).CheckIfDueAsync());
         Assert.Equal(1, source.Calls);
     }
 
@@ -79,23 +165,23 @@ public sealed class UpdateCheckCoordinatorTests
         var source = new ReleaseSource();
         var coordinator = Create(source, store, clock);
 
-        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync(true));
+        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync());
         Assert.Null(store.LastCheckUtc);
-        Assert.Null(await coordinator.CheckIfDueAsync(true));
+        Assert.Null(await coordinator.CheckIfDueAsync());
         clock.Now = Start.AddDays(1);
-        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync(true));
+        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync());
         Assert.Equal(2, source.Calls);
     }
 
     [Fact]
-    public async Task ManualRequestsBypassTheAutomaticPreferenceAndCooldown()
+    public async Task ManualRequestsBypassTheDailyCooldown()
     {
         var clock = new Clock();
         var store = new CheckStore { LastCheckUtc = Start };
         var source = new ReleaseSource();
         var coordinator = Create(source, store, clock);
 
-        Assert.Null(await coordinator.CheckIfDueAsync(false));
+        Assert.Null(await coordinator.CheckIfDueAsync());
         Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckManuallyAsync());
         Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckManuallyAsync());
         Assert.Equal(2, source.Calls);
@@ -111,7 +197,7 @@ public sealed class UpdateCheckCoordinatorTests
         var coordinator = Create(source, store, clock);
         using var cancellation = new CancellationTokenSource();
 
-        var automatic = coordinator.CheckIfDueAsync(true);
+        var automatic = coordinator.CheckIfDueAsync();
         await source.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(Start, store.LastCheckUtc);
         var manual = coordinator.CheckManuallyAsync();
@@ -154,8 +240,9 @@ public sealed class UpdateCheckCoordinatorTests
         Assert.Equal(1, source.Calls);
     }
 
-    private static UpdateCheckCoordinator Create(IReleaseSource source, CheckStore store, Clock clock) =>
-        new(new UpdateService(source, new UnexpectedInstaller(), "1.0.0", "x64"), store, clock);
+    private static UpdateCheckCoordinator Create(IReleaseSource source, CheckStore store, Clock clock,
+        IUpdateInstaller? installer = null) =>
+        new(new UpdateService(source, installer ?? new UnexpectedInstaller(), "1.0.0", "x64"), store, clock);
 
     private sealed class Clock : TimeProvider
     {
@@ -187,6 +274,22 @@ public sealed class UpdateCheckCoordinatorTests
             Interlocked.Increment(ref _calls);
             Started.TrySetResult();
             return (response ?? Task.FromResult(Release)).WaitAsync(cancellationToken);
+        }
+    }
+
+    private sealed class PausedInstaller : IUpdateInstaller
+    {
+        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource Finish { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public ReleaseAsset? Launched { get; private set; }
+        public int Calls { get; private set; }
+
+        public async Task InstallAsync(ReleaseAsset installer, CancellationToken cancellationToken = default)
+        {
+            Calls++;
+            Started.TrySetResult();
+            await Finish.Task.WaitAsync(cancellationToken);
+            Launched = installer;
         }
     }
 

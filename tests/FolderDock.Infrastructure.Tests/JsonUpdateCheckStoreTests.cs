@@ -13,7 +13,7 @@ public sealed class JsonUpdateCheckStoreTests : IDisposable
     [Fact]
     public void RoundTripsTheLatestCheckInUtcWithoutChangingSettings()
     {
-        const string settings = """{"autoCheckUpdates":false,"other":42}""";
+        const string settings = """{"autoInstallUpdates":false,"other":42}""";
         var settingsPath = Path.Combine(_root, "settings.json");
         File.WriteAllText(settingsPath, settings);
         var checkedAt = new DateTimeOffset(2026, 2, 1, 1, 30, 0, TimeSpan.FromHours(3));

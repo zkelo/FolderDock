@@ -20,7 +20,7 @@ public sealed class JsonSettingsStore : ISettingsStore
     {
         var document = ReadDocument(recoverInvalid: false);
         return new AppSettings(
-            document.AutoCheckUpdates,
+            document.AutoInstallUpdates,
             ReadPreview(document.Preview),
             FolderViewJson.ReadDefault(document.DefaultView));
     }
@@ -29,7 +29,9 @@ public sealed class JsonSettingsStore : ISettingsStore
     {
         ArgumentNullException.ThrowIfNull(settings);
         var document = ReadDocument(recoverInvalid: true);
-        document.AutoCheckUpdates = settings.AutoCheckUpdates;
+        // The retired check preference was never consent to install updates.
+        document.OtherPreferences?.Remove("autoCheckUpdates");
+        document.AutoInstallUpdates = settings.AutoInstallUpdates;
         document.DefaultView = FolderViewJson.WriteDefault(settings.DefaultView);
         document.Preview = WritePreview(settings.Preview);
         AtomicJsonFile.Write(_filePath, document);
@@ -85,8 +87,8 @@ public sealed class JsonSettingsStore : ISettingsStore
     {
         public SettingsDocument() { }
 
-        [JsonPropertyName("autoCheckUpdates")]
-        public bool AutoCheckUpdates { get; set; } = true;
+        [JsonPropertyName("autoInstallUpdates")]
+        public bool AutoInstallUpdates { get; set; }
 
         [JsonPropertyName("defaultView")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

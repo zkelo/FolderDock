@@ -46,6 +46,8 @@
     <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="tests\BackgroundUpgrade\ReleaseFixture.cs"
+             Condition="'$(FolderDockUpdateFixture)' == 'true'" />
     <AssemblyMetadata Include="BuildTimestampUtc" Value="$(BuildTimestampUtc)" />
     <AssemblyMetadata Include="PullRequestNumber" Value="$(FolderDockPullRequest)"
                       Condition="'$(FolderDockPullRequest)' != ''" />

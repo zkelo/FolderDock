@@ -92,7 +92,7 @@ public sealed class RegisteredViewerTests : IDisposable
     {
         var targetPath = Path.Combine(_folder.FullName, "file.txt");
         File.WriteAllText(targetPath, "preview target");
-        var settingsJson = """{"autoCheckUpdates":false,"futureSetting":"preserve","preview":{"mode":"Peek"}}""";
+        var settingsJson = """{"autoInstallUpdates":false,"futureSetting":"preserve","preview":{"mode":"Peek"}}""";
         File.WriteAllText(SettingsPath, settingsJson);
 
         var restarted = Open(new BuiltInPreviewCatalog());
@@ -106,7 +106,7 @@ public sealed class RegisteredViewerTests : IDisposable
         Assert.Equal(new PreviewSettings("QuickLook"), Open(new BuiltInPreviewCatalog()).Settings);
         using var saved = JsonDocument.Parse(File.ReadAllText(SettingsPath));
         Assert.Equal("QuickLook", saved.RootElement.GetProperty("preview").GetProperty("mode").GetString());
-        Assert.False(saved.RootElement.GetProperty("autoCheckUpdates").GetBoolean());
+        Assert.False(saved.RootElement.GetProperty("autoInstallUpdates").GetBoolean());
         Assert.Equal("preserve", saved.RootElement.GetProperty("futureSetting").GetString());
     }
 

@@ -1,12 +1,30 @@
+using System.Text.RegularExpressions;
+using FolderDock.Core;
+
 namespace FolderDock.Infrastructure;
 
-internal static class InstallerAssetValidation
+internal static partial class InstallerAssetValidation
 {
-    public static bool IsValid(string name, string url) =>
-        !string.IsNullOrWhiteSpace(name) &&
-        name.IndexOfAny(['/', '\\', ':']) < 0 &&
-        name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
-        name is not "." and not ".." &&
-        Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
-        uri.Scheme == Uri.UriSchemeHttps;
+    private const string Downloads = "https://github.com/zkelo/FolderDock/releases/download";
+
+    public static bool IsValid(ReleaseAsset asset, string? expectedTag = null)
+    {
+        if (string.IsNullOrEmpty(asset.Name) || asset.Digest is null || !Sha256Digest().IsMatch(asset.Digest))
+            return false;
+
+        var match = InstallerName().Match(asset.Name);
+        if (!match.Success) return false;
+        var version = match.Groups["version"].Value;
+        return MatchesTag($"v{version}") || MatchesTag(version) || MatchesTag($"V{version}");
+
+        bool MatchesTag(string tag) =>
+            (expectedTag is null || tag == expectedTag) && asset.DownloadUrl == $"{Downloads}/{tag}/{asset.Name}";
+    }
+
+    [GeneratedRegex(@"\AFolderDock-Setup-(?<version>[0-9]+(?:\.[0-9]+){1,3})-(?:x64|arm64)\.exe\z",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex InstallerName();
+
+    [GeneratedRegex(@"\Asha256:[0-9a-fA-F]{64}\z")]
+    private static partial Regex Sha256Digest();
 }

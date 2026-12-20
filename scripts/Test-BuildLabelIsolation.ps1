@@ -44,6 +44,9 @@ function Get-ResourceIndex([string] $Directory) {
 
 $methods = Get-AppMethods (Join-Path $SourceDir 'FolderDock.dll')
 if ($methods -cnotcontains 'ApplyAppInfo') { throw 'Missing manager code in FolderDock.dll.' }
+if ($methods -ccontains 'ConfigureUpdateTransport') {
+    throw 'The test release source must never ship in a distributable build.'
+}
 foreach ($method in 'get_PullRequestNumber', 'ApplyBuildTitle', 'InitializeBuildLabel', 'AddBuildLabelHeight') {
     Assert-LabelMarker $method ($methods -ccontains $method)
 }

@@ -13,6 +13,7 @@ internal static class UpdateCheckMessages
             failure.Details, failure.Architecture ?? string.Empty),
         UpdateError.ReleaseUnavailable => Loc.Format("UpdateErr_Network", failure.Details),
         UpdateError.HttpFailure => failure.Details,
+        UpdateError.InstallationFailed => Loc.Get("Update_InstallFailed"),
         _ => throw new ArgumentOutOfRangeException(nameof(failure))
     };
 }
