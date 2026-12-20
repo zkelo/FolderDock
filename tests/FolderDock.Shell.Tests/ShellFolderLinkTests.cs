@@ -76,6 +76,26 @@ public sealed class ShellFolderLinkTests : IDisposable
     }
 
     [Fact]
+    public async Task ParallelReadKeepsDirectoryOrderAndReflectsChangesToExistingLinks()
+    {
+        var store = new WindowsFolderShortcutStore(_pins.FullName, (folder, _) => Create(folder));
+        for (var index = 0; index < 24; index++)
+            Create(Path.Combine(_pins.FullName, $"Folder {index}"));
+        var expected = Directory.GetFiles(_pins.FullName, "*.lnk");
+        var first = await Task.Run(() => store.ReadAll());
+        Assert.Equal(expected, first.Select(pin => pin.ShortcutPath));
+
+        var replacement = Path.Combine(_pins.FullName, "New target");
+        File.Move(Create(replacement), expected[0], overwrite: true);
+        File.Delete(expected[1]);
+        var refreshed = await Task.Run(() => store.ReadAll());
+
+        Assert.Equal(expected.Length - 1, refreshed.Count);
+        Assert.Equal(replacement, Assert.Single(refreshed, pin => pin.ShortcutPath == expected[0]).FolderPath);
+        Assert.DoesNotContain(refreshed, pin => pin.ShortcutPath == expected[1]);
+    }
+
+    [Fact]
     public void MissingStoreIsEmptyButAnInvalidStoreReportsFailure()
     {
         var path = Path.Combine(_pins.FullName, "Shortcuts");

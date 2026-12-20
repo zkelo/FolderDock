@@ -43,7 +43,7 @@ public sealed partial class PopupWindow
     private void ResizeToFit()
     {
         // Use the same results height for every nonempty query.
-        var count = Math.Min(_contents?.Entries.Count ?? 0, FolderSearch.MaxResults);
+        var count = _contents?.Entries.Length ?? 0;
         var (width, _) = PopupLayout.Measure(count, IsGridView);
         var searchMode = _navigation.HasSearchQuery;
         _chrome.FitToTaskbar(width, availableWidth =>
@@ -116,7 +116,7 @@ public sealed partial class PopupWindow
     private void RefreshSortedContents()
     {
         _returnFocusAfterSort = RetainedItem() is not null;
-        RefreshContents();
+        StartContentsLoad(preserveView: true, reorder: true);
     }
 
     private void OnToggleView(object sender, RoutedEventArgs e)
@@ -135,6 +135,8 @@ public sealed partial class PopupWindow
     {
         ItemsGrid.Visibility = IsGridView ? Visibility.Visible : Visibility.Collapsed;
         ItemsList.Visibility = IsGridView ? Visibility.Collapsed : Visibility.Visible;
+        BindActiveView();
+        _thumbnails.ViewChanged();
         ViewToggleIcon.Glyph = IsGridView ? GridModeGlyph : ListModeGlyph;
     }
 

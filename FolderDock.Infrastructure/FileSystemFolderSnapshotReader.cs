@@ -13,8 +13,7 @@ public sealed class FileSystemFolderSnapshotReader : IFolderSnapshotReader
     {
         try
         {
-            var entries = FileSystemFolderEntry.EnumerateVisible(folder, cancellationToken)
-                .Select(entry => entry.Read(sortOrder));
+            var entries = FileSystemFolderEntry.EnumerateVisible(folder, cancellationToken, FileSystemFolderEntry.Read);
             var ordered = FolderSnapshotEntry.InDisplayOrder(entries, sortOrder, foldersFirst, cancellationToken);
             return new FolderSnapshot(ordered, Failed: false);
         }

@@ -33,7 +33,7 @@ This project is maintained entirely by AI models.
 - **System accent and theme**: controls and highlights follow the Windows accent color and light/dark theme. Windows supplies accessible solid-color fallbacks when transparency is disabled, a contrast theme is active, or Acrylic cannot be rendered.
 - Windows 11 rounded popup corners and no Alt-Tab entry. The popup normally stays on top and yields to the external viewer during preview.
 - **Faster first opening after Windows sign-in**: the first normal launch enables background startup for the current user. At sign-in the app prepares a hidden folder window, without opening the manager or reading any folders. Disable “Start in the background when I sign in” in the manager; Windows Startup Apps can also disable it separately. Closing the manager leaves the prepared process resident.
-- **Responsive folder loading**: the popup displays a loading state immediately, enumerates the directory in one background pass, and starts thumbnails after a frame containing file names.
+- **Large folders.** The active view displays every visible entry. Sorting can reuse the current snapshot. Thumbnails load for the visible rows first, then for up to one page on either side. See the [performance audit and measurement procedure](performance.md).
 - Single-instance: repeated launches are redirected to the running instance (AppInstance redirect).
 
 ## Installation
@@ -110,7 +110,7 @@ Output: `bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\publish\FolderDock.e
 
 ## Tests
 
-[Taskbar activation tests](../tests/FolderDock.Core.Tests/PopupActivationTests.cs) cover the 600 ms boundary with a controlled clock. [Listing tests](../tests/FolderDock.Core.Tests/FolderSnapshotTests.cs) exercise sorting, cancellation and retention across the 500-item limit. [Dependency tests](../tests/FolderDock.Core.Tests/ArchitectureTests.cs) reject direct calls to `Trace` and `Debug` in Core.
+[Taskbar activation tests](../tests/FolderDock.Core.Tests/PopupActivationTests.cs) cover the 600 ms boundary with a controlled clock. [Listing tests](../tests/FolderDock.Core.Tests/FolderSnapshotTests.cs) exercise sorting, cancellation and 10,000-entry listings. [Desktop checks](../scripts/visual/Test-FolderPresentation.ps1) exercise both views with 1,200 files. [Dependency tests](../tests/FolderDock.Core.Tests/ArchitectureTests.cs) reject direct calls to `Trace` and `Debug` in Core.
 
 Both installer scenarios use [shared setup helpers](../scripts/InstallerTestSupport.ps1) to check for a clean runner, limit Setup to two minutes and allow up to 30 seconds for uninstall cleanup. In the manager, schedule and preview scenarios, [Invoke-WithVisualSettings](../scripts/visual/VisualSettings.ps1) stops the test process and restores both `settings.json` and `update-check.json`, including on failure.
 
@@ -221,7 +221,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | [BuiltInPlugins/](../BuiltInPlugins/) | C# preview plugins compiled into FolderDock.exe |
 | `ShellIcon.cs` / `InternetShortcutIcon.cs` | Per-item Shell icons and local internet shortcut icon resources |
 | `tests/FolderDock.Shell.Tests/` | Native Windows Shell data and drop-target tests |
-| `ThumbnailLoader.cs` | Async Explorer thumbnails (cancellable) |
+| `ThumbnailWindow.cs` / `ThumbnailLoader.cs` | Prioritize visible rows and cancel obsolete Explorer thumbnail requests |
 | `FileDragSource.cs` / `ShellDragDrop.cs` | Mouse gesture adapter and WinUI drag lifecycle |
 | `ShellSelection.cs` / `ShellDataPackage.cs` | Native Shell file payload and Windows Runtime data bridge |
 | `FolderRefreshController.cs` / `FolderRefreshDispatcher.cs` | Coalesce concurrent filesystem notifications into one UI callback per active subscription, then debounce the refresh. Switching folders discards pending callbacks from the old subscription. |
@@ -265,7 +265,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 
 - Pinning to the taskbar is manual via right-click (Windows does not allow programmatic pinning for third-party apps).
 - The first launch starts the app process; later clicks are redirected to that instance while it remains running. Startup time depends on the system.
-- Browsing a folder and recursive search display at most 500 entries. Search matches names, not file contents or the full relative path.
+- Recursive search stops at 500 matches. Ordinary browsing has no fixed item limit. Search matches names, not file contents or the full relative path.
 - A new taskbar shortcut uses the standard folder icon from imageres; you can change it in the shortcut properties.
 
 ## Code signing policy

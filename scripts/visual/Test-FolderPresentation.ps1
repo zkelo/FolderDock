@@ -80,11 +80,13 @@ function Get-TopPresentationItem($View) {
     $viewport = $View.Current.BoundingRectangle
     $type = [Windows.Automation.PropertyCondition]::new(
         [Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)
-    $items = $View.FindAll([Windows.Automation.TreeScope]::Descendants, $type)
+    $onscreen = [Windows.Automation.PropertyCondition]::new(
+        [Windows.Automation.AutomationElement]::IsOffscreenProperty, $false)
+    $items = $View.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.AndCondition]::new($type, $onscreen))
     # The grid can show several items at the same height. Its first visible column is the reading anchor.
     $visible = foreach ($item in $items) {
         $bounds = $item.Current.BoundingRectangle
-        if ($item.Current.IsOffscreen -or $bounds.IsEmpty -or $bounds.Bottom -le $viewport.Top -or $bounds.Top -ge $viewport.Bottom) { continue }
+        if ($bounds.IsEmpty -or $bounds.Bottom -le $viewport.Top -or $bounds.Top -ge $viewport.Bottom) { continue }
         [pscustomobject]@{ Item = $item; Top = $bounds.Top; Left = $bounds.Left }
     }
     $first = $visible | Sort-Object Top, Left | Select-Object -First 1
@@ -109,24 +111,31 @@ function Assert-PresentationScroll($View, [string] $Name, [double] $PreviousOffs
 
 function Test-PresentationScroll {
     $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Keep the reading position')).FullName
-    foreach ($number in 1..160) {
-        $path = Join-Path $folder ('File {0:D3}.txt' -f $number)
+    $count = 1200
+    foreach ($number in 1..$count) {
+        $path = Join-Path $folder ('File {0:D4}.txt' -f $number)
         [IO.File]::WriteAllText($path, [string]$number)
         [IO.File]::SetLastWriteTimeUtc($path, [DateTime]::new(2020, 1, 1).AddMinutes($number))
     }
+
+    # These are end-to-end observations including UI Automation polling, not timing assertions.
+    $elapsed = [Diagnostics.Stopwatch]::StartNew()
     $popup = Open-VisualPopup -Folder $folder
     $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
-    Assert-FolderOpensOutsideSearch $popup 'File 001.txt'
+    Assert-FolderOpensOutsideSearch $popup 'File 0001.txt'
+    Write-Host "Large folder ($count files), launch to keyboard input: $($elapsed.ElapsedMilliseconds) ms"
     Send-VisualKeys '{RIGHT}'
-    Wait-FolderSelection $grid 'File 001.txt'
+    Wait-FolderSelection $grid 'File 0001.txt'
     $scroll = $grid.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
-    $scroll.SetScrollPercent(-1, 28)
-    $anchor = Wait-VisualCondition 'a visible file well below the start of the folder' {
+    $elapsed.Restart()
+    $scroll.SetScrollPercent(-1, 65)
+    $anchor = Wait-VisualCondition 'a grid row beyond the first 500 files' {
         $name = Get-TopPresentationItem $grid
-        if ($name -match '^File (\d{3})\.txt$' -and [int]$Matches[1] -gt 15) { $name }
+        if ($name -match '^File (\d{4})\.txt$' -and [int]$Matches[1] -gt 500) { $name }
     }
+    Write-Host "Large folder, scroll to $anchor in grid: $($elapsed.ElapsedMilliseconds) ms"
     $null = Wait-VisualCondition 'the selected first file to leave the viewport' {
-        $first = Find-FolderItemContainer $grid 'File 001.txt'
+        $first = Find-FolderItemContainer $grid 'File 0001.txt'
         !$first -or $first.Current.BoundingRectangle.Bottom -le $grid.Current.BoundingRectangle.Top
     }
     Save-VisualFrame "Scroll away from the selected first file to $anchor"
@@ -135,8 +144,8 @@ function Test-PresentationScroll {
     $anchor = Get-TopPresentationItem $list
     Set-FolderTestSort $popup 'SortByDateModified' 'Date modified'
     $null = Wait-VisualCondition 'the file names to appear in reverse order after sorting by date' {
-        $position = [int]([regex]::Match($anchor, '\d{3}').Value)
-        $previousName = 'File {0:D3}.txt' -f ($position - 1)
+        $position = [int]([regex]::Match($anchor, '\d{4}').Value)
+        $previousName = 'File {0:D4}.txt' -f ($position - 1)
         $a = Find-FolderItemContainer $list $anchor
         $b = Find-FolderItemContainer $list $previousName
         $a -and $b -and $b.Current.BoundingRectangle.Top -gt $a.Current.BoundingRectangle.Top
@@ -146,38 +155,50 @@ function Test-PresentationScroll {
     $grid = Switch-PresentationView $popup 'ItemsGrid'
     Assert-PresentationScroll $grid $anchor
 
-    # Reverse date order puts the still-selected File 001 at the end of the grid.
+    # Reverse date order puts the still-selected File 0001 at the end of the grid.
     $grid.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern).SetScrollPercent(-1, 100)
-    Wait-FolderSelection $grid 'File 001.txt'
+    Wait-FolderSelection $grid 'File 0001.txt'
     Save-VisualFrame 'The original offscreen file is still selected at its new position'
     $list = Switch-PresentationView $popup 'ItemsList'
-    Wait-FolderSelection $list 'File 001.txt'
+    Wait-FolderSelection $list 'File 0001.txt'
     $listScroll = $list.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern)
     # Selection is visible before the next rendering frame restores the viewport and keyboard focus.
     $null = Wait-VisualCondition 'the reversed list to restore focus to its selected last row' {
-        $last = Find-FolderItemContainer $list 'File 001.txt'
+        $last = Find-FolderItemContainer $list 'File 0001.txt'
         $last -and $last.Current.HasKeyboardFocus -and $listScroll.Current.VerticalScrollPercent -ge 99
     }
+    $elapsed.Restart()
     $listScroll.SetScrollPercent(-1, 28)
     $anchor = Wait-VisualCondition 'a visible row deep in the reversed list' {
         $name = Get-TopPresentationItem $list
-        if ($name -match '^File (\d{3})\.txt$' -and [int]$Matches[1] -gt 70 -and [int]$Matches[1] -lt 150) { $name }
+        if ($name -match '^File (\d{4})\.txt$' -and [int]$Matches[1] -gt 600 -and [int]$Matches[1] -lt 1100) { $name }
     }
-    $number = [int]([regex]::Match($anchor, '\d{3}').Value) - 3
-    $selected = 'File {0:D3}.txt' -f $number
+    Write-Host "Large folder, scroll to $anchor in list: $($elapsed.ElapsedMilliseconds) ms"
+    $number = [int]([regex]::Match($anchor, '\d{4}').Value) - 3
+    $selected = 'File {0:D4}.txt' -f $number
     $label = Wait-FolderControl $list -Name $selected
     Initialize-ShellGesture
     Select-ShellGroup $popup $label $label
     Wait-FolderSelection $list $selected
     $entry = Find-FolderItemContainer $list $selected
     $offset = $entry.Current.BoundingRectangle.Top - $list.Current.BoundingRectangle.Top
+    $elapsed.Restart()
     Set-FolderTestSort $popup 'SortByName' 'Name'
-    $next = 'File {0:D3}.txt' -f ($number + 1)
+    $next = 'File {0:D4}.txt' -f ($number + 1)
     $null = Wait-VisualCondition 'the next numbered file to be below the selected file' {
         $a = Find-FolderItemContainer $list $selected
         $b = Find-FolderItemContainer $list $next
         $a -and $b -and $b.Current.BoundingRectangle.Top -gt $a.Current.BoundingRectangle.Top
     }
     Wait-FolderSelection $list $selected
+    Write-Host "Large folder, sort by name including menu and selection check: $($elapsed.ElapsedMilliseconds) ms"
     Assert-PresentationScroll $list $selected $offset
+
+    Send-VisualKeys '^f'
+    $elapsed.Restart()
+    Send-VisualKeys "$count"
+    $null = Wait-FolderControl $list -Name "File $count.txt"
+    Write-Host "Large folder, search for the last file including typing delay: $($elapsed.ElapsedMilliseconds) ms"
+    if (Find-VisibleFolderControl $list -Name $selected) { throw 'The search still shows the previous selection.' }
+    Save-VisualFrame 'Search finds the last file in a large folder'
 }

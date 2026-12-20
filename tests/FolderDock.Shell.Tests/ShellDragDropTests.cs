@@ -166,10 +166,41 @@ public sealed class ShellDragDropTests : IDisposable
             finally { Marshal.ReleaseComObject(shell); }
 
             AssertShellFilesOnCurrentThread(linkPath);
+            var sibling = Path.Combine(_folder, "also selected.txt");
+            File.WriteAllText(sibling, "sibling");
+            AssertShellFilesOnCurrentThread(sibling, linkPath);
             Assert.True(File.Exists(linkPath));
             Assert.Equal(!targetIsMissing, targetsFolder ? Directory.Exists(target) : File.Exists(target));
             if (!targetsFolder && !targetIsMissing) Assert.Equal("target", File.ReadAllText(target));
         });
+    }
+
+    [Fact]
+    public void SiblingsKeepSelectionOrderAndOriginalPathsInBothFormats()
+    {
+        var first = Path.Combine(_folder, "Z.txt");
+        var second = Path.Combine(_folder, "Данные № 2.txt");
+        var nested = Directory.CreateDirectory(Path.Combine(_folder, "目录")).FullName;
+        var link = Path.Combine(_folder, "A.url");
+        File.WriteAllText(first, "one");
+        File.WriteAllText(second, "two");
+        File.WriteAllText(link, "[InternetShortcut]\r\nURL=https://example.invalid/\r\n");
+
+        InSta(() => AssertShellFilesOnCurrentThread(first, second, nested, link));
+    }
+
+    [Fact]
+    public void MissingSiblingRejectsTheEntireSelection()
+    {
+        var first = Path.Combine(_folder, "first.txt");
+        var second = Path.Combine(_folder, "second.txt");
+        var missing = Path.Combine(_folder, "deleted.txt");
+        File.WriteAllText(first, "one");
+        File.WriteAllText(second, "two");
+
+        InSta(() => Assert.ThrowsAny<Exception>(() => ShellSelection.CreateDataObject([first, second, missing])));
+
+        Assert.False(File.Exists(missing));
     }
 
     [Fact]

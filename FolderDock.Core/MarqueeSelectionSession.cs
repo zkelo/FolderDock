@@ -17,7 +17,7 @@ public sealed class MarqueeSelectionSession<T> where T : notnull
     // Keep offscreen bounds when their item containers are recycled during scrolling.
     public void RecordBounds(T item, SelectionBounds bounds) => _itemBounds[item] = bounds;
 
-    public IReadOnlyCollection<T> ItemsIn(SelectionBounds bounds)
+    public HashSet<T> ItemsIn(SelectionBounds bounds)
     {
         var selected = _addToSelection ? new HashSet<T>(PreviousSelection) : new HashSet<T>();
         foreach (var (item, itemBounds) in _itemBounds)

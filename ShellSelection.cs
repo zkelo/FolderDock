@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 
@@ -35,35 +34,64 @@ internal static class ShellSelection
         GetForPaths(paths, owner, ids => CreateMixedMenu<T>(ids, owner));
 
     // The caller owns the returned COM reference. Resolve every path before
-    // binding so a missing item cannot silently turn into a partial action.
+    // requesting the UI object so a missing item cannot cause a partial action.
     private static T GetForPaths<T>(IReadOnlyList<string> paths, nint owner, Func<nint[], T> forMixedParents)
         where T : class
     {
         ArgumentNullException.ThrowIfNull(paths);
         if (paths.Count == 0) throw new ArgumentException("Select at least one item.", nameof(paths));
 
-        var absoluteIds = new nint[paths.Count];
+        var ownedIds = new nint[paths.Count];
         try
         {
-            for (var i = 0; i < paths.Count; i++)
-                Marshal.ThrowExceptionForHR(SHParseDisplayName(paths[i], 0, out absoluteIds[i], 0, out _));
+            ParseAbsolute(paths[0], out ownedIds[0]);
+            if (HaveSameParent(paths))
+                return GetSiblingObject<T>(ownedIds, owner, paths);
 
-            var parentPath = Path.GetDirectoryName(paths[0]);
-            var siblings = paths.All(path => Path.GetDirectoryName(path) == parentPath);
-            return siblings ? GetSiblingObject<T>(absoluteIds, owner) : forMixedParents(absoluteIds);
+            for (var i = 1; i < paths.Count; i++)
+                ParseAbsolute(paths[i], out ownedIds[i]);
+            return forMixedParents(ownedIds);
         }
         finally
         {
-            foreach (var id in absoluteIds) Marshal.FreeCoTaskMem(id);
+            foreach (var id in ownedIds) Marshal.FreeCoTaskMem(id);
         }
     }
 
-    private static T GetSiblingObject<T>(nint[] ids, nint owner) where T : class
+    private static bool HaveSameParent(IReadOnlyList<string> paths)
+    {
+        var parent = Path.GetDirectoryName(paths[0].AsSpan());
+        for (var i = 1; i < paths.Count; i++)
+            if (!Path.GetDirectoryName(paths[i].AsSpan()).SequenceEqual(parent)) return false;
+        return true;
+    }
+
+    private static void ParseAbsolute(string path, out nint id) =>
+        Marshal.ThrowExceptionForHR(SHParseDisplayName(path, 0, out id, 0, out _));
+
+    private static void ParseSibling(IShellFolder folder, string path, out nint id)
+    {
+        // Avoid resolving the entire parent path again for each selected item.
+        var name = Path.GetFileName(path);
+        if (folder.ParseDisplayName(0, 0, name, 0, out id, 0) >= 0 && id != 0) return;
+
+        // Shell namespace providers may only accept a fully qualified name.
+        Marshal.FreeCoTaskMem(id);
+        id = 0;
+        ParseAbsolute(path, out id);
+    }
+
+    private static T GetSiblingObject<T>(nint[] ids, nint owner, IReadOnlyList<string>? paths = null) where T : class
     {
         var folderId = typeof(IShellFolder).GUID;
         Marshal.ThrowExceptionForHR(SHBindToParent(ids[0], ref folderId, out var folder, out _));
         try
         {
+            if (paths is not null)
+                for (var i = 1; i < paths.Count; i++)
+                    ParseSibling(folder, paths[i], out ids[i]);
+
+            // These borrowed child pointers may refer to either absolute or relative PIDLs.
             var children = Array.ConvertAll(ids, ILFindLastID);
             var iid = typeof(T).GUID;
             folder.GetUIObjectOf(owner, (uint)children.Length, children, ref iid, 0, out var value);
@@ -114,8 +142,10 @@ internal static class ShellSelection
     [ComImport, Guid("000214E6-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IShellFolder
     {
-        // Reserve the preceding vtable slots. Only GetUIObjectOf is invoked.
-        void ParseDisplayName();
+        [PreserveSig]
+        int ParseDisplayName(nint owner, nint context, [MarshalAs(UnmanagedType.LPWStr)] string name,
+            nint eaten, out nint id, nint attributes);
+        // Reserve the intervening vtable slots.
         void EnumObjects();
         void BindToObject();
         void BindToStorage();

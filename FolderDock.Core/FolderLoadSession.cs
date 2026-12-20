@@ -16,12 +16,25 @@ public sealed class FolderLoadSession
 
     /// Returns null for a cancelled or superseded read. Check IsCurrent after
     /// awaiting, before presenting a completion on the UI thread.
-    public async Task<FolderLoadCompletion?> LoadAsync(
+    public Task<FolderLoadCompletion?> LoadAsync(
         string folder, FolderSortOrder sortOrder = FolderSortOrder.Name, bool foldersFirst = true)
     {
         ArgumentNullException.ThrowIfNull(folder);
-        var completion = await _requests.RunAsync(token => _reader.ReadAsync(folder, sortOrder, foldersFirst, token))
-            .ConfigureAwait(false);
+        return RunAsync(token => _reader.ReadAsync(folder, sortOrder, foldersFirst, token));
+    }
+
+    public Task<FolderLoadCompletion?> ReorderAsync(FolderSnapshot snapshot, FolderSortOrder order, bool foldersFirst)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        return RunAsync(token => Task.Run(() => snapshot with
+        {
+            Entries = FolderSnapshotEntry.InDisplayOrder(snapshot.Entries, order, foldersFirst, token)
+        }, token));
+    }
+
+    private async Task<FolderLoadCompletion?> RunAsync(Func<CancellationToken, Task<FolderSnapshot>> load)
+    {
+        var completion = await _requests.RunAsync(load).ConfigureAwait(false);
         return completion is null ? null
             : new FolderLoadCompletion(completion.RequestId, completion.Result);
     }

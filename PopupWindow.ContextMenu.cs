@@ -20,9 +20,10 @@ public sealed partial class PopupWindow
         // The native menu and its command can deactivate the popup while
         // dismissal is suspended. Reconcile that activation after they return.
         _shellMenuOpen = true;
+        var invoked = false;
         try
         {
-            ShellContextMenu.Show(_chrome.Hwnd, _selection.PathsFor(entry.FullPath, _displayedEntries));
+            invoked = ShellContextMenu.Show(_chrome.Hwnd, _selection.PathsFor(entry.FullPath, _displayed));
         }
         catch (Exception exception)
         {
@@ -34,7 +35,7 @@ public sealed partial class PopupWindow
         }
 
         // Shell commands can change the folder asynchronously.
-        if (generation == _popupGeneration) RefreshContents();
+        if (invoked && generation == _popupGeneration) RefreshContents();
     }
 
     private async Task CompleteShellMenuAsync(int generation, int menuVersion)

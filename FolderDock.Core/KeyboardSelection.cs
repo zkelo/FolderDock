@@ -20,7 +20,7 @@ public sealed class KeyboardSelection<T> where T : class
     }
 
     public IEnumerable<T> Move(IReadOnlyList<T> displayed, int index, IReadOnlyCollection<T> selected,
-        bool extend, bool preserve)
+        bool extend, bool preserve, Func<T, int>? indexOf = null)
     {
         var current = displayed[index];
         Current = current;
@@ -36,7 +36,12 @@ public sealed class KeyboardSelection<T> where T : class
         }
 
         var start = index;
-        if (_anchor is not null)
+        if (_anchor is not null && indexOf is not null)
+        {
+            var position = indexOf(_anchor);
+            if (position >= 0) start = position;
+        }
+        else if (_anchor is not null)
         {
             for (var i = 0; i < displayed.Count; i++)
             {

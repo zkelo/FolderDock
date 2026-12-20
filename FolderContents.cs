@@ -1,39 +1,55 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using FolderDock.Core;
 
 namespace FolderDock;
 
-/// The entries read from a folder and a flag indicating an access failure.
-/// The UI can distinguish an empty folder from denied access or a disconnected drive.
-public sealed record FolderContents(IReadOnlyList<FolderEntry> Entries, bool Failed)
+/// Immutable row order and path index. Only WinUI changes the selection, focus and images of individual rows.
+internal sealed class FolderContents
 {
-    public static FolderContents FromSnapshot(FolderSnapshot snapshot, IReadOnlySet<string>? retainedPaths = null) => new(
-        // Reuse the display limit before allocating view entries on the UI thread.
-        // Directory enumeration/sorting remains complete in the reader.
-        snapshot.DisplayEntries(retainedPaths).Select(entry => FolderEntry.FromSnapshot(entry)).ToArray(),
-        snapshot.Failed);
+    private readonly Dictionary<string, int> _positions;
 
-    internal static IReadOnlyList<FolderEntry> ReuseEntries(
-        IReadOnlyList<FolderEntry> displayed, IReadOnlyList<FolderEntry> matches)
+    private FolderContents(FolderSnapshot snapshot, FolderEntry[] entries, Dictionary<string, int> positions)
     {
-        if (displayed.Count == 0 || matches.Count == 0) return matches;
+        Snapshot = snapshot;
+        Entries = entries;
+        _positions = positions;
+    }
 
-        var previousByPath = displayed.ToDictionary(entry => entry.FullPath, StringComparer.Ordinal);
-        var entries = new FolderEntry[matches.Count];
-        var unchanged = matches.Count == displayed.Count;
-        for (var index = 0; index < matches.Count; index++)
+    public static FolderContents Empty { get; } = new(FolderSnapshot.Empty, [], new(StringComparer.Ordinal));
+    public FolderSnapshot Snapshot { get; }
+    public FolderEntry[] Entries { get; }
+
+    public FolderEntry? Find(string? path) =>
+        path is not null && _positions.TryGetValue(path, out var index) ? Entries[index] : null;
+
+    public int IndexOf(FolderEntry entry) =>
+        _positions.TryGetValue(entry.FullPath, out var index) && ReferenceEquals(entry, Entries[index]) ? index : -1;
+
+    public static FolderContents FromSnapshot(FolderSnapshot snapshot, FolderContents previous, string? searchRoot = null)
+    {
+        // Metadata can change without altering a single binding. Keep the new timestamps for later sorts.
+        if (previous.HasSameRows(snapshot, searchRoot))
+            return new(snapshot, previous.Entries, previous._positions);
+
+        var rows = new FolderEntry[snapshot.Entries.Count];
+        var positions = new Dictionary<string, int>(rows.Length, StringComparer.Ordinal);
+        for (var index = 0; index < rows.Length; index++)
         {
-            var entry = matches[index];
-            if (previousByPath.TryGetValue(entry.FullPath, out var previous) && previous.Matches(entry))
-                entry = previous;
-            entries[index] = entry;
-            unchanged &= index < displayed.Count && ReferenceEquals(entry, displayed[index]);
+            var entry = snapshot.Entries[index];
+            var existing = previous.Find(entry.FullPath);
+            rows[index] = existing is not null && existing.Matches(entry, searchRoot)
+                ? existing : FolderEntry.FromSnapshot(entry, searchRoot);
+            positions[entry.FullPath] = index;
         }
+        return new(snapshot, rows, positions);
+    }
 
-        // The listing has no content timestamps. Retain the bindings and current
-        // icons, but a refresh still requests fresh thumbnails asynchronously.
-        return unchanged ? displayed : entries;
+    private bool HasSameRows(FolderSnapshot snapshot, string? searchRoot)
+    {
+        if (snapshot.Entries.Count != Entries.Length) return false;
+        for (var index = 0; index < Entries.Length; index++)
+            if (!Entries[index].Matches(snapshot.Entries[index], searchRoot)) return false;
+        return true;
     }
 }

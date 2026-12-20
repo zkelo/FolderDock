@@ -74,7 +74,7 @@ public sealed class FolderSnapshotReaderTests : IDisposable
     }
 
     [Fact]
-    public async Task DateModifiedOrdersFoldersThenFilesBeforeTheDisplayLimitAndBreaksTiesByName()
+    public async Task DateModifiedOrdersFoldersThenFilesAndBreaksTiesByName()
     {
         var oldDate = new DateTime(2020, 1, 1, 12, 0, 0, DateTimeKind.Utc);
         var olderFolder = CreateDirectory("a folder");
@@ -85,7 +85,8 @@ public sealed class FolderSnapshotReaderTests : IDisposable
         var tiedFileA = CreateFile("a.txt");
         File.SetLastWriteTimeUtc(tiedFileB, oldDate);
         File.SetLastWriteTimeUtc(tiedFileA, oldDate);
-        for (var index = 0; index < FolderSearch.MaxResults; index++)
+        const int otherFiles = 500;
+        for (var index = 0; index < otherFiles; index++)
             File.SetLastWriteTimeUtc(CreateFile($"item {index:D4}.txt"), oldDate.AddDays(-1));
         var newest = CreateFile("z last by name.txt");
         File.SetLastWriteTimeUtc(newest, oldDate.AddDays(1));
@@ -95,7 +96,7 @@ public sealed class FolderSnapshotReaderTests : IDisposable
 
         var expected = new[] { newerFolder, olderFolder, newest, tiedFileA, tiedFileB };
         Assert.Equal(expected, result.Entries.Take(expected.Length).Select(entry => entry.FullPath));
-        Assert.Equal(FolderSearch.MaxResults + expected.Length, result.Entries.Count);
+        Assert.Equal(otherFiles + expected.Length, result.Entries.Count);
 
         var mixed = await reader.ReadAsync(_root, FolderSortOrder.DateModified, foldersFirst: false);
         Assert.Equal(new[] { newest, tiedFileA, tiedFileB, newerFolder },
@@ -153,17 +154,40 @@ public sealed class FolderSnapshotReaderTests : IDisposable
     }
 
     [Fact]
-    public async Task ReadsAllEntriesBeforeTheUiAppliesItsDisplayLimit()
+    public async Task ReadsAllEntriesBeyondTheSearchLimit()
     {
-        for (var index = FolderSearch.MaxResults + 10; index >= 0; index--)
+        const int lastIndex = 1_023;
+        for (var index = lastIndex; index >= 0; index--)
             CreateFile($"item {index:D4}.txt");
 
         var result = await new FileSystemFolderSnapshotReader().ReadAsync(_root);
 
         Assert.False(result.Failed);
-        Assert.Equal(FolderSearch.MaxResults + 11, result.Entries.Count);
+        Assert.Equal(lastIndex + 1, result.Entries.Count);
         Assert.Equal("item 0000.txt", result.Entries[0].Name);
-        Assert.Equal($"item {FolderSearch.MaxResults + 10:D4}.txt", result.Entries[^1].Name);
+        Assert.Equal($"item {lastIndex:D4}.txt", result.Entries[^1].Name);
+    }
+
+    [Fact]
+    public async Task NameListingCapturesBothTimestampsForSubsequentSorts()
+    {
+        var first = CreateFile("a.txt");
+        var second = CreateDirectory("z");
+        var day = new DateTime(2020, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        File.SetCreationTimeUtc(first, day);
+        File.SetLastWriteTimeUtc(first, day.AddDays(2));
+        Directory.SetCreationTimeUtc(second, day.AddDays(1));
+        Directory.SetLastWriteTimeUtc(second, day);
+
+        var snapshot = await new FileSystemFolderSnapshotReader().ReadAsync(_root, foldersFirst: false);
+        File.Delete(first);
+        Directory.Delete(second);
+
+        var added = FolderSnapshotEntry.InDisplayOrder(snapshot.Entries, FolderSortOrder.DateAdded, false);
+        var modified = FolderSnapshotEntry.InDisplayOrder(snapshot.Entries, FolderSortOrder.DateModified, false);
+
+        Assert.Equal(new[] { second, first }, added.Select(item => item.FullPath));
+        Assert.Equal(new[] { first, second }, modified.Select(item => item.FullPath));
     }
 
     [Fact]

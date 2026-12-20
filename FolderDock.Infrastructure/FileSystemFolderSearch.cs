@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using FolderDock.Core;
 
 namespace FolderDock.Infrastructure;
@@ -44,9 +45,10 @@ public sealed class FileSystemFolderSearch : IFolderSearch
             try
             {
                 // Enumerate lazily so cancellation and the limit also bound work in a single directory.
-                foreach (var entry in FileSystemFolderEntry.EnumerateVisible(folder, cancellationToken))
+                foreach (var match in FileSystemFolderEntry.EnumerateVisible(folder, cancellationToken, ReadMatch))
                 {
-                    VisitEntry(entry);
+                    if (match is null) continue;
+                    _matches.Add(match);
                     if (LimitReached) return;
                 }
             }
@@ -59,19 +61,16 @@ public sealed class FileSystemFolderSearch : IFolderSearch
             }
         }
 
-        private void VisitEntry(FileSystemFolderEntry entry)
+        private FolderSnapshotEntry? ReadMatch(ref FileSystemEntry entry)
         {
-            if (!entry.HasAttributes)
-            {
-                _incomplete = true;
-                return;
-            }
+            var match = FolderSearch.MatchesName(entry.FileName, query)
+                ? FileSystemFolderEntry.Read(ref entry)
+                : null;
 
-            if (FolderSearch.MatchesName(entry.Name, query))
-                _matches.Add(entry.Read(sortOrder));
+            if (entry.IsDirectory && (entry.Attributes & FileAttributes.ReparsePoint) == 0)
+                _pending.Push(match?.FullPath ?? entry.ToFullPath());
 
-            if (!LimitReached && entry.CanDescend)
-                _pending.Push(entry.FullPath);
+            return match;
         }
     }
 }

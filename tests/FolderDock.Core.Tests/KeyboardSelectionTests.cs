@@ -9,6 +9,14 @@ public sealed class KeyboardSelectionTests
     private readonly string[] _items = ["a", "b", "c", "d", "e"];
 
     [Fact]
+    public void IndexedRangeFollowsReorderedAnchorAndHandlesRemoval()
+    {
+        Move(2);
+        Assert.Equal(["d", "c"], _keyboard.Move(["a", "d", "c"], 1, [], true, false, item => item == "c" ? 2 : -1));
+        Assert.Equal(["b"], _keyboard.Move(["d", "b"], 1, [], true, false, _ => -1));
+    }
+
+    [Fact]
     public void ShiftExtendsShrinksAndReversesAroundTheSameItem()
     {
         Assert.Equal(["c"], Move(2));

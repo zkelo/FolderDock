@@ -12,7 +12,12 @@ internal sealed class FolderItemSelection
 
     public void Replace(IEnumerable<FolderEntry> entries)
     {
-        var next = entries.ToHashSet();
+        if (ReferenceEquals(entries, _selected)) return;
+        ReplaceWithSet(entries.ToHashSet());
+    }
+
+    public void ReplaceWithSet(HashSet<FolderEntry> next)
+    {
         foreach (var entry in _selected)
             if (!next.Contains(entry)) entry.IsSelected = false;
         foreach (var entry in next)
@@ -30,19 +35,25 @@ internal sealed class FolderItemSelection
         }
     }
 
-    public void KeepDisplayed(IReadOnlyList<FolderEntry> entries)
+    public void KeepDisplayed(FolderContents contents)
     {
         if (_selected.Count == 0) return;
-        var selectedPaths = _selected.Select(entry => entry.FullPath).ToHashSet(StringComparer.Ordinal);
-        Replace(entries.Where(entry => selectedPaths.Contains(entry.FullPath)));
+        Replace(_selected.Select(entry => contents.Find(entry.FullPath)).OfType<FolderEntry>());
     }
 
-    public IReadOnlyList<string> PathsFor(string origin, IReadOnlyList<FolderEntry> displayed)
+    public IReadOnlyList<string> PathsFor(string origin, FolderContents displayed)
     {
-        if (_selected.Any(entry => string.Equals(entry.FullPath, origin, StringComparison.Ordinal)))
-            return displayed.Where(_selected.Contains).Select(entry => entry.FullPath).ToArray();
+        if (displayed.Find(origin) is not { IsSelected: true })
+        {
+            Replace(Array.Empty<FolderEntry>());
+            return [origin];
+        }
+        if (_selected.Count == 1) return [origin];
 
-        Replace(Array.Empty<FolderEntry>());
-        return new[] { origin };
+        // Preserve display order without scanning the entire folder for a small group.
+        var ordered = _selected.Count * Math.Log2(_selected.Count) < displayed.Entries.Length
+            ? _selected.OrderBy(displayed.IndexOf)
+            : displayed.Entries.Where(_selected.Contains);
+        return ordered.Select(entry => entry.FullPath).ToArray();
     }
 }

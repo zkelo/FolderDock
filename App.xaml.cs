@@ -22,8 +22,6 @@ public partial class App : Application
     private readonly SettingsService _settings;
     private readonly PreviewIntegration _preview;
     private readonly FolderPreferencesService _folderPreferences;
-    // One client for the application's lifetime keeps pooled connections reusable.
-    private readonly HttpClient _updateHttp = CreateUpdateClient();
     private readonly UpdateCheckCoordinator _updates;
     private readonly UpdateCheckTimer _updateTimer;
     private readonly CancellationTokenSource _shutdown = new();
@@ -169,16 +167,25 @@ public partial class App : Application
 
     private UpdateCheckCoordinator CreateUpdateChecks()
     {
-        var updates = new UpdateService(
-            new GitHubReleaseSource(_updateHttp, AppInfo.Version),
-            new DownloadedUpdateInstaller(_updateHttp, new ProcessUpdateInstallerLauncher(),
-                Path.GetTempPath()),
+        var shutdown = _shutdown.Token;
+        return new UpdateCheckCoordinator(() => CreateUpdateService(shutdown),
+            new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")),
+            TimeProvider.System, shutdown,
+            reportFailure: exception => Trace.WriteLine($"FolderDock: update failed: {exception}"));
+    }
+
+    // The first actual check initializes the shared client on a worker thread.
+    private static UpdateService CreateUpdateService(CancellationToken shutdown)
+    {
+        shutdown.ThrowIfCancellationRequested();
+        var client = CreateUpdateClient();
+        // Registering after a concurrent shutdown also disposes the client immediately.
+        shutdown.Register(client.Dispose);
+        return new UpdateService(
+            new GitHubReleaseSource(client, AppInfo.Version),
+            new DownloadedUpdateInstaller(client, new ProcessUpdateInstallerLauncher(), Path.GetTempPath()),
             AppInfo.Version,
             RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64");
-        return new UpdateCheckCoordinator(updates,
-            new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")),
-            TimeProvider.System, _shutdown.Token,
-            reportFailure: exception => Trace.WriteLine($"FolderDock: update failed: {exception}"));
     }
 
     private void ReceiveAutomaticUpdate(UpdateCheckResult result)
@@ -195,6 +202,5 @@ public partial class App : Application
         _shutdown.Cancel();
         _updates.Dispose();
         _shutdown.Dispose();
-        _updateHttp.Dispose();
     }
 }

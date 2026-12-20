@@ -33,6 +33,25 @@ public sealed class PinnedFolderServiceTests
     }
 
     [Fact]
+    public void RefreshChecksEachExactTargetOnceAndKeepsAllOfItsShortcutsInOrder()
+    {
+        var first = new FolderShortcut("First", "Documents", "first.lnk");
+        var missing = new FolderShortcut("Offline", "documents", "offline.lnk");
+        var last = new FolderShortcut("Last", first.FolderPath, "last.lnk");
+        var checkedFolders = new List<string>();
+        var store = new FakeShortcutStore(first, missing, last, missing with { ShortcutPath = "second.lnk" })
+        {
+            OnFolderCheck = checkedFolders.Add
+        };
+        store.MissingFolders.Add(missing.FolderPath);
+
+        var available = new PinnedFolderService(store).GetAvailable();
+
+        Assert.Equal(new[] { first, last }, available);
+        Assert.Equal(new[] { first.FolderPath, missing.FolderPath }, checkedFolders);
+    }
+
+    [Fact]
     public void ClosingTheManagerSkipsRemainingTargetChecks()
     {
         using var lifetime = new CancellationTokenSource();

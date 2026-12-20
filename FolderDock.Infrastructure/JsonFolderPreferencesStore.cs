@@ -50,7 +50,7 @@ public sealed class JsonFolderPreferencesStore : IFolderPreferencesStore
         return Path.Combine(_directory, hash + ".json");
     }
 
-    private sealed record Document(
+    internal sealed record Document(
         [property: JsonPropertyName("sort")] string? Sort,
         [property: JsonPropertyName("view"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? View,
         [property: JsonPropertyName("foldersFirst")] bool FoldersFirst = true)

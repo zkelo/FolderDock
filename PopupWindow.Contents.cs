@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using FolderDock.Core;
 using Microsoft.UI.Xaml;
@@ -12,9 +11,9 @@ public sealed partial class PopupWindow
 {
     private readonly FolderLoadSession _folderLoads;
     private readonly FolderSearchSession _folderSearch;
-
-    // Null means the current folder snapshot has not reached the UI yet.
     private FolderContents? _contents;
+    private RecursiveSearchResult? _searchResult;
+    private bool _readingFolder;
 
     private void ReloadAfterNavigation()
     {
@@ -22,183 +21,185 @@ public sealed partial class PopupWindow
         Root.Focus(FocusState.Programmatic);
         ResetSearch();
         PrepareContentsLoad(folder);
-        UpdateFolderMonitor();
         StartContentsLoad();
     }
 
-    private void RefreshContents()
-    {
-        if (_navigation.CurrentFolder is null || !_chrome.IsVisible) return;
-        UpdateFolderMonitor();
-        // Keep the current folder visible while its replacement snapshot is
-        // read. In particular, the watcher's registration check must not flash
-        // an empty/loading view or temporarily shrink an already populated window.
-        StartContentsLoad(preserveView: true);
-    }
+    private void RefreshContents() => StartContentsLoad(preserveView: true);
 
     private void ResetSearch()
     {
-        // Navigation already cleared the query before TextChanged can run.
         ResetKeyboardSelection();
         SearchBox.Text = string.Empty;
     }
 
+    private void ReleaseContents()
+    {
+        _contents = null;
+        _searchResult = null;
+        _readingFolder = false;
+        ReplaceEntries(FolderContents.Empty);
+    }
+
     private void PrepareContentsLoad(string folder)
     {
+        CancelContentsLoad();
+        ReleaseContents();
         SettingsDiagnostics.Report(_preferences.Open(folder));
         RenderSortMenu();
         RenderFolderView();
-        CancelContentsLoad();
-        _contents = null;
-        ReplaceEntries(Array.Empty<FolderEntry>());
         SearchStatus.Visibility = Visibility.Collapsed;
-        ShowLoadingStatus();
+        ShowLoadingStatus("Folder_Loading");
         BackButton.Visibility = _navigation.CanNavigateBack
             ? Visibility.Visible
             : Visibility.Collapsed;
         ResizeToFit();
     }
 
-    private void StartContentsLoad(bool preserveView = false)
+    private void StartContentsLoad(bool preserveView = false, bool reorder = false)
     {
-        // Activation can dismiss a popup, so recheck visibility before reading.
-        if (_navigation.CurrentFolder is null || !_chrome.IsVisible) return;
-        _ = ReadContentsAsync(_navigation.CurrentFolder, preserveView);
-        if (_navigation.HasSearchQuery) ApplySearch(preserveView);
+        if (_navigation.CurrentFolder is not { } folder || !_chrome.IsVisible) return;
+        var canReorder = reorder && _folderRefresh.IsWatching;
+        _folderRefresh.Watch(folder, _navigation.HasSearchQuery, () =>
+        {
+            if (!_chrome.IsVisible || _dragInProgress) return;
+            var useSnapshot = canReorder && _folderRefresh.IsWatching;
+            if (_navigation.HasSearchQuery)
+                _ = SearchRecursivelyAsync(folder, _navigation.SearchQuery, preserveView, useSnapshot);
+            else
+                _ = ReadContentsAsync(folder, preserveView, useSnapshot);
+        });
     }
 
-    private async Task ReadContentsAsync(string folder, bool preserveView)
+    private async Task ReadContentsAsync(string folder, bool preserveView, bool reorder)
     {
         var preferences = _preferences.Current;
-        var completion = await _folderLoads.LoadAsync(folder, preferences.Sort, preferences.FoldersFirst);
-        if (completion is null || !_folderLoads.IsCurrent(completion) || !_chrome.IsVisible)
-            return;
+        var previous = _contents ?? FolderContents.Empty;
+        // Never cancel a filesystem refresh in favor of sorting an outdated snapshot.
+        var reuse = reorder && !_readingFolder && _contents is { Snapshot.Failed: false };
+        _readingFolder = !reuse;
+        var completion = reuse
+            ? await _folderLoads.ReorderAsync(previous.Snapshot, preferences.Sort, preferences.FoldersFirst)
+            : await _folderLoads.LoadAsync(folder, preferences.Sort, preferences.FoldersFirst);
+        if (completion is null || !_folderLoads.IsCurrent(completion)) return;
 
-        var snapshot = completion.Snapshot;
-        var retain = preserveView && !_navigation.HasSearchQuery && snapshot.Entries.Count > FolderSearch.MaxResults;
-        _contents = FolderContents.FromSnapshot(snapshot, retain ? RetainedDisplayPaths() : null);
-        // Search owns the visible results until its query is cleared. Keep the
-        // new folder snapshot ready without restarting or replacing that search.
-        if (!_navigation.HasSearchQuery) ApplySearch(preserveView);
-        ResizeToFit();
+        // Only immutable row data is accessed here. No UI objects or images are created on this worker.
+        var contents = await Task.Run(() => FolderContents.FromSnapshot(completion.Snapshot, previous));
+        if (!_folderLoads.IsCurrent(completion) || !_chrome.IsVisible) return;
+
+        _readingFolder = false;
+        _contents = contents;
+        ShowFolder(contents, preserveView, refreshImages: preserveView && !reuse);
+        if (previous.Entries.Length != contents.Entries.Length) ResizeToFit();
     }
 
-    private void ShowLoadingStatus()
+    private void ShowFolder(FolderContents contents, bool preserveView, bool refreshImages)
     {
-        EmptyText.Text = Loc.Get("Folder_Loading");
+        ShowEntries(contents, preserveView, refreshImages);
+        EmptyText.Text = Loc.Get(contents.Snapshot.Failed ? "Folder_AccessDenied" : "Folder_Empty");
+        EmptyText.Visibility = contents.Entries.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ShowLoadingStatus(string message)
+    {
+        EmptyText.Text = Loc.Get(message);
         EmptyText.Visibility = Visibility.Visible;
     }
 
     private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
-        // TextChanged can fire during InitializeComponent before the window is ready.
         if (_navigation.CurrentFolder is null) return;
         if (SearchBox.Text.Length > 0) RememberSearchCursor();
         var wasSearching = _navigation.HasSearchQuery;
         if (!_navigation.SetSearchQuery(SearchBox.Text)) return;
         ResetKeyboardSelection();
-        _selection.Replace(Array.Empty<FolderEntry>());
-        UpdateFolderMonitor();
-        ApplySearch();
-        if (wasSearching != _navigation.HasSearchQuery)
-            ResizeToFit();
+        CancelReads();
+        _searchResult = null;
+        SearchStatus.Visibility = Visibility.Collapsed;
+        ReplaceEntries(FolderContents.Empty);
+
+        // A recursive scan already visits the root. Reconcile its listing only when leaving search.
+        if (!_navigation.HasSearchQuery && _contents is { } cached)
+            ShowFolder(cached, preserveView: false, refreshImages: false);
+        else
+            ShowLoadingStatus(_navigation.HasSearchQuery ? "Search_InProgress" : "Folder_Loading");
+
+        StartContentsLoad(preserveView: !_navigation.HasSearchQuery && _contents is not null);
+        if (wasSearching != _navigation.HasSearchQuery) ResizeToFit();
     }
 
-    private void ApplySearch(bool preserveView = false)
+    private void CancelReads()
     {
+        _folderLoads.Cancel();
         _folderSearch.Cancel();
-        if (!preserveView) SearchStatus.Visibility = Visibility.Collapsed;
-        if (_navigation.HasSearchQuery && _navigation.CurrentFolder is not null)
-        {
-            if (!preserveView)
-            {
-                ReplaceEntries(Array.Empty<FolderEntry>());
-                EmptyText.Text = Loc.Get("Search_InProgress");
-                EmptyText.Visibility = Visibility.Visible;
-            }
-            _ = SearchRecursivelyAsync(_navigation.CurrentFolder, _navigation.SearchQuery, preserveView);
-            return;
-        }
-
-        if (_contents is null)
-        {
-            if (!preserveView)
-            {
-                ReplaceEntries(Array.Empty<FolderEntry>());
-                ShowLoadingStatus();
-            }
-            return;
-        }
-
-        var matches = _contents.Entries;
-        ShowEntries(matches, preserveView);
-        EmptyText.Text = Loc.Get(_contents.Failed ? "Folder_AccessDenied" : "Folder_Empty");
-        EmptyText.Visibility = matches.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        _readingFolder = false;
     }
 
     private void CancelContentsLoad()
     {
-        _folderLoads.Cancel();
-        _folderSearch.Cancel();
+        CancelReads();
         _thumbnails.Cancel();
     }
 
-    private async Task SearchRecursivelyAsync(string folder, string query, bool preserveView)
+    private async Task SearchRecursivelyAsync(string folder, string query, bool preserveView, bool reorder)
     {
         var preferences = _preferences.Current;
-        var completion = await _folderSearch.SearchAsync(folder, query, preferences.Sort, preferences.FoldersFirst);
-        if (completion is null || !_folderSearch.IsCurrent(completion)
-            || _navigation.CurrentFolder != folder
-            || _navigation.SearchQuery != query || !_chrome.IsVisible)
-            return;
+        if (!reorder) _searchResult = null;
+        var cached = _searchResult;
+        var completion = cached is { Failed: false }
+            ? await _folderSearch.ReorderAsync(cached, preferences.Sort, preferences.FoldersFirst)
+            : await _folderSearch.SearchAsync(folder, query, preferences.Sort, preferences.FoldersFirst);
+        if (completion is null || !_folderSearch.IsCurrent(completion)) return;
 
-        ShowSearchResults(folder, completion.Result, preserveView);
+        var result = completion.Result;
+        var previous = _displayed;
+        var snapshot = new FolderSnapshot(result.Entries, result.Failed);
+        var matches = await Task.Run(() => FolderContents.FromSnapshot(snapshot, previous, folder));
+        if (!_folderSearch.IsCurrent(completion) || _navigation.CurrentFolder != folder
+            || _navigation.SearchQuery != query || !_chrome.IsVisible) return;
+
+        _searchResult = result;
+        ShowEntries(matches, preserveView, refreshImages: preserveView && cached is null);
+        ShowSearchStatus(result);
     }
 
-    private void ShowSearchResults(string folder, RecursiveSearchResult result, bool preserveView)
+    private void ShowSearchStatus(RecursiveSearchResult result)
     {
-        var matches = result.Entries.Select(entry => FolderEntry.FromSnapshot(entry, folder)).ToArray();
-        ShowEntries(matches, preserveView);
         EmptyText.Text = Loc.Get(result.Failed ? "Folder_AccessDenied" : "Search_NoResults");
-        EmptyText.Visibility = matches.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        EmptyText.Visibility = result.Entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         var status = new List<string>();
-        if (result.Incomplete || (result.Failed && matches.Length > 0))
+        if (result.Incomplete || (result.Failed && result.Entries.Count > 0))
             status.Add(Loc.Get("Search_PartialResults"));
         if (result.LimitReached) status.Add(Loc.Get("Search_ResultLimit"));
         SearchStatus.Text = string.Join(" · ", status);
         SearchStatus.Visibility = status.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void ShowEntries(IReadOnlyList<FolderEntry> matches, bool preserveView)
+    private void ShowEntries(FolderContents contents, bool preserveView, bool refreshImages)
     {
-        var entries = FolderContents.ReuseEntries(_displayedEntries, matches);
-        if (!ReferenceEquals(entries, _displayedEntries))
-        {
-            if (preserveView && _displayedEntries.Count > 0)
-                ChangePresentation(() => ReplaceEntries(entries), returnFocus: false);
-            else
-                ReplaceEntries(entries);
-        }
+        if (ReferenceEquals(contents.Entries, _displayedEntries))
+            _displayed = contents;
+        else if (preserveView && _displayedEntries.Count > 0)
+            ChangePresentation(() => ReplaceEntries(contents), returnFocus: false);
+        else
+            ReplaceEntries(contents);
 
-        // Even when paths are unchanged, a file's contents may have changed.
-        _thumbnails.Schedule(entries, refresh: preserveView);
+        _thumbnails.Schedule(contents.Entries, refreshImages);
     }
 
-    private void ReplaceEntries(IReadOnlyList<FolderEntry> entries)
+    private void ReplaceEntries(FolderContents contents)
     {
         ResetDragGestures();
-        _thumbnails.Cancel();
-        _selection.KeepDisplayed(entries);
-        _displayedEntries = entries;
-        // One replacement per host instead of notifying both hosts for each item.
-        ItemsGrid.ItemsSource = entries;
-        ItemsList.ItemsSource = entries;
+        if (contents.Entries.Length == 0) _thumbnails.Cancel();
+        _selection.KeepDisplayed(contents);
+        _displayed = contents;
+        BindActiveView();
     }
 
-    private void UpdateFolderMonitor()
+    private void BindActiveView()
     {
-        if (_chrome.IsVisible && _navigation.CurrentFolder is { } folder)
-            _folderRefresh.Watch(folder, _navigation.HasSearchQuery, _preferences.Current.Sort);
+        var inactive = IsGridView ? (ListViewBase)ItemsList : ItemsGrid;
+        inactive.ItemsSource = null;
+        ActiveItemView.ItemsSource = _displayed.Entries;
     }
 }

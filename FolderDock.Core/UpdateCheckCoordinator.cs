@@ -3,7 +3,7 @@ namespace FolderDock.Core;
 /// Coordinates release queries across the lifetime of the resident application.
 public sealed class UpdateCheckCoordinator : IDisposable
 {
-    private readonly UpdateService _updates;
+    private readonly Lazy<UpdateService> _updates;
     private readonly DailyUpdateSchedule _schedule;
     private readonly Action<Exception>? _reportFailure;
     private readonly CancellationToken _applicationStopping;
@@ -12,13 +12,13 @@ public sealed class UpdateCheckCoordinator : IDisposable
     private CancellationTokenSource? _automaticInstall;
     private Task? _installation;
 
-    public UpdateCheckCoordinator(UpdateService updates, IUpdateCheckStore store, TimeProvider clock,
+    public UpdateCheckCoordinator(Func<UpdateService> createUpdates, IUpdateCheckStore store, TimeProvider clock,
         CancellationToken applicationStopping = default, Action<Exception>? reportFailure = null)
     {
-        ArgumentNullException.ThrowIfNull(updates);
+        ArgumentNullException.ThrowIfNull(createUpdates);
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(clock);
-        _updates = updates;
+        _updates = new Lazy<UpdateService>(createUpdates);
         _schedule = new DailyUpdateSchedule(store, clock);
         _reportFailure = reportFailure;
         _applicationStopping = applicationStopping;
@@ -78,7 +78,7 @@ public sealed class UpdateCheckCoordinator : IDisposable
         {
             if (_installation is { IsCompleted: false } active)
                 return active.WaitAsync(cancellationToken);
-            _installation = _updates.InstallAsync(update, cancellationToken);
+            _installation = Task.Run(() => _updates.Value.InstallAsync(update, cancellationToken), cancellationToken);
             return _installation;
         }
     }
@@ -93,7 +93,7 @@ public sealed class UpdateCheckCoordinator : IDisposable
 
     private async Task<UpdateCheckResult> CheckAndApplyAsync()
     {
-        var result = await _updates.CheckAsync(_applicationStopping).ConfigureAwait(false);
+        var result = await _updates.Value.CheckAsync(_applicationStopping).ConfigureAwait(false);
         if (result is not UpdateCheckResult.Available update) return result;
 
         // A window can close or the user can change preferences during the request.
