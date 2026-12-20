@@ -37,7 +37,7 @@ internal static class ThumbnailLoader
     {
         try
         {
-            var icon = await Task.Run(() => ShellIcon.Read(path, (int)ThumbnailSize), token);
+            var icon = await ShellIcon.ReadAsync(path, (int)ThumbnailSize, token);
             if (token.IsCancellationRequested) return null;
             var bitmap = new WriteableBitmap(icon.Width, icon.Height);
             using var stream = bitmap.PixelBuffer.AsStream();

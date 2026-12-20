@@ -133,6 +133,23 @@ public sealed class ShortcutFormatIconTests : IDisposable
     }
 
     [Fact]
+    public async Task ConcurrentInternetShortcutRequestsAllProduceVisibleIcons()
+    {
+        string[] targets = ["steam://rungameid/730", "http://127.0.0.1/", "https://127.0.0.1/"];
+        var paths = targets.Select((target, index) =>
+        {
+            var path = Path.Combine(_folder.Root, $"Link {index}.URL");
+            File.WriteAllText(path, $"[InternetShortcut]\r\nURL={target}\r\n", Encoding.Unicode);
+            return path;
+        }).ToArray();
+
+        var icons = await Task.WhenAll(paths.Select(path => ShellIcon.ReadAsync(path, 64, CancellationToken.None)));
+
+        foreach (var icon in icons)
+            Assert.Contains(icon.Pixels.Take(icon.Pixels.Length / 2).Where((_, i) => i % 4 == 3), alpha => alpha > 0);
+    }
+
+    [Fact]
     public void InternetShortcutsToTheSameUrlCanUseDifferentLocalIcons()
     {
         ShellIcon ReadInternetIcon(string name, string iconPath, int index)
