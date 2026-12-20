@@ -98,9 +98,9 @@ FFmpeg записывает рабочий стол с частотой 10 ка�
 ```powershell
 cd FolderDock
 dotnet build FolderDock.csproj -c Release -r win-x64 -p:Platform=x64
-# или сразу готовый exe (self-contained, WindowsAppSDKSelfContained — MSIX не нужен):
+# Publish a self-contained x64 build without MSIX.
 dotnet publish FolderDock.csproj -c Release -r win-x64 -p:Platform=x64
-# ARM64:
+# Publish the ARM64 build.
 dotnet publish FolderDock.csproj -c Release -r win-arm64 -p:Platform=ARM64
 ```
 
@@ -163,9 +163,9 @@ dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Releas
 
 В папке каждого языка в `Strings/` лежат два файла. В `Resources.resw` находятся строки приложения, в `PullRequest.resw` — подпись для тестовых сборок. Чтобы добавить язык, выполни три шага.
 
-1. Скопируй `Strings/en-US/` в `Strings/<твой тег>/` (например, `Strings/de-DE/`).
+1. Скопируй [Strings/en-US/](../Strings/en-US/) в папку с языковым тегом BCP 47, например `Strings/de-DE/`.
 2. Переведи элементы `<value>` в обоих файлах. Ключи должны совпадать во всех языках.
-3. Пересобери. Всё — без правок кода: WinUI PRI подхватывает папку автоматически.
+3. Пересобери приложение. WinUI автоматически добавит папку в индекс ресурсов PRI.
 
 Соглашения о ключах: ключи с точкой (`AddFolderLabel.Text`) привязываются к XAML-элементам через `x:Uid`; простые ключи (`Update_Checking`) используются из кода через `Loc.Get`/`Loc.Format` (`{0}`, `{1}` — подстановки, сохраняй их в переводах).
 

@@ -98,9 +98,9 @@ Command line:
 ```powershell
 cd FolderDock
 dotnet build FolderDock.csproj -c Release -r win-x64 -p:Platform=x64
-# or a ready-to-run exe (self-contained, WindowsAppSDKSelfContained — no MSIX needed):
+# Publish a self-contained x64 build without MSIX.
 dotnet publish FolderDock.csproj -c Release -r win-x64 -p:Platform=x64
-# ARM64:
+# Publish the ARM64 build.
 dotnet publish FolderDock.csproj -c Release -r win-arm64 -p:Platform=ARM64
 ```
 
@@ -163,9 +163,9 @@ UI languages: **English (en-US, default)**, **Русский (ru)**, **Укра�
 
 Each language directory under `Strings/` contains `Resources.resw` for the application and `PullRequest.resw` for the PR-only label. To add a language, follow these steps.
 
-1. Copy `Strings/en-US/` to `Strings/<your tag>/` (e.g. `Strings/de-DE/`).
+1. Copy [Strings/en-US/](../Strings/en-US/) to a directory named for the BCP 47 language tag, such as `Strings/de-DE/`.
 2. Translate the `<value>` elements in both files. Keep the keys identical across languages.
-3. Rebuild. That's it — no code changes: WinUI PRI picks the folder up automatically.
+3. Rebuild the app. WinUI automatically includes the new folder in the PRI resource index.
 
 Key conventions: keys with a dot (`AddFolderLabel.Text`) bind to XAML elements via `x:Uid`; plain keys (`Update_Checking`) are used from code via `Loc.Get`/`Loc.Format` (`{0}`, `{1}` are placeholders — keep them in translations).
 
