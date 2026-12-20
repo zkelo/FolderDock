@@ -34,16 +34,14 @@ public sealed class UpdateService
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        if (!Version.TryParse(release.Tag.TrimStart('v', 'V'), out var latest))
+        if (ReleaseInfo.ParseVersion(release.Tag) is not { } latest)
             return new UpdateCheckResult.Failure(UpdateError.InvalidReleaseVersion, release.Tag);
         if (!Version.TryParse(_currentVersion, out var current))
             return new UpdateCheckResult.Failure(UpdateError.InvalidCurrentVersion, _currentVersion);
         if (latest <= current)
             return new UpdateCheckResult.UpToDate(latest);
 
-        var installerName = $"FolderDock-Setup-{latest}-{_architecture}.exe";
-        var asset = release.Assets.FirstOrDefault(candidate =>
-            candidate.Name.Equals(installerName, StringComparison.OrdinalIgnoreCase));
+        var asset = release.Assets.FirstOrDefault(candidate => candidate.IsInstallerFor(latest, _architecture));
 
         return asset is null
             ? new UpdateCheckResult.Failure(UpdateError.InstallerUnavailable, release.Tag, _architecture)

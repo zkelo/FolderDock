@@ -14,12 +14,7 @@ public sealed class InstalledApplicationPreview : IPreviewTarget
 
     public static PreviewSettings Inspect(string programPath)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(programPath);
-        if (!Path.IsPathFullyQualified(programPath) ||
-            !string.Equals(Path.GetExtension(programPath), ".exe", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Choose an installed .exe file by its full path.", nameof(programPath));
-        var program = Path.GetFullPath(programPath);
-        if (!File.Exists(program)) throw new FileNotFoundException("The selected program could not be found.", program);
+        var program = PreviewExecutablePath.RequireInstalled(programPath);
         return new(PreviewSettings.ExecutableId, program, Path.GetFileNameWithoutExtension(program));
     }
 
@@ -33,7 +28,7 @@ public sealed class InstalledApplicationPreview : IPreviewTarget
 
     public Task ShowAsync(PreviewSettings settings, string file)
     {
-        var program = Inspect(settings.Path!).Path!;
+        var program = PreviewExecutablePath.RequireInstalled(settings.Path);
         using var process = Process.Start(CreateStartInfo(program, file))
             ?? throw new InvalidOperationException("The preview program could not be started.");
         _lastLaunch = ProcessIdentity.Capture(process) is { } identity ? new Launch(program, identity) : null;

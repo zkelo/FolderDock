@@ -1,30 +1,26 @@
-using System.Diagnostics;
-
 namespace FolderDock.Core;
 
 /// Coordinates release queries across the lifetime of the resident application.
 public sealed class UpdateCheckCoordinator : IDisposable
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromDays(1);
     private readonly UpdateService _updates;
-    private readonly IUpdateCheckStore _store;
-    private readonly TimeProvider _clock;
+    private readonly DailyUpdateSchedule _schedule;
+    private readonly Action<Exception>? _reportFailure;
     private readonly CancellationToken _applicationStopping;
     private readonly object _gate = new();
-    private DateTimeOffset? _lastAttempt;
     private Task<UpdateCheckResult>? _current;
     private CancellationTokenSource? _automaticInstall;
     private Task? _installation;
 
     public UpdateCheckCoordinator(UpdateService updates, IUpdateCheckStore store, TimeProvider clock,
-        CancellationToken applicationStopping = default)
+        CancellationToken applicationStopping = default, Action<Exception>? reportFailure = null)
     {
         ArgumentNullException.ThrowIfNull(updates);
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(clock);
         _updates = updates;
-        _store = store;
-        _clock = clock;
+        _schedule = new DailyUpdateSchedule(store, clock);
+        _reportFailure = reportFailure;
         _applicationStopping = applicationStopping;
     }
 
@@ -52,13 +48,15 @@ public sealed class UpdateCheckCoordinator : IDisposable
     public async Task<UpdateCheckResult?> CheckIfDueAsync(CancellationToken cancellationToken = default)
     {
         Task<UpdateCheckResult> check;
+        SettingsStoreException? storageError;
         lock (_gate)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (_current is { IsCompleted: false } ||
-                _installation is { IsCompleted: false } || !TryStartDailyCheck()) return null;
+            if (_current is { IsCompleted: false } || _installation is { IsCompleted: false }) return null;
+            if (!_schedule.TryStart(out storageError)) return null;
             check = StartCheck();
         }
+        if (storageError is not null) _reportFailure?.Invoke(storageError);
         return await check.WaitAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -88,7 +86,8 @@ public sealed class UpdateCheckCoordinator : IDisposable
     // Closing a manager cancels its own wait, even if it started the shared query.
     private Task<UpdateCheckResult> StartCheck()
     {
-        _current = CheckAndApplyAsync();
+        // A synchronous release source or failure reporter must not run inside the lock.
+        _current = Task.Run(CheckAndApplyAsync, _applicationStopping);
         return _current;
     }
 
@@ -117,30 +116,8 @@ public sealed class UpdateCheckCoordinator : IDisposable
         }
         catch (Exception exception)
         {
-            Trace.WriteLine($"FolderDock: automatic installation failed: {exception}");
+            _reportFailure?.Invoke(exception);
             return new UpdateCheckResult.Failure(UpdateError.InstallationFailed, exception.Message);
         }
-    }
-
-    private bool TryStartDailyCheck()
-    {
-        var now = _clock.GetUtcNow();
-        try
-        {
-            _lastAttempt ??= _store.ReadLastCheckUtc();
-            if (_lastAttempt is { } last && last <= now && now - last < Interval)
-                return false;
-
-            // Record attempts before contacting GitHub so an outage cannot cause a retry loop.
-            _lastAttempt = now;
-            _store.WriteLastCheckUtc(now);
-        }
-        catch (SettingsStoreException exception)
-        {
-            // Keep the daily limit in memory if the local state file is unavailable.
-            _lastAttempt = now;
-            Trace.WriteLine($"FolderDock: update check state unavailable: {exception.Message}");
-        }
-        return true;
     }
 }

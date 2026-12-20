@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  FolderDock — Russian (ru).
-  To add a language, copy this folder to Strings/<BCP-47 tag>/ (e.g. Strings/de-DE/),
-  translate the <value> elements and rebuild. Keep the keys identical across languages.
-  Keys with a dot (Foo.Text) bind to XAML elements via x:Uid.
-  Code uses Loc.Get and Loc.Format for plain keys, with {0} and {1} as placeholders.
--->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>

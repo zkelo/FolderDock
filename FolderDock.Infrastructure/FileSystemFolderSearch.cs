@@ -35,20 +35,17 @@ public sealed class FileSystemFolderSearch : IFolderSearch
             while (!LimitReached && _pending.TryPop(out var folder))
                 ScanDirectory(folder, isRoot: false);
 
-            cancellationToken.ThrowIfCancellationRequested();
-            _matches.Sort((left, right) => FolderSnapshotEntry.Compare(left, right, sortOrder, foldersFirst));
-            return new RecursiveSearchResult(_matches.ToArray(), _failed, _incomplete, LimitReached);
+            var ordered = FolderSnapshotEntry.InDisplayOrder(_matches, sortOrder, foldersFirst, cancellationToken);
+            return new RecursiveSearchResult(ordered, _failed, _incomplete, LimitReached);
         }
 
         private void ScanDirectory(string folder, bool isRoot)
         {
-            cancellationToken.ThrowIfCancellationRequested();
             try
             {
                 // Enumerate lazily so cancellation and the limit also bound work in a single directory.
-                foreach (var entry in FileSystemFolderEntry.Enumerate(folder))
+                foreach (var entry in FileSystemFolderEntry.EnumerateVisible(folder, cancellationToken))
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
                     VisitEntry(entry);
                     if (LimitReached) return;
                 }
@@ -62,23 +59,19 @@ public sealed class FileSystemFolderSearch : IFolderSearch
             }
         }
 
-        private void VisitEntry(FileSystemInfo entry)
+        private void VisitEntry(FileSystemFolderEntry entry)
         {
-            if (FileSystemFolderEntry.ReadAttributes(entry) is not { } attributes)
+            if (!entry.HasAttributes)
             {
                 _incomplete = true;
                 return;
             }
 
-            if ((attributes & FileAttributes.Hidden) != 0) return;
-
-            var isDirectory = (attributes & FileAttributes.Directory) != 0;
             if (FolderSearch.MatchesName(entry.Name, query))
-                _matches.Add(FileSystemFolderEntry.Read(entry, isDirectory, sortOrder));
+                _matches.Add(entry.Read(sortOrder));
 
-            // Matching directories are searched too, but links and junctions are never followed.
-            if (isDirectory && !LimitReached && (attributes & FileAttributes.ReparsePoint) == 0)
-                _pending.Push(entry.FullName);
+            if (!LimitReached && entry.CanDescend)
+                _pending.Push(entry.FullPath);
         }
     }
 }

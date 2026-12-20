@@ -43,17 +43,11 @@ function Select-ManagerPreviewOption($Window, [string]$OptionId, [string]$Expect
     Click-VisualElement $option
 }
 
-function Invoke-WithSavedManagerSettings([string]$SettingsFile, [scriptblock]$Action) {
-    Stop-VisualApp
-    $savedSettings = Save-VisualFile $SettingsFile
-    try {
-        & $Action
-    } catch {
-        # Capture the folder or manager before restoring settings stops the process.
-        Write-VisualFailureContext
-        throw
-    } finally {
-        try { Stop-VisualApp } finally { Restore-VisualFile $savedSettings }
+function Select-QuickLookViewer([string] $SettingsFile) {
+    $manager = Open-VisualManager
+    Select-ManagerPreviewOption $manager 'QuickLookOption'
+    $null = Wait-VisualCondition 'the manager to save the selected QuickLook plugin' {
+        ([IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json).preview.mode -ceq 'QuickLook'
     }
 }
 
@@ -92,7 +86,7 @@ function Open-GridSubfolder($Popup, [string]$Name) {
 }
 
 function Test-DefaultFolderView([string]$SettingsFile) {
-    Invoke-WithSavedManagerSettings $SettingsFile {
+    Invoke-WithVisualSettings $SettingsFile {
         $parent = Join-Path $script:WorkPath 'Default view samples'
         $child = [IO.Directory]::CreateDirectory((Join-Path $parent 'Archive')).FullName
         [IO.File]::WriteAllText((Join-Path $child 'Notes.txt'), 'Notes')
@@ -120,7 +114,7 @@ function Test-DefaultFolderView([string]$SettingsFile) {
 }
 
 function Test-ManagerPreviewPreference([string]$SettingsFile) {
-    Invoke-WithSavedManagerSettings $SettingsFile {
+    Invoke-WithVisualSettings $SettingsFile {
         $window = Open-VisualManager
         $test = Wait-ManagerControl $window 'TestPreview'
         if ($test.Current.IsEnabled) { throw 'Preview should be off in the initial test settings.' }
@@ -188,11 +182,8 @@ function Start-BackgroundUpdateProbe([string] $AppPath, [string] $StateFile, [st
 }
 
 function Test-BackgroundUpdateSchedule([string] $AppPath, [string] $SettingsFile) {
-    Stop-VisualApp
-    $stateFile = Join-Path ([IO.Path]::GetDirectoryName($SettingsFile)) 'update-check.json'
-    $settings = Save-VisualFile $SettingsFile
-    $schedule = Save-VisualFile $stateFile
-    try {
+    Invoke-WithVisualSettings $SettingsFile {
+        param($stateFile)
         [IO.File]::WriteAllText($SettingsFile, '{}')
         [IO.File]::Delete($stateFile)
         $firstState = Start-BackgroundUpdateProbe $AppPath $stateFile
@@ -200,23 +191,10 @@ function Test-BackgroundUpdateSchedule([string] $AppPath, [string] $SettingsFile
         Stop-VisualApp
         Start-BackgroundUpdateProbe $AppPath $stateFile $firstState
         Save-VisualFrame 'The restarted background process kept the same update-check timestamp'
-    } finally {
-        try { Stop-VisualApp } finally {
-            try { Restore-VisualFile $settings } finally { Restore-VisualFile $schedule }
-        }
     }
 }
 
-function Get-SavedPreference([string]$Id) {
-    if ($Id -eq 'AutoInstallCheck') {
-        $settingsPath = Join-Path $env:LOCALAPPDATA 'FolderDock/settings.json'
-        return (Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json).autoInstallUpdates
-    }
-    $runKey = 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run'
-    return [bool]([Microsoft.Win32.Registry]::GetValue($runKey, 'FolderDock', $null))
-}
-
-function Test-ManagerPreference([string]$Id, [string]$Caption, [switch]$Restart) {
+function Test-ManagerPreference([string] $Id, [string] $Caption, [scriptblock] $ReadPreference, [switch] $Restart) {
     $window = Open-VisualManager
     $checkbox = Wait-ManagerControl $window $Id
     $initial = Get-CheckboxState $checkbox
@@ -225,7 +203,7 @@ function Test-ManagerPreference([string]$Id, [string]$Caption, [switch]$Restart)
     try {
         Click-VisualElement $checkbox
         $null = Wait-VisualCondition "$Caption toggled" {
-            (Get-CheckboxState $checkbox) -eq $opposite -and (Get-SavedPreference $Id) -eq ($opposite -eq 'On')
+            (Get-CheckboxState $checkbox) -eq $opposite -and (& $ReadPreference) -eq ($opposite -eq 'On')
         }
         Save-VisualFrame "$Caption - changed to $opposite"
         if ($Restart) {
@@ -242,7 +220,7 @@ function Test-ManagerPreference([string]$Id, [string]$Caption, [switch]$Restart)
         if ((Get-CheckboxState $checkbox) -ne $initial) { Click-VisualElement $checkbox }
     }
     $null = Wait-VisualCondition "$Caption restored" {
-        (Get-CheckboxState $checkbox) -eq $initial -and (Get-SavedPreference $Id) -eq ($initial -eq 'On')
+        (Get-CheckboxState $checkbox) -eq $initial -and (& $ReadPreference) -eq ($initial -eq 'On')
     }
 }
 
@@ -389,13 +367,18 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
     }
 
     Invoke-VisualScenario -Name 'automatic-update-preference' -Action {
-        Invoke-WithSavedManagerSettings $SettingsFile {
-            Test-ManagerPreference 'AutoInstallCheck' 'Automatic installation' -Restart
+        Invoke-WithVisualSettings $SettingsFile {
+            Test-ManagerPreference 'AutoInstallCheck' 'Automatic installation' -Restart -ReadPreference {
+                ([IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json).autoInstallUpdates
+            }
         }
     }
 
     Invoke-VisualScenario -Name 'sign-in-startup-preference' -Action {
-        Test-ManagerPreference 'StartAtLoginCheck' 'Background startup'
+        Test-ManagerPreference 'StartAtLoginCheck' 'Background startup' -ReadPreference {
+            $runKey = 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run'
+            [bool]([Microsoft.Win32.Registry]::GetValue($runKey, 'FolderDock', $null))
+        }
     }
 
     Invoke-VisualScenario -Name 'default-folder-view' -Action {

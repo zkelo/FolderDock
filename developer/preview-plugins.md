@@ -22,6 +22,8 @@ flowchart TD
     Toggle -->|Unavailable| Error["FolderDock reports the error"]
 ```
 
+When loading settings, [PreviewSettingsJson](../FolderDock.Infrastructure/PreviewSettingsJson.cs) checks viewer IDs against the plugin catalog. For a standalone application, [PreviewExecutablePath](../FolderDock.Infrastructure/PreviewExecutablePath.cs) checks the format of the absolute `.exe` path. The file must exist when selected or launched. [Settings tests](../tests/FolderDock.Infrastructure.Tests/JsonSettingsStoreTests.cs) also cover temporarily unavailable paths.
+
 ## 2. Prepare a Windows checkout
 
 Use Windows 11, Git, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and [QuickLook for Windows](https://github.com/QL-Win/QuickLook). Open PowerShell in a directory for this exercise. The following commands create a fresh working copy and leave your original files alone.

@@ -3,6 +3,17 @@ namespace FolderDock.Core;
 public sealed record FolderSnapshotEntry(
     string Name, string FullPath, bool IsDirectory, DateTime? SortTimestampUtc = null)
 {
+    public static FolderSnapshotEntry[] InDisplayOrder(IEnumerable<FolderSnapshotEntry> entries,
+        FolderSortOrder order, bool foldersFirst, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var ordered = entries.ToArray();
+        cancellationToken.ThrowIfCancellationRequested();
+        Array.Sort(ordered, (left, right) => Compare(left, right, order, foldersFirst));
+        cancellationToken.ThrowIfCancellationRequested();
+        return ordered;
+    }
+
     public static int Compare(FolderSnapshotEntry left, FolderSnapshotEntry right, FolderSortOrder order,
         bool foldersFirst = true)
     {
@@ -27,23 +38,18 @@ public sealed record FolderSnapshot(IReadOnlyList<FolderSnapshotEntry> Entries, 
         const int limit = FolderSearch.MaxResults;
         if (Entries.Count <= limit || retainedPaths is null || retainedPaths.Count == 0) return Entries.Take(limit);
 
-        var first = Entries.Take(limit).ToArray();
-        var keep = first.Select(entry => entry.FullPath).Where(retainedPaths.Contains).ToHashSet(StringComparer.Ordinal);
-        var missing = retainedPaths.Except(keep, StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
-        if (missing.Count == 0) return first;
+        bool IsRetained(FolderSnapshotEntry entry) => retainedPaths.Contains(entry.FullPath);
 
-        // Reserve slots for selected or visible paths that moved past the display limit.
-        var moved = Entries.Skip(limit).Where(entry => missing.Contains(entry.FullPath))
-            .Take(Math.Min(missing.Count, limit - keep.Count)).ToArray();
+        var first = Entries.Take(limit).ToArray();
+        var missingCount = Math.Min(retainedPaths.Count, limit) - first.Count(IsRetained);
+        if (missingCount <= 0) return first;
+
+        // Only displace items for paths that still exist after the refresh.
+        var moved = Entries.Skip(limit).Where(IsRetained).Take(missingCount).ToArray();
         if (moved.Length == 0) return first;
 
-        var remaining = limit - moved.Length;
-        foreach (var entry in first)
-        {
-            if (keep.Count == remaining) break;
-            keep.Add(entry.FullPath);
-        }
-        return first.Where(entry => keep.Contains(entry.FullPath)).Concat(moved);
+        var displaced = first.Where(entry => !IsRetained(entry)).TakeLast(moved.Length).ToHashSet();
+        return first.Where(entry => !displaced.Contains(entry)).Concat(moved);
     }
 
     public static FolderSnapshot Empty { get; } = new(Array.Empty<FolderSnapshotEntry>(), Failed: false);

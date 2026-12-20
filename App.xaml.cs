@@ -4,7 +4,6 @@ using System.IO;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Threading;
-using System.Threading.Tasks;
 using FolderDock.BuiltInPlugins;
 using FolderDock.Core;
 using FolderDock.Infrastructure;
@@ -26,7 +25,7 @@ public partial class App : Application
     // One client for the application's lifetime keeps pooled connections reusable.
     private readonly HttpClient _updateHttp = CreateUpdateClient();
     private readonly UpdateCheckCoordinator _updates;
-    private readonly DispatcherQueueTimer _updateTimer;
+    private readonly UpdateCheckTimer _updateTimer;
     private readonly CancellationTokenSource _shutdown = new();
     private UpdateCheckResult? _pendingUpdate;
     private PopupWindow? _popup;
@@ -49,11 +48,7 @@ public partial class App : Application
         _uiQueue = DispatcherQueue.GetForCurrentThread();
         _updates = CreateUpdateChecks();
         _updates.SetAutomaticInstallation(_settings.Current.AutoInstallUpdates);
-        _updateTimer = _uiQueue.CreateTimer();
-        _updateTimer.IsRepeating = true;
-        // Re-evaluate the UTC deadline after sleep or a clock change.
-        _updateTimer.Interval = TimeSpan.FromMinutes(5);
-        _updateTimer.Tick += OnUpdateTimer;
+        _updateTimer = new UpdateCheckTimer(_uiQueue, _updates, ReceiveAutomaticUpdate, _shutdown.Token);
         _uiQueue.ShutdownStarting += (_, _) => StopUpdateChecks();
     }
 
@@ -61,7 +56,7 @@ public partial class App : Application
     {
         Route(Environment.CommandLine);
         _activations.Start(arguments => _uiQueue.TryEnqueue(() => Route(arguments)));
-        _uiQueue.TryEnqueue(DispatcherQueuePriority.Low, StartUpdateChecks);
+        _uiQueue.TryEnqueue(DispatcherQueuePriority.Low, _updateTimer.Start);
     }
 
     private void Route(string arguments)
@@ -135,18 +130,8 @@ public partial class App : Application
 
     private void TogglePopup(string folder)
     {
-        if (_popup is not null)
-        {
-            if (_popup.IsOpenFor(folder))
-            {
-                _popup.Dismiss();
-                return;
-            }
-            if (_popup.WasJustDismissed(folder))
-                return;
-        }
         _popup ??= CreatePopup();
-        _popup.ShowForFolder(folder);
+        _popup.ToggleForFolder(folder);
     }
 
     private void ShowManager()
@@ -191,41 +176,22 @@ public partial class App : Application
             AppInfo.Version,
             RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64");
         return new UpdateCheckCoordinator(updates,
-            new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")), TimeProvider.System, _shutdown.Token);
+            new JsonUpdateCheckStore(Path.Combine(_dataDirectory, "update-check.json")),
+            TimeProvider.System, _shutdown.Token,
+            reportFailure: exception => Trace.WriteLine($"FolderDock: update failed: {exception}"));
     }
 
-    private void StartUpdateChecks()
+    private void ReceiveAutomaticUpdate(UpdateCheckResult result)
     {
-        _updateTimer.Start();
-        _ = CheckForUpdatesIfDueAsync();
-    }
-
-    private void OnUpdateTimer(DispatcherQueueTimer sender, object args) => _ = CheckForUpdatesIfDueAsync();
-
-    private async Task CheckForUpdatesIfDueAsync()
-    {
-        var token = _shutdown.Token;
-        try
-        {
-            // Keep the first state-file read and the daily write off the dispatcher.
-            var result = await Task.Run(() => _updates.CheckIfDueAsync(token), token);
-            if (result is null || token.IsCancellationRequested) return;
-            if (_manager is not null)
-                _manager.ReceiveAutomaticUpdate(result);
-            else
-                _pendingUpdate = result;
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception exception)
-        {
-            Trace.WriteLine($"FolderDock: background update check failed: {exception}");
-        }
+        if (_manager is not null)
+            _manager.ReceiveAutomaticUpdate(result);
+        else
+            _pendingUpdate = result;
     }
 
     private void StopUpdateChecks()
     {
-        _updateTimer.Stop();
-        _updateTimer.Tick -= OnUpdateTimer;
+        _updateTimer.Dispose();
         _shutdown.Cancel();
         _updates.Dispose();
         _shutdown.Dispose();

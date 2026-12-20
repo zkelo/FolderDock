@@ -27,15 +27,9 @@ function Test-QuickLookApplication([string] $SettingsFile, [string] $Executable)
     $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath 'Real QuickLook samples')).FullName
     $name = 'FolderDock preview.png'
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'fixtures/preview-colors.png') -Destination (Join-Path $folder $name)
-    Stop-VisualApp
-    $saved = [IO.File]::ReadAllBytes($SettingsFile)
     $viewer = $null
     try {
-        $manager = Open-VisualManager
-        Select-ManagerPreviewOption $manager 'QuickLookOption'
-        $null = Wait-VisualCondition 'the QuickLook preference to be saved' {
-            ([IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json).preview.mode -ceq 'QuickLook'
-        }
+        Select-QuickLookViewer $SettingsFile
         $viewer = Start-Process -FilePath $Executable -ArgumentList '/autorun' -WorkingDirectory (Split-Path $Executable) -PassThru
         $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
         # Enumerating the pipe leaves the viewer's first connection available to FolderDock.
@@ -66,14 +60,10 @@ function Test-QuickLookApplication([string] $SettingsFile, [string] $Executable)
         Write-VisualFailureContext
         throw
     } finally {
-        try {
-            if ($viewer) {
-                try {
-                    if (!$viewer.HasExited) { $viewer.Kill(); $null = $viewer.WaitForExit(5000) }
-                } finally { $viewer.Dispose() }
-            }
-        } finally {
-            try { Stop-VisualApp } finally { [IO.File]::WriteAllBytes($SettingsFile, $saved) }
+        if ($viewer) {
+            try {
+                if (!$viewer.HasExited) { $viewer.Kill(); $null = $viewer.WaitForExit(5000) }
+            } finally { $viewer.Dispose() }
         }
     }
 }

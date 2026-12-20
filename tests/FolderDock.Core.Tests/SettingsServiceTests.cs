@@ -32,6 +32,27 @@ public sealed class SettingsServiceTests
     }
 
     [Fact]
+    public void FailedReloadPreservesTheCurrentSettingsAndPendingWrite()
+    {
+        var store = new FakeSettingsStore { Stored = new(DefaultView: FolderViewMode.List) };
+        var settings = new SettingsService(store);
+        settings.Load();
+        store.WriteFailure = new("write denied");
+        Assert.Equal("write denied", settings.SetAutoInstallUpdates(true).Error);
+        store.ReadFailure = new("read denied");
+
+        var result = settings.Load();
+
+        var expected = new AppSettings(true, DefaultView: FolderViewMode.List);
+        Assert.Equal(new SettingsResult(expected, "read denied"), result);
+        Assert.Equal(expected, settings.Current);
+        store.WriteFailure = null;
+        Assert.Null(settings.SetAutoInstallUpdates(true).Error);
+        Assert.Equal(expected, store.Stored);
+        Assert.Equal(2, store.Writes);
+    }
+
+    [Fact]
     public void InitialControlBindingDoesNotPersistAnUnchangedValue()
     {
         var store = new FakeSettingsStore { Stored = new(true) };

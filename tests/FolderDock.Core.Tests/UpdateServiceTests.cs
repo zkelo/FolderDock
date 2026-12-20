@@ -82,6 +82,10 @@ public sealed class UpdateServiceTests
     [Theory]
     [InlineData("")]
     [InlineData("release-next")]
+    [InlineData("vv2.0.0")]
+    [InlineData("vV2.0.0")]
+    [InlineData("v2.0.0 ")]
+    [InlineData("v02.0.0")]
     public async Task InvalidReleaseVersionReturnsUnlocalizedFailure(string tag)
     {
         var source = new StubReleaseSource(new ReleaseInfo(tag, []));

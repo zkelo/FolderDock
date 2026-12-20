@@ -12,45 +12,11 @@ $OutputPath = [IO.Directory]::CreateDirectory($OutputPath).FullName
 $script:Results = [Collections.Generic.List[object]]::new()
 $script:Topology = @()
 $script:AppProcess = $null
+$savedSettings = $null
+$startupValues = @()
 
 . "$PSScriptRoot/VisualEvidence.ps1"
-
-function Save-VisualFile([string] $Path) {
-    $bytes = $null
-    if ([IO.File]::Exists($Path)) { $bytes = [IO.File]::ReadAllBytes($Path) }
-    [pscustomobject]@{ Path = $Path; Bytes = $bytes }
-}
-
-function Restore-VisualFile($Snapshot) {
-    if (!$Snapshot) { return }
-    if ($null -eq $Snapshot.Bytes) { [IO.File]::Delete($Snapshot.Path) }
-    else { [IO.File]::WriteAllBytes($Snapshot.Path, $Snapshot.Bytes) }
-}
-
-function Save-RegistryValue([string] $KeyPath, [string] $Name) {
-    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($KeyPath)
-    $entry = [pscustomobject]@{ KeyPath = $KeyPath; Name = $Name; Existed = $false; Kind = $null; Value = $null }
-    if ($key) {
-        try {
-            if ($key.GetValueNames() -contains $Name) {
-                $entry.Existed = $true
-                $entry.Kind = $key.GetValueKind($Name)
-                $entry.Value = $key.GetValue($Name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
-            }
-        } finally { $key.Dispose() }
-    }
-    $entry
-}
-
-function Restore-RegistryValue($Entry) {
-    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($Entry.KeyPath, $true)
-    if (!$key -and $Entry.Existed) { $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($Entry.KeyPath) }
-    if (!$key) { return }
-    try {
-        if ($Entry.Existed) { $key.SetValue($Entry.Name, $Entry.Value, $Entry.Kind) }
-        else { $key.DeleteValue($Entry.Name, $false) }
-    } finally { $key.Dispose() }
-}
+. "$PSScriptRoot/VisualSettings.ps1"
 
 function Remove-VisualFixture {
     if (!$script:WorkPath -or !(Test-Path -LiteralPath $script:WorkPath)) { return }
@@ -135,13 +101,11 @@ try {
     $settingsFolder = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'FolderDock'
     $settingsFile = Join-Path $settingsFolder 'settings.json'
     [IO.Directory]::CreateDirectory($settingsFolder) | Out-Null
-    $updateCheckFile = Join-Path $settingsFolder 'update-check.json'
-    $savedSettings = Save-VisualFile $settingsFile
-    $savedUpdateCheck = Save-VisualFile $updateCheckFile
+    $savedSettings = Save-VisualSettings $settingsFile
     [IO.File]::WriteAllText($settingsFile, '{"autoInstallUpdates":false}')
     # Keep automatic checks out of the UI tests, especially when testing the installation preference.
     $recentCheck = @{ lastCheckUtc = [DateTimeOffset]::UtcNow.ToString('O') } | ConvertTo-Json -Compress
-    [IO.File]::WriteAllText($updateCheckFile, $recentCheck)
+    [IO.File]::WriteAllText($savedSettings.Schedule.Path, $recentCheck)
     $startupValues = @(
         Save-RegistryValue 'Software\Microsoft\Windows\CurrentVersion\Run' 'FolderDock'
         Save-RegistryValue 'Software\FolderDock' 'StartupConfigured'
@@ -172,14 +136,20 @@ try {
         . "$PSScriptRoot/Test-ShellInteractions.ps1"
         . "$PSScriptRoot/Test-ManagerInteractions.ps1"
         . "$PSScriptRoot/Test-DesktopActivation.ps1"
-        Invoke-VisualScenario 'preview-executable' { Test-PreviewExecutable $settingsFile }
-        Invoke-VisualScenario 'quicklook-preview-plugin' { Test-QuickLookPreview $settingsFile }
+        Invoke-VisualScenario 'preview-executable' {
+            Invoke-WithVisualSettings $settingsFile { Test-PreviewExecutable $settingsFile }
+        }
+        Invoke-VisualScenario 'quicklook-preview-plugin' {
+            Invoke-WithVisualSettings $settingsFile { Test-QuickLookPreview $settingsFile }
+        }
         Invoke-VisualScenario 'quicklook-application' {
             if (!$env:FOLDERDOCK_TEST_QUICKLOOK) {
                 if ($env:REQUIRE_TEST_QUICKLOOK -eq 'true') { throw 'The verified portable QuickLook release was not prepared.' }
                 Skip-VisualScenario 'Set FOLDERDOCK_TEST_QUICKLOOK to a portable QuickLook executable on an isolated desktop.'
             }
-            Test-QuickLookApplication $settingsFile $env:FOLDERDOCK_TEST_QUICKLOOK
+            Invoke-WithVisualSettings $settingsFile {
+                Test-QuickLookApplication $settingsFile $env:FOLDERDOCK_TEST_QUICKLOOK
+            }
         }
         Invoke-FolderInteractions
         . "$PSScriptRoot/Test-SystemAppearance.ps1"
@@ -197,7 +167,7 @@ try {
             if ($script:AppProcess) { Stop-VisualApp }
             foreach ($entry in $startupValues) { Restore-RegistryValue $entry }
         } finally {
-            try { Restore-VisualFile $savedSettings } finally { Restore-VisualFile $savedUpdateCheck }
+            Restore-VisualSettings $savedSettings
         }
         Remove-VisualFixture
     } catch {
