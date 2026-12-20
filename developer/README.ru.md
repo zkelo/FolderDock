@@ -110,6 +110,10 @@ dotnet publish FolderDock.csproj -c Release -r win-arm64 -p:Platform=ARM64
 
 ## Тесты
 
+[Тесты нажатий на значок папки](../tests/FolderDock.Core.Tests/PopupActivationTests.cs) проверяют границу в 600 мс без реального ожидания. [Тесты списка](../tests/FolderDock.Core.Tests/FolderSnapshotTests.cs) проверяют сортировку, отмену и сохранение выбранных путей при ограничении в 500 элементов. [Проверка зависимостей](../tests/FolderDock.Core.Tests/ArchitectureTests.cs) запрещает ядру напрямую писать в `Trace` и `Debug`.
+
+Оба сценария установки используют [общие функции](../scripts/InstallerTestSupport.ps1). Они проверяют чистоту среды, ограничивают время работы установщика двумя минутами и ждут до 30 секунд, пока завершится удаление. В сценариях менеджера, обновлений и просмотра [Invoke-WithVisualSettings](../scripts/visual/VisualSettings.ps1) останавливает тестовую копию и восстанавливает `settings.json` и `update-check.json`, в том числе после ошибки.
+
 [Тесты навигации стрелками](../tests/FolderDock.Core.Tests/PopupArrowNavigationTests.cs) проверяют правила переходов без запуска WinUI. Другие тесты Core проверяют сессию попапа, состояние навигации и поиска, отменённые и устаревшие запросы, правила автозапуска, поведение при сбоях настроек, доступные ярлыки, выбор обновления и границы зависимостей. Тесты инфраструктуры проверяют разбор запуска, очередь активаций, чтение каталогов, рекурсивный поиск, совместимость JSON-настроек, разбор ответов GitHub, ошибки и отмену скачивания установщика. Ответы HTTP и запуск установщика имитируются; проверки файловой системы используют временные каталоги. Для проверки аргументов запуска и времени жизни процесса просмотра используется тестовое приложение Windows.
 
 ```powershell
@@ -192,7 +196,10 @@ dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Releas
 | `FolderDock.Core/LoginStartupService.cs` | Правила автозапуска и результаты операций |
 | `FolderDock.Infrastructure/WindowsLoginStartupStore.cs` | Адаптер реестра текущего пользователя |
 | `App.xaml(.cs)` | Сборка зависимостей и маршрутизация активаций: попап или менеджер |
-| `PopupWindow.xaml(.cs)` | Отображение попапа, обработка ввода, адаптивный поиск в заголовке и работа с сессиями |
+| `PopupWindow.xaml(.cs)` | Открытие окна папки, обработка ввода и завершение сеанса |
+| [PopupActivation](../FolderDock.Core/PopupActivation.cs) | Повторный щелчок по ярлыку и защита от немедленного открытия после закрытия |
+| [PopupWindow.Contents.cs](../PopupWindow.Contents.cs) и [PopupThumbnails](../PopupThumbnails.cs) | Показ списка и результатов поиска, отмена отложенной загрузки значков |
+| [PopupWindow.Header.cs](../PopupWindow.Header.cs) | Расположение строки поиска, сортировка, вид и закрепление окна |
 | [PopupArrowNavigation](../FolderDock.Core/PopupArrowNavigation.cs) | Выбор действия по положению фокуса, направлению стрелки, состоянию поиска и расположению элементов |
 | [PopupWindow.Keyboard.cs](../PopupWindow.Keyboard.cs) и [PopupHeaderNavigation](../PopupHeaderNavigation.cs) | Обработка нажатий, перемещение фокуса между видимыми элементами и синхронизация выделения |
 | `FolderDock.Core/` | Правила приложения, сессии запросов, интерфейсы и результаты (`net8.0`) |
@@ -230,10 +237,14 @@ dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Releas
 | [FolderViewPolicy](../FolderDock.Core/FolderViewPolicy.cs) | Исходный вид папки, проверка выбора и переключение между сеткой и списком |
 | [FolderPreferences](../FolderDock.Core/FolderPreferences.cs) / [FolderPreferencesService](../FolderDock.Core/FolderPreferencesService.cs) | Индивидуальные настройки, переключение вида и общий вид на момент открытия папки |
 | `FolderDock.Infrastructure/JsonSettingsStore.cs` | Совместимое чтение JSON-настроек и атомарная запись |
+| [PreviewSettingsJson](../FolderDock.Infrastructure/PreviewSettingsJson.cs) и [PreviewExecutablePath](../FolderDock.Infrastructure/PreviewExecutablePath.cs) | Чтение настроек просмотра и проверка пути к программе |
+| [FileSystemFolderEntry](../FolderDock.Infrastructure/FileSystemFolderEntry.cs) и [FolderSnapshot](../FolderDock.Core/FolderSnapshot.cs) | Единые правила отбора и сортировки записей для папки и поиска |
 | [FolderViewJson](../FolderDock.Infrastructure/FolderViewJson.cs) | Общий формат записи вида для приложения и отдельных папок |
 | `FolderDock.Core/PinnedFolderService.cs` | Доступные цели ярлыков и сценарий создания ярлыка |
 | `WindowsFolderShortcutStore.cs` | Адаптер каталога ярлыков Windows |
-| `FolderDock.Core/UpdateCheckCoordinator.cs` | Определяет срок следующей автоматической проверки |
+| `FolderDock.Core/UpdateCheckCoordinator.cs` | Объединение параллельных запросов и отмена автоматической загрузки |
+| [DailyUpdateSchedule](../FolderDock.Core/DailyUpdateSchedule.cs) и [UpdateCheckTimer](../UpdateCheckTimer.cs) | Ядро определяет срок проверки. Таймер WinUI запрашивает проверку при запуске и затем раз в пять минут |
+| [ReleaseInfo](../FolderDock.Core/ReleaseInfo.cs) и [ReleaseAsset](../FolderDock.Core/ReleaseAsset.cs) | Единые правила разбора версии и выбора файла для нужной архитектуры |
 | `FolderDock.Core/UpdateService.cs` | Сравнение выпусков и выбор установщика нужной архитектуры |
 | `FolderDock.Infrastructure/JsonUpdateCheckStore.cs` | Сохраняет время последней попытки автоматической проверки в UTC |
 | `FolderDock.Infrastructure/GitHubReleaseSource.cs` | HTTP-запросы к GitHub и разбор сведений о выпуске |

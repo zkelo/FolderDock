@@ -143,6 +143,19 @@ public sealed class DownloadedUpdateInstallerTests : IDisposable
         AssertRejectedBeforeDownload(new ReleaseAsset(name, url, Installer.Digest));
 
     [Theory]
+    [InlineData("vv2.0.0", Name)]
+    [InlineData("v2.0.0/private", Name)]
+    [InlineData("v2.0.0", "FolderDock-Setup-2.0.0-x86.exe")]
+    [InlineData("v2.0.0", "FolderDock-Setup-2.0.0-x64.exe.bak")]
+    [InlineData("v2.0.0", "../" + Name)]
+    [InlineData("v02.0.0", "FolderDock-Setup-02.0.0-x64.exe")]
+    public Task MatchingUrlAloneCannotAuthorizeAnInvalidInstaller(string tag, string name)
+    {
+        var url = $"https://github.com/zkelo/FolderDock/releases/download/{tag}/{name}";
+        return AssertRejectedBeforeDownload(new ReleaseAsset(name, url, Installer.Digest));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("sha256:0123")]

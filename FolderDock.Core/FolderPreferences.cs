@@ -7,6 +7,11 @@ public sealed record FolderPreferences(
 {
     public FolderViewMode ResolveView(FolderViewMode defaultView) => ViewOverride ?? defaultView;
 
+    public FolderPreferences WithSort(FolderSortOrder sort) =>
+        Enum.IsDefined(sort)
+            ? this with { Sort = sort }
+            : throw new ArgumentOutOfRangeException(nameof(sort), sort, null);
+
     public FolderPreferences WithView(FolderViewMode view, FolderViewMode defaultView)
     {
         FolderViewPolicy.RequireValid(view);

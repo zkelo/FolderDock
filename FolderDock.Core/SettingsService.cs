@@ -24,7 +24,7 @@ public sealed class SettingsService
         }
         catch (SettingsStoreException exception)
         {
-            Current = new AppSettings();
+            // Current starts with defaults. A failed reload must not discard a pending choice.
             return new(Current, exception.Message);
         }
     }

@@ -33,8 +33,6 @@ function Test-QuickLookPreview([string] $SettingsFile) {
     $secondName = 'Second preview.txt'
     $second = Join-Path $folder $secondName
     [IO.File]::WriteAllText($second, 'The same QuickLook process received a second file.')
-    Stop-VisualApp
-    $saved = [IO.File]::ReadAllBytes($SettingsFile)
     $listener = $null
     try {
         $listener = Start-QuickLookTestReceiver $folder
@@ -44,11 +42,7 @@ function Test-QuickLookPreview([string] $SettingsFile) {
         }
         if ($listener.HasExited) { throw "The QuickLook test receiver exited before it was ready (exit $($listener.ExitCode))." }
 
-        $manager = Open-VisualManager
-        Select-ManagerPreviewOption $manager 'QuickLookOption'
-        $null = Wait-VisualCondition 'the manager to save the selected QuickLook plugin' {
-            ([IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json).preview.mode -ceq 'QuickLook'
-        }
+        Select-QuickLookViewer $SettingsFile
         $popup = Open-VisualPopup -Folder $folder
         $grid = Wait-FolderControl $popup -Id 'ItemsGrid'
         Test-FilePreview $popup $grid $name $sample $listener.Id
@@ -60,10 +54,6 @@ function Test-QuickLookPreview([string] $SettingsFile) {
         Write-VisualFailureContext
         throw
     } finally {
-        try {
-            if ($listener) { Stop-QuickLookTestReceiver $listener }
-        } finally {
-            try { Stop-VisualApp } finally { [IO.File]::WriteAllBytes($SettingsFile, $saved) }
-        }
+        if ($listener) { Stop-QuickLookTestReceiver $listener }
     }
 }

@@ -75,7 +75,7 @@ public sealed class ArchitectureTests
         (typeNamespace == "System" && name is "Environment" or "Console" or "AppContext") ||
         (typeNamespace == "System.Runtime.InteropServices" && name is
             "Marshal" or "NativeLibrary" or "ComWrappers" or "RuntimeInformation") ||
-        (typeNamespace == "System.Diagnostics" && name is "Process" or "ProcessStartInfo") ||
+        (typeNamespace == "System.Diagnostics" && name is "Process" or "ProcessStartInfo" or "Trace" or "Debug") ||
         (typeNamespace == "System.IO" && name is
             "File" or "Directory" or "FileInfo" or "DirectoryInfo" or "DriveInfo" or
             "FileSystemInfo" or "FileSystemWatcher" or "FileStream" or "EnumerationOptions" or

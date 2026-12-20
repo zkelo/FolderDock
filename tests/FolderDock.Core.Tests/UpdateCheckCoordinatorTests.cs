@@ -93,14 +93,17 @@ public sealed class UpdateCheckCoordinatorTests
     public async Task AFailedAutomaticInstallDoesNotRetryOnEveryTimerTick()
     {
         var installer = new PausedInstaller();
-        installer.Finish.SetException(new InvalidDataException("Invalid installer"));
+        var failure = new InvalidDataException("Invalid installer");
+        installer.Finish.SetException(failure);
         var source = new ReleaseSource(Task.FromResult(NewRelease));
-        using var coordinator = Create(source, new CheckStore(), new Clock(), installer);
+        var errors = new List<Exception>();
+        using var coordinator = Create(source, new CheckStore(), new Clock(), installer, errors.Add);
         coordinator.SetAutomaticInstallation(true);
 
         var result = Assert.IsType<UpdateCheckResult.Failure>(await coordinator.CheckIfDueAsync());
 
         Assert.Equal(UpdateError.InstallationFailed, result.Error);
+        Assert.Same(failure, Assert.Single(errors));
         Assert.Null(installer.Launched);
         Assert.Null(await coordinator.CheckIfDueAsync());
         Assert.Equal(1, installer.Calls);
@@ -174,6 +177,41 @@ public sealed class UpdateCheckCoordinatorTests
     }
 
     [Fact]
+    public async Task FailedTimestampReadIsReportedOnceAndDoesNotDisableTheDailyLimit()
+    {
+        var clock = new Clock();
+        var failure = new SettingsStoreException("Cannot read the timestamp.");
+        var store = new CheckStore { ReadFailure = failure };
+        var source = new ReleaseSource();
+        var errors = new List<Exception>();
+        using var coordinator = Create(source, store, clock, reportFailure: errors.Add);
+
+        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync());
+        Assert.Null(await coordinator.CheckIfDueAsync());
+        clock.Now = Start.AddDays(1);
+        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync());
+
+        Assert.Same(failure, Assert.Single(errors));
+        Assert.Equal(clock.Now, store.LastCheckUtc);
+        Assert.Equal(2, source.Calls);
+    }
+
+    [Fact]
+    public async Task CancelledTimerDoesNotReserveAnAttempt()
+    {
+        var store = new CheckStore();
+        var source = new ReleaseSource();
+        using var coordinator = Create(source, store, new Clock());
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            coordinator.CheckIfDueAsync(new CancellationToken(canceled: true)));
+
+        Assert.Null(store.LastCheckUtc);
+        Assert.Equal(0, source.Calls);
+        Assert.IsType<UpdateCheckResult.UpToDate>(await coordinator.CheckIfDueAsync());
+    }
+
+    [Fact]
     public async Task ManualRequestsBypassTheDailyCooldown()
     {
         var clock = new Clock();
@@ -241,8 +279,9 @@ public sealed class UpdateCheckCoordinatorTests
     }
 
     private static UpdateCheckCoordinator Create(IReleaseSource source, CheckStore store, Clock clock,
-        IUpdateInstaller? installer = null) =>
-        new(new UpdateService(source, installer ?? new UnexpectedInstaller(), "1.0.0", "x64"), store, clock);
+        IUpdateInstaller? installer = null, Action<Exception>? reportFailure = null) =>
+        new(new UpdateService(source, installer ?? new UnexpectedInstaller(), "1.0.0", "x64"),
+            store, clock, reportFailure: reportFailure);
 
     private sealed class Clock : TimeProvider
     {
@@ -254,7 +293,10 @@ public sealed class UpdateCheckCoordinatorTests
     {
         public DateTimeOffset? LastCheckUtc { get; set; }
         public bool FailWrites { get; init; }
-        public DateTimeOffset? ReadLastCheckUtc() => LastCheckUtc;
+        public SettingsStoreException? ReadFailure { get; init; }
+
+        public DateTimeOffset? ReadLastCheckUtc() =>
+            ReadFailure is null ? LastCheckUtc : throw ReadFailure;
 
         public void WriteLastCheckUtc(DateTimeOffset checkedAtUtc)
         {

@@ -2,13 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using FolderDock.Core;
 using Microsoft.UI.Input;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -17,21 +14,12 @@ namespace FolderDock;
 
 public sealed partial class PopupWindow : Window
 {
-    /// Light dismiss hides the popup before the second icon click reaches this instance.
-    /// Debounce the redirected activation so it does not immediately reopen the popup.
-    private static readonly TimeSpan ToggleDebounceInterval = TimeSpan.FromMilliseconds(600);
-
-    // These Segoe Fluent Icons match the initial glyphs in PopupWindow.xaml.
-    private const string GridModeGlyph = "\uE8FD"; // ViewAll (grid)
-    private const string ListModeGlyph = "\uE80A"; // ViewList (list)
-    private const int InlineSearchWidth = 160;
-    private const int InlineSearchGap = 8;
-
     private readonly PopupChrome _chrome;
     private readonly PopupSession _session = new();
-    private readonly ThumbnailLoader _thumbnails = new();
-    private readonly FolderLoadSession _folderLoads;
-    private readonly FolderSearchSession _folderSearch;
+    private readonly PopupActivation _activation = new(TimeProvider.System);
+    private readonly PopupThumbnails _thumbnails;
+    private long _shownAt;
+
     private readonly FolderPreferencesService _preferences;
     private readonly IFileDragDrop _fileDragDrop;
     private readonly FileDragSource _gridDragSource;
@@ -43,17 +31,10 @@ public sealed partial class PopupWindow : Window
     private bool _dragInProgress;
     private IReadOnlyList<FolderEntry> _displayedEntries = Array.Empty<FolderEntry>();
     private readonly FolderNavigation _navigation = new();
-    // Null means the current folder snapshot has not reached the UI yet.
-    private FolderContents? _contents;
-    private int _thumbnailRequestVersion;
-    private bool _refreshThumbnails;
 
     private bool IsGridView => _preferences.CurrentView == FolderViewMode.Grid;
     private bool _isActive;
     private bool _shellMenuOpen;
-    private string? _lastDismissedFolder;
-    private DateTime _lastDismissedAt;
-    private DateTime _shownAt;
 
     internal PopupWindow(FolderLoadSession folderLoads, FolderSearchSession folderSearch,
         IFileDragDrop fileDragDrop, IFolderChangeSource folderChanges, FolderPreferencesService preferences,
@@ -75,6 +56,7 @@ public sealed partial class PopupWindow : Window
         // window focus and accessibility settings.
         SystemBackdrop = new DesktopAcrylicBackdrop();
         _chrome = new PopupChrome(this);
+        _thumbnails = new PopupThumbnails(DispatcherQueue, () => _chrome.IsVisible);
         _previewFocus = new PopupPreviewFocus(_chrome, DispatcherQueue, _preview,
             () => RequestDismiss(PopupDismissalReason.Deactivated));
         Root.PreviewKeyDown += OnFolderNavigationKeyDown;
@@ -146,40 +128,23 @@ public sealed partial class PopupWindow : Window
     partial void InitializeBuildLabel();
     partial void AddBuildLabelHeight(int width, ref int height);
 
-    private void InitializeHeaderLabels()
+    internal void ToggleForFolder(string folder)
     {
-        SetHeaderButtonLabel(BackButton, "Tooltip_Back");
-        SetHeaderButtonLabel(ViewToggle, "Tooltip_ViewToggle");
-        SetHeaderButtonLabel(SortButton, "Tooltip_SortBy");
-        SetHeaderButtonLabel(OpenExplorerButton, "Tooltip_OpenInExplorer");
-        SetHeaderButtonLabel(CloseButton, "Tooltip_ClosePopup");
-        var searchLabel = Loc.Get("Search_Placeholder");
-        SearchBox.PlaceholderText = searchLabel;
-        AutomationProperties.SetName(SearchBox, searchLabel);
-        RenderPinState();
+        var visibleRoot = _chrome.IsVisible ? _navigation.RootFolder : null;
+        switch (_activation.Resolve(folder, visibleRoot))
+        {
+            case PopupActivationAction.Dismiss:
+                Dismiss();
+                break;
+            case PopupActivationAction.Show:
+                ShowForFolder(folder);
+                break;
+            case PopupActivationAction.Ignore:
+                break;
+        }
     }
 
-    private void RenderPinState()
-    {
-        PinToggle.IsChecked = _session.IsPinned;
-        SetHeaderButtonLabel(PinToggle, _session.IsPinned ? "Tooltip_UnpinPopup" : "Tooltip_PinPopup");
-    }
-
-    private static void SetHeaderButtonLabel(Control button, string resourceKey)
-    {
-        var label = Loc.Get(resourceKey);
-        ToolTipService.SetToolTip(button, label);
-        AutomationProperties.SetName(button, label);
-    }
-
-    public bool IsOpenFor(string folder) =>
-        _chrome.IsVisible && PathsEqual(_navigation.RootFolder, folder);
-
-    public bool WasJustDismissed(string folder) =>
-        PathsEqual(_lastDismissedFolder, folder) &&
-        DateTime.UtcNow - _lastDismissedAt < ToggleDebounceInterval;
-
-    public void ShowForFolder(string folder)
+    private void ShowForFolder(string rootFolder)
     {
         _popupGeneration++;
         ResetShellMenu();
@@ -189,7 +154,6 @@ public sealed partial class PopupWindow : Window
         ResetDragGestures();
         _session.Begin();
         RenderPinState();
-        var rootFolder = Path.GetFullPath(folder);
         _navigation.Begin(rootFolder);
         // The pinned root folder identifies this window on the taskbar.
         WindowAumid.Apply(_chrome.Hwnd, FolderAumid.For(rootFolder));
@@ -206,7 +170,7 @@ public sealed partial class PopupWindow : Window
             _chrome.LogState("ShowForFolder end", $"generation={_popupGeneration}");
     }
 
-    public void Dismiss() => RequestDismiss(PopupDismissalReason.Explicit);
+    private void Dismiss() => RequestDismiss(PopupDismissalReason.Explicit);
 
     private void RequestDismiss(PopupDismissalReason reason)
     {
@@ -214,7 +178,7 @@ public sealed partial class PopupWindow : Window
             IsActive: _isActive,
             IsVisible: _chrome.IsVisible,
             IsShellMenuOpen: _shellMenuOpen,
-            TimeSinceShown: DateTime.UtcNow - _shownAt,
+            TimeSinceShown: Stopwatch.GetElapsedTime(_shownAt),
             IsDragInProgress: _dragInProgress);
 
         var shouldDismiss = _session.ShouldDismiss(reason, context);
@@ -235,23 +199,12 @@ public sealed partial class PopupWindow : Window
         ResetPreview();
         ResetDragGestures();
         _folderRefresh.Stop();
-        if (_chrome.IsVisible)
-        {
-            // Record the root folder for debouncing. A second click on the taskbar icon
-            // targets the root even when the user has navigated into a subfolder.
-            _lastDismissedFolder = _navigation.RootFolder;
-            _lastDismissedAt = DateTime.UtcNow;
-        }
-        CancelSearch();
-        _folderLoads.Cancel();
-        CancelThumbnails();
+        if (_chrome.IsVisible && _navigation.RootFolder is { } root)
+            _activation.RecordDismissal(root);
+        CancelContentsLoad();
         _chrome.Hide();
         _chrome.LogState("AppWindow.Hide returned");
     }
-
-    private static bool PathsEqual(string? left, string right) =>
-        left is not null &&
-        string.Equals(left, Path.GetFullPath(right), StringComparison.OrdinalIgnoreCase);
 
     private void SetTitle(string folder)
     {
@@ -259,59 +212,9 @@ public sealed partial class PopupWindow : Window
         TitleText.Text = string.IsNullOrEmpty(name) ? folder : name;
     }
 
-    private void Reload()
-    {
-        if (_navigation.CurrentFolder is not { } folder || !_chrome.IsVisible) return;
-        PrepareContentsLoad(folder);
-        UpdateFolderMonitor();
-        StartContentsLoad();
-    }
-
-    private void RefreshContents()
-    {
-        if (_navigation.CurrentFolder is null || !_chrome.IsVisible) return;
-        UpdateFolderMonitor();
-        // Keep the current folder visible while its replacement snapshot is
-        // read. In particular, the watcher's registration check must not flash
-        // an empty/loading view or temporarily shrink an already populated window.
-        StartContentsLoad(preserveView: true);
-    }
-
-    private void ResetSearch()
-    {
-        // Change the query first so TextChanged does not start a duplicate search.
-        ResetKeyboardSelection();
-        _navigation.ClearSearch();
-        SearchBox.Text = string.Empty;
-    }
-
-    private void ReloadAfterNavigation()
-    {
-        Root.Focus(FocusState.Programmatic);
-        ResetSearch();
-        Reload();
-    }
-
-    private void PrepareContentsLoad(string folder)
-    {
-        SettingsDiagnostics.Report(_preferences.Open(folder));
-        RenderSortMenu();
-        RenderFolderView();
-        _folderLoads.Cancel();
-        CancelSearch();
-        _contents = null;
-        ReplaceEntries(Array.Empty<FolderEntry>());
-        SearchStatus.Visibility = Visibility.Collapsed;
-        ShowLoadingStatus();
-        BackButton.Visibility = _navigation.CanNavigateBack
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-        ResizeToFit();
-    }
-
     private void ShowPopup()
     {
-        _shownAt = DateTime.UtcNow;
+        _shownAt = Stopwatch.GetTimestamp();
         _chrome.Show();
         Activate();
         _chrome.LogState("Window.Activate returned");
@@ -319,224 +222,6 @@ public sealed partial class PopupWindow : Window
         var focused = Root.Focus(FocusState.Programmatic);
         if (PopupDiagnostics.IsEnabled)
             _chrome.LogState("Root.Focus returned", $"success={focused}");
-    }
-
-    private void StartContentsLoad(bool preserveView = false)
-    {
-        // Activation can dismiss a popup, so recheck visibility before reading.
-        if (_navigation.CurrentFolder is null || !_chrome.IsVisible) return;
-        _ = ReadContentsAsync(_navigation.CurrentFolder, preserveView);
-        if (_navigation.HasSearchQuery) ApplySearch(preserveView);
-    }
-
-    private async Task ReadContentsAsync(string folder, bool preserveView)
-    {
-        var preferences = _preferences.Current;
-        var completion = await _folderLoads.LoadAsync(folder, preferences.Sort, preferences.FoldersFirst);
-        if (completion is null || !_folderLoads.IsCurrent(completion) || !_chrome.IsVisible)
-            return;
-
-        var snapshot = completion.Snapshot;
-        var retain = preserveView && !_navigation.HasSearchQuery && snapshot.Entries.Count > FolderSearch.MaxResults;
-        _contents = FolderContents.FromSnapshot(snapshot, retain ? RetainedDisplayPaths() : null);
-        // Search owns the visible results until its query is cleared. Keep the
-        // new folder snapshot ready without restarting or replacing that search.
-        if (!_navigation.HasSearchQuery) ApplySearch(preserveView);
-        ResizeToFit();
-    }
-
-    private void ShowLoadingStatus()
-    {
-        EmptyText.Text = Loc.Get("Folder_Loading");
-        EmptyText.Visibility = Visibility.Visible;
-    }
-
-    private void OnSearchTextChanged(object sender, TextChangedEventArgs e)
-    {
-        // TextChanged can fire during InitializeComponent before the window is ready.
-        if (_navigation.CurrentFolder is null) return;
-        if (SearchBox.Text.Length > 0) RememberSearchCursor();
-        var wasSearching = _navigation.HasSearchQuery;
-        if (!_navigation.SetSearchQuery(SearchBox.Text)) return;
-        ResetKeyboardSelection();
-        _selection.Replace(Array.Empty<FolderEntry>());
-        UpdateFolderMonitor();
-        ApplySearch();
-        if (wasSearching != _navigation.HasSearchQuery)
-            ResizeToFit();
-    }
-
-    private void ApplySearch(bool preserveView = false)
-    {
-        CancelSearch();
-        if (!preserveView) SearchStatus.Visibility = Visibility.Collapsed;
-        if (_navigation.HasSearchQuery && _navigation.CurrentFolder is not null)
-        {
-            if (!preserveView)
-            {
-                ReplaceEntries(Array.Empty<FolderEntry>());
-                EmptyText.Text = Loc.Get("Search_InProgress");
-                EmptyText.Visibility = Visibility.Visible;
-            }
-            _ = SearchRecursivelyAsync(_navigation.CurrentFolder, _navigation.SearchQuery, preserveView);
-            return;
-        }
-
-        if (_contents is null)
-        {
-            if (!preserveView)
-            {
-                ReplaceEntries(Array.Empty<FolderEntry>());
-                ShowLoadingStatus();
-            }
-            return;
-        }
-
-        var matches = _contents.Entries;
-        ShowEntries(matches, preserveView);
-        EmptyText.Text = Loc.Get(_contents.Failed ? "Folder_AccessDenied" : "Folder_Empty");
-        EmptyText.Visibility = matches.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void CancelSearch() => _folderSearch.Cancel();
-
-    private async Task SearchRecursivelyAsync(string folder, string query, bool preserveView)
-    {
-        var preferences = _preferences.Current;
-        var completion = await _folderSearch.SearchAsync(folder, query, preferences.Sort, preferences.FoldersFirst);
-        if (completion is null || !_folderSearch.IsCurrent(completion)
-            || !PathsEqual(_navigation.CurrentFolder, folder)
-            || _navigation.SearchQuery != query || !_chrome.IsVisible)
-            return;
-
-        ShowSearchResults(folder, completion.Result, preserveView);
-    }
-
-    private void ShowSearchResults(string folder, RecursiveSearchResult result, bool preserveView)
-    {
-        var matches = result.Entries.Select(entry => FolderEntry.FromSnapshot(entry, folder)).ToArray();
-        ShowEntries(matches, preserveView);
-        EmptyText.Text = Loc.Get(result.Failed ? "Folder_AccessDenied" : "Search_NoResults");
-        EmptyText.Visibility = matches.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-
-        var status = new List<string>();
-        if (result.Incomplete || (result.Failed && matches.Length > 0))
-            status.Add(Loc.Get("Search_PartialResults"));
-        if (result.LimitReached) status.Add(Loc.Get("Search_ResultLimit"));
-        SearchStatus.Text = string.Join(" · ", status);
-        SearchStatus.Visibility = status.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void ShowEntries(IReadOnlyList<FolderEntry> matches, bool preserveView)
-    {
-        var entries = ReuseDisplayedEntries(matches);
-        if (ReferenceEquals(entries, _displayedEntries)) CancelThumbnails();
-        else if (preserveView && _displayedEntries.Count > 0)
-            ChangePresentation(() => ReplaceEntries(entries), returnFocus: false);
-        else ReplaceEntries(entries);
-        _refreshThumbnails = preserveView;
-        if (matches.Count > 0)
-            CompositionTarget.Rendering += OnContentsRendering;
-    }
-
-    private IReadOnlyList<FolderEntry> ReuseDisplayedEntries(IReadOnlyList<FolderEntry> matches)
-    {
-        if (_displayedEntries.Count == 0 || matches.Count == 0) return matches;
-
-        var previousByPath = _displayedEntries.ToDictionary(entry => entry.FullPath, StringComparer.Ordinal);
-        var entries = new FolderEntry[matches.Count];
-        var unchanged = matches.Count == _displayedEntries.Count;
-        for (var index = 0; index < matches.Count; index++)
-        {
-            var entry = matches[index];
-            if (previousByPath.TryGetValue(entry.FullPath, out var previous) &&
-                previous.Name == entry.Name && previous.IsDirectory == entry.IsDirectory &&
-                previous.RelativePath == entry.RelativePath)
-                entry = previous;
-            entries[index] = entry;
-            unchanged &= index < _displayedEntries.Count && ReferenceEquals(entry, _displayedEntries[index]);
-        }
-
-        // The listing has no content timestamps. Retain the bindings and current
-        // icons, but a refresh still requests fresh thumbnails asynchronously.
-        return unchanged ? _displayedEntries : entries;
-    }
-
-    private void ReplaceEntries(IReadOnlyList<FolderEntry> entries)
-    {
-        ResetDragGestures();
-        CancelThumbnails();
-        _selection.KeepDisplayed(entries);
-        _displayedEntries = entries;
-        // One replacement per host instead of notifying both hosts for each item.
-        ItemsGrid.ItemsSource = entries;
-        ItemsList.ItemsSource = entries;
-    }
-
-    private void CancelThumbnails()
-    {
-        _thumbnailRequestVersion++;
-        _refreshThumbnails = false;
-        CompositionTarget.Rendering -= OnContentsRendering;
-        _thumbnails.CancelPending();
-    }
-
-    private void OnContentsRendering(object? sender, object args)
-    {
-        CompositionTarget.Rendering -= OnContentsRendering;
-        var version = _thumbnailRequestVersion;
-        var refreshThumbnails = _refreshThumbnails;
-        // Let this frame render the names before initializing Windows thumbnail
-        // services. A dismissed/replaced folder must not start queued work.
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-        {
-            if (version != _thumbnailRequestVersion || !_chrome.IsVisible) return;
-            _ = _thumbnails.LoadAsync(refreshThumbnails ? _displayedEntries :
-                _displayedEntries.Where(entry => entry.Thumbnail is null).ToArray());
-        });
-    }
-
-    private void ResizeToFit()
-    {
-        // Use the same results height for every nonempty query.
-        var count = Math.Min(_contents?.Entries.Count ?? 0, FolderSearch.MaxResults);
-        var (width, _) = PopupLayout.Measure(count, IsGridView);
-        var searchMode = _navigation.HasSearchQuery;
-        _chrome.FitToTaskbar(width, availableWidth =>
-        {
-            var inlineSearch = PlaceSearchInHeader(availableWidth);
-            var (_, height) = PopupLayout.Measure(searchMode ? FolderSearch.MaxResults : count,
-                IsGridView, separateSearchRow: !inlineSearch);
-            if (searchMode) height += 40; // Room for incomplete search and result limit messages.
-            AddBuildLabelHeight(availableWidth, ref height);
-            return height;
-        });
-    }
-
-    private bool PlaceSearchInHeader(int width)
-    {
-        // Measure the full title even when the Grid clips it. Basing the decision on
-        // the window width prevents layout loops when the search box changes rows.
-        var title = new TextBlock { Text = TitleText.Text, Style = TitleText.Style };
-        var unconstrained = new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
-        title.Measure(unconstrained);
-        BackButton.Measure(unconstrained);
-        HeaderActions.Measure(unconstrained);
-        var requiredWidth = title.DesiredSize.Width + BackButton.DesiredSize.Width
-            + HeaderActions.DesiredSize.Width + InlineSearchWidth + InlineSearchGap
-            + Header.Padding.Left + Header.Padding.Right
-            + Root.BorderThickness.Left + Root.BorderThickness.Right;
-        var inline = Math.Ceiling(requiredWidth) <= width;
-
-        Grid.SetRow(SearchBox, inline ? 0 : 1);
-        Grid.SetColumn(SearchBox, inline ? 2 : 0);
-        Grid.SetColumnSpan(SearchBox, inline ? 1 : 4);
-        SearchColumn.Width = new GridLength(inline ? InlineSearchWidth + InlineSearchGap : 0);
-        SearchBox.Margin = inline
-            ? new Thickness(InlineSearchGap, 0, 0, 0)
-            : new Thickness(2, 6, 2, 2);
-        SearchBox.PlaceholderText = Loc.Get(inline ? "Search_CompactPlaceholder" : "Search_Placeholder");
-        return inline;
     }
 
     private void OnActivationChanged(object sender, WindowActivatedEventArgs e)
@@ -602,9 +287,7 @@ public sealed partial class PopupWindow : Window
         _dragInProgress = true;
         // Pending reads must not replace the source control while WinUI owns
         // its pointer gesture and the destination is reading the Shell data.
-        _folderLoads.Cancel();
-        CancelSearch();
-        CancelThumbnails();
+        CancelContentsLoad();
         try
         {
             await _fileDragDrop.StartAsync(source, pointer, _selection.PathsFor(path, _displayedEntries));
@@ -639,12 +322,6 @@ public sealed partial class PopupWindow : Window
         _listDragSource.Reset();
     }
 
-    private void UpdateFolderMonitor()
-    {
-        if (_chrome.IsVisible && _navigation.CurrentFolder is { } folder)
-            _folderRefresh.Watch(folder, _navigation.HasSearchQuery, _preferences.Current.Sort);
-    }
-
     private void OnClosed(object sender, WindowEventArgs args)
     {
         CancelPresentationRestore();
@@ -656,74 +333,11 @@ public sealed partial class PopupWindow : Window
         _marquee.Dispose();
         _gridDragSource.Dispose();
         _listDragSource.Dispose();
-        _folderLoads.Cancel();
-        CancelSearch();
-        CancelThumbnails();
+        CancelContentsLoad();
     }
 
     private static FolderEntry? EntryFrom(object sender) =>
         (sender as FrameworkElement)?.DataContext as FolderEntry;
-
-    private void RenderSortMenu()
-    {
-        var order = _preferences.Current.Sort;
-        SortByName.IsChecked = order == FolderSortOrder.Name;
-        SortByDateAdded.IsChecked = order == FolderSortOrder.DateAdded;
-        SortByDateModified.IsChecked = order == FolderSortOrder.DateModified;
-        FoldersFirstMenuItem.IsChecked = _preferences.Current.FoldersFirst;
-    }
-
-    private void OnSortByName(object sender, RoutedEventArgs e) => SetSortOrder(FolderSortOrder.Name);
-
-    private void OnSortByDateAdded(object sender, RoutedEventArgs e) => SetSortOrder(FolderSortOrder.DateAdded);
-
-    private void OnSortByDateModified(object sender, RoutedEventArgs e) => SetSortOrder(FolderSortOrder.DateModified);
-
-    private void SetSortOrder(FolderSortOrder order)
-    {
-        if (_navigation.CurrentFolder is null) return;
-        var previous = _preferences.Current.Sort;
-        SettingsDiagnostics.Report(_preferences.SetSort(order));
-        if (previous != _preferences.Current.Sort) RefreshSortedContents();
-    }
-
-    private void OnToggleFoldersFirst(object sender, RoutedEventArgs e)
-    {
-        if (_navigation.CurrentFolder is null) return;
-        SettingsDiagnostics.Report(_preferences.SetFoldersFirst(FoldersFirstMenuItem.IsChecked));
-        RefreshSortedContents();
-    }
-
-    private void RefreshSortedContents()
-    {
-        _returnFocusAfterSort = RetainedItem() is not null;
-        RefreshContents();
-    }
-
-    private void OnToggleView(object sender, RoutedEventArgs e)
-    {
-        if (_navigation.CurrentFolder is null) return;
-        ResetDragGestures();
-        ChangePresentation(() =>
-        {
-            SettingsDiagnostics.Report(_preferences.ToggleView());
-            RenderFolderView();
-            ResizeToFit();
-        }, returnFocus: true);
-    }
-
-    private void RenderFolderView()
-    {
-        ItemsGrid.Visibility = IsGridView ? Visibility.Visible : Visibility.Collapsed;
-        ItemsList.Visibility = IsGridView ? Visibility.Collapsed : Visibility.Visible;
-        ViewToggleIcon.Glyph = IsGridView ? GridModeGlyph : ListModeGlyph;
-    }
-
-    private void OnTogglePin(object sender, RoutedEventArgs e)
-    {
-        _session.TogglePin();
-        RenderPinState();
-    }
 
     private void OnClosePopup(object sender, RoutedEventArgs e) => Dismiss();
 

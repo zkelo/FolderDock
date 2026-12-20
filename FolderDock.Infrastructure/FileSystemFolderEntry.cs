@@ -3,7 +3,7 @@ using FolderDock.Core;
 
 namespace FolderDock.Infrastructure;
 
-internal static class FileSystemFolderEntry
+internal readonly struct FileSystemFolderEntry(FileSystemInfo item, FileAttributes? attributes)
 {
     private static readonly EnumerationOptions Enumeration = new()
     {
@@ -13,10 +13,32 @@ internal static class FileSystemFolderEntry
         ReturnSpecialDirectories = false
     };
 
-    public static IEnumerable<FileSystemInfo> Enumerate(string folder) =>
-        new DirectoryInfo(folder).EnumerateFileSystemInfos("*", Enumeration);
+    public string Name => item.Name;
+    public string FullPath => item.FullName;
+    public bool HasAttributes => attributes.HasValue;
+    public bool CanDescend => attributes is { } flags && IsDirectory && (flags & FileAttributes.ReparsePoint) == 0;
 
-    public static FileAttributes? ReadAttributes(FileSystemInfo entry)
+    // A direct listing can still show the enumerated type when attributes are unavailable.
+    private bool IsDirectory => attributes is { } flags
+        ? (flags & FileAttributes.Directory) != 0
+        : item is DirectoryInfo;
+
+    public FolderSnapshotEntry Read(FolderSortOrder order) =>
+        new(Name, FullPath, IsDirectory, ReadSortTimestamp(item, order));
+
+    public static IEnumerable<FileSystemFolderEntry> EnumerateVisible(string folder, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        foreach (var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos("*", Enumeration))
+        {
+            token.ThrowIfCancellationRequested();
+            var flags = ReadAttributes(entry);
+            if ((flags.GetValueOrDefault() & FileAttributes.Hidden) == 0)
+                yield return new FileSystemFolderEntry(entry, flags);
+        }
+    }
+
+    private static FileAttributes? ReadAttributes(FileSystemInfo entry)
     {
         try
         {
@@ -27,9 +49,6 @@ internal static class FileSystemFolderEntry
             return null;
         }
     }
-
-    public static FolderSnapshotEntry Read(FileSystemInfo entry, bool isDirectory, FolderSortOrder order) =>
-        new(entry.Name, entry.FullName, isDirectory, ReadSortTimestamp(entry, order));
 
     private static DateTime? ReadSortTimestamp(FileSystemInfo entry, FolderSortOrder order)
     {

@@ -226,8 +226,6 @@ function Test-PreviewExecutable([string] $SettingsFile) {
     [IO.File]::WriteAllText($archivedReport, 'This is the archived weekly report.')
     [IO.File]::WriteAllText($notes, 'These are the meeting notes opened from the list.')
 
-    Stop-VisualApp
-    $savedSettings = [IO.File]::ReadAllBytes($SettingsFile)
     $previousLog = [Environment]::GetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', 'Process')
     $previewLog = Join-Path $OutputPath 'preview-executable.log'
     $popup = $null
@@ -285,9 +283,6 @@ function Test-PreviewExecutable([string] $SettingsFile) {
         }
         throw
     } finally {
-        try { Stop-VisualApp } finally {
-            [Environment]::SetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', $previousLog, 'Process')
-            [IO.File]::WriteAllBytes($SettingsFile, $savedSettings)
-        }
+        [Environment]::SetEnvironmentVariable('FOLDERDOCK_POPUP_LOG', $previousLog, 'Process')
     }
 }

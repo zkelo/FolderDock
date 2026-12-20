@@ -11,30 +11,12 @@ public sealed class FileSystemFolderSnapshotReader : IFolderSnapshotReader
     private static FolderSnapshot Read(string folder, FolderSortOrder sortOrder, bool foldersFirst,
         CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
         try
         {
-            var entries = new List<FolderSnapshotEntry>();
-            // FileSystemInfo carries the metadata returned by directory enumeration.
-            // One pass avoids reopening the directory and querying every path again.
-            foreach (var entry in FileSystemFolderEntry.Enumerate(folder))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                // Keep an unreadable item visible using the type returned by enumeration.
-                var attributes = FileSystemFolderEntry.ReadAttributes(entry)
-                    ?? (entry is DirectoryInfo ? FileAttributes.Directory : 0);
-
-                if ((attributes & FileAttributes.Hidden) != 0)
-                    continue;
-
-                entries.Add(FileSystemFolderEntry.Read(entry,
-                    (attributes & FileAttributes.Directory) != 0, sortOrder));
-            }
-
-            cancellationToken.ThrowIfCancellationRequested();
-            entries.Sort((left, right) => FolderSnapshotEntry.Compare(left, right, sortOrder, foldersFirst));
-            cancellationToken.ThrowIfCancellationRequested();
-            return new FolderSnapshot(entries.ToArray(), Failed: false);
+            var entries = FileSystemFolderEntry.EnumerateVisible(folder, cancellationToken)
+                .Select(entry => entry.Read(sortOrder));
+            var ordered = FolderSnapshotEntry.InDisplayOrder(entries, sortOrder, foldersFirst, cancellationToken);
+            return new FolderSnapshot(ordered, Failed: false);
         }
         catch (Exception exception) when (FileSystemFolderEntry.IsFileSystemError(exception))
         {

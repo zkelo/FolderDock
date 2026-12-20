@@ -22,6 +22,8 @@ flowchart TD
     Toggle -->|Нет связи| Error["FolderDock сообщает об ошибке"]
 ```
 
+При загрузке настроек [PreviewSettingsJson](../FolderDock.Infrastructure/PreviewSettingsJson.cs) сверяет идентификаторы с каталогом плагинов. Для отдельной программы [PreviewExecutablePath](../FolderDock.Infrastructure/PreviewExecutablePath.cs) проверяет формат абсолютного пути к `.exe`. При выборе и запуске программа должна существовать. [Тесты настроек](../tests/FolderDock.Infrastructure.Tests/JsonSettingsStoreTests.cs) охватывают в том числе временно недоступный путь.
+
 ## 2. Подготовьте рабочую копию в Windows
 
 Понадобятся Windows 11, Git, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) и [QuickLook для Windows](https://github.com/QL-Win/QuickLook). Откройте PowerShell в папке, где хотите выполнить упражнение. Команды создадут новую рабочую копию. Исходные файлы в вашей основной папке останутся на месте.

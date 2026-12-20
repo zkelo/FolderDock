@@ -196,6 +196,28 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.False(updated.RootElement.TryGetProperty("preview", out _));
     }
 
+    [Fact]
+    public void MissingViewerCanBeRestoredButFailsInspection()
+    {
+        var program = Path.Combine(_root, "Missing Viewer.EXE");
+        var viewer = new PreviewSettings(PreviewSettings.ExecutableId, program, "Missing Viewer");
+        var store = OpenStore(Path.Combine(_root, "settings.json"));
+        store.Write(new AppSettings(Preview: viewer));
+
+        Assert.Equal(viewer, store.Read().Preview);
+        Assert.Throws<FileNotFoundException>(() => InstalledApplicationPreview.Inspect(program));
+    }
+
+    [Fact]
+    public void StoredAndSelectedViewersRejectEmbeddedNullCharacters()
+    {
+        var program = $"{_root}{Path.DirectorySeparatorChar}invalid\0viewer.exe";
+        var json = JsonSerializer.Serialize(new { preview = new { mode = PreviewSettings.ExecutableId, path = program } });
+
+        Assert.Null(OpenStore(WriteSettings(json)).Read().Preview);
+        Assert.Throws<ArgumentException>(() => InstalledApplicationPreview.Inspect(program));
+    }
+
     [Theory]
     [InlineData("Manifest", true)]
     [InlineData("Manifest", false)]

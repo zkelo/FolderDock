@@ -110,6 +110,10 @@ Output: `bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\publish\FolderDock.e
 
 ## Tests
 
+[Taskbar activation tests](../tests/FolderDock.Core.Tests/PopupActivationTests.cs) cover the 600 ms boundary with a controlled clock. [Listing tests](../tests/FolderDock.Core.Tests/FolderSnapshotTests.cs) exercise sorting, cancellation and retention across the 500-item limit. [Dependency tests](../tests/FolderDock.Core.Tests/ArchitectureTests.cs) reject direct calls to `Trace` and `Debug` in Core.
+
+Both installer scenarios use [shared setup helpers](../scripts/InstallerTestSupport.ps1) to check for a clean runner, limit Setup to two minutes and allow up to 30 seconds for uninstall cleanup. In the manager, schedule and preview scenarios, [Invoke-WithVisualSettings](../scripts/visual/VisualSettings.ps1) stops the test process and restores both `settings.json` and `update-check.json`, including on failure.
+
 [Popup arrow tests](../tests/FolderDock.Core.Tests/PopupArrowNavigationTests.cs) cover the navigation rules without starting WinUI. Core tests also cover popup sessions, navigation and search state, cancelled and stale requests, login-startup policy, settings fallback, available shortcuts, release selection, and dependency boundaries. Infrastructure tests cover launch parsing, activation buffering, directory snapshots, recursive search, JSON settings compatibility, GitHub response parsing, and installer download failure and cancellation. HTTP responses and installer launches are simulated; filesystem tests use temporary directories. The preview tests use a Windows test executable to check the file argument and the lifetime of the viewer process.
 
 ```powershell
@@ -192,7 +196,10 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `FolderDock.Core/LoginStartupService.cs` | Background-startup policy and operation results |
 | `FolderDock.Infrastructure/WindowsLoginStartupStore.cs` | Current-user Windows registry adapter |
 | `App.xaml(.cs)` | Dependency composition and activation routing: popup or manager |
-| `PopupWindow.xaml(.cs)` | Popup presentation, input handling, adaptive search header and session integration |
+| `PopupWindow.xaml(.cs)` | Window lifetime, activation and input |
+| [PopupActivation](../FolderDock.Core/PopupActivation.cs) | Resolve redirected clicks against the root shortcut after dismissal |
+| [PopupWindow.Contents.cs](../PopupWindow.Contents.cs) and [PopupThumbnails](../PopupThumbnails.cs) | Render listings and search results and cancel deferred icon requests |
+| [PopupWindow.Header.cs](../PopupWindow.Header.cs) | Place search and render sort, view and pin controls |
 | [PopupArrowNavigation](../FolderDock.Core/PopupArrowNavigation.cs) | Choose the next action from the focus area, arrow direction, search state and layout |
 | [PopupWindow.Keyboard.cs](../PopupWindow.Keyboard.cs) and [PopupHeaderNavigation](../PopupHeaderNavigation.cs) | Translate keyboard input, move focus between visible controls and synchronize item selection |
 | `FolderDock.Core/` | Application rules, request sessions, contracts and results (`net8.0`) |
@@ -230,10 +237,14 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | [FolderViewPolicy](../FolderDock.Core/FolderViewPolicy.cs) | Initial folder view, validation and switching between Grid and List |
 | [FolderPreferences](../FolderDock.Core/FolderPreferences.cs) / [FolderPreferencesService](../FolderDock.Core/FolderPreferencesService.cs) | Per-folder choices, view switching and the default captured when opening a folder |
 | `FolderDock.Infrastructure/JsonSettingsStore.cs` | Compatible JSON settings reads and atomic writes |
+| [PreviewSettingsJson](../FolderDock.Infrastructure/PreviewSettingsJson.cs) and [PreviewExecutablePath](../FolderDock.Infrastructure/PreviewExecutablePath.cs) | Map preview settings and validate the viewer path |
+| [FileSystemFolderEntry](../FolderDock.Infrastructure/FileSystemFolderEntry.cs) and [FolderSnapshot](../FolderDock.Core/FolderSnapshot.cs) | Shared visibility and ordering rules for browsing and search |
 | [FolderViewJson](../FolderDock.Infrastructure/FolderViewJson.cs) | Shared JSON names for global and per-folder views |
 | `FolderDock.Core/PinnedFolderService.cs` | Available shortcut targets and shortcut creation use case |
 | `WindowsFolderShortcutStore.cs` | Windows shortcut directory adapter |
-| `FolderDock.Core/UpdateCheckCoordinator.cs` | Determines when the next automatic update check is due |
+| `FolderDock.Core/UpdateCheckCoordinator.cs` | Share concurrent checks and cancel automatic downloads |
+| [DailyUpdateSchedule](../FolderDock.Core/DailyUpdateSchedule.cs) and [UpdateCheckTimer](../UpdateCheckTimer.cs) | Core determines when a check is due. WinUI asks at startup and every five minutes |
+| [ReleaseInfo](../FolderDock.Core/ReleaseInfo.cs) and [ReleaseAsset](../FolderDock.Core/ReleaseAsset.cs) | Shared version parsing and installer name matching |
 | `FolderDock.Core/UpdateService.cs` | Release comparison and architecture-specific installer selection |
 | `FolderDock.Infrastructure/JsonUpdateCheckStore.cs` | Persists the last automatic check attempt in UTC |
 | `FolderDock.Infrastructure/GitHubReleaseSource.cs` | GitHub HTTP requests and release payload parsing |

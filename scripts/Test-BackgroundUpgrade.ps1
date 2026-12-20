@@ -6,14 +6,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or !$IsWindows) {
-    throw 'Background upgrades require a disposable GitHub-hosted Windows runner.'
-}
-$key = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{7B7C2A4E-6F1D-4A0B-9E64-3C55D1A9F0DC}_is1'
-if ((Test-Path "HKLM:\$key") -or (Test-Path "HKCU:\$key") -or
-    (Get-Process FolderDock -ErrorAction SilentlyContinue)) {
-    throw 'The background upgrade test requires a clean runner.'
-}
+. "$PSScriptRoot/InstallerTestSupport.ps1"
+Assert-InstallerTestEnvironment
 
 . "$PSScriptRoot/visual/VisualDesktop.ps1"
 $installerPath = (Resolve-Path -LiteralPath $Installer).Path
@@ -26,7 +20,6 @@ $fixture = Join-Path $data 'BackgroundUpgrade'
 $requests = Join-Path $fixture 'requests.txt'
 $asset = "FolderDock-Setup-$Version-x64.exe"
 $download = "https://github.com/zkelo/FolderDock/releases/download/v$Version/$asset"
-$silent = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
 
 function Build-SourceInstaller {
     $publish = Join-Path $build 'app'
@@ -41,46 +34,6 @@ function Build-SourceInstaller {
     iscc "$PSScriptRoot/../installer/FolderDock.iss" /DVersion=0.0.1 /DArch=x64 `
         "/DSourceDir=$publish" "/O$build" /Fsource
     if ($LASTEXITCODE) { throw 'Could not build the source installer.' }
-}
-
-function Invoke-Setup([string] $File, [string[]] $Arguments) {
-    $log = Join-Path $build "$([IO.Path]::GetFileName($File)).log"
-    $start = [Diagnostics.ProcessStartInfo]::new($File)
-    $start.UseShellExecute = $false
-    foreach ($arg in ($Arguments + "/LOG=$log")) { $start.ArgumentList.Add($arg) }
-    $process = [Diagnostics.Process]::Start($start)
-    try {
-        if (!$process.WaitForExit(120000)) {
-            $process.Kill($true)
-            throw "Timed out waiting for $File."
-        }
-        if ($process.ExitCode) { throw "$File exited with code $($process.ExitCode)." }
-    } catch {
-        if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 30 | Out-Host }
-        throw
-    } finally { $process.Dispose() }
-}
-
-function Remove-TestInstallation {
-    $uninstaller = Join-Path $installDir 'unins000.exe'
-    if (!(Test-Path -LiteralPath $uninstaller)) { return }
-    Invoke-Setup $uninstaller $silent
-
-    # Inno's temporary helper outlives unins000.exe and keeps its log open.
-    $log = Join-Path $build 'unins000.exe.log'
-    $timer = [Diagnostics.Stopwatch]::StartNew()
-    do {
-        Start-Sleep -Milliseconds 250
-        if ((Test-Path -LiteralPath $uninstaller) -or (Test-Path -LiteralPath $app) -or
-            (Test-Path "HKLM:\$key")) { continue }
-        try {
-            [IO.File]::Delete($log)
-            return
-        } catch [IO.IOException] {
-            Write-Verbose "Waiting for Inno Setup to close its log. $($_.Exception.Message)"
-        }
-    } while ($timer.Elapsed.TotalSeconds -lt 30)
-    throw 'The test uninstaller did not finish cleanup within 30 seconds.'
 }
 
 function Publish-TestRelease {
@@ -108,7 +61,7 @@ function Wait-BackgroundApp([string] $DisplayVersion, [int] $PreviousId = 0) {
         if ($process.Path -ne $app -or $command -notmatch '\s--background\s*$') {
             throw "Unexpected FolderDock launch: $command"
         }
-        $installed = Get-ItemPropertyValue -LiteralPath "HKLM:\$key" -Name DisplayVersion
+        $installed = Get-ItemPropertyValue -LiteralPath "HKLM:\$folderDockUninstallKey" -Name DisplayVersion
         if ($installed -cne $DisplayVersion) { throw "Expected $DisplayVersion, found $installed." }
         Write-Host "Running $installed in the background (PID $($process.Id)) at $app"
         return $process.Id
@@ -126,7 +79,7 @@ try {
     Copy-Item -LiteralPath $installerPath -Destination "$fixture/installer.exe"
 
     # Setup starts the source app. Only the app can download and launch the target installer.
-    Invoke-Setup "$build/source.exe" ($silent + @('/ALLUSERS', '/NOICONS', "/DIR=$installDir"))
+    Install-TestPackage "$build/source.exe" $installDir
     $original = Wait-BackgroundApp '0.0.1'
     Publish-TestRelease
     $null = Wait-BackgroundApp $ExpectedVersion $original
@@ -144,7 +97,9 @@ try {
 } finally {
     if (Test-Path -LiteralPath $requests) { Get-Content -LiteralPath $requests -ErrorAction Continue | Out-Host }
     try {
-        Remove-TestInstallation
+        if (Test-Path -LiteralPath (Join-Path $installDir 'unins000.exe')) {
+            Remove-TestInstallation $installDir
+        }
     } finally {
         if (Test-Path -LiteralPath $data) { Remove-Item -LiteralPath $data -Recurse -Force }
         if (Test-Path -LiteralPath "$data-$id") { Move-Item -LiteralPath "$data-$id" -Destination $data }

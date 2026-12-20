@@ -83,6 +83,23 @@ public sealed class FolderPreferencesServiceTests
     }
 
     [Fact]
+    public void InvalidSortCannotReplaceAnUnsavedFolderChoice()
+    {
+        var store = new FakeStore { WriteFailure = new("write denied") };
+        var service = new FolderPreferencesService(store, () => FolderViewMode.Grid);
+        service.Open("Downloads");
+        Assert.Equal("write denied", service.SetSort(FolderSortOrder.DateModified));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => service.SetSort((FolderSortOrder)(-1)));
+
+        Assert.Equal(FolderSortOrder.DateModified, service.Current.Sort);
+        Assert.Equal(1, store.Writes);
+        store.WriteFailure = null;
+        Assert.Null(service.SetSort(FolderSortOrder.DateModified));
+        Assert.Equal(FolderSortOrder.DateModified, store.Read("Downloads").Sort);
+    }
+
+    [Fact]
     public void InvalidViewDoesNotReplaceTheCurrentFolderChoice()
     {
         var store = new FakeStore();

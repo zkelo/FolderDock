@@ -72,13 +72,14 @@ public sealed class GitHubReleaseSourceTests
         Assert.Equal(new ReleaseAsset(Name, Download, Digest), Assert.Single(release.Assets));
     }
 
-    [Fact]
-    public async Task AcceptsAnArm64InstallerPublishedWithoutATagPrefix()
+    [Theory]
+    [InlineData("2.0.0", "FolderDock-Setup-2.0.0-arm64.exe")]
+    [InlineData("V2.0.0", "folderdock-setup-2.0.0-X64.EXE")]
+    public async Task AcceptsSupportedTagAndInstallerSpellings(string tag, string name)
     {
-        const string name = "FolderDock-Setup-2.0.0-arm64.exe";
-        const string url = "https://github.com/zkelo/FolderDock/releases/download/2.0.0/" + name;
+        var url = $"https://github.com/zkelo/FolderDock/releases/download/{tag}/{name}";
         using var http = new HttpClient(new StubHandler((_, _) => Json($$"""
-            { "tag_name": "2.0.0", "assets": [
+            { "tag_name": "{{tag}}", "assets": [
               { "name": "{{name}}", "browser_download_url": "{{url}}", "digest": "{{Digest}}" }
             ] }
             """)));
