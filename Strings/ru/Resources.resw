@@ -16,7 +16,7 @@
   <data name="ManagerIntro.Text" xml:space="preserve"><value>Добавь папку — получишь ярлык. ПКМ по строке в списке → «Закрепить на панели задач». Клик по значку откроет содержимое папки во всплывающем окне.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Добавить папку</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Проверить обновления</value></data>
-  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Устанавливать обновления автоматически</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Скачивать и устанавливать обновления автоматически</value></data>
   <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock проверяет обновления раз в сутки. Если включить эту настройку, программа сама скачает и установит обновление в фоновом режиме, а затем перезапустится. Windows может запросить разрешение администратора.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Показать ярлык</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Ярлык создан</value></data>

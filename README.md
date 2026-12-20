@@ -40,7 +40,7 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 
 FolderDock checks GitHub for updates every 24 hours while it runs, even with the manager closed. If the PC was asleep or FolderDock was stopped, it catches up after wake or on the next launch. You can also use **Check for updates** at any time.
 
-Turn on **Install updates automatically** to let FolderDock download, verify and install new versions in the background. FolderDock restarts without opening the manager. Windows may ask for administrator approval if the app is installed for all users.
+Turn on **Download and install updates automatically** to let FolderDock download, verify and install new versions in the background. FolderDock restarts without opening the manager. Windows may ask for administrator approval if the app is installed for all users.
 
 Automatic installation is off by default. In that case the manager asks for confirmation before downloading. If it is closed, you’ll see the offer the next time you open it during that session.
 
