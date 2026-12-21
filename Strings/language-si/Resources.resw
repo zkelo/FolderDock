@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>කෙටිමඟ සෑදිණි</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ලැයිස්තුවේ ෆෝල්ඩරය මත දකුණු-ක්ලික් කර “කාර්ය තීරුවට අමුණන්න” තෝරන්න.&#10;&#10;ඇමිණීමෙන් පසු අයිකනය ක්ලික් කළ විට ෆෝල්ඩරය උත්පතන කවුළුවක විවෘත වේ.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>දෝෂයකි</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>බිල්ඩ් අංකය: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>ගොඩනැගූ දිනය: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>ආපසු</value></data>
@@ -68,7 +68,7 @@
   <!-- Background startup and asynchronous folder loading -->
   <data name="Folder_Selected" xml:space="preserve"><value>තෝරා ඇත</value></data>
   <data name="Folder_Loading" xml:space="preserve"><value>ෆෝල්ඩරය පූරණය කරමින්…</value></data>
-  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>මා පුරන විට පසුබිමේ ආරම්භ කරන්න</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>මා ගිණුමට පිවිසෙන විට පසුබිමේ ආරම්භ කරන්න</value></data>
   <data name="Startup_Help" xml:space="preserve"><value>ඔබ පළමු වරට ක්ලික් කිරීමට පෙර ෆෝල්ඩරයේ උත්පතන කවුළුව සූදානම් කර තබයි. Windows ආරම්භක යෙදුම් සැකසීම් තුළින් ද පසුබිමේ ආරම්භ වීම අක්‍රිය කළ හැකිය.</value></data>
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>පසුබිමේ ආරම්භ වීම</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>පසුබිමේ ආරම්භ වීමේ සැකසුම වෙනස් කළ නොහැකි විය: {0}</value></data>

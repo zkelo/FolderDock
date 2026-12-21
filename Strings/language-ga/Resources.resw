@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Cruthaíodh an t-aicearra</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Deaschliceáil ar an bhfillteán sa liosta agus roghnaigh “Pionnáil leis an tascbharra”.&#10;&#10;Tar éis duit é a phionnáil, cliceáil ar an deilbhín chun an fillteán a oscailt i bpreabfhuinneog.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Earráid</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Tógáil: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Dáta tógála: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Siar</value></data>

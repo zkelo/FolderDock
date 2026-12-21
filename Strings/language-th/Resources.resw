@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>สร้างทางลัดแล้ว</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>คลิกขวาที่โฟลเดอร์ในรายการแล้วเลือก “ปักหมุดที่แถบงาน”&#10;&#10;เมื่อปักหมุดแล้ว ให้คลิกไอคอนเพื่อเปิดโฟลเดอร์ในหน้าต่างป็อปอัป</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>ข้อผิดพลาด</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>รุ่น: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>วันที่สร้าง: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>ย้อนกลับ</value></data>
@@ -69,7 +69,7 @@
   <data name="Folder_Selected" xml:space="preserve"><value>เลือกแล้ว</value></data>
   <data name="Folder_Loading" xml:space="preserve"><value>กำลังโหลดโฟลเดอร์…</value></data>
   <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>เริ่มทำงานในเบื้องหลังเมื่อฉันลงชื่อเข้าใช้</value></data>
-  <data name="Startup_Help" xml:space="preserve"><value>เตรียมป็อปอัปโฟลเดอร์ให้พร้อมเปิดทันทีที่คลิกครั้งแรก คุณยังปิดการเริ่มทำงานในเบื้องหลังได้จากการตั้งค่าแอปเริ่มต้นใน Windows</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>เตรียมป็อปอัปโฟลเดอร์ให้พร้อมเปิดทันทีที่คลิกครั้งแรก คุณยังปิดการเริ่มทำงานในเบื้องหลังได้ในการตั้งค่าแอปที่เริ่มทำงานเมื่อเข้าสู่ระบบ Windows</value></data>
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>เริ่มทำงานในเบื้องหลัง</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>ไม่สามารถเปลี่ยนการตั้งค่าการเริ่มทำงานในเบื้องหลังได้: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>ไม่สามารถตั้งค่าการเริ่มทำงานในเบื้องหลังได้</value></data>

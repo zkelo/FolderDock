@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Zástupce vytvořen</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Klikněte na složku v seznamu pravým tlačítkem a vyberte „Připnout na hlavní panel“.&#10;&#10;Po připnutí otevřete složku ve vyskakovacím okně kliknutím na ikonu.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Chyba</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Sestavení: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Datum sestavení: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Zpět</value></data>

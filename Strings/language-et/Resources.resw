@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Otsetee on loodud</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Paremklõpsa loendis kausta ja vali „Kinnita tegumiribale“.&#10;&#10;Seejärel saad ikoonil klõpsates avada kausta hüpikaknas.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Tõrge</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Järk: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Koostatud: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Tagasi</value></data>

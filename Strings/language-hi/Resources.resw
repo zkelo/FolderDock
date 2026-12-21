@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>शॉर्टकट बन गया</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>सूची में फ़ोल्डर पर राइट-क्लिक करें और “टास्कबार पर पिन करें” चुनें।&#10;&#10;पिन करने के बाद आइकन पर क्लिक करने से फ़ोल्डर पॉपअप में खुलेगा।</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>त्रुटि</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>बिल्ड: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>बिल्ड का समय: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>वापस</value></data>
@@ -35,7 +35,7 @@
   <data name="Search_Placeholder" xml:space="preserve"><value>इस फ़ोल्डर और इसके सबफ़ोल्डर में खोजें (Ctrl+F)</value></data>
   <data name="Search_CompactPlaceholder" xml:space="preserve"><value>खोजें</value></data>
   <data name="Search_InProgress" xml:space="preserve"><value>खोज जारी है…</value></data>
-  <data name="Search_PartialResults" xml:space="preserve"><value>कुछ फ़ोल्डर में खोज नहीं हो सकी</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>कुछ फ़ोल्डरों में खोज नहीं हो सकी</value></data>
   <data name="Search_ResultLimit" xml:space="preserve"><value>पहले 500 परिणाम दिखाए जा रहे हैं</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>कोई मेल खाती फ़ाइल या फ़ोल्डर नहीं मिला</value></data>
   <data name="Folder_Empty" xml:space="preserve"><value>फ़ोल्डर खाली है</value></data>
@@ -48,7 +48,7 @@
   <!-- Updates -->
   <data name="Update_Checking" xml:space="preserve"><value>अपडेट की जाँच हो रही है…</value></data>
   <data name="Update_UpToDateStatus" xml:space="preserve"><value>आपके पास नवीनतम संस्करण (v{0}) है</value></data>
-  <data name="Update_UpToDateDialog" xml:space="preserve"><value>आपका ऐप अप टू डेट है — v{0}।</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>आप नवीनतम संस्करण v{0} का उपयोग कर रहे हैं।</value></data>
   <data name="Update_CheckTitle" xml:space="preserve"><value>अपडेट की जाँच</value></data>
   <data name="Update_AvailableStatus" xml:space="preserve"><value>संस्करण v{0} उपलब्ध है</value></data>
   <data name="Update_DialogTitle" xml:space="preserve"><value>अपडेट उपलब्ध है</value></data>
@@ -74,7 +74,7 @@
   <data name="Startup_ErrorBody" xml:space="preserve"><value>पृष्ठभूमि में शुरू होने की सेटिंग नहीं बदली जा सकी: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>पृष्ठभूमि में शुरू होने की सेटिंग लागू नहीं हो सकी।</value></data>
   <data name="DefaultViewHeading.Text" xml:space="preserve"><value>फ़ोल्डर का डिफ़ॉल्ट दृश्य</value></data>
-  <data name="DefaultViewHint.Text" xml:space="preserve"><value>जिन फ़ोल्डर का दृश्य पहले से सहेजा गया है, वह नहीं बदलेगा।</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>जिन फ़ोल्डरों का दृश्य पहले से सहेजा गया है, उनका दृश्य नहीं बदलेगा।</value></data>
   <data name="DefaultGridView.Content" xml:space="preserve"><value>ग्रिड</value></data>
   <data name="DefaultListView.Content" xml:space="preserve"><value>सूची</value></data>
   <!-- Quick preview -->

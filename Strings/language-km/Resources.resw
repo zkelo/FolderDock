@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>បានបង្កើតផ្លូវកាត់</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ចុចកណ្ដុរស្ដាំលើថតក្នុងបញ្ជី រួចជ្រើស «ខ្ទាស់ទៅរបារភារកិច្ច»។&#10;&#10;ក្រោយពេលខ្ទាស់រួច សូមចុចរូបតំណាងដើម្បីបើកថតក្នុងបង្អួចលេចឡើង។</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>កំហុស</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>លេខកំណែបង្កើត៖ {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>ពេលវេលាបង្កើត៖ {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>ត្រឡប់ក្រោយ</value></data>

@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>An ƙirƙiri gajeriyar hanya</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Danna babban fayil ɗin a jeri da maɓallin dama na linzamin kwamfuta, sannan a zaɓi “Maƙala a sandar ɗawainiya”.&#10;&#10;Bayan an maƙala shi, danna alamar don buɗe babban fayil ɗin a taga mai ɓullowa.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Kuskure</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Lambar gini: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Lokacin ginawa: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Koma baya</value></data>

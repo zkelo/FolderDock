@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>ସର୍ଟକଟ୍ ତିଆରି ହେଲା</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ତାଲିକାରେ ଫୋଲ୍ଡର ଉପରେ ଡାହାଣ କ୍ଲିକ୍ କରି “ଟାସ୍କବାର୍‌ରେ ପିନ୍ କରନ୍ତୁ” ବାଛନ୍ତୁ।&#10;&#10;ପିନ୍ କରିବା ପରେ ଆଇକନ୍‌ରେ କ୍ଲିକ୍ କଲେ ଫୋଲ୍ଡରଟି ପପ୍‌ଅପ୍‌ରେ ଖୋଲିବ।</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>ତ୍ରୁଟି</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>ବିଲ୍ଡ: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>ବିଲ୍ଡ ସମୟ: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>ପଛକୁ</value></data>
@@ -48,7 +48,7 @@
   <!-- Updates -->
   <data name="Update_Checking" xml:space="preserve"><value>ଅପଡେଟ୍ ଅଛି କି ନାହିଁ ଯାଞ୍ଚ ହେଉଛି…</value></data>
   <data name="Update_UpToDateStatus" xml:space="preserve"><value>ଆପଣଙ୍କ ପାଖରେ ସଦ୍ୟତମ ସଂସ୍କରଣ (v{0}) ଅଛି</value></data>
-  <data name="Update_UpToDateDialog" xml:space="preserve"><value>ଆପଣଙ୍କ ଆପ୍ ଅପ୍ ଟୁ ଡେଟ୍ ଅଛି — v{0}।</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>ଆପଣ ସଦ୍ୟତମ ସଂସ୍କରଣ v{0} ବ୍ୟବହାର କରୁଛନ୍ତି।</value></data>
   <data name="Update_CheckTitle" xml:space="preserve"><value>ଅପଡେଟ୍ ଯାଞ୍ଚ</value></data>
   <data name="Update_AvailableStatus" xml:space="preserve"><value>ସଂସ୍କରଣ v{0} ଉପଲବ୍ଧ ଅଛି</value></data>
   <data name="Update_DialogTitle" xml:space="preserve"><value>ଅପଡେଟ୍ ଉପଲବ୍ଧ ଅଛି</value></data>
@@ -71,7 +71,7 @@
   <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>ମୁଁ ସାଇନ୍ ଇନ୍ କଲେ ପୃଷ୍ଠଭୂମିରେ ଚାଲୁ କରନ୍ତୁ</value></data>
   <data name="Startup_Help" xml:space="preserve"><value>ଆପଣ ପ୍ରଥମ ଥର କ୍ଲିକ୍ କରିବା ପୂର୍ବରୁ ଫୋଲ୍ଡର ପପ୍‌ଅପ୍‌କୁ ପ୍ରସ୍ତୁତ ରଖେ। Windows ଷ୍ଟାର୍ଟଅପ୍ ଆପ୍ ସେଟିଂସ୍‌ରେ ମଧ୍ୟ ପୃଷ୍ଠଭୂମିରେ ଚାଲୁ ହେବା ବନ୍ଦ କରିପାରିବେ।</value></data>
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>ପୃଷ୍ଠଭୂମିରେ ଚାଲୁ ହେବା</value></data>
-  <data name="Startup_ErrorBody" xml:space="preserve"><value>ପୃଷ୍ଠଭୂମିରେ ଚାଲୁ ହେବା ସେଟିଂ ବଦଳାଇ ହେଲା ନାହିଁ: {0}</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>ପୃଷ୍ଠଭୂମିରେ ଚାଲୁ ହେବାର ସେଟିଂ ବଦଳାଇ ହେଲା ନାହିଁ: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>ପୃଷ୍ଠଭୂମିରେ ଚାଲୁ ହେବା ପାଇଁ ସେଟ୍ କରିହେଲା ନାହିଁ।</value></data>
   <data name="DefaultViewHeading.Text" xml:space="preserve"><value>ଫୋଲ୍ଡରର ଡିଫଲ୍ଟ ଦୃଶ୍ୟ</value></data>
   <data name="DefaultViewHint.Text" xml:space="preserve"><value>ଯେଉଁ ଫୋଲ୍ଡରର ଦୃଶ୍ୟ ଆଗରୁ ସେଭ୍ ହୋଇଛି ତାହା ବଦଳିବ ନାହିଁ।</value></data>

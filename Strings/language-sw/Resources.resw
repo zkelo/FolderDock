@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Njia ya mkato imeundwa</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Bofya folda kwenye orodha kwa kitufe cha kulia cha kipanya na uchague “Bandika kwenye upau wa kazi”.&#10;&#10;Baada ya kuibandika, bofya ikoni ili kufungua folda katika dirisha ibukizi.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Hitilafu</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Nambari ya muundo: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Tarehe ya kuundwa: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Rudi nyuma</value></data>
@@ -78,15 +78,15 @@
   <data name="DefaultGridView.Content" xml:space="preserve"><value>Gridi</value></data>
   <data name="DefaultListView.Content" xml:space="preserve"><value>Orodha</value></data>
   <!-- Quick preview -->
-  <data name="PreviewHeading.Text" xml:space="preserve"><value>Hakiki haraka kwa kitufe cha nafasi</value></data>
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Chungulia faili kwa kitufe cha nafasi</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Imezimwa</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Chagua programu iliyosakinishwa…</value></data>
-  <data name="Preview_Help" xml:space="preserve"><value>Chagua programu-jalizi iliyojumuishwa au programu iliyosakinishwa. Elekeza kishale kwenye faili au uichague kwa vitufe vya vishale, kisha ubonyeze kitufe cha nafasi ili kuihakiki.</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Chagua programu-jalizi iliyojumuishwa au programu iliyosakinishwa. Elekeza kishale kwenye faili au uichague kwa vitufe vya vishale, kisha ubonyeze kitufe cha nafasi ili kuichungulia.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Jaribu kwa kutumia faili…</value></data>
-  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Hakikisho la haraka</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Kuchungulia faili haraka</value></data>
   <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Imeshindikana kuwasiliana na {0}.&#10;&#10;{1}</value></data>
   <data name="Preview_FailureDetails" xml:space="preserve"><value>Maelezo: {0}</value></data>
-  <data name="Preview_FileMissing" xml:space="preserve"><value>Faili ya kuhakiki haikupatikana.</value></data>
-  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Chagua programu ya kuhakiki faili katika mipangilio ya FolderDock.</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Faili uliyotaka kuchungulia haikupatikana.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Chagua programu ya kuchungulia faili katika mipangilio ya FolderDock.</value></data>
   <data name="Settings_SaveFailed" xml:space="preserve"><value>Chaguo hili linatumika kwa kipindi hiki. Imeshindikana kulihifadhi kwa matumizi utakapoanzisha programu tena. {0}</value></data>
 </root>

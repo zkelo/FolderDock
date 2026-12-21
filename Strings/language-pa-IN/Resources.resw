@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>ਸ਼ਾਰਟਕੱਟ ਬਣ ਗਿਆ</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ਸੂਚੀ ਵਿੱਚ ਫੋਲਡਰ 'ਤੇ ਸੱਜਾ-ਕਲਿੱਕ ਕਰੋ ਅਤੇ “ਟਾਸਕਬਾਰ 'ਤੇ ਪਿੰਨ ਕਰੋ” ਚੁਣੋ।&#10;&#10;ਪਿੰਨ ਕਰਨ ਤੋਂ ਬਾਅਦ ਆਈਕਨ 'ਤੇ ਕਲਿੱਕ ਕਰਨ ਨਾਲ ਫੋਲਡਰ ਪੌਪਅੱਪ ਵਿੱਚ ਖੁੱਲ੍ਹੇਗਾ।</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>ਗੜਬੜ</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>ਬਿਲਡ: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>ਬਿਲਡ ਦਾ ਸਮਾਂ: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>ਪਿੱਛੇ</value></data>
@@ -43,7 +43,7 @@
 
   <!-- Shortcuts -->
   <data name="Drive_Name" xml:space="preserve"><value>ਡਰਾਈਵ {0}</value></data>
-  <data name="Exe_PathError" xml:space="preserve"><value>ਐਗਜ਼ੀਕਿਊਟੇਬਲ ਫ਼ਾਈਲ ਦਾ ਮਾਰਗ ਲੱਭਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>ਐਗਜ਼ੀਕਿਊਟੇਬਲ ਫ਼ਾਈਲ ਦਾ ਮਾਰਗ ਨਹੀਂ ਲੱਭਿਆ ਜਾ ਸਕਿਆ</value></data>
 
   <!-- Updates -->
   <data name="Update_Checking" xml:space="preserve"><value>ਅੱਪਡੇਟਾਂ ਦੀ ਜਾਂਚ ਹੋ ਰਹੀ ਹੈ…</value></data>
@@ -74,7 +74,7 @@
   <data name="Startup_ErrorBody" xml:space="preserve"><value>ਪਿੱਠਭੂਮੀ ਵਿੱਚ ਸ਼ੁਰੂ ਹੋਣ ਦੀ ਸੈਟਿੰਗ ਨਹੀਂ ਬਦਲੀ ਜਾ ਸਕੀ: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>ਪਿੱਠਭੂਮੀ ਵਿੱਚ ਸ਼ੁਰੂ ਹੋਣ ਦੀ ਸੈਟਿੰਗ ਲਾਗੂ ਨਹੀਂ ਹੋ ਸਕੀ।</value></data>
   <data name="DefaultViewHeading.Text" xml:space="preserve"><value>ਫੋਲਡਰ ਦਾ ਪੂਰਵ-ਨਿਰਧਾਰਤ ਦ੍ਰਿਸ਼</value></data>
-  <data name="DefaultViewHint.Text" xml:space="preserve"><value>ਜਿਨ੍ਹਾਂ ਫੋਲਡਰਾਂ ਦਾ ਦ੍ਰਿਸ਼ ਪਹਿਲਾਂ ਹੀ ਸੰਭਾਲਿਆ ਹੈ, ਉਹ ਨਹੀਂ ਬਦਲੇਗਾ।</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>ਫੋਲਡਰਾਂ ਲਈ ਪਹਿਲਾਂ ਤੋਂ ਸੰਭਾਲਿਆ ਦ੍ਰਿਸ਼ ਨਹੀਂ ਬਦਲੇਗਾ।</value></data>
   <data name="DefaultGridView.Content" xml:space="preserve"><value>ਗਰਿੱਡ</value></data>
   <data name="DefaultListView.Content" xml:space="preserve"><value>ਸੂਚੀ</value></data>
   <!-- Quick preview -->

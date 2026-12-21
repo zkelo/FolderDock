@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Snarveien er opprettet</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Høyreklikk på mappen i listen og velg «Fest til oppgavelinjen».&#10;&#10;Deretter kan du klikke på ikonet for å åpne mappen i et popup-vindu.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Feil</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Bygg: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Byggedato: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Tilbake</value></data>
@@ -60,7 +60,7 @@
   <data name="Update_InstallFailed" xml:space="preserve"><value>Kunne ikke installere oppdateringen</value></data>
   <data name="Update_ErrorTitle" xml:space="preserve"><value>Oppdateringsfeil</value></data>
   <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
-  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Ukjent versjonskode: «{0}»</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Ukjent versjonstagg: «{0}»</value></data>
   <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Gjeldende versjon gjenkjennes ikke: «{0}»</value></data>
   <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Versjon {0} mangler et installasjonsprogram for {1}</value></data>
   <data name="UpdateErr_Network" xml:space="preserve"><value>Kunne ikke se etter oppdateringer: {0}</value></data>

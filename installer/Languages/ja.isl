@@ -1,0 +1,6 @@
+﻿[CustomMessages]
+ShortcutComment=FolderDock — タスク バーのフォルダー
+UpgradeWithoutElevation=現在のユーザー用にインストールされたバージョンをアップグレードするには、管理者権限を使わずにセットアップを実行してください。
+UninstallerMissing=登録されている FolderDock のアンインストーラーが見つかりません。
+UninstallFailed=以前のバージョンを削除できませんでした（終了コード %1）。
+UninstallTimeout=以前のバージョンの FolderDock のアンインストールが時間内に完了しませんでした。

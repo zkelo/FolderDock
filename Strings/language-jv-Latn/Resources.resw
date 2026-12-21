@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Trabasan wis digawe</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Klik tengen folder ing dhaptar, banjur pilih “Sematake ing taskbar”.&#10;&#10;Yen wis disematake, klik ikon kanggo mbukak folder ing jendhela pop-up.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Ana kesalahan</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Rakitan: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Tanggal rakitan: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Bali</value></data>
@@ -81,7 +81,7 @@
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Pratinjau cepet nganggo tombol Spasi</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Mati</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Pilih aplikasi sing wis dipasang…</value></data>
-  <data name="Preview_Help" xml:space="preserve"><value>Pilih plugin bawaan utawa aplikasi sing wis dipasang. Tuduhake berkas nganggo panuduh mouse utawa pilih nganggo tombol panah, banjur pencet Spasi kanggo ndeleng pratinjaune.</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Pilih plugin bawaan utawa aplikasi sing wis dipasang. Arahake kursor mouse menyang berkas utawa pilih berkas nganggo tombol panah, banjur pencet Spasi kanggo ndeleng pratinjaune.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Coba nganggo berkas…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Pratinjau cepet</value></data>
   <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Ora bisa nyambung karo {0}.&#10;&#10;{1}</value></data>

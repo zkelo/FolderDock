@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Genvejen er oprettet</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Højreklik på mappen på listen, og vælg ”Fastgør til proceslinjen”.&#10;&#10;Derefter kan du klikke på ikonet for at åbne mappen i et pop op-vindue.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Fejl</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Build: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Byggedato: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Tilbage</value></data>

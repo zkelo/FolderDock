@@ -9,18 +9,18 @@
   <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Додай папку — отримаєш ярлик. ПКМ по рядку в списку → «Закріпити на панелі завдань». Клік по значку відкриє вміст папки у спливному вікні.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Додайте папку, щоб створити ярлик. Клацніть папку в списку правою кнопкою миші й виберіть «Закріпити на панелі завдань». Натисніть піктограму на панелі завдань, щоб переглянути вміст папки.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Додати папку</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Перевірити оновлення</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Завантажувати й установлювати оновлення автоматично</value></data>
   <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock перевіряє наявність оновлень раз на добу. Якщо ввімкнути цю опцію, програма сама завантажить і встановить оновлення у фоновому режимі, а потім перезапуститься. Windows може запитати дозвіл адміністратора.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Показати ярлик</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Ярлик створено</value></data>
-  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ПКМ по папці в списку → «Закріпити на панелі завдань».
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Клацніть папку в списку правою кнопкою миші й виберіть «Закріпити на панелі завдань».
 
-Після закріплення клік по значку відкриє папку каскадом.</value></data>
+Натисніть закріплену піктограму, щоб переглянути вміст папки у спливному вікні.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Помилка</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Збірка: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Дата збірки: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Назад</value></data>
@@ -37,7 +37,7 @@
   <data name="Search_Placeholder" xml:space="preserve"><value>Пошук у цій папці та підпапках (Ctrl+F)</value></data>
   <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Пошук</value></data>
   <data name="Search_InProgress" xml:space="preserve"><value>Пошук…</value></data>
-  <data name="Search_PartialResults" xml:space="preserve"><value>Не вдалося перевірити деякі папки</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Не вдалося виконати пошук у деяких папках</value></data>
   <data name="Search_ResultLimit" xml:space="preserve"><value>Показано перші 500 збігів</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>Збігів не знайдено</value></data>
   <data name="Folder_Empty" xml:space="preserve"><value>Папка порожня</value></data>
@@ -64,9 +64,9 @@
   <data name="Update_InstallFailed" xml:space="preserve"><value>Не вдалося встановити оновлення</value></data>
   <data name="Update_ErrorTitle" xml:space="preserve"><value>Помилка оновлення</value></data>
   <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
-  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Незрозумілий тег релізу: «{0}»</value></data>
-  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Незрозуміла поточна версія: «{0}»</value></data>
-  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>У релізі {0} немає інсталятора для {1}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Не вдалося розпізнати тег випуску «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Не вдалося розпізнати поточну версію «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>У випуску {0} немає інсталятора для {1}</value></data>
   <data name="UpdateErr_Network" xml:space="preserve"><value>Не вдалося перевірити оновлення: {0}</value></data>
 
   <!-- Background startup and asynchronous folder loading -->

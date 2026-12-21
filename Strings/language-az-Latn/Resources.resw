@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Qısayol yaradıldı</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Siyahıda qovluğa sağ klikləyib “Tapşırıq panelinə bərkit” seçimini edin.&#10;&#10;Bərkitdikdən sonra işarəyə kliklədikdə qovluğun məzmunu açılan pəncərədə görünür.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Xəta</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Yığım: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Yığım tarixi: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Geri</value></data>

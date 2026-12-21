@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Пречица је направљена</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Кликните десним тастером миша на фасциклу на листи и изаберите „Закачи на траку задатака“.&#10;&#10;Када закачите фасциклу, кликните на икону да бисте је отворили у искачућем прозору.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Грешка</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Верзија: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Датум израде: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Назад</value></data>

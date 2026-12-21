@@ -9,18 +9,18 @@
   <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Добавь папку — получишь ярлык. ПКМ по строке в списке → «Закрепить на панели задач». Клик по значку откроет содержимое папки во всплывающем окне.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Добавьте папку, чтобы создать ярлык. Щёлкните папку в списке правой кнопкой мыши и выберите «Закрепить на панели задач». Нажмите значок на панели задач, чтобы открыть содержимое папки.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Добавить папку</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Проверить обновления</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Скачивать и устанавливать обновления автоматически</value></data>
   <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock проверяет обновления раз в сутки. Если включить эту настройку, программа сама скачает и установит обновление в фоновом режиме, а затем перезапустится. Windows может запросить разрешение администратора.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Показать ярлык</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Ярлык создан</value></data>
-  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ПКМ по папке в списке → «Закрепить на панели задач».
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Щёлкните папку в списке правой кнопкой мыши и выберите «Закрепить на панели задач».
 
-После закрепления клик по значку откроет папку каскадом.</value></data>
+Нажмите закреплённый значок, чтобы открыть содержимое папки во всплывающем окне.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Ошибка</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Сборка: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Дата сборки: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Назад</value></data>
@@ -37,7 +37,7 @@
   <data name="Search_Placeholder" xml:space="preserve"><value>Поиск в этой папке и подпапках (Ctrl+F)</value></data>
   <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Поиск</value></data>
   <data name="Search_InProgress" xml:space="preserve"><value>Поиск…</value></data>
-  <data name="Search_PartialResults" xml:space="preserve"><value>Не удалось проверить некоторые папки</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>В некоторых папках не удалось выполнить поиск</value></data>
   <data name="Search_ResultLimit" xml:space="preserve"><value>Показаны первые 500 совпадений</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>Совпадений не найдено</value></data>
   <data name="Folder_Empty" xml:space="preserve"><value>Папка пуста</value></data>
@@ -64,9 +64,9 @@
   <data name="Update_InstallFailed" xml:space="preserve"><value>Не удалось установить обновление</value></data>
   <data name="Update_ErrorTitle" xml:space="preserve"><value>Ошибка обновления</value></data>
   <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
-  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Непонятный тег релиза: «{0}»</value></data>
-  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Непонятная текущая версия: «{0}»</value></data>
-  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>В релизе {0} нет установщика для {1}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Не удалось распознать тег выпуска «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Не удалось распознать текущую версию «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>В выпуске {0} нет установщика для {1}</value></data>
   <data name="UpdateErr_Network" xml:space="preserve"><value>Не удалось проверить обновления: {0}</value></data>
 
   <!-- Background startup and asynchronous folder loading -->

@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Nuoroda sukurta</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Sąraše dešiniuoju pelės mygtuku spustelėkite aplanką ir pasirinkite „Prisegti prie užduočių juostos“.&#10;&#10;Tada spustelėję piktogramą galėsite atidaryti aplanką iššokančiajame lange.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Klaida</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Komponavimo versija: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Kompiliavimo data: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Atgal</value></data>

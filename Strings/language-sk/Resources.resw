@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Odkaz sa vytvoril</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Kliknite na priečinok v zozname pravým tlačidlom myši a vyberte „Pripnúť na panel úloh“.&#10;&#10;Po pripnutí otvoríte priečinok v kontextovom okne kliknutím na ikonu.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Chyba</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Zostava: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Dátum zostavenia: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Späť</value></data>

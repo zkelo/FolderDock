@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>شارٹ کٹ بن گیا</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>فہرست میں فولڈر پر دایاں کلک کریں اور «ٹاسک بار پر پن کریں» منتخب کریں۔&#10;&#10;پن کرنے کے بعد آئیکن پر کلک کرنے سے فولڈر ایک پاپ اپ ونڈو میں کھلے گا۔</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>خرابی</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>بلڈ: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>بلڈ کی تاریخ: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>واپس</value></data>

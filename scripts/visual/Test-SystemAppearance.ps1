@@ -91,16 +91,25 @@ function Assert-HeaderDirection($Popup, [bool] $Mirrored) {
     }
     if (!$Mirrored) { return }
 
+    $null = Wait-VisualCondition 'the localized folder to receive keyboard input' {
+        [DesktopProbe]::Owner([DesktopProbe]::GetForegroundWindow()) -eq $script:AppProcess.Id
+    }
     Move-ToFolderAction $Popup 'PinToggle'
     Move-ToHeaderControl $Popup '{LEFT}' 'ViewToggle'
     Move-ToHeaderControl $Popup '{RIGHT}' 'PinToggle'
     Move-ToHeaderControl $Popup '{RIGHT}' 'SearchBox'
+    $search = Wait-FolderControl $Popup -Id 'SearchBox'
+    $value = $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
     Send-VisualKeys 'abc'
+    $null = Wait-VisualCondition 'the Latin query to appear in the search box' {
+        if ($value.Current.Value -ceq 'abc') { return $true }
+        throw "The query is '$($value.Current.Value)'."
+    }
     Move-ToHeaderControl $Popup '{LEFT}' 'SearchBox'
     Send-VisualKeys 'x'
-    $search = Wait-FolderControl $Popup -Id 'SearchBox'
     $null = Wait-VisualCondition 'editing a Latin query inside a mirrored header' {
-        $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq 'abxc'
+        if ($value.Current.Value -ceq 'abxc') { return $true }
+        throw "The edited query is '$($value.Current.Value)'."
     }
 }
 
@@ -128,6 +137,13 @@ function Test-FolderLanguage([string] $Language, [string] $ResourceFolder, [bool
     Assert-DisposableDesktop
     $original = Get-WinUserLanguageList
     $preferred = New-WinUserLanguageList $Language
+    if ($Mirrored) {
+        # The test sends Ctrl+F and edits a Latin file name. Change the UI language
+        # while keeping the US keyboard layout for both the test and the app.
+        $languageId = [Globalization.CultureInfo]::GetCultureInfo($Language).LCID
+        $preferred[0].InputMethodTips.Clear()
+        $preferred[0].InputMethodTips.Add(('{0:X4}:00000409' -f $languageId))
+    }
     foreach ($entry in $original) {
         if ($entry.LanguageTag -ne $Language) { $preferred.Add($entry) }
     }

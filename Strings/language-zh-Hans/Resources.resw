@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>已创建快捷方式</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>在列表中右键单击该文件夹，选择“固定到任务栏”。&#10;&#10;固定后，单击任务栏图标即可在弹出窗口中打开该文件夹。</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>错误</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>内部版本：{0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>构建时间：{0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>返回</value></data>

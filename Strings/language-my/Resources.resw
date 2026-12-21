@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>ဖြတ်လမ်း ဖန်တီးပြီးပါပြီ</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>စာရင်းထဲရှိ ဖိုင်တွဲကို ညာကလစ်နှိပ်ပြီး “အလုပ်ဘားတွင် ပင်ထိုးရန်” ကို ရွေးပါ။&#10;&#10;ပင်ထိုးပြီးနောက် အိုင်ကွန်ကို နှိပ်လိုက်လျှင် ဖိုင်တွဲကို ပေါ့ပ်အပ်ဝင်းဒိုးတွင် ဖွင့်ပေးမည်။</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>အမှား</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>တည်ဆောက်မှုအမှတ်: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>တည်ဆောက်ချိန်: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>နောက်သို့</value></data>

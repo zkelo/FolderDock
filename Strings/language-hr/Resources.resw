@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Prečac je stvoren</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Desnom tipkom miša kliknite mapu na popisu i odaberite „Prikvači na programsku traku”.&#10;&#10;Nakon prikvačivanja kliknite ikonu da biste otvorili mapu u skočnom prozoru.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Pogreška</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Međuverzija: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Datum izrade: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Natrag</value></data>

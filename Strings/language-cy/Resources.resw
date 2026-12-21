@@ -13,12 +13,12 @@
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Ychwanegu ffolder</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Chwilio am ddiweddariadau</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Llwytho diweddariadau i lawr a’u gosod yn awtomatig</value></data>
-  <data name="AutoInstall_Help" xml:space="preserve"><value>Mae FolderDock yn chwilio am ddiweddariadau bob dydd. Os trowch y dewis hwn ymlaen, bydd FolderDock yn llwytho diweddariadau i lawr ac yn eu gosod yn y cefndir, ac yna’n ailgychwyn yn awtomatig. Efallai y bydd Windows yn gofyn am ganiatâd gweinyddwr.</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>Mae FolderDock yn chwilio am ddiweddariadau bob dydd. Os byddwch yn troi’r opsiwn hwn ymlaen, bydd FolderDock yn llwytho diweddariadau i lawr ac yn eu gosod yn y cefndir, ac yna’n ailgychwyn yn awtomatig. Efallai y bydd Windows yn gofyn am ganiatâd gweinyddwr.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Dangos y llwybr byr</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Crëwyd y llwybr byr</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>De-gliciwch ar y ffolder yn y rhestr a dewiswch “Pinio i’r bar tasgau”.&#10;&#10;Ar ôl ei binio, cliciwch ar yr eicon i agor y ffolder mewn ffenestr naid.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Gwall</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Adeiladwaith: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Dyddiad adeiladu: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Yn ôl</value></data>
@@ -81,7 +81,7 @@
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Rhagolwg cyflym gyda’r bylchwr</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>I ffwrdd</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Dewis ap sydd wedi’i osod…</value></data>
-  <data name="Preview_Help" xml:space="preserve"><value>Dewiswch ategyn parod neu ap sydd wedi’i osod. Pwyntiwch at ffeil neu dewiswch hi gyda’r bysellau saeth, yna pwyswch y bylchwr i weld rhagolwg.</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Dewiswch ategyn parod neu ap sydd wedi’i osod. Pwyntiwch at ffeil neu ddewiswch hi gyda’r bysellau saeth, yna pwyswch y bylchwr i weld rhagolwg.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Profi gyda ffeil…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Rhagolwg cyflym</value></data>
   <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Doedd dim modd cyfathrebu â {0}.&#10;&#10;{1}</value></data>

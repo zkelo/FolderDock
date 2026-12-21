@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Bližnjica je ustvarjena</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Z desno tipko miške kliknite mapo na seznamu in izberite »Pripni v opravilno vrstico«.&#10;&#10;Ko mapo pripnete, jo s klikom ikone odprete v pojavnem oknu.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Napaka</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Graditev: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Datum gradnje: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Nazaj</value></data>

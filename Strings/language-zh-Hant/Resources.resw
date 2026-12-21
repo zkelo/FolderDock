@@ -18,14 +18,14 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>已建立捷徑</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>在清單中以滑鼠右鍵按一下該資料夾，選取「釘選到工作列」。&#10;&#10;釘選後，按一下工作列圖示，即可在快顯視窗中開啟該資料夾。</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>錯誤</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>組建：{0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>組建時間：{0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>返回</value></data>
   <data name="Tooltip_PinPopup" xml:space="preserve"><value>釘選快顯視窗</value></data>
   <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>取消釘選快顯視窗</value></data>
   <data name="Tooltip_ClosePopup" xml:space="preserve"><value>關閉快顯視窗 (Esc)</value></data>
-  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>格線 / 清單</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>格狀 / 清單</value></data>
   <data name="Tooltip_SortBy" xml:space="preserve"><value>排序依據</value></data>
   <data name="SortByName.Text" xml:space="preserve"><value>名稱</value></data>
   <data name="SortByDateAdded.Text" xml:space="preserve"><value>新增日期</value></data>
@@ -75,7 +75,7 @@
   <data name="Startup_StatusFailed" xml:space="preserve"><value>無法設定背景啟動。</value></data>
   <data name="DefaultViewHeading.Text" xml:space="preserve"><value>預設資料夾檢視</value></data>
   <data name="DefaultViewHint.Text" xml:space="preserve"><value>已儲存檢視設定的資料夾會保留原本的檢視。</value></data>
-  <data name="DefaultGridView.Content" xml:space="preserve"><value>格線</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>格狀</value></data>
   <data name="DefaultListView.Content" xml:space="preserve"><value>清單</value></data>
   <!-- Quick preview -->
   <data name="PreviewHeading.Text" xml:space="preserve"><value>按空白鍵快速預覽</value></data>

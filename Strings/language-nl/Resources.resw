@@ -48,7 +48,7 @@
   <!-- Updates -->
   <data name="Update_Checking" xml:space="preserve"><value>Bezig met zoeken naar updates…</value></data>
   <data name="Update_UpToDateStatus" xml:space="preserve"><value>U hebt de nieuwste versie (v{0})</value></data>
-  <data name="Update_UpToDateDialog" xml:space="preserve"><value>FolderDock is bijgewerkt naar de nieuwste versie (v{0}).</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>U gebruikt al de nieuwste versie van FolderDock (v{0}).</value></data>
   <data name="Update_CheckTitle" xml:space="preserve"><value>Controleren op updates</value></data>
   <data name="Update_AvailableStatus" xml:space="preserve"><value>Versie v{0} is beschikbaar</value></data>
   <data name="Update_DialogTitle" xml:space="preserve"><value>Update beschikbaar</value></data>

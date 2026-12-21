@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>A ti ṣẹ̀dá ọ̀nà kúkúrú</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Fi bọ́tìnì ọ̀tún lórí máùsì tẹ fódà náà nínú àtòjọ, kí o sì yan “So mọ́ ọ̀pá iṣẹ́”.&#10;&#10;Lẹ́yìn náà, tẹ àmì náà láti ṣí fódà náà ní fèrèsé tó yọ jáde.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Àṣìṣe</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Nọ́mbà ìkọ́lé: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Ọjọ́ tí a kọ́ ọ: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Padà</value></data>

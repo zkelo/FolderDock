@@ -12,13 +12,13 @@
   <data name="ManagerIntro.Text" xml:space="preserve"><value>כדי ליצור קיצור דרך, יש להוסיף תיקייה. יש ללחוץ עליה ברשימה באמצעות לחצן העכבר הימני ולבחור באפשרות „הצמד לשורת המשימות”. לחיצה על הסמל תציג את תוכן התיקייה בחלון מוקפץ.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>הוספת תיקייה</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>בדוק אם קיימים עדכונים</value></data>
-  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>הורדה והתקנה אוטומטית של עדכונים</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>הורדה והתקנה אוטומטיות של עדכונים</value></data>
   <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock בודק מדי יום אם קיימים עדכונים. הפעלת האפשרות תאפשר להוריד ולהתקין עדכונים ברקע ולהפעיל מחדש את FolderDock באופן אוטומטי. ייתכן שיידרש אישור מנהל מערכת ב־Windows.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>הצג קיצור דרך</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>קיצור הדרך נוצר</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>יש ללחוץ על התיקייה ברשימה באמצעות לחצן העכבר הימני ולבחור באפשרות „הצמד לשורת המשימות”.&#10;&#10;לאחר ההצמדה, לחיצה על הסמל תפתח את התיקייה בחלון מוקפץ.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>שגיאה</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>גרסת Build: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>תאריך הבנייה: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>חזרה</value></data>

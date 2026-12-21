@@ -9,16 +9,16 @@
   <data name="Dialog_OK" xml:space="preserve"><value>Ọ dị mma</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Tinye folda ka imepụta ụzọ mkpirisi. Jiri bọtịnụ aka nri nke òké pịa folda ahụ na ndetu, họrọ “Tụnye na ogwe ọrụ”. Pịa akara ahụ ka ịhụ ihe dị na folda ahụ na mpio na-apụta.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Tinye folda iji mepụta ụzọ mkpirisi. Jiri bọtịnụ aka nri nke òké pịa folda ahụ na ndetu, họrọ “Tụnye na ogwe ọrụ”. Pịa akara ahụ ka ị hụ ihe dị na folda ahụ na mpio na-apụta.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Tinye folda</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Lelee ma mmelite dị</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Budata ma wụnye mmelite na-akpaghị aka</value></data>
   <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock na-elele ma mmelite dị kwa ụbọchị. Gbanwuo nhọrọ a ka FolderDock budata ma wụnye mmelite n’azụ, wee malitegharịa na-akpaghị aka. Windows nwere ike ịrịọ ikike n’aka onye nchịkwa.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Gosi ụzọ mkpirisi</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>E mepụtala ụzọ mkpirisi</value></data>
-  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Jiri bọtịnụ aka nri nke òké pịa folda ahụ na ndetu, họrọ “Tụnye na ogwe ọrụ”.&#10;&#10;Mgbe ị tụnyesịrị ya, pịa akara ahụ ka imepe folda ahụ na mpio na-apụta.</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Jiri bọtịnụ aka nri nke òké pịa folda ahụ na ndetu, họrọ “Tụnye na ogwe ọrụ”.&#10;&#10;Mgbe ị tụnyesịrị ya, pịa akara ahụ iji mepee folda ahụ na mpio na-apụta.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Mperi</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Nọmba nrụpụta: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Oge e mepụtara ya: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Laghachi</value></data>
@@ -81,7 +81,7 @@
   <data name="PreviewHeading.Text" xml:space="preserve"><value>Nhụchalụ ọsọ ọsọ site na bọtịnụ oghere</value></data>
   <data name="PreviewOff.Text" xml:space="preserve"><value>Agbanyụrụ</value></data>
   <data name="PreviewExecutable.Text" xml:space="preserve"><value>Họrọ ngwa arụnyere…</value></data>
-  <data name="Preview_Help" xml:space="preserve"><value>Họrọ mgbakwunye e tinyere na mmemme a ma ọ bụ ngwa arụnyere. Tụọ faịlụ aka ma ọ bụ jiri bọtịnụ akụ họrọ ya, wee pịa bọtịnụ oghere ka ịhụchalụ ya.</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Họrọ mgbakwunye e tinyere na mmemme a ma ọ bụ ngwa arụnyere. Tụọ faịlụ aka ma ọ bụ jiri bọtịnụ akụ họrọ ya, wee pịa bọtịnụ oghere iji hụchalụ ya.</value></data>
   <data name="TestPreview.Content" xml:space="preserve"><value>Jiri faịlụ nwalee…</value></data>
   <data name="Preview_ErrorTitle" xml:space="preserve"><value>Nhụchalụ ọsọ ọsọ</value></data>
   <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Enweghị ike ịkpọtụrụ {0}.&#10;&#10;{1}</value></data>

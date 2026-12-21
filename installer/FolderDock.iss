@@ -69,15 +69,90 @@ ArchitecturesInstallIn64BitMode=x64compatible
 #endif
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
-Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl,Languages\en-US.isl"
+Name: "afrikaans"; MessagesFile: "Languages\af.isl"
+Name: "amharic"; MessagesFile: "Languages\am.isl"
+Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl,Languages\ar.isl"
+Name: "armenian"; MessagesFile: "compiler:Languages\Armenian.isl,Languages\hy.isl"
+Name: "azerbaijan"; MessagesFile: "Languages\az-Latn.isl"
+Name: "basque"; MessagesFile: "Languages\eu.isl"
+Name: "belarusian"; MessagesFile: "Languages\be.isl"
+Name: "bengali"; MessagesFile: "Languages\bn.isl"
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl,Languages\pt-BR.isl"
+Name: "bulgarian"; MessagesFile: "compiler:Languages\Bulgarian.isl,Languages\bg.isl"
+Name: "burmese"; MessagesFile: "Languages\my.isl"
+Name: "catalan"; MessagesFile: "compiler:Languages\Catalan.isl,Languages\ca.isl"
+Name: "chinesesimplified"; MessagesFile: "Languages\zh-Hans.isl"
+Name: "chinesetraditional"; MessagesFile: "Languages\zh-Hant.isl"
+Name: "corsican"; MessagesFile: "compiler:Languages\Corsican.isl,Languages\co.isl"
+Name: "croatian"; MessagesFile: "Languages\hr.isl"
+Name: "czech"; MessagesFile: "compiler:Languages\Czech.isl,Languages\cs.isl"
+Name: "danish"; MessagesFile: "compiler:Languages\Danish.isl,Languages\da.isl"
+Name: "dutch"; MessagesFile: "compiler:Languages\Dutch.isl,Languages\nl.isl"
+Name: "estonian"; MessagesFile: "Languages\et.isl"
+Name: "farsi"; MessagesFile: "Languages\fa.isl"
+Name: "filipino"; MessagesFile: "Languages\fil.isl"
+Name: "finnish"; MessagesFile: "compiler:Languages\Finnish.isl,Languages\fi.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl,Languages\fr.isl"
+Name: "galician"; MessagesFile: "Languages\gl.isl"
+Name: "georgian"; MessagesFile: "Languages\ka.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl,Languages\de.isl"
+Name: "greek"; MessagesFile: "Languages\el.isl"
+Name: "gujarati"; MessagesFile: "Languages\gu.isl"
+Name: "hausa"; MessagesFile: "Languages\ha-Latn.isl"
+Name: "hebrew"; MessagesFile: "compiler:Languages\Hebrew.isl,Languages\he.isl"
+Name: "hindi"; MessagesFile: "Languages\hi.isl"
+Name: "hungarian"; MessagesFile: "compiler:Languages\Hungarian.isl,Languages\hu.isl"
+Name: "icelandic"; MessagesFile: "Languages\is.isl"
+Name: "igbo"; MessagesFile: "Languages\ig.isl"
+Name: "indonesian"; MessagesFile: "Languages\id.isl"
+Name: "irish"; MessagesFile: "Languages\ga.isl"
+Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl,Languages\it.isl"
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl,Languages\ja.isl"
+Name: "javanese"; MessagesFile: "Languages\jv-Latn.isl"
+Name: "kannada"; MessagesFile: "Languages\kn.isl"
+Name: "kazakh"; MessagesFile: "Languages\kk.isl"
+Name: "khmer"; MessagesFile: "Languages\km.isl"
+Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl,Languages\ko.isl"
+Name: "latvian"; MessagesFile: "Languages\lv.isl"
+Name: "lithuanian"; MessagesFile: "Languages\lt.isl"
+Name: "malayalam"; MessagesFile: "Languages\ml.isl"
+Name: "malaysian"; MessagesFile: "Languages\ms.isl"
+Name: "marathi"; MessagesFile: "Languages\mr.isl"
+Name: "nepali"; MessagesFile: "Languages\ne.isl"
+Name: "norwegian"; MessagesFile: "compiler:Languages\Norwegian.isl,Languages\nb.isl"
+Name: "odia"; MessagesFile: "Languages\or.isl"
+Name: "pashto"; MessagesFile: "Languages\ps.isl"
+Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl,Languages\pl.isl"
+Name: "portuguese"; MessagesFile: "compiler:Languages\Portuguese.isl,Languages\pt-PT.isl"
+Name: "punjabi"; MessagesFile: "Languages\pa-IN.isl"
+Name: "romanian"; MessagesFile: "Languages\ro.isl"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl,Languages\ru.isl"
+Name: "serbiancyrillic"; MessagesFile: "Languages\sr-Cyrl.isl"
+Name: "serbianlatin"; MessagesFile: "Languages\sr-Latn.isl"
+Name: "sinhala"; MessagesFile: "Languages\si.isl"
+Name: "slovak"; MessagesFile: "compiler:Languages\Slovak.isl,Languages\sk.isl"
+Name: "slovenian"; MessagesFile: "compiler:Languages\Slovenian.isl,Languages\sl.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl,Languages\es.isl"
+Name: "swahili"; MessagesFile: "Languages\sw.isl"
+Name: "swedish"; MessagesFile: "compiler:Languages\Swedish.isl,Languages\sv.isl"
+Name: "tamil"; MessagesFile: "compiler:Languages\Tamil.isl,Languages\ta.isl"
+Name: "telugu"; MessagesFile: "Languages\te.isl"
+Name: "thai"; MessagesFile: "compiler:Languages\Thai.isl,Languages\th.isl"
+Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl,Languages\tr.isl"
+Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl,Languages\uk.isl"
+Name: "urdu"; MessagesFile: "Languages\ur.isl"
+Name: "uzbek"; MessagesFile: "Languages\uz-Latn.isl"
+Name: "vietnamese"; MessagesFile: "Languages\vi.isl"
+Name: "welsh"; MessagesFile: "Languages\cy.isl"
+Name: "yoruba"; MessagesFile: "Languages\yo.isl"
+Name: "zulu"; MessagesFile: "Languages\zu.isl"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Comment: "FolderDock — folders on the taskbar"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Comment: "{cm:ShortcutComment}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 
 [Run]
@@ -159,13 +234,13 @@ begin
     Exit;
   if not IsAdminInstallMode and IsAdmin then
   begin
-    Result := 'Launch Setup without elevation to upgrade the current-user installation.';
+    Result := CustomMessage('UpgradeWithoutElevation');
     Exit;
   end;
   Uninst := RemoveQuotes(Uninst);
   if (Uninst = '') or not FileExists(Uninst) then
   begin
-    Result := 'The registered FolderDock uninstaller could not be found.';
+    Result := CustomMessage('UninstallerMissing');
     Exit;
   end;
 
@@ -176,7 +251,7 @@ begin
   if not Exec(Uninst, '/VERYSILENT /NORESTART /SUPPRESSMSGBOXES /KEEPSTARTUP', '',
     SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
   begin
-    Result := 'Failed to remove the previous version (exit code ' + IntToStr(ResultCode) + ').';
+    Result := FmtMessage(CustomMessage('UninstallFailed'), [IntToStr(ResultCode)]);
     Exit;
   end;
 
@@ -189,7 +264,7 @@ begin
     Waited := Waited + 250;
   end;
   if FileExists(Uninst) then
-    Result := 'The previous FolderDock uninstall did not finish in time.'
+    Result := CustomMessage('UninstallTimeout')
   else
     PreviousExecutable := AddBackslash(ExtractFileDir(Uninst)) + '{#MyAppExe}';
 end;

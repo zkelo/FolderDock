@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Đã tạo lối tắt</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Bấm chuột phải vào thư mục trong danh sách rồi chọn “Ghim vào thanh tác vụ”.&#10;&#10;Sau khi ghim, hãy bấm vào biểu tượng để mở thư mục trong cửa sổ bật lên.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Lỗi</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Bản dựng: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Ngày tạo bản dựng: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Quay lại</value></data>

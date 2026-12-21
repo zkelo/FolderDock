@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>ショートカットを作成しました</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>一覧でフォルダーを右クリックし、［タスク バーにピン留めする］を選択してください。&#10;&#10;ピン留めしたアイコンをクリックすると、フォルダーがポップアップで開きます。</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>エラー</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>ビルド：{0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>ビルド日時：{0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>戻る</value></data>

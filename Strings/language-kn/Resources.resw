@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>ಶಾರ್ಟ್‌ಕಟ್ ರಚಿಸಲಾಗಿದೆ</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ಪಟ್ಟಿಯಲ್ಲಿ ಫೋಲ್ಡರ್ ಮೇಲೆ ಬಲ ಕ್ಲಿಕ್ ಮಾಡಿ ಮತ್ತು “ಕಾರ್ಯಪಟ್ಟಿಗೆ ಪಿನ್ ಮಾಡಿ” ಆಯ್ಕೆಮಾಡಿ.&#10;&#10;ಪಿನ್ ಮಾಡಿದ ನಂತರ ಐಕಾನ್ ಕ್ಲಿಕ್ ಮಾಡಿದರೆ ಫೋಲ್ಡರ್ ಪಾಪ್‌ಅಪ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>ದೋಷ</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>ಬಿಲ್ಡ್: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>ಬಿಲ್ಡ್ ಸಮಯ: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>ಹಿಂದಕ್ಕೆ</value></data>
@@ -39,7 +39,7 @@
   <data name="Search_ResultLimit" xml:space="preserve"><value>ಮೊದಲ 500 ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>ಹೊಂದಿಕೆಯಾಗುವ ಫೈಲ್‌ಗಳು ಅಥವಾ ಫೋಲ್ಡರ್‌ಗಳು ಇಲ್ಲ</value></data>
   <data name="Folder_Empty" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಖಾಲಿಯಾಗಿದೆ</value></data>
-  <data name="Folder_AccessDenied" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಪ್ರವೇಶಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಅನ್ನು ಪ್ರವೇಶಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ</value></data>
 
   <!-- Shortcuts -->
   <data name="Drive_Name" xml:space="preserve"><value>ಡ್ರೈವ್ {0}</value></data>
@@ -62,7 +62,7 @@
   <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
   <data name="UpdateErr_BadTag" xml:space="preserve"><value>ಬಿಡುಗಡೆಯ ಟ್ಯಾಗ್ ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: “{0}”</value></data>
   <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>ಪ್ರಸ್ತುತ ಆವೃತ್ತಿಯನ್ನು ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: “{0}”</value></data>
-  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>ಬಿಡುಗಡೆ {0} ರಲ್ಲಿ {1} ಗಾಗಿ ಸ್ಥಾಪಕ ಇಲ್ಲ</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>ಬಿಡುಗಡೆ {0}ರಲ್ಲಿ {1}ಗಾಗಿ ಸ್ಥಾಪಕವಿಲ್ಲ</value></data>
   <data name="UpdateErr_Network" xml:space="preserve"><value>ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {0}</value></data>
 
   <!-- Background startup and asynchronous folder loading -->

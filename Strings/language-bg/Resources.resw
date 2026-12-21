@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Прекият път е създаден</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Щракнете с десния бутон върху папката в списъка и изберете „Закачи към лентата на задачите“.&#10;&#10;След закачането щракнете върху иконата, за да отворите папката в изскачащ прозорец.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Грешка</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Компилация: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Дата на компилация: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Назад</value></data>

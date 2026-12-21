@@ -18,12 +18,12 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>குறுக்குவழி உருவாக்கப்பட்டது</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>பட்டியலில் கோப்புறையின் மீது வலது கிளிக் செய்து “பணிப்பட்டியில் பின் செய்” என்பதைத் தேர்ந்தெடுக்கவும்.&#10;&#10;பின் செய்த பிறகு ஐகானைக் கிளிக் செய்தால் கோப்புறை பாப்அப்பில் திறக்கும்.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>பிழை</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>பில்டு: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>உருவாக்க நேரம்: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>பின் செல்</value></data>
   <data name="Tooltip_PinPopup" xml:space="preserve"><value>பாப்அப்பைப் பின் செய்</value></data>
-  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>பாப்அப்பை அன்பின் செய்</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>பாப்அப்பின் பின்னை அகற்று</value></data>
   <data name="Tooltip_ClosePopup" xml:space="preserve"><value>பாப்அப்பை மூடு (Esc)</value></data>
   <data name="Tooltip_ViewToggle" xml:space="preserve"><value>கட்டம் / பட்டியல்</value></data>
   <data name="Tooltip_SortBy" xml:space="preserve"><value>வரிசைப்படுத்தும் முறை</value></data>

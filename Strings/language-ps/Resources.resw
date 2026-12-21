@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>لنډلار جوړه شوه</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>په لېست کې پر پوښۍ ښی کلیک وکړئ او «له کاري پټې سره نښلول» وټاکئ.&#10;&#10;له نښلولو وروسته چې پر نښان کلیک وکړئ، پوښۍ به په یوه راڅرګندېدونکې کړکۍ کې پرانیستل شي.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>تېروتنه</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>جوړښت: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>د جوړولو نېټه: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>شاته</value></data>
@@ -60,7 +60,7 @@
   <data name="Update_InstallFailed" xml:space="preserve"><value>اوسمهال نصب نه شو</value></data>
   <data name="Update_ErrorTitle" xml:space="preserve"><value>د اوسمهالولو تېروتنه</value></data>
   <data name="UpdateErr_Http" xml:space="preserve"><value>د GitHub API تېروتنه: HTTP {0}</value></data>
-  <data name="UpdateErr_BadTag" xml:space="preserve"><value>د خپرونې نښکه ونه پېژندل شوه: «{0}»</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>د خپرونې نښه ونه پېژندل شوه: «{0}»</value></data>
   <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>اوسنۍ نسخه ونه پېژندل شوه: «{0}»</value></data>
   <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>په {0} خپرونه کې د {1} لپاره د نصب پروګرام نشته</value></data>
   <data name="UpdateErr_Network" xml:space="preserve"><value>د اوسمهالونو پلټنه ونه شوه: {0}</value></data>

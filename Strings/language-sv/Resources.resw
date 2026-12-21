@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Genvägen har skapats</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Högerklicka på mappen i listan och välj ”Fäst i aktivitetsfältet”.&#10;&#10;Sedan kan du klicka på ikonen för att öppna mappen i ett popup-fönster.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Fel</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Version: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Byggdatum: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Tillbaka</value></data>

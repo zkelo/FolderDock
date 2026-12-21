@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Դյուրանցումը ստեղծվել է</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Ցանկում մկնիկի աջ կոճակով սեղմեք պանակի վրա և ընտրեք «Ամրացնել առաջադրանքների տողին»։&#10;&#10;Ամրացնելուց հետո պատկերակը սեղմելիս պանակը կբացվի ելնող պատուհանում։</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Սխալ</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Կառուցվածք՝ {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Կառուցման ամսաթիվը՝ {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Հետ</value></data>

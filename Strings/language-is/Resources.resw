@@ -62,7 +62,7 @@
   <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub-forritaskil: HTTP {0}</value></data>
   <data name="UpdateErr_BadTag" xml:space="preserve"><value>Óþekkt útgáfumerki: „{0}“</value></data>
   <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Núverandi útgáfa þekkist ekki: „{0}“</value></data>
-  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Útgáfa {0} er ekki með uppsetningarforriti fyrir {1}</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Útgáfa {0} inniheldur ekkert uppsetningarforrit fyrir {1}</value></data>
   <data name="UpdateErr_Network" xml:space="preserve"><value>Ekki tókst að leita að uppfærslum: {0}</value></data>
 
   <!-- Background startup and asynchronous folder loading -->

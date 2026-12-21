@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>A parancsikon létrejött</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Kattintson a jobb gombbal a mappára a listában, majd válassza a „Rögzítés a tálcán” lehetőséget.&#10;&#10;A rögzítés után az ikonra kattintva előugró ablakban nyithatja meg a mappát.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Hiba</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Buildszám: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Fordítás ideje: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Vissza</value></data>

@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>શૉર્ટકટ બન્યો</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>સૂચિમાં ફોલ્ડર પર જમણું ક્લિક કરો અને “ટાસ્કબાર પર પિન કરો” પસંદ કરો.&#10;&#10;પિન કર્યા પછી આઇકન પર ક્લિક કરવાથી ફોલ્ડર પૉપઅપમાં ખુલશે.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>ભૂલ</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>બિલ્ડ: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>બિલ્ડનો સમય: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>પાછા જાઓ</value></data>
@@ -36,7 +36,7 @@
   <data name="Search_CompactPlaceholder" xml:space="preserve"><value>શોધો</value></data>
   <data name="Search_InProgress" xml:space="preserve"><value>શોધ ચાલુ છે…</value></data>
   <data name="Search_PartialResults" xml:space="preserve"><value>કેટલાંક ફોલ્ડરમાં શોધી શકાયું નથી</value></data>
-  <data name="Search_ResultLimit" xml:space="preserve"><value>પહેલાં 500 પરિણામ બતાવવામાં આવી રહ્યાં છે</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>પ્રથમ 500 પરિણામો બતાવવામાં આવી રહ્યાં છે</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>મેળ ખાતી કોઈ ફાઇલ કે ફોલ્ડર મળ્યું નથી</value></data>
   <data name="Folder_Empty" xml:space="preserve"><value>ફોલ્ડર ખાલી છે</value></data>
   <data name="Folder_AccessDenied" xml:space="preserve"><value>ફોલ્ડર ઍક્સેસ કરી શકાતું નથી</value></data>
@@ -48,7 +48,7 @@
   <!-- Updates -->
   <data name="Update_Checking" xml:space="preserve"><value>અપડેટ માટે તપાસ થઈ રહી છે…</value></data>
   <data name="Update_UpToDateStatus" xml:space="preserve"><value>તમારી પાસે નવીનતમ વર્ઝન (v{0}) છે</value></data>
-  <data name="Update_UpToDateDialog" xml:space="preserve"><value>તમારી ઍપ અપ ટુ ડેટ છે — v{0}.</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>તમે ઍપનું નવીનતમ વર્ઝન v{0} વાપરી રહ્યા છો.</value></data>
   <data name="Update_CheckTitle" xml:space="preserve"><value>અપડેટની તપાસ</value></data>
   <data name="Update_AvailableStatus" xml:space="preserve"><value>વર્ઝન v{0} ઉપલબ્ધ છે</value></data>
   <data name="Update_DialogTitle" xml:space="preserve"><value>અપડેટ ઉપલબ્ધ છે</value></data>

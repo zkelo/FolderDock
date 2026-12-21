@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>바로 가기를 만들었습니다</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>목록에서 폴더를 마우스 오른쪽 단추로 클릭하고 ‘작업 표시줄에 고정’을 선택하세요.&#10;&#10;고정한 아이콘을 클릭하면 폴더가 팝업으로 열립니다.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>오류</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>빌드: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>빌드 일시: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>뒤로</value></data>

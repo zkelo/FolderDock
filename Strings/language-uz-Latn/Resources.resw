@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Yorliq yaratildi</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Ro‘yxatdagi jildni sichqonchaning o‘ng tugmasi bilan bosing va “Vazifalar paneliga qadash” bandini tanlang.&#10;&#10;Qadalgandan keyin belgini bossangiz, jild qalqib chiquvchi oynada ochiladi.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Xato</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Tuzilma: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Yigʻilgan sana: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Orqaga</value></data>

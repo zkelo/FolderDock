@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>አቋራጭ ተፈጥሯል</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>በዝርዝሩ ውስጥ ያለውን አቃፊ በቀኝ ጠቅ ያድርጉና «ከተግባር አሞሌው ጋር ያያይዙ» የሚለውን ይምረጡ።&#10;&#10;ከዚያ አዶውን ጠቅ ሲያደርጉ አቃፊው በብቅ ባይ መስኮት ይከፈታል።</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>ስህተት</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>የግንባታ ቁጥር፦ {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>የተገነባበት ጊዜ፦ {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>ተመለስ</value></data>
@@ -39,7 +39,7 @@
   <data name="Search_ResultLimit" xml:space="preserve"><value>የመጀመሪያዎቹ 500 ውጤቶች እየታዩ ነው</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>ከፍለጋው ጋር የሚዛመዱ ፋይሎች ወይም አቃፊዎች አልተገኙም</value></data>
   <data name="Folder_Empty" xml:space="preserve"><value>አቃፊው ባዶ ነው</value></data>
-  <data name="Folder_AccessDenied" xml:space="preserve"><value>አቃፊውን መድረስ አይቻልም</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>ወደ አቃፊው መድረስ አይቻልም</value></data>
 
   <!-- Shortcuts -->
   <data name="Drive_Name" xml:space="preserve"><value>ድራይቭ {0}</value></data>

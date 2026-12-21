@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Kısayol oluşturuldu</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Listede klasöre sağ tıklayıp “Görev çubuğuna sabitle”yi seçin.&#10;&#10;Sabitledikten sonra simgeye tıkladığınızda klasörün içeriği açılır pencerede gösterilir.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Hata</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Derleme: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Derleme tarihi: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Geri</value></data>

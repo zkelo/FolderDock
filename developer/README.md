@@ -84,7 +84,7 @@ Each scenario starts with a two-second title and ends with its result. **Unit an
 
 New desktop scenarios use `Invoke-VisualScenario` to capture the initial and final states and the point of failure. Use `Save-VisualFrame` at significant intermediate states. Popup placement is checked on each connected monitor. The PR workflow tries to create a second monitor on GitHub-hosted runners and passes `-RequireTwoMonitors`. An unavailable second display fails the secondary placement check. Local runs without this flag can record it as skipped. On a disposable Windows test desktop, run `powershell.exe -NoProfile -STA -File scripts/visual/Invoke-VisualTests.ps1 -AppPath <published-FolderDock.exe> -OutputPath <empty-evidence-directory>`. The test interacts with Explorer and records the entire desktop. For local MP4 recording, make Python 3, `ffmpeg` with `libx264` available on `PATH`. To run only placement scenarios, add `-PlacementOnly`. To use a dedicated test desktop for PRs, set `FOLDERDOCK_MIXED_DPI_RUNNER` to its Windows runner label.
 
-Five system-appearance scenarios run on disposable GitHub-hosted desktops. One switches the session to its Windows contrast scheme, checks the folder background against the system palette and measures a contrast ratio of at least 3:1 between the focus bar and each of the selected and unselected backgrounds. They check the visible tile background and keyboard selection in the Windows light and dark themes. With Russian and Ukrainian as the preferred app language, they check the empty-folder message and the accessible names of the search field and each button in the root folder header. Each scenario restores the original profile settings. Local and self-hosted runs mark these checks as skipped.
+Appearance and localization scenarios run on disposable GitHub-hosted desktops. One switches the session to its Windows contrast scheme, checks the folder background against the system palette and measures a contrast ratio of at least 3:1 between the focus bar and each of the selected and unselected backgrounds. They check the visible tile background and keyboard selection in the Windows light and dark themes. Twelve language settings exercise the empty-folder message, search and button accessibility names, PR label, manager settings and control positions. The Arabic scenario also exercises mirrored arrow navigation and editing a Latin search query. Each scenario restores the original profile settings. Local and self-hosted runs mark these checks as skipped.
 
 ## Building (on Windows)
 
@@ -126,7 +126,7 @@ dotnet test tests/FolderDock.Shell.Tests/FolderDock.Shell.Tests.csproj -c Releas
 
 External actions are pinned to full commit hashes. When upgrading an action, check its runtime and inputs, then update the hash and the version comment together. Keep GitHub expressions in step inputs or environment variables. The [desktop workflow](../.github/workflows/visual.yml) calls PowerShell scripts for the test run, crash diagnostics, recording and summary.
 
-Core tests reference only `FolderDock.Core`; infrastructure tests reference `FolderDock.Infrastructure`. Architecture tests inspect compiled dependencies and guard Core against filesystem, registry, network, process, serialization, and native/COM dependencies. They also reject references from Infrastructure back to the UI. [CI](../.github/workflows/tests.yml) runs all three suites on Windows x64 and builds the WinUI app with ReadyToRun and its installer for both x64 and ARM64. On a clean GitHub-hosted Windows x64 runner, [Test-InstallerUpgrade.ps1](../scripts/Test-InstallerUpgrade.ps1) installs the package for all users, upgrades into a second directory, verifies the files, uninstall registration, login startup path and Windows Startup Apps setting, then runs the uninstaller and checks cleanup. The [security workflow](../.github/workflows/security-scanning.yml) scans the C# sources and GitHub Actions with Semgrep and publishes a report for each.
+Core tests reference only `FolderDock.Core`; infrastructure tests reference `FolderDock.Infrastructure`. Architecture tests inspect compiled dependencies and guard Core against filesystem, registry, network, process, serialization, and native/COM dependencies. They also reject references from Infrastructure back to the UI. [CI](../.github/workflows/tests.yml) runs all three suites on Windows x64 and builds the WinUI app with ReadyToRun and its installer for both x64 and ARM64. On a clean GitHub-hosted Windows x64 runner, [Test-InstallerUpgrade.ps1](../scripts/Test-InstallerUpgrade.ps1) installs the package in Simplified Chinese for all users, upgrades into a second directory in Pashto, verifies each registered language, the files, uninstall registration, login startup path and Windows Startup Apps setting, then runs the uninstaller and checks cleanup. The [security workflow](../.github/workflows/security-scanning.yml) scans the C# sources and GitHub Actions with Semgrep and publishes a report for each.
 
 Windows integration tests exercise the QuickLook named-pipe exchange. Desktop checks cover launching a user-selected executable. The [QuickLook scenario](../scripts/visual/Test-QuickLookPreview.ps1) opens one file from the grid and another from the list in the same folder window. A separate test process verifies both commands and paths, then displays each file. Like QuickLook, it lets Windows assign the pipe owner. The log reports ownership checks, request progress and the exit code.
 
@@ -159,15 +159,14 @@ FolderDock stores each folder’s preferences in `%LOCALAPPDATA%\FolderDock\Fold
 
 ## Localization
 
-UI languages: **English (en-US, default)**, **Русский (ru)**, **Українська (uk)**. The language follows the Windows preferred-languages list; missing strings fall back to English.
+The app and installer offer 78 locales across 75 languages. The app follows the Windows preferred language list with US English as the fallback. Setup has its own language selection.
 
-Each language directory under `Strings/` contains `Resources.resw` for the application and `PullRequest.resw` for the PR-only label. To add a language, follow these steps.
+1. Copy the [English resources](../Strings/language-en-US/) to `Strings/language-<BCP 47 tag>/`. The explicit `language-` qualifier lets Windows identify the language when it builds the PRI index.
+2. Translate the values in `Resources.resw`. Keep the keys, format arguments and keyboard shortcuts intact. Dotted keys set XAML properties via `x:Uid`. Other keys are read through `Loc.Get` and `Loc.Format`. Set `WindowContent.FlowDirection` for the writing system. Translate the test build label in `PullRequest.resw`.
+3. Add `installer/Languages/<tag>.isl` in UTF-8 with a BOM. Register it in [FolderDock.iss](../installer/FolderDock.iss). If Inno Setup supplies the wizard translation, list that file first and translate only the FolderDock messages in the local file. Otherwise supply the complete wizard translation. Preserve arguments such as `%1` and `[name]`, line breaks (`%n`), access keys and translator credits.
+4. [Localization checks](../scripts/Test-Localization.ps1) compare keys, format arguments, reading direction and packaged strings in the PRI index. [Installer checks](../scripts/Test-InstallerLanguages.ps1) verify language registrations, messages and placeholders before compilation. Update the direction checks in both scripts for new right-to-left languages.
 
-1. Copy [Strings/en-US/](../Strings/en-US/) to a directory named for the BCP 47 language tag, such as `Strings/de-DE/`.
-2. Translate the `<value>` elements in both files. Keep the keys identical across languages.
-3. Rebuild the app. WinUI automatically includes the new folder in the PRI resource index.
-
-Key conventions: keys with a dot (`AddFolderLabel.Text`) bind to XAML elements via `x:Uid`; plain keys (`Update_Checking`) are used from code via `Loc.Get`/`Loc.Format` (`{0}`, `{1}` are placeholders — keep them in translations).
+Of the 78 locales, 30 extend wizard translations bundled with Inno Setup. The other 48 files contain complete wizard translations. We reviewed 29 existing translations from [Inno Setup](https://github.com/jrsoftware/issrc/tree/bbdf899b351c6391a529595abbe72a8a954d0fbb/Files/Languages) and revised or rewrote them. We added another 19 based on the [English template](https://github.com/jrsoftware/issrc/blob/is-6_7_1/Files/Default.isl). See the [license](../installer/Languages/LICENSE.txt) and individual files for attribution.
 
 ## How it works
 
@@ -232,7 +231,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 | `PinInfo.cs` | Manager list row model |
 | `AppInfo.cs` | Version, build timestamp, repository URL for the UI |
 | `Localization.cs` | `Loc.Get`/`Loc.Format` — access to .resw strings |
-| `Strings/<lang>/Resources.resw` | UI strings per language (en-US, ru, uk) |
+| `Strings/language-<tag>/Resources.resw` | Localized UI strings |
 | `FolderDock.Core/SettingsService.cs` | Active preferences and fallback after persistence failures |
 | [FolderViewPolicy](../FolderDock.Core/FolderViewPolicy.cs) | Initial folder view, validation and switching between Grid and List |
 | [FolderPreferences](../FolderDock.Core/FolderPreferences.cs) / [FolderPreferencesService](../FolderDock.Core/FolderPreferencesService.cs) | Per-folder choices, view switching and the default captured when opening a folder |

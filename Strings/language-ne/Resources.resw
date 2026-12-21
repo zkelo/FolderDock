@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>सर्टकट बन्यो</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>सूचीमा रहेको फोल्डरमा दायाँ क्लिक गरेर “टास्कबारमा पिन गर्नुहोस्” छान्नुहोस्।&#10;&#10;पिन गरेपछि आइकनमा क्लिक गर्दा फोल्डर पपअपमा खुल्छ।</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>त्रुटि</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>बिल्ड: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>बिल्डको समय: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>पछाडि</value></data>
@@ -36,7 +36,7 @@
   <data name="Search_CompactPlaceholder" xml:space="preserve"><value>खोज्नुहोस्</value></data>
   <data name="Search_InProgress" xml:space="preserve"><value>खोजिँदै छ…</value></data>
   <data name="Search_PartialResults" xml:space="preserve"><value>केही फोल्डरहरूमा खोज्न सकिएन</value></data>
-  <data name="Search_ResultLimit" xml:space="preserve"><value>पहिला 500 नतिजा देखाइँदै छन्</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>सुरुका 500 नतिजा देखाइँदै छन्</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>मिल्ने फाइल वा फोल्डर भेटिएन</value></data>
   <data name="Folder_Empty" xml:space="preserve"><value>फोल्डर खाली छ</value></data>
   <data name="Folder_AccessDenied" xml:space="preserve"><value>फोल्डरमा पहुँच छैन</value></data>
@@ -47,7 +47,7 @@
 
   <!-- Updates -->
   <data name="Update_Checking" xml:space="preserve"><value>अद्यावधिक जाँचिँदै छ…</value></data>
-  <data name="Update_UpToDateStatus" xml:space="preserve"><value>तपाईंसँग पछिल्लो संस्करण (v{0}) छ</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>तपाईंसँग नवीनतम संस्करण (v{0}) छ</value></data>
   <data name="Update_UpToDateDialog" xml:space="preserve"><value>तपाईंको एप अद्यावधिक छ — v{0}।</value></data>
   <data name="Update_CheckTitle" xml:space="preserve"><value>अद्यावधिक जाँच</value></data>
   <data name="Update_AvailableStatus" xml:space="preserve"><value>संस्करण v{0} उपलब्ध छ</value></data>
@@ -74,7 +74,7 @@
   <data name="Startup_ErrorBody" xml:space="preserve"><value>पृष्ठभूमिमा सुरु हुने सेटिङ परिवर्तन गर्न सकिएन: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>पृष्ठभूमिमा सुरु हुने गरी सेट गर्न सकिएन।</value></data>
   <data name="DefaultViewHeading.Text" xml:space="preserve"><value>फोल्डरको पूर्वनिर्धारित दृश्य</value></data>
-  <data name="DefaultViewHint.Text" xml:space="preserve"><value>पहिले नै दृश्य बचत गरिएका फोल्डरहरूको दृश्य बदलिँदैन।</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>फोल्डरका लागि पहिले नै बचत गरिएको दृश्य बदलिँदैन।</value></data>
   <data name="DefaultGridView.Content" xml:space="preserve"><value>ग्रिड</value></data>
   <data name="DefaultListView.Content" xml:space="preserve"><value>सूची</value></data>
   <!-- Quick preview -->

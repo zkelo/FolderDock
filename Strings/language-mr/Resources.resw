@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>शॉर्टकट तयार झाला</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>यादीतील फोल्डरवर उजवे-क्लिक करा आणि “टास्कबारवर पिन करा” निवडा.&#10;&#10;पिन केल्यानंतर चिन्हावर क्लिक केल्यास फोल्डर पॉपअपमध्ये उघडेल.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>त्रुटी</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>बिल्ड: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>बिल्डची वेळ: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>मागे</value></data>
@@ -36,7 +36,7 @@
   <data name="Search_CompactPlaceholder" xml:space="preserve"><value>शोधा</value></data>
   <data name="Search_InProgress" xml:space="preserve"><value>शोध सुरू आहे…</value></data>
   <data name="Search_PartialResults" xml:space="preserve"><value>काही फोल्डरमध्ये शोध घेता आला नाही</value></data>
-  <data name="Search_ResultLimit" xml:space="preserve"><value>पहिले 500 निकाल दाखवत आहोत</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>पहिले 500 निकाल दाखवले जात आहेत</value></data>
   <data name="Search_NoResults" xml:space="preserve"><value>जुळणारी फाइल किंवा फोल्डर सापडले नाही</value></data>
   <data name="Folder_Empty" xml:space="preserve"><value>फोल्डर रिकामे आहे</value></data>
   <data name="Folder_AccessDenied" xml:space="preserve"><value>फोल्डरमध्ये प्रवेश करता येत नाही</value></data>
@@ -74,7 +74,7 @@
   <data name="Startup_ErrorBody" xml:space="preserve"><value>पार्श्वभूमीत सुरू होण्याची सेटिंग बदलता आली नाही: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>पार्श्वभूमीत सुरू होण्याची सेटिंग लागू करता आली नाही.</value></data>
   <data name="DefaultViewHeading.Text" xml:space="preserve"><value>फोल्डरचे डीफॉल्ट दृश्य</value></data>
-  <data name="DefaultViewHint.Text" xml:space="preserve"><value>ज्या फोल्डरचे दृश्य आधीच जतन केले आहे ते बदलणार नाही.</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>फोल्डरसाठी आधीच जतन केलेले दृश्य बदलणार नाही.</value></data>
   <data name="DefaultGridView.Content" xml:space="preserve"><value>ग्रिड</value></data>
   <data name="DefaultListView.Content" xml:space="preserve"><value>यादी</value></data>
   <!-- Quick preview -->

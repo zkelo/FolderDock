@@ -18,14 +18,14 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>میان‌بر ساخته شد</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>در فهرست روی پوشه کلیک راست کنید و «سنجاق کردن به نوار وظیفه» را انتخاب کنید.&#10;&#10;پس از سنجاق کردن، با کلیک روی نماد، پوشه در پنجره‌ای بازشو باز می‌شود.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>خطا</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>شماره ساخت: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>تاریخ ساخت: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>بازگشت</value></data>
   <data name="Tooltip_PinPopup" xml:space="preserve"><value>سنجاق کردن پنجره بازشو</value></data>
   <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>برداشتن سنجاق پنجره بازشو</value></data>
   <data name="Tooltip_ClosePopup" xml:space="preserve"><value>بستن پنجره بازشو (Esc)</value></data>
-  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>شبکه / فهرست</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>شبکه‌ای / فهرست</value></data>
   <data name="Tooltip_SortBy" xml:space="preserve"><value>مرتب‌سازی بر اساس</value></data>
   <data name="SortByName.Text" xml:space="preserve"><value>نام</value></data>
   <data name="SortByDateAdded.Text" xml:space="preserve"><value>تاریخ افزودن</value></data>
@@ -69,13 +69,13 @@
   <data name="Folder_Selected" xml:space="preserve"><value>انتخاب‌شده</value></data>
   <data name="Folder_Loading" xml:space="preserve"><value>در حال بارگیری پوشه…</value></data>
   <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>اجرا در پس‌زمینه هنگام ورود به سیستم</value></data>
-  <data name="Startup_Help" xml:space="preserve"><value>پنجره بازشوی پوشه را برای اولین کلیک آماده می‌کند. از بخش برنامه‌های راه‌اندازی در Windows هم می‌توانید اجرای برنامه در پس‌زمینه را غیرفعال کنید.</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>پنجره بازشوی پوشه را برای اولین کلیک آماده می‌کند. از بخش برنامه‌های راه‌اندازی در Windows هم می‌توانید راه‌اندازی برنامه در پس‌زمینه هنگام ورود را غیرفعال کنید.</value></data>
   <data name="Startup_ErrorTitle" xml:space="preserve"><value>راه‌اندازی در پس‌زمینه</value></data>
   <data name="Startup_ErrorBody" xml:space="preserve"><value>تغییر تنظیم راه‌اندازی در پس‌زمینه ممکن نشد: {0}</value></data>
   <data name="Startup_StatusFailed" xml:space="preserve"><value>تنظیم راه‌اندازی در پس‌زمینه ممکن نشد.</value></data>
   <data name="DefaultViewHeading.Text" xml:space="preserve"><value>نمای پیش‌فرض پوشه‌ها</value></data>
   <data name="DefaultViewHint.Text" xml:space="preserve"><value>نمای ذخیره‌شده پوشه‌ها تغییر نمی‌کند.</value></data>
-  <data name="DefaultGridView.Content" xml:space="preserve"><value>شبکه</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>شبکه‌ای</value></data>
   <data name="DefaultListView.Content" xml:space="preserve"><value>فهرست</value></data>
   <!-- Quick preview -->
   <data name="PreviewHeading.Text" xml:space="preserve"><value>پیش‌نمایش سریع با کلید فاصله</value></data>

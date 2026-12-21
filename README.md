@@ -24,10 +24,10 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 - **Default folder view.** Choose **Grid** or **List** in the manager. The choice applies to folders and subfolders without a saved view. Switching views in a folder saves that choice for that folder, even if you change the default later.
 - **Search and sort.** Click the search box or press **Ctrl+F** to search names across subfolders. Results show relative paths for the first 500 matches. Each folder remembers its view and sort order by name, date added, or date modified, with folders first or mixed with files. Switching views or sorting keeps your selection and your place in the folder.
 - **Navigate with the keyboard.** Press **↑** from the first list item or top row of tiles to focus search. **↓** in search selects the first item. Press **↑** again from search to reach Pin. Use **←** and **→** to move between header controls, including Back in a subfolder. In search, these keys move the caret until it reaches the edge of the text.
-- **Work with files.** Use the arrow keys to select items, **Shift+arrow** to extend the selection, and **Enter** to open the focused item. A soft background marks every selected row or tile. A short bar on the left shows keyboard focus, even when **Ctrl+arrow** moves it outside the selection. Drag a selection box around several items and hold **Ctrl** to add more. Drag files, folders, or shortcuts to Explorer, the desktop, the Recycle Bin, or another app to copy, move, or create shortcuts. Right-click for Explorer commands, sharing, and installed extensions. The folder refreshes after changes.
+- **Work with files.** Use the arrow keys to select items, **Shift+arrow** to extend the selection, and **Enter** to open the focused item. A soft background marks every selected row or tile. A short bar at the leading edge shows keyboard focus, even when **Ctrl+arrow** moves it outside the selection. Drag a selection box around several items and hold **Ctrl** to add more. Drag files, folders, or shortcuts to Explorer, the desktop, the Recycle Bin, or another app to copy, move, or create shortcuts. Right-click for Explorer commands, sharing, and installed extensions. The folder refreshes after changes.
 - **Control the popup.** Pin it to keep it on top. An unpinned popup closes when you click outside. Click its taskbar button or **×** to close it. **Esc** clears a search first, then closes the popup.
 - **Manage shortcuts.** Click **Show shortcut** to select it in File Explorer, where **F2** renames it. To remove the shortcut, right-click its row in the manager and choose **Delete**. Shortcuts to missing folders drop from the list. Grid and list views show the Windows icons assigned to shortcuts.
-- **Use your Windows setup.** The popup follows the taskbar edge and scaling on each monitor. It uses the system language (English, Russian, or Ukrainian), accent color, light or dark theme, transparency, and contrast settings.
+- **Use your Windows setup.** The popup follows the taskbar edge and scaling on each monitor. It uses your preferred Windows language, accent color, light or dark theme, transparency, and contrast settings.
 - **Background startup.** Enable background startup for faster opening after Windows sign-in.
 
 ## Quick file previews
@@ -35,6 +35,12 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 1. In the FolderDock manager, find **Quick preview with Space**. Preview is off by default.
 2. Select **QuickLook** and start [QuickLook for Windows](https://github.com/QL-Win/QuickLook). For a different viewer, select **Choose an installed application…** and pick an `.exe` that opens a file passed to it. Try the choice with **Test with a file…**.
 3. In a folder, point to a file or select it with the arrow keys in the grid, list, or search results, then press **Space**. Your viewer opens the preview.
+
+## Languages
+
+FolderDock and its installer support **75 languages**, including both Simplified and Traditional Chinese, Brazilian and European Portuguese, and Cyrillic and Latin Serbian. Arabic, Hebrew, Persian, Pashto and Urdu use a right-to-left layout.
+
+Choose the installer language when Setup starts. The app follows your Windows preferred languages independently. To change it, move your language up in **Settings → Time & language → Language & region** and restart FolderDock. English is the fallback.
 
 ## Updates
 

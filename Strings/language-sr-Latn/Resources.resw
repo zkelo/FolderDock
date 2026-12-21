@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Prečica je napravljena</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Kliknite desnim tasterom miša na fasciklu na listi i izaberite „Zakači na traku zadataka“.&#10;&#10;Kada zakačite fasciklu, kliknite na ikonu da biste je otvorili u iskačućem prozoru.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Greška</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Verzija: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Datum izrade: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Nazad</value></data>

@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Pikakuvake luotu</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Napsauta luettelossa olevaa kansiota hiiren kakkospainikkeella ja valitse ”Kiinnitä tehtäväpalkkiin”.&#10;&#10;Sen jälkeen voit avata kansion ponnahdusikkunaan napsauttamalla kuvaketta.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Virhe</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Koontiversio: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Koontiaika: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Takaisin</value></data>

@@ -18,7 +18,7 @@
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Accurtatoghju creatu</value></data>
   <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Fate un cliccu drittu nant’à u cartulare in a lista è sceglite « Fissà à a barra di i compiti ».&#10;&#10;Dopu, fate un cliccu nant’à l’icona per apre u cartulare in una finestra spuntanea.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Errore</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Cumpilazione: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Data di cumpilazione: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Ritornu</value></data>

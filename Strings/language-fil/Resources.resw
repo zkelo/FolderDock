@@ -9,16 +9,16 @@
   <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Magdagdag ng folder para gumawa ng shortcut. I-right click ang folder sa listahan at piliin ang “I-pin sa taskbar”. I-click ang icon para makita ang laman ng folder sa isang pop-up.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Magdagdag ng folder para gumawa ng shortcut. I-right-click ang folder sa listahan at piliin ang “I-pin sa taskbar”. I-click ang icon para makita ang laman ng folder sa isang pop-up.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Magdagdag ng folder</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Tingnan kung may update</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Awtomatikong i-download at i-install ang mga update</value></data>
   <data name="AutoInstall_Help" xml:space="preserve"><value>Araw-araw na tinitingnan ng FolderDock kung may update. I-on ang opsyong ito para i-download at i-install ang mga update sa background at awtomatikong i-restart ang FolderDock. Maaaring humingi ang Windows ng pahintulot ng administrator.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Ipakita ang shortcut</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Nagawa na ang shortcut</value></data>
-  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>I-right click ang folder sa listahan at piliin ang “I-pin sa taskbar”.&#10;&#10;Kapag naka-pin na, i-click ang icon para buksan ang folder sa isang pop-up.</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>I-right-click ang folder sa listahan at piliin ang “I-pin sa taskbar”.&#10;&#10;Kapag naka-pin na, i-click ang icon para buksan ang folder sa isang pop-up.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Error</value></data>
-  <data name="Build_Label" xml:space="preserve"><value>Build: {0}</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Petsa ng build: {0}</value></data>
 
   <!-- Popup window -->
   <data name="Tooltip_Back" xml:space="preserve"><value>Bumalik</value></data>
@@ -61,7 +61,7 @@
   <data name="Update_ErrorTitle" xml:space="preserve"><value>Nagka-error sa pag-update</value></data>
   <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
   <data name="UpdateErr_BadTag" xml:space="preserve"><value>Hindi makilala ang tag ng release na “{0}”</value></data>
-  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Hindi makilala ang kasalukuyang bersyon na “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Hindi makilala ang kasalukuyang bersyong “{0}”</value></data>
   <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Walang installer ang release na {0} para sa {1}</value></data>
   <data name="UpdateErr_Network" xml:space="preserve"><value>Hindi matingnan kung may update: {0}</value></data>
 
