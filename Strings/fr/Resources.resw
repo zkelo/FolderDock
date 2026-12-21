@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Ajoutez un dossier pour créer un raccourci. Dans la liste, faites un clic droit sur le dossier et choisissez « Épingler à la barre des tâches ». Cliquez sur l’icône pour afficher le contenu du dossier dans une fenêtre contextuelle.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Ajouter un dossier</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Rechercher des mises à jour</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Télécharger et installer automatiquement les mises à jour</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock recherche des mises à jour chaque jour. Activez cette option pour les télécharger et les installer en arrière-plan, puis redémarrer FolderDock automatiquement. Windows peut demander l’autorisation d’un administrateur.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Afficher le raccourci</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Raccourci créé</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Dans la liste, faites un clic droit sur le dossier et choisissez « Épingler à la barre des tâches ».&#10;&#10;Une fois le dossier épinglé, cliquez sur son icône pour l’ouvrir dans une fenêtre contextuelle.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Erreur</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Date de compilation : {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Retour</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Épingler la fenêtre</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Détacher la fenêtre</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Fermer la fenêtre (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Grille / liste</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Trier par</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Nom</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Date d’ajout</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Date de modification</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Dossiers en premier</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Ouvrir dans l’Explorateur de fichiers</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Rechercher dans ce dossier et ses sous-dossiers (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Recherche en cours…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>La recherche n’a pas pu aboutir dans certains dossiers</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Seuls les 500 premiers résultats sont affichés</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Aucun fichier ou dossier ne correspond à la recherche</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Ce dossier est vide</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Ce dossier est inaccessible</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Lecteur {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Impossible de déterminer le chemin de l’exécutable</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Recherche de mises à jour…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Vous disposez de la dernière version (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>FolderDock est à jour (v{0}).</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Recherche de mises à jour</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>La version v{0} est disponible</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Mise à jour disponible</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>La version v{0} est disponible. Vous utilisez la version v{1}.&#10;&#10;Voulez-vous télécharger et installer la mise à jour ? L’application redémarrera.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Plus tard</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Téléchargement de la version v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Installation en cours…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Impossible d’installer la mise à jour</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Erreur de mise à jour</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>API GitHub : HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Étiquette de version non reconnue : « {0} »</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Version actuelle non reconnue : « {0} »</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>La version {0} ne propose aucun programme d’installation pour {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Impossible de rechercher des mises à jour : {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Sélectionné</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Chargement du dossier…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Démarrer en arrière-plan à l’ouverture de session</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Prépare la fenêtre du dossier pour qu’elle s’ouvre dès le premier clic. Vous pouvez aussi désactiver le démarrage en arrière-plan dans les paramètres des applications de démarrage de Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Démarrage en arrière-plan</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Impossible de modifier le démarrage en arrière-plan : {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Impossible de configurer le démarrage en arrière-plan.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Affichage par défaut des dossiers</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Les dossiers conservent leur mode d’affichage enregistré.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Grille</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Liste</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Aperçu rapide avec la barre d’espace</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Choisir une application installée…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Choisissez un module intégré ou une application installée. Pointez sur un fichier ou sélectionnez-le avec les touches de direction, puis appuyez sur la barre d’espace pour en afficher un aperçu.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Tester avec un fichier…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Aperçu rapide</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Impossible de communiquer avec {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Détails : {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Le fichier à prévisualiser est introuvable.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Choisissez une application de prévisualisation dans les paramètres de FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Ce choix s’applique à la session en cours. Impossible de l’enregistrer pour le prochain démarrage. {0}</value></data>
+</root>

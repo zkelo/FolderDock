@@ -269,7 +269,7 @@ public sealed partial class ManagerWindow : Window
         {
             Title = title,
             Content = message,
-            CloseButtonText = "OK",
+            CloseButtonText = Loc.Get("Dialog_OK"),
             XamlRoot = Content.XamlRoot
         };
         await ShowDialogAsync(dialog);
@@ -290,6 +290,7 @@ public sealed partial class ManagerWindow : Window
         try
         {
             if (_isClosed) return ContentDialogResult.None;
+            dialog.FlowDirection = ManagerContent.FlowDirection;
             _activeDialog = dialog;
             var result = await dialog.ShowAsync();
             return _isClosed ? ContentDialogResult.None : result;

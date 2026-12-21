@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>확인</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>폴더를 추가하면 바로 가기가 만들어집니다. 목록에서 폴더를 마우스 오른쪽 단추로 클릭하고 ‘작업 표시줄에 고정’을 선택하세요. 아이콘을 클릭하면 폴더 내용이 팝업에 표시됩니다.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>폴더 추가</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>업데이트 확인</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>업데이트 자동 다운로드 및 설치</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock은 매일 업데이트를 확인합니다. 이 옵션을 켜면 백그라운드에서 업데이트를 다운로드하고 설치한 후 FolderDock이 자동으로 다시 시작됩니다. Windows에서 관리자 승인을 요청할 수 있습니다.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>바로 가기 표시</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>바로 가기를 만들었습니다</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>목록에서 폴더를 마우스 오른쪽 단추로 클릭하고 ‘작업 표시줄에 고정’을 선택하세요.&#10;&#10;고정한 아이콘을 클릭하면 폴더가 팝업으로 열립니다.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>오류</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>빌드: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>뒤로</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>팝업 고정</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>팝업 고정 해제</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>팝업 닫기(Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>격자 / 목록</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>정렬 기준</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>이름</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>추가한 날짜</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>수정한 날짜</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>폴더 먼저 표시</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>파일 탐색기에서 열기</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>이 폴더와 하위 폴더 검색(Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>검색</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>검색 중…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>일부 폴더를 검색할 수 없습니다</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>처음 500개 검색 결과만 표시됩니다</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>일치하는 파일이나 폴더가 없습니다</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>이 폴더는 비어 있습니다</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>이 폴더에 액세스할 수 없습니다</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>드라이브 {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>실행 파일 경로를 확인할 수 없습니다</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>업데이트 확인 중…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>최신 버전입니다(v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>현재 버전(v{0})이 최신 버전입니다.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>업데이트 확인</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>사용 가능한 새 버전: v{0}</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>업데이트 사용 가능</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>새 버전(v{0})이 출시되었습니다. 현재 버전은 v{1}입니다.&#10;&#10;다운로드하여 설치하시겠습니까? 앱이 다시 시작됩니다.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>업데이트</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>나중에</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>v{0} 다운로드 중…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>설치 중…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>업데이트를 설치할 수 없습니다</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>업데이트 오류</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>인식할 수 없는 릴리스 태그: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>현재 버전을 인식할 수 없습니다: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>릴리스 {0}에 {1}용 설치 관리자가 없습니다</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>업데이트를 확인할 수 없습니다: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>선택됨</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>폴더를 불러오는 중…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>로그인할 때 백그라운드에서 시작</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>처음 클릭할 때 바로 열리도록 폴더 팝업을 미리 준비합니다. Windows의 ‘시작 앱’에서도 백그라운드 시작을 끌 수 있습니다.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>백그라운드 시작</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>백그라운드 시작 설정을 변경할 수 없습니다: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>백그라운드 시작을 설정할 수 없습니다.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>기본 폴더 보기</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>보기 설정을 저장한 폴더는 기존 설정을 유지합니다.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>격자</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>목록</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>스페이스바로 빠른 미리 보기</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>끔</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>설치된 앱 선택…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>기본 제공 플러그인이나 설치된 앱을 선택하세요. 파일에 마우스 포인터를 올리거나 화살표 키로 파일을 선택한 후 스페이스바를 누르면 미리 볼 수 있습니다.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>파일로 테스트…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>빠른 미리 보기</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>{0} 앱과 통신할 수 없습니다.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>세부 정보: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>미리 볼 파일을 찾을 수 없습니다.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>FolderDock 설정에서 미리 보기 앱을 선택하세요.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>이 설정은 현재 세션에만 적용됩니다. 다음 실행을 위해 설정을 저장할 수 없습니다. {0}</value></data>
+</root>

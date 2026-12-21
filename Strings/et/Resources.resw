@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Otsetee loomiseks lisa kaust. Paremklõpsa loendis kausta ja vali „Kinnita tegumiribale“. Ikoonil klõpsates avaneb kausta sisu hüpikaknas.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Lisa kaust</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Otsi värskendusi</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Laadi värskendused alla ja installi need automaatselt</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock otsib värskendusi iga päev. Selle valiku korral laadib FolderDock värskendused taustal alla, installib need ja taaskäivitub automaatselt. Windows võib küsida administraatori nõusolekut.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Kuva otsetee</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Otsetee on loodud</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Paremklõpsa loendis kausta ja vali „Kinnita tegumiribale“.&#10;&#10;Seejärel saad ikoonil klõpsates avada kausta hüpikaknas.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Tõrge</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Järk: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Tagasi</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Kinnita hüpikaken</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Eemalda hüpikakna kinnitus</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Sulge hüpikaken (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Ruudustik / loend</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Sortimisalus</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Nimi</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Lisamiskuupäev</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Muutmiskuupäev</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Kaustad eespool</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Ava File Exploreris</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Otsi sellest kaustast ja alamkaustadest (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Otsi</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Otsimine…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Mõnest kaustast ei saanud otsida</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Kuvatakse esimesed 500 vastet</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Otsingule vastavaid faile ega kaustu ei leitud</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Kaust on tühi</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Kaustale ei pääse juurde</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Draiv {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Käivitatava faili teed ei saanud kindlaks teha</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Värskenduste otsimine…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Sul on uusim versioon (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Kasutad juba uusimat versiooni v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Värskenduste otsimine</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Saadaval on versioon v{0}</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Värskendus on saadaval</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Saadaval on versioon v{0}. Praegu kasutad versiooni v{1}.&#10;&#10;Kas soovid värskenduse alla laadida ja installida? Rakendus taaskäivitub.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Värskenda</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Hiljem</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Versiooni v{0} allalaadimine…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Installimine…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Värskendust ei saanud installida</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Värskendustõrge</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Tundmatu väljalaskesilt: „{0}“</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Praegust versiooni ei tuvastatud: „{0}“</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Versioonil {0} puudub arhitektuuri {1} jaoks installiprogramm</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Värskendusi ei saanud otsida: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Valitud</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Kausta laadimine…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Käivita sisselogimisel taustal</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Valmistab kausta hüpikakna esimeseks klõpsuks ette. Taustal käivitamise saab keelata ka Windowsi käivitusrakenduste sätetes.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Taustal käivitamine</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Taustal käivitamise sätet ei saanud muuta: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Taustal käivitamist ei saanud seadistada.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Kaustade vaikevaade</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Kaustade salvestatud vaated säilivad.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Ruudustik</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Loend</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Kiire eelvaade tühikuklahviga</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Väljas</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Vali installitud rakendus…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Vali sisseehitatud lisandmoodul või installitud rakendus. Osuta failile hiirega või vali see nooleklahvidega ja vajuta eelvaate kuvamiseks tühikuklahvi.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Katseta failiga…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Kiire eelvaade</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Rakendusega {0} ei saanud ühendust luua.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Üksikasjad: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Eelvaateks valitud faili ei leitud.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Vali FolderDocki sätetes eelvaaterakendus.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Valik kehtib selle seansi ajal. Seda ei saanud järgmiseks käivituseks salvestada. {0}</value></data>
+</root>

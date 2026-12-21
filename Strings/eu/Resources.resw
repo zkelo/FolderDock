@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Ados</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Gehitu karpeta bat lasterbidea sortzeko. Egin klik eskuineko botoiaz zerrendako karpetan eta aukeratu «Ainguratu ataza-barran». Egin klik ikonoan karpetaren edukia leiho laster batean ikusteko.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Gehitu karpeta</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Bilatu eguneratzeak</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Deskargatu eta instalatu eguneratzeak automatikoki</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock-ek egunero bilatzen ditu eguneratzeak. Aukera hau aktibatuz gero, eguneratzeak atzeko planoan deskargatu eta instalatuko ditu, eta automatikoki berrabiaraziko da. Baliteke Windows-ek administratzailearen baimena eskatzea.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Erakutsi lasterbidea</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Lasterbidea sortu da</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Egin klik eskuineko botoiaz zerrendako karpetan eta aukeratu «Ainguratu ataza-barran».&#10;&#10;Ainguratu ondoren, egin klik ikonoan karpeta leiho laster batean irekitzeko.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Errorea</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Konpilazio-data: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Atzera</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Ainguratu leihoa</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Kendu aingura leihoari</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Itxi leihoa (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Sareta / zerrenda</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Ordenatu honen arabera</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Izena</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Gehitze-data</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Aldatze-data</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Karpetak lehenik</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Ireki Fitxategi-esploratzailean</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Bilatu karpeta honetan eta azpikarpetetan (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Bilatu</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Bilatzen…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Ezin izan da bilatu karpeta batzuetan</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Lehen 500 emaitzak erakusten dira</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Ez dago bilaketarekin bat datorren fitxategirik edo karpetarik</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Karpeta hutsik dago</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Ezin da karpetan sartu</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>{0} unitatea</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Ezin izan da zehaztu fitxategi exekutagarriaren bide-izena</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Eguneratzeak bilatzen…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Azken bertsioa duzu (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>FolderDock eguneratuta dago (v{0}).</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Eguneratzeen bilaketa</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>v{0} bertsioa erabilgarri dago</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Eguneratze bat dago erabilgarri</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>v{0} bertsioa argitaratu da. Une honetan v{1} duzu.&#10;&#10;Eguneratzea deskargatu eta instalatu nahi duzu? Aplikazioa berrabiaraziko da.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Eguneratu</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Geroago</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>v{0} deskargatzen…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Instalatzen…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Ezin izan da instalatu eguneratzea</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Errorea eguneratzean</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub-en APIa: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Bertsio-etiketa ezezaguna: «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Ezin izan da ezagutu uneko bertsioa: «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>{0} bertsioak ez du {1} plataformarako instalatzailerik</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Ezin izan dira bilatu eguneratzeak: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Hautatuta</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Karpeta kargatzen…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Abiarazi atzeko planoan saioa hastean</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Karpetaren leihoa prestatzen du lehen klikarekin berehala ireki dadin. Atzeko planoko abioa Windows-en abioko aplikazioen ezarpenetan ere desgai dezakezu.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Atzeko planoko abioa</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Ezin izan da aldatu atzeko planoko abioa: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Ezin izan da konfiguratu atzeko planoko abioa.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Karpeten ikuspegi lehenetsia</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Gordetako ikuspegia duten karpetek ikuspegi hori mantenduko dute.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Sareta</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Zerrenda</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Aurrebista azkarra zuriune-barrarekin</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Desaktibatuta</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Aukeratu instalatutako aplikazio bat…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Aukeratu integratutako plugin bat edo instalatutako aplikazio bat. Jarri erakuslea fitxategi baten gainean edo hautatu fitxategia gezi-teklekin, eta sakatu zuriune-barra aurrebista ikusteko.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Probatu fitxategi batekin…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Aurrebista azkarra</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Ezin izan da ezarri konexioa honekin: {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Xehetasunak: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Ezin izan da aurkitu aurrebistarako fitxategia.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Aukeratu aurrebistetarako aplikazio bat FolderDock-en ezarpenetan.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Aukera honek uneko saiorako balio du. Ezin izan da gorde hurrengo abiorako. {0}</value></data>
+</root>

@@ -95,9 +95,9 @@ public sealed partial class PopupWindow
         var navigation = new PopupArrowNavigation(
             HasItems: _displayedEntries.Count > 0,
             SearchOnSeparateRow: Grid.GetRow(SearchBox) != 0);
-        return navigation.Resolve(origin, arrow,
-            canMoveCaret: origin == PopupFocusArea.Search && _headerNavigation.CanMoveCaret(arrow),
-            modified: IsModifierDown());
+        var canMoveCaret = origin == PopupFocusArea.Search && _headerNavigation.CanMoveCaret(arrow);
+        arrow = _headerNavigation.InReadingOrder(arrow);
+        return navigation.Resolve(origin, arrow, canMoveCaret, modified: IsModifierDown());
     }
 
     private bool FocusAndSelectItem(ListViewBase view, FolderEntry entry)

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Thêm thư mục để tạo lối tắt. Bấm chuột phải vào thư mục trong danh sách rồi chọn “Ghim vào thanh tác vụ”. Bấm vào biểu tượng để xem nội dung thư mục trong cửa sổ bật lên.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Thêm thư mục</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Kiểm tra bản cập nhật</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Tự động tải xuống và cài đặt bản cập nhật</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock kiểm tra bản cập nhật hằng ngày. Khi bạn bật tùy chọn này, FolderDock sẽ tải xuống và cài đặt bản cập nhật trong nền rồi tự động khởi động lại. Windows có thể yêu cầu quản trị viên phê duyệt.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Hiện lối tắt</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Đã tạo lối tắt</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Bấm chuột phải vào thư mục trong danh sách rồi chọn “Ghim vào thanh tác vụ”.&#10;&#10;Sau khi ghim, hãy bấm vào biểu tượng để mở thư mục trong cửa sổ bật lên.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Lỗi</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Bản dựng: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Ghim cửa sổ bật lên</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Bỏ ghim cửa sổ bật lên</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Đóng cửa sổ bật lên (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Lưới / Danh sách</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Sắp xếp theo</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Tên</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Ngày thêm</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Ngày sửa đổi</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Hiện thư mục trước</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Mở trong File Explorer</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Tìm trong thư mục này và các thư mục con (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Tìm kiếm</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Đang tìm kiếm…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Không thể tìm kiếm trong một số thư mục</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Đang hiển thị 500 kết quả đầu tiên</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Không có tệp hoặc thư mục phù hợp</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Thư mục trống</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Không thể truy cập thư mục</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Ổ đĩa {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Không thể xác định đường dẫn đến tệp thực thi</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Đang kiểm tra bản cập nhật…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Bạn đang dùng phiên bản mới nhất (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Bạn đang dùng phiên bản mới nhất là v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Kiểm tra bản cập nhật</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Đã có phiên bản v{0}</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Đã có bản cập nhật</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Đã có phiên bản v{0}. Bạn đang dùng v{1}.&#10;&#10;Bạn có muốn tải xuống và cài đặt không? Ứng dụng sẽ khởi động lại.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Cập nhật</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Để sau</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Đang tải xuống v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Đang cài đặt…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Không thể cài đặt bản cập nhật</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Lỗi cập nhật</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Không nhận dạng được thẻ phát hành “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Không nhận dạng được phiên bản hiện tại “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Bản phát hành {0} không có trình cài đặt cho {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Không thể kiểm tra bản cập nhật: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Đã chọn</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Đang tải thư mục…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Khởi động trong nền khi tôi đăng nhập</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Chuẩn bị sẵn cửa sổ bật lên của thư mục để mở ngay từ lần bấm đầu tiên. Bạn cũng có thể tắt tính năng khởi động trong nền trong mục Ứng dụng khởi động của Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Khởi động trong nền</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Không thể thay đổi cài đặt khởi động trong nền: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Không thể thiết lập tính năng khởi động trong nền.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Dạng xem thư mục mặc định</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Các thư mục đã lưu dạng xem sẽ giữ nguyên dạng xem đó.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Lưới</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Danh sách</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Xem nhanh bằng phím cách</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Tắt</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Chọn ứng dụng đã cài đặt…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Chọn một trình cắm tích hợp sẵn hoặc một ứng dụng đã cài đặt. Trỏ chuột vào tệp hoặc dùng phím mũi tên để chọn tệp, rồi nhấn phím cách để xem trước.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Thử với một tệp…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Xem nhanh</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Không thể kết nối với {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Chi tiết: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Không tìm thấy tệp cần xem trước.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Hãy chọn ứng dụng xem trước trong phần cài đặt của FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Lựa chọn này chỉ có hiệu lực trong phiên hiện tại. Không thể lưu cho lần khởi động tiếp theo. {0}</value></data>
+</root>

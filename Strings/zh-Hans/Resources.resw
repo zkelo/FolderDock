@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>确定</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>添加文件夹以创建快捷方式。在列表中右键单击该文件夹，选择“固定到任务栏”。单击任务栏图标即可在弹出窗口中查看文件夹内容。</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>添加文件夹</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>检查更新</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>自动下载并安装更新</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock 每天检查一次更新。启用此选项后，FolderDock 会在后台下载并安装更新，然后自动重启。Windows 可能会要求管理员批准。</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>显示快捷方式</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>已创建快捷方式</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>在列表中右键单击该文件夹，选择“固定到任务栏”。&#10;&#10;固定后，单击任务栏图标即可在弹出窗口中打开该文件夹。</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>错误</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>内部版本：{0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>返回</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>固定弹出窗口</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>取消固定弹出窗口</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>关闭弹出窗口 (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>网格 / 列表</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>排序方式</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>名称</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>添加日期</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>修改日期</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>文件夹优先</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>在文件资源管理器中打开</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>搜索此文件夹及其子文件夹 (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>搜索</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>正在搜索…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>无法搜索部分文件夹</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>仅显示前 500 个匹配项</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>没有匹配的文件或文件夹</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>此文件夹为空</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>无法访问此文件夹</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>驱动器 {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>无法确定可执行文件的路径</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>正在检查更新…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>已是最新版本 (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>当前使用的是最新版本 v{0}。</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>检查更新</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>有新版本 v{0} 可用</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>有可用更新</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>新版本 v{0} 已发布，你当前使用的是 v{1}。&#10;&#10;是否下载并安装？应用将重新启动。</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>更新</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>稍后</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>正在下载 v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>正在安装…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>无法安装更新</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>更新出错</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API：HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>无法识别的发布标签：“{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>无法识别当前版本：“{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>版本 {0} 没有适用于 {1} 的安装程序</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>无法检查更新：{0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>已选中</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>正在加载文件夹…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>登录时在后台启动</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>预先加载文件夹弹出窗口，让首次单击响应更快。也可以在 Windows 的“启动应用”中禁用后台启动。</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>后台启动</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>无法更改后台启动设置：{0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>无法设置后台启动。</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>默认文件夹视图</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>已保存视图的文件夹将保留原有视图。</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>网格</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>列表</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>按空格键快速预览</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>关闭</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>选择已安装的应用…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>选择内置插件或已安装的应用。将鼠标指针移到文件上，或使用箭头键选中文件，然后按空格键预览。</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>选择文件进行测试…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>快速预览</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>无法与 {0} 通信。&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>详细信息：{0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>找不到要预览的文件。</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>请在 FolderDock 设置中选择预览应用。</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>此选项仅在本次运行期间有效，无法保存供下次启动时使用。{0}</value></data>
+</root>

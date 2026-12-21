@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Voeg een map toe om een snelkoppeling te maken. Klik in de lijst met de rechtermuisknop op de map en kies ‘Aan taakbalk vastmaken’. Klik op het pictogram om de inhoud van de map in een pop-upvenster te bekijken.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Map toevoegen</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Naar updates zoeken</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Updates automatisch downloaden en installeren</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock zoekt dagelijks naar updates. Als u deze optie inschakelt, downloadt en installeert FolderDock updates op de achtergrond en start het programma automatisch opnieuw op. Windows kan om toestemming van een beheerder vragen.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Snelkoppeling tonen</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Snelkoppeling gemaakt</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Klik in de lijst met de rechtermuisknop op de map en kies ‘Aan taakbalk vastmaken’.&#10;&#10;Klik daarna op het pictogram om de map in een pop-upvenster te openen.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Fout</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Builddatum: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Terug</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Venster vastmaken</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Venster losmaken</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Venster sluiten (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Raster / lijst</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Sorteren op</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Naam</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Datum toegevoegd</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Gewijzigd op</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Mappen eerst</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Openen in Verkenner</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Deze map en submappen doorzoeken (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Zoeken</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Bezig met zoeken…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Sommige mappen konden niet worden doorzocht</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>De eerste 500 resultaten worden weergegeven</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Geen bestanden of mappen gevonden die aan de zoekopdracht voldoen</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Deze map is leeg</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Geen toegang tot deze map</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Station {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Kan het pad naar het uitvoerbare bestand niet bepalen</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Bezig met zoeken naar updates…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>U hebt de nieuwste versie (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>FolderDock is bijgewerkt naar de nieuwste versie (v{0}).</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Controleren op updates</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Versie v{0} is beschikbaar</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Update beschikbaar</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Versie v{0} is beschikbaar. U gebruikt nu v{1}.&#10;&#10;Wilt u de update downloaden en installeren? De app wordt opnieuw gestart.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Bijwerken</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Bezig met downloaden van v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Bezig met installeren…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Kan de update niet installeren</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Fout bij het bijwerken</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub-API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Onbekende releasetag: ‘{0}’</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Huidige versie niet herkend: ‘{0}’</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Versie {0} heeft geen installatieprogramma voor {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Kan niet naar updates zoeken: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Geselecteerd</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Map laden…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Bij aanmelding op de achtergrond starten</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Zorgt dat het mapvenster bij de eerste klik meteen opent. U kunt het starten op de achtergrond ook uitschakelen via Opstart-apps in Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Op de achtergrond starten</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Kan de instelling voor starten op de achtergrond niet wijzigen: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Kan het starten op de achtergrond niet instellen.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Standaardweergave voor mappen</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Mappen behouden hun opgeslagen weergave.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Raster</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Lijst</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Snelle weergave met de spatiebalk</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Uit</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Een geïnstalleerde app kiezen…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Kies een ingebouwde invoegtoepassing of een geïnstalleerde app. Wijs een bestand aan of selecteer het met de pijltoetsen en druk op de spatiebalk voor een voorbeeld.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Testen met een bestand…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Snelle weergave</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Kan niet communiceren met {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Details: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Kan het bestand voor de voorbeeldweergave niet vinden.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Kies in de instellingen van FolderDock een app voor de voorbeeldweergave.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Deze keuze geldt voor de huidige sessie. De keuze kon niet worden opgeslagen voor de volgende keer dat u de app start. {0}</value></data>
+</root>

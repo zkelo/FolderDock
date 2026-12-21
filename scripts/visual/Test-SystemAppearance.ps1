@@ -63,7 +63,68 @@ function Test-FolderTheme([string] $Theme) {
     }
 }
 
-function Test-FolderLanguage([string] $Language) {
+function Assert-LocalizedHeader($Popup, [xml] $Resources, [string] $Language) {
+    $expectedLabels = @{
+        EmptyText = 'Folder_Empty'
+        SearchBox = 'Search_Placeholder'
+        PinToggle = 'Tooltip_PinPopup'
+        ViewToggle = 'Tooltip_ViewToggle'
+        SortButton = 'Tooltip_SortBy'
+        OpenExplorerButton = 'Tooltip_OpenInExplorer'
+        CloseButton = 'Tooltip_ClosePopup'
+    }
+    foreach ($label in $expectedLabels.GetEnumerator()) {
+        $expected = $Resources.SelectSingleNode("//data[@name='$($label.Value)']/value").InnerText
+        $null = Wait-VisualCondition "$($label.Key) in $Language" {
+            $control = Find-VisibleFolderControl $Popup -Id $label.Key
+            if ($control -and $control.Current.Name -ceq $expected) { return $true }
+            if ($control) { throw "Expected '$expected', found '$($control.Current.Name)'." }
+        }
+    }
+}
+
+function Assert-HeaderDirection($Popup, [bool] $Mirrored) {
+    $pin = Wait-FolderControl $Popup -Id 'PinToggle'
+    $close = Wait-FolderControl $Popup -Id 'CloseButton'
+    if (($pin.Current.BoundingRectangle.Left -gt $close.Current.BoundingRectangle.Left) -ne $Mirrored) {
+        throw 'Unexpected order of the Pin and Close buttons.'
+    }
+    if (!$Mirrored) { return }
+
+    Move-ToFolderAction $Popup 'PinToggle'
+    Move-ToHeaderControl $Popup '{LEFT}' 'ViewToggle'
+    Move-ToHeaderControl $Popup '{RIGHT}' 'PinToggle'
+    Move-ToHeaderControl $Popup '{RIGHT}' 'SearchBox'
+    Send-VisualKeys 'abc'
+    Move-ToHeaderControl $Popup '{LEFT}' 'SearchBox'
+    Send-VisualKeys 'x'
+    $search = Wait-FolderControl $Popup -Id 'SearchBox'
+    $null = Wait-VisualCondition 'editing a Latin query inside a mirrored header' {
+        $search.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq 'abxc'
+    }
+}
+
+function Assert-LocalizedManager([xml] $Resources, [bool] $Mirrored) {
+    $manager = Open-VisualManager
+    $grid = Wait-FolderControl $manager -Id 'DefaultGridView'
+    $list = Wait-FolderControl $manager -Id 'DefaultListView'
+    if (($grid.Current.BoundingRectangle.Left -gt $list.Current.BoundingRectangle.Left) -ne $Mirrored) {
+        throw 'Unexpected order of default view options.'
+    }
+    foreach ($id in 'DefaultGridView', 'DefaultListView', 'TestPreview') {
+        $expected = $Resources.SelectSingleNode("//data[@name='$id.Content']/value").InnerText
+        $button = Wait-FolderControl $manager -Id $id
+        if ($button.Current.Name -cne $expected) { throw "Expected '$expected' on $id, got '$($button.Current.Name)'." }
+    }
+    foreach ($id in 'AddFolderButton', 'CheckUpdatesButton', 'AutoInstallCheck', 'StartAtLoginCheck') {
+        $control = Wait-FolderControl $manager -Id $id
+        $bounds = $control.Current.BoundingRectangle
+        if (!$manager.Current.BoundingRectangle.Contains($bounds)) { throw "$id exceeds the manager bounds." }
+    }
+    Save-VisualFrame 'Localized settings and folder controls'
+}
+
+function Test-FolderLanguage([string] $Language, [string] $ResourceFolder, [bool] $Mirrored) {
     Assert-DisposableDesktop
     $original = Get-WinUserLanguageList
     $preferred = New-WinUserLanguageList $Language
@@ -74,28 +135,11 @@ function Test-FolderLanguage([string] $Language) {
         Set-WinUserLanguageList -LanguageList $preferred -Force -ErrorAction Stop
         $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath "$Language empty folder")).FullName
         $popup = Open-VisualPopup -Folder $folder
-        $languageFolder = $Language.Split('-')[0]
-        $resources = [xml][IO.File]::ReadAllText((Join-Path $PSScriptRoot "../../Strings/$languageFolder/Resources.resw"))
-        $expectedLabels = @{
-            EmptyText = 'Folder_Empty'
-            SearchBox = 'Search_Placeholder'
-            PinToggle = 'Tooltip_PinPopup'
-            ViewToggle = 'Tooltip_ViewToggle'
-            SortButton = 'Tooltip_SortBy'
-            OpenExplorerButton = 'Tooltip_OpenInExplorer'
-            CloseButton = 'Tooltip_ClosePopup'
-        }
-        foreach ($label in $expectedLabels.GetEnumerator()) {
-            $expected = $resources.SelectSingleNode("//data[@name='$($label.Value)']/value").InnerText
-            $null = Wait-VisualCondition "$($label.Key) in $Language" {
-                $control = Find-VisibleFolderControl $popup -Id $label.Key
-                if ($control -and $control.Current.Name -ceq $expected) { return $true }
-                if ($control) { throw "Expected '$expected', found '$($control.Current.Name)'." }
-            }
-        }
+        $directory = Join-Path $PSScriptRoot "../../Strings/$ResourceFolder"
+        $resources = [xml][IO.File]::ReadAllText("$directory/Resources.resw")
+        Assert-LocalizedHeader $popup $resources $Language
         if ($env:FOLDERDOCK_PR_NUMBER) {
-            $labelFile = Join-Path $PSScriptRoot "../../Strings/$languageFolder/PullRequest.resw"
-            $labels = [xml][IO.File]::ReadAllText($labelFile)
+            $labels = [xml][IO.File]::ReadAllText("$directory/PullRequest.resw")
             $template = $labels.SelectSingleNode('//data[@name="Build_TestPullRequest"]/value').InnerText
             $label = Wait-FolderControl $popup -Id 'TestBuildLabel'
             if ($label.Current.Name -cne ($template -f $env:FOLDERDOCK_PR_NUMBER)) {
@@ -104,6 +148,8 @@ function Test-FolderLanguage([string] $Language) {
         }
         Save-VisualFrame "$Language header controls and empty folder"
         Start-Sleep -Milliseconds 650
+        Assert-HeaderDirection $popup $Mirrored
+        Assert-LocalizedManager $resources $Mirrored
     } finally {
         Set-WinUserLanguageList -LanguageList $original -Force -ErrorAction Stop
     }
@@ -203,8 +249,25 @@ function Invoke-SystemAppearanceChecks {
     foreach ($theme in 'light', 'dark') {
         Invoke-VisualScenario "popup-theme-$theme" { Test-FolderTheme $theme }
     }
-    foreach ($language in 'ru-RU', 'uk-UA') {
-        Invoke-VisualScenario "popup-language-$($language.Split('-')[0])" { Test-FolderLanguage $language }
+    $languages = [ordered]@{
+        'ru' = 'ru-RU'
+        'uk' = 'uk-UA'
+        'ar' = 'ar-SA'
+        'de' = 'de-DE'
+        'es' = 'es-MX'
+        'hi' = 'hi-IN'
+        'zh-Hans' = 'zh-CN'
+        'zh-Hant' = 'zh-TW'
+        'pt-BR' = 'pt-BR'
+        'pt-PT' = 'pt-PT'
+        'sr-Latn' = 'sr-Latn-RS'
+        'sr-Cyrl' = 'sr-Cyrl-RS'
+    }
+    foreach ($language in $languages.GetEnumerator()) {
+        $slug = $language.Key.ToLowerInvariant()
+        Invoke-VisualScenario "popup-language-$slug" {
+            Test-FolderLanguage $language.Value $language.Key ($language.Key -eq 'ar')
+        }
     }
     Invoke-VisualScenario 'popup-high-contrast' { Test-FolderHighContrast }
 }

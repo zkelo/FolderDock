@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>సరే</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>షార్ట్‌కట్‌ను సృష్టించడానికి ఫోల్డర్‌ను జోడించండి. జాబితాలో దానిపై కుడి క్లిక్ చేసి “టాస్క్‌బార్‌కు పిన్ చేయి” ఎంచుకోండి. చిహ్నంపై క్లిక్ చేస్తే ఫోల్డర్‌లోని అంశాలు పాప్‌అప్‌లో కనిపిస్తాయి.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>ఫోల్డర్‌ను జోడించు</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>నవీకరణల కోసం తనిఖీ చేయి</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>నవీకరణలను స్వయంచాలకంగా డౌన్‌లోడ్ చేసి ఇన్‌స్టాల్ చేయి</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock రోజూ నవీకరణల కోసం తనిఖీ చేస్తుంది. ఈ ఎంపికను ఆన్ చేస్తే నవీకరణలు నేపథ్యంలో డౌన్‌లోడ్ అయ్యి ఇన్‌స్టాల్ అవుతాయి. FolderDock స్వయంచాలకంగా పునఃప్రారంభమవుతుంది. Windows నిర్వాహకుని అనుమతి అడగవచ్చు.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>షార్ట్‌కట్‌ను చూపించు</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>షార్ట్‌కట్ సృష్టించబడింది</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>జాబితాలో ఫోల్డర్‌పై కుడి క్లిక్ చేసి “టాస్క్‌బార్‌కు పిన్ చేయి” ఎంచుకోండి.&#10;&#10;పిన్ చేసిన తర్వాత చిహ్నంపై క్లిక్ చేస్తే ఫోల్డర్ పాప్‌అప్‌లో తెరుచుకుంటుంది.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>లోపం</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>బిల్డ్: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>వెనుకకు</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>పాప్‌అప్‌ను పిన్ చేయి</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>పాప్‌అప్‌ను అన్‌పిన్ చేయి</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>పాప్‌అప్‌ను మూసివేయి (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>గ్రిడ్ / జాబితా</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>క్రమబద్ధీకరించే విధానం</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>పేరు</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>జోడించిన తేదీ</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>మార్చిన తేదీ</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>ముందుగా ఫోల్డర్‌లు</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>ఫైల్ ఎక్స్‌ప్లోరర్‌లో తెరువు</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>ఈ ఫోల్డర్‌లో, దాని ఉపఫోల్డర్‌లలో వెతుకు (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>వెతుకు</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>వెతుకుతోంది…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>కొన్ని ఫోల్డర్‌లలో వెతకలేకపోయాము</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>మొదటి 500 ఫలితాలు చూపిస్తున్నాము</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>సరిపోలే ఫైల్‌లు లేదా ఫోల్డర్‌లు లేవు</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>ఫోల్డర్ ఖాళీగా ఉంది</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>ఫోల్డర్‌ను యాక్సెస్ చేయలేము</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>డ్రైవ్ {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>ఎగ్జిక్యూటబుల్ ఫైల్ పాత్‌ను గుర్తించలేకపోయాము</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>నవీకరణల కోసం తనిఖీ చేస్తోంది…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>మీ వద్ద తాజా వెర్షన్ (v{0}) ఉంది</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>మీ యాప్ తాజాగా ఉంది — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>నవీకరణల తనిఖీ</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>వెర్షన్ v{0} అందుబాటులో ఉంది</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>నవీకరణ అందుబాటులో ఉంది</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>వెర్షన్ v{0} విడుదలైంది. మీ వద్ద v{1} ఉంది.&#10;&#10;డౌన్‌లోడ్ చేసి ఇన్‌స్టాల్ చేయాలా? యాప్ పునఃప్రారంభమవుతుంది.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>నవీకరించు</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>తర్వాత</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>v{0} డౌన్‌లోడ్ అవుతోంది…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>ఇన్‌స్టాల్ అవుతోంది…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>నవీకరణను ఇన్‌స్టాల్ చేయలేకపోయాము</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>నవీకరణలో లోపం</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>విడుదల ట్యాగ్‌ను గుర్తించలేకపోయాము: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>ప్రస్తుత వెర్షన్‌ను గుర్తించలేకపోయాము: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>విడుదల {0}లో {1} కోసం ఇన్‌స్టాలర్ లేదు</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>నవీకరణల కోసం తనిఖీ చేయలేకపోయాము: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>ఎంచుకున్నారు</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>ఫోల్డర్ లోడ్ అవుతోంది…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>నేను సైన్ ఇన్ చేసినప్పుడు నేపథ్యంలో ప్రారంభించు</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>మీరు మొదటిసారి క్లిక్ చేసేలోపే ఫోల్డర్ పాప్‌అప్‌ను సిద్ధంగా ఉంచుతుంది. Windows స్టార్టప్ యాప్‌ల సెట్టింగ్‌లలో కూడా నేపథ్యంలో ప్రారంభించడాన్ని ఆఫ్ చేయవచ్చు.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>నేపథ్యంలో ప్రారంభించడం</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>నేపథ్యంలో ప్రారంభించే సెట్టింగ్‌ను మార్చలేకపోయాము: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>నేపథ్యంలో ప్రారంభించేలా సెట్ చేయలేకపోయాము.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>ఫోల్డర్ డిఫాల్ట్ వీక్షణ</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>ఇప్పటికే వీక్షణను సేవ్ చేసిన ఫోల్డర్‌లలో అది మారదు.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>గ్రిడ్</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>జాబితా</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>స్పేస్‌బార్‌తో త్వరిత ప్రివ్యూ</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>ఆఫ్</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>ఇన్‌స్టాల్ చేసిన యాప్‌ను ఎంచుకోండి…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>అంతర్నిర్మిత ప్లగిన్ లేదా ఇన్‌స్టాల్ చేసిన యాప్‌ను ఎంచుకోండి. ఫైల్‌పై మౌస్ పాయింటర్‌ను ఉంచండి లేదా బాణం కీలతో దాన్ని ఎంచుకోండి. ప్రివ్యూ కోసం స్పేస్‌బార్ నొక్కండి.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>ఫైల్‌తో పరీక్షించు…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>త్వరిత ప్రివ్యూ</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>{0}తో కమ్యూనికేట్ చేయలేకపోయాము.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>వివరాలు: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>ప్రివ్యూ కోసం ఫైల్ కనుగొనలేకపోయాము.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>FolderDock సెట్టింగ్‌లలో ప్రివ్యూ కోసం యాప్‌ను ఎంచుకోండి.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>ఈ ఎంపిక ప్రస్తుత సెషన్‌కు వర్తిస్తుంది. తదుపరిసారి ఉపయోగించడానికి దీన్ని సేవ్ చేయలేకపోయాము. {0}</value></data>
+</root>

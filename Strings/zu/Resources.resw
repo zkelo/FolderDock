@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Kulungile</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Engeza ifolda ukuze udale isinqamuleli. Chofoza kwesokudla kufolda esohlwini bese ukhetha okuthi “Phina kubha yomsebenzi”. Chofoza isithonjana ukuze ubone okuqukethwe yifolda ewindini elivelayo.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Engeza ifolda</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Hlola izibuyekezo</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Landa futhi ufake izibuyekezo ngokuzenzakalela</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>I-FolderDock ihlola izibuyekezo nsuku zonke. Vula le nketho ukuze i-FolderDock ilande futhi ifake izibuyekezo ngemuva, bese iqala kabusha ngokuzenzakalela. I-Windows ingase icele imvume yomlawuli.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Bonisa isinqamuleli</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Isinqamuleli sidaliwe</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Chofoza kwesokudla kufolda esohlwini bese ukhetha okuthi “Phina kubha yomsebenzi”.&#10;&#10;Uma usuyiphinile, chofoza isithonjana ukuze uvule ifolda ewindini elivelayo.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Iphutha</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Inombolo yokwakhiwa: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Emuva</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Phina iwindi elivelayo</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Yekisa ukuphina iwindi elivelayo</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Vala iwindi elivelayo (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Igridi / uhlu</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Hlela ngokulandelayo</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Igama</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Idethi okungezwe ngayo</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Idethi okulungiswe ngayo</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Amafolda kuqala</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Vula ku-File Explorer</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Sesha kule folda nakumafolda angaphakathi (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Sesha</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Iyasesha…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Akukwazekanga ukusesha kwamanye amafolda</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Kuboniswa imiphumela yokuqala engu-500</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Awekho amafayela noma amafolda afana nosesho</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Ifolda ayinalutho</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Ifolda ayifinyeleleki</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Idrayivu {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Ayitholakalanga indlela eya efayeleni eliqalisa uhlelo</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Ihlola izibuyekezo…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Unenguqulo yakamuva (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Usuvele usebenzisa inguqulo yakamuva, v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Ukuhlola izibuyekezo</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Inguqulo v{0} iyatholakala</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Isibuyekezo siyatholakala</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Inguqulo v{0} isikhishiwe. Usebenzisa i-v{1}.&#10;&#10;Uyafuna ukulanda nokufaka isibuyekezo? Uhlelo lokusebenza luzoqala kabusha.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Buyekeza</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Kamuva</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Ilanda i-v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Iyafaka…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Asikwazanga ukufaka isibuyekezo</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Iphutha lokubuyekeza</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>I-API ye-GitHub: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Ithegi yenguqulo ekhishiwe ayaziwa: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Inguqulo yamanje ayaziwa: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Inguqulo {0} ayinalo uhlelo lokufaka lwe-{1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Asikwazanga ukuhlola izibuyekezo: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Kukhethiwe</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Ilayisha ifolda…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Qala ukusebenza ngemuva uma ngingena ngemvume</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Ilungiselela iwindi lefolda ukuze livuleke lapho uchofoza okokuqala. Ungaphinda ukhubaze ukuqala ngemuva kuzilungiselelo zezinhlelo eziqala ne-Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Ukuqala ngemuva</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Asikwazanga ukushintsha isilungiselelo sokuqalisa ngemuva: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Asikwazanga ukusetha ukuqala ngemuva.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Ukubuka amafolda okuzenzakalelayo</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Amafolda anendlela yokubuka elondoloziwe azoyigcina.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Igridi</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Uhlu</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Buka kuqala ngokushesha ngokhiye wesikhala</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Kuvaliwe</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Khetha uhlelo lokusebenza olufakiwe…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Khetha isengezo esakhelwe ngaphakathi noma uhlelo lokusebenza olufakiwe. Khomba ifayela noma ulikhethe ngokhiye bemicibisholo, bese ucindezela ukhiye wesikhala ukuze ulibuke kuqala.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Hlola ngefayela…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Ukubuka kuqala okusheshayo</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Asikwazanga ukuxhumana ne-{0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Imininingwane: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Ifayela lokubuka kuqala alitholakalanga.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Khetha uhlelo lokubuka kuqala kuzilungiselelo ze-FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Le nketho izosebenza kule seshini. Asikwazanga ukuyilondolozela isikhathi esilandelayo lapho uvula uhlelo. {0}</value></data>
+</root>

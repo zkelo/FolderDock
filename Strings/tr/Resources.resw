@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Tamam</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Kısayol oluşturmak için bir klasör ekleyin. Listede klasöre sağ tıklayıp “Görev çubuğuna sabitle”yi seçin. Simgeye tıkladığınızda klasörün içeriği bir açılır pencerede görüntülenir.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Klasör ekle</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Güncelleştirmeleri denetle</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Güncelleştirmeleri otomatik olarak indir ve yükle</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock her gün güncelleştirmeleri denetler. Bu seçeneği etkinleştirirseniz güncelleştirmeler arka planda indirilip yüklenir ve FolderDock otomatik olarak yeniden başlatılır. Windows yönetici onayı isteyebilir.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Kısayolu göster</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Kısayol oluşturuldu</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Listede klasöre sağ tıklayıp “Görev çubuğuna sabitle”yi seçin.&#10;&#10;Sabitledikten sonra simgeye tıkladığınızda klasörün içeriği açılır pencerede gösterilir.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Hata</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Derleme: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Açılır pencereyi sabitle</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Pencerenin sabitlemesini kaldır</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Açılır pencereyi kapat (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Izgara / liste</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Sıralama ölçütü</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Ad</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Eklenme tarihi</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Değiştirme tarihi</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Önce klasörler</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Dosya Gezgini’nde aç</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Bu klasörde ve alt klasörlerde ara (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Ara</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Aranıyor…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Bazı klasörlerde arama yapılamadı</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>İlk 500 eşleşme gösteriliyor</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Eşleşen dosya veya klasör yok</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Klasör boş</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Klasöre erişilemiyor</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>{0} sürücüsü</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Yürütülebilir dosyanın yolu belirlenemedi</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Güncelleştirmeler denetleniyor…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>En son sürümü kullanıyorsunuz (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Sürümünüz güncel — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Güncelleştirme denetimi</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>v{0} sürümü kullanıma sunuldu</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Güncelleştirme var</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>v{0} sürümü yayımlandı. Şu anda v{1} sürümünü kullanıyorsunuz.&#10;&#10;Güncelleştirme indirilip yüklensin mi? Uygulama yeniden başlatılacak.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Güncelleştir</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Daha sonra</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>v{0} indiriliyor…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Yükleniyor…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Güncelleştirme yüklenemedi</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Güncelleştirme hatası</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API’si: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Sürüm etiketi tanınamadı: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Geçerli sürüm tanınamadı: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>{0} sürümünde {1} için yükleyici yok</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Güncelleştirmeler denetlenemedi: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Seçili</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Klasör yükleniyor…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Oturum açtığımda arka planda başlat</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Klasör penceresini ilk tıklamanız için hazırlar. Arka planda başlatmayı Windows’un Başlangıç Uygulamaları ayarlarından da devre dışı bırakabilirsiniz.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Arka planda başlatma</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Arka planda başlatma ayarı değiştirilemedi: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Arka planda başlatma yapılandırılamadı.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Varsayılan klasör görünümü</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Klasörler için kaydedilen görünümler korunur.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Izgara</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Liste</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Boşluk tuşuyla hızlı önizleme</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Yüklü bir uygulama seçin…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Yerleşik bir eklenti veya yüklü bir uygulama seçin. İşaretçiyi bir dosyanın üzerine getirin veya ok tuşlarıyla dosyayı seçin. Önizlemek için Boşluk tuşuna basın.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Bir dosyayla dene…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Hızlı önizleme</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>{0} ile iletişim kurulamadı.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Ayrıntılar: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Önizlenecek dosya bulunamadı.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>FolderDock ayarlarından bir önizleme uygulaması seçin.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Bu seçim geçerli oturum için uygulandı. Sonraki başlatma için kaydedilemedi. {0}</value></data>
+</root>

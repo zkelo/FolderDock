@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>RightToLeft</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>تأیید</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>برای ساخت میان‌بر، پوشه‌ای اضافه کنید. در فهرست روی آن کلیک راست کنید و «سنجاق کردن به نوار وظیفه» را انتخاب کنید. با کلیک روی نماد، محتوای پوشه در پنجره‌ای بازشو نمایش داده می‌شود.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>افزودن پوشه</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>بررسی به‌روزرسانی‌ها</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>دانلود و نصب خودکار به‌روزرسانی‌ها</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>برنامه FolderDock هر روز وجود به‌روزرسانی‌ها را بررسی می‌کند. با فعال کردن این گزینه، به‌روزرسانی‌ها در پس‌زمینه دانلود و نصب می‌شوند و FolderDock خودکار راه‌اندازی مجدد می‌شود. ممکن است Windows تأیید سرپرست را درخواست کند.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>نمایش میان‌بر</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>میان‌بر ساخته شد</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>در فهرست روی پوشه کلیک راست کنید و «سنجاق کردن به نوار وظیفه» را انتخاب کنید.&#10;&#10;پس از سنجاق کردن، با کلیک روی نماد، پوشه در پنجره‌ای بازشو باز می‌شود.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>خطا</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>شماره ساخت: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>بازگشت</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>سنجاق کردن پنجره بازشو</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>برداشتن سنجاق پنجره بازشو</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>بستن پنجره بازشو (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>شبکه / فهرست</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>مرتب‌سازی بر اساس</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>نام</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>تاریخ افزودن</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>تاریخ تغییر</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>ابتدا پوشه‌ها</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>باز کردن در کاوشگر فایل</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>جستجو در این پوشه و زیرپوشه‌ها (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>جستجو</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>در حال جستجو…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>جستجو در برخی پوشه‌ها ممکن نبود</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>فقط 500 نتیجه اول نمایش داده می‌شود</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>فایل یا پوشه‌ای مطابق با جستجو پیدا نشد</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>پوشه خالی است</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>دسترسی به پوشه ممکن نیست</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>درایو {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>مسیر فایل اجرایی مشخص نشد</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>در حال بررسی به‌روزرسانی‌ها…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>جدیدترین نسخه را دارید (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>نسخه شما به‌روز است — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>بررسی به‌روزرسانی‌ها</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>نسخه v{0} در دسترس است</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>به‌روزرسانی موجود است</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>نسخه v{0} منتشر شده است. نسخه فعلی شما v{1} است.&#10;&#10;به‌روزرسانی دانلود و نصب شود؟ برنامه دوباره راه‌اندازی می‌شود.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>به‌روزرسانی</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>بعداً</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>در حال دانلود v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>در حال نصب…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>نصب به‌روزرسانی ممکن نشد</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>خطای به‌روزرسانی</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>رابط برنامه‌نویسی GitHub: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>برچسب انتشار شناسایی نشد: «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>نسخه فعلی شناسایی نشد: «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>نسخه {0} برای {1} فایل نصب ندارد</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>بررسی به‌روزرسانی‌ها ممکن نشد: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>انتخاب‌شده</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>در حال بارگیری پوشه…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>اجرا در پس‌زمینه هنگام ورود به سیستم</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>پنجره بازشوی پوشه را برای اولین کلیک آماده می‌کند. از بخش برنامه‌های راه‌اندازی در Windows هم می‌توانید اجرای برنامه در پس‌زمینه را غیرفعال کنید.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>راه‌اندازی در پس‌زمینه</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>تغییر تنظیم راه‌اندازی در پس‌زمینه ممکن نشد: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>تنظیم راه‌اندازی در پس‌زمینه ممکن نشد.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>نمای پیش‌فرض پوشه‌ها</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>نمای ذخیره‌شده پوشه‌ها تغییر نمی‌کند.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>شبکه</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>فهرست</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>پیش‌نمایش سریع با کلید فاصله</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>خاموش</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>انتخاب برنامه نصب‌شده…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>یک افزونه داخلی یا برنامه نصب‌شده را انتخاب کنید. نشانگر را روی فایل ببرید یا با کلیدهای جهت‌نما آن را انتخاب کنید. سپس برای پیش‌نمایش، کلید فاصله را فشار دهید.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>آزمایش با یک فایل…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>پیش‌نمایش سریع</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>برقراری ارتباط با {0} ممکن نشد.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>جزئیات: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>فایل موردنظر برای پیش‌نمایش پیدا نشد.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>در تنظیمات FolderDock برنامه‌ای برای پیش‌نمایش انتخاب کنید.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>این انتخاب در نشست فعلی اعمال می‌شود. ذخیره آن برای اجرای بعدی ممکن نشد. {0}</value></data>
+</root>

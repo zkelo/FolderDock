@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Լավ</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Դյուրանցում ստեղծելու համար ավելացրեք պանակ։ Ցանկում մկնիկի աջ կոճակով սեղմեք պանակի վրա և ընտրեք «Ամրացնել առաջադրանքների տողին»։ Պատկերակը սեղմելիս պանակի բովանդակությունը կերևա ելնող պատուհանում։</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Ավելացնել պանակ</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Ստուգել թարմացումների առկայությունը</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Ինքնաշխատ ներբեռնել և տեղադրել թարմացումները</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock-ն ամեն օր ստուգում է թարմացումների առկայությունը։ Եթե միացնեք այս ընտրանքը, թարմացումները կներբեռնվեն և կտեղադրվեն հետին պլանում, իսկ FolderDock-ն ինքնաշխատ կվերագործարկվի։ Windows-ը կարող է պահանջել ադմինիստրատորի թույլտվությունը։</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Ցույց տալ դյուրանցումը</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Դյուրանցումը ստեղծվել է</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Ցանկում մկնիկի աջ կոճակով սեղմեք պանակի վրա և ընտրեք «Ամրացնել առաջադրանքների տողին»։&#10;&#10;Ամրացնելուց հետո պատկերակը սեղմելիս պանակը կբացվի ելնող պատուհանում։</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Սխալ</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Կառուցվածք՝ {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Հետ</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Ամրացնել ելնող պատուհանը</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Ապամրացնել ելնող պատուհանը</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Փակել ելնող պատուհանը (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Ցանց / ցանկ</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Դասավորել ըստ</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Անուն</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Ավելացման ամսաթիվ</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Փոփոխման ամսաթիվ</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Նախ՝ պանակները</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Բացել նիշքերի դիտարկիչում</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Որոնել այս պանակում և ենթապանակներում (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Որոնել</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Որոնում…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Որոշ պանակներում չհաջողվեց որոնում կատարել</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Ցուցադրված են առաջին 500 արդյունքները</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Համապատասխան նիշքեր կամ պանակներ չեն գտնվել</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Պանակը դատարկ է</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Պանակն անհասանելի է</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Սկավառակ {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Չհաջողվեց որոշել գործարկվող նիշքի ուղին</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Ստուգվում է թարմացումների առկայությունը…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Տեղադրված է վերջին տարբերակը (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Ձեր տարբերակն արդիական է՝ v{0}։</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Թարմացումների ստուգում</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Հասանելի է v{0} տարբերակը</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Թարմացում կա</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Թողարկվել է v{0} տարբերակը։ Դուք օգտագործում եք v{1} տարբերակը։&#10;&#10;Ներբեռնե՞լ և տեղադրե՞լ թարմացումը։ Հավելվածը կվերագործարկվի։</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Թարմացնել</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Ավելի ուշ</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Ներբեռնվում է v{0} տարբերակը…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Տեղադրում…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Չհաջողվեց տեղադրել թարմացումը</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Թարմացման սխալ</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API-ի սխալ՝ HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Թողարկման պիտակը չի ճանաչվել՝ «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Ընթացիկ տարբերակը չի ճանաչվել՝ «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>{0} թողարկումը չունի տեղադրման ծրագիր {1} հարթակի համար</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Չհաջողվեց ստուգել թարմացումների առկայությունը՝ {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Ընտրված է</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Պանակը բեռնվում է…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Համակարգ մուտք գործելիս գործարկել հետին պլանում</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Նախապատրաստում է պանակի պատուհանը, որ այն բացվի առաջին իսկ սեղմումով։ Հետին պլանում գործարկումը կարող եք անջատել նաև Windows-ի ինքնաշխատ գործարկվող հավելվածների կարգավորումներում։</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Գործարկում հետին պլանում</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Չհաջողվեց փոխել հետին պլանում գործարկման կարգավորումը՝ {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Չհաջողվեց կարգավորել հետին պլանում գործարկումը։</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Պանակների կանխադրված տեսքը</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Առանձին պանակների համար պահպանված տեսքը չի փոխվի։</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Ցանց</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Ցանկ</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Արագ նախադիտում բացատի ստեղնով</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Անջատված է</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Ընտրել տեղադրված հավելված…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Ընտրեք ներկառուցված հավելում կամ տեղադրված հավելված։ Մկնիկի ցուցիչը պահեք նիշքի վրա կամ ընտրեք նիշքը սլաքների ստեղներով, ապա նախադիտելու համար սեղմեք բացատի ստեղնը։</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Փորձարկել նիշքով…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Արագ նախադիտում</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Չհաջողվեց կապ հաստատել {0} հավելվածի հետ։&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Մանրամասներ՝ {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Նախադիտման նիշքը չի գտնվել։</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>FolderDock-ի կարգավորումներում ընտրեք նախադիտման հավելված։</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Ընտրությունը գործում է այս աշխատաշրջանի ընթացքում։ Չհաջողվեց այն պահպանել հաջորդ գործարկման համար։ {0}</value></data>
+</root>

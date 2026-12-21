@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>RightToLeft</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>موافق</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>أضف مجلدًا لإنشاء اختصار له. انقر بزر الماوس الأيمن على المجلد في القائمة واختر «تثبيت على شريط المهام». انقر على الأيقونة لعرض محتويات المجلد في نافذة منبثقة.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>إضافة مجلد</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>التحقق من وجود تحديثات</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>تنزيل التحديثات وتثبيتها تلقائيًا</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>يتحقق FolderDock يوميًا من وجود تحديثات. فعّل هذا الخيار لتنزيل التحديثات وتثبيتها في الخلفية وإعادة تشغيل FolderDock تلقائيًا. قد يطلب Windows موافقة المسؤول.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>إظهار الاختصار</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>تم إنشاء الاختصار</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>انقر بزر الماوس الأيمن على المجلد في القائمة واختر «تثبيت على شريط المهام».&#10;&#10;بعد التثبيت، انقر على الأيقونة لفتح المجلد في نافذة منبثقة.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>الإصدار الداخلي: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>رجوع</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>تثبيت النافذة المنبثقة</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>إلغاء تثبيت النافذة المنبثقة</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>إغلاق النافذة المنبثقة (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>شبكة / قائمة</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>فرز حسب</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>الاسم</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>تاريخ الإضافة</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>تاريخ التعديل</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>المجلدات أولًا</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>فتح في مستكشف الملفات</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>البحث في هذا المجلد ومجلداته الفرعية (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>بحث</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>جارٍ البحث…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>تعذر البحث في بعض المجلدات</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>يتم عرض أول 500 نتيجة</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>لا توجد ملفات أو مجلدات مطابقة</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>المجلد فارغ</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>يتعذر الوصول إلى المجلد</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>محرك الأقراص {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>تعذر تحديد مسار الملف التنفيذي</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>جارٍ التحقق من وجود تحديثات…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>لديك أحدث إصدار (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>تستخدم أحدث إصدار وهو v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>التحقق من وجود تحديثات</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>الإصدار v{0} متاح</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>يتوفر تحديث</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>صدر الإصدار v{0} وأنت تستخدم v{1}.&#10;&#10;هل تريد تنزيل التحديث وتثبيته؟ ستتم إعادة تشغيل التطبيق.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>لاحقًا</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>جارٍ تنزيل v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>جارٍ التثبيت…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>تعذر تثبيت التحديث</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>خطأ في التحديث</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>واجهة برمجة تطبيقات GitHub: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>تعذر التعرف على وسم الإصدار «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>تعذر التعرف على الإصدار الحالي «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>لا يتوفر برنامج تثبيت للإصدار {0} على منصة {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>تعذر التحقق من وجود تحديثات: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>محدد</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>جارٍ تحميل المجلد…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>التشغيل في الخلفية عند تسجيل الدخول</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>يجهّز نافذة المجلد المنبثقة لتفتح من أول نقرة. يمكنك أيضًا تعطيل التشغيل في الخلفية من إعدادات تطبيقات بدء التشغيل في Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>التشغيل في الخلفية</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>تعذر تغيير إعداد التشغيل في الخلفية: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>تعذر إعداد التشغيل في الخلفية.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>طريقة العرض الافتراضية للمجلدات</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>تحتفظ المجلدات بطريقة العرض المحفوظة لها.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>شبكة</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>قائمة</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>معاينة سريعة بمفتاح المسافة</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>اختيار تطبيق مثبّت…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>اختر مكونًا إضافيًا مدمجًا أو تطبيقًا مثبّتًا. ضع المؤشر على ملف أو حدده بمفاتيح الأسهم، ثم اضغط على مفتاح المسافة لمعاينته.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>تجربة المعاينة باستخدام ملف…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>معاينة سريعة</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>تعذر الاتصال بـ {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>التفاصيل: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>تعذر العثور على الملف المراد معاينته.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>اختر تطبيقًا للمعاينة في إعدادات FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>ينطبق هذا الاختيار على الجلسة الحالية. تعذر حفظه للتشغيل التالي. {0}</value></data>
+</root>

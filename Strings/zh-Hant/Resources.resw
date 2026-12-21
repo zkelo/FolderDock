@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>確定</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>新增資料夾以建立捷徑。在清單中以滑鼠右鍵按一下該資料夾，選取「釘選到工作列」。按一下工作列圖示，即可在快顯視窗中查看資料夾內容。</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>新增資料夾</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>檢查更新</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>自動下載並安裝更新</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock 每天會檢查一次更新。啟用此選項後，FolderDock 會在背景下載並安裝更新，然後自動重新啟動。Windows 可能會要求系統管理員核准。</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>顯示捷徑</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>已建立捷徑</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>在清單中以滑鼠右鍵按一下該資料夾，選取「釘選到工作列」。&#10;&#10;釘選後，按一下工作列圖示，即可在快顯視窗中開啟該資料夾。</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>錯誤</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>組建：{0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>返回</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>釘選快顯視窗</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>取消釘選快顯視窗</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>關閉快顯視窗 (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>格線 / 清單</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>排序依據</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>名稱</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>新增日期</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>修改日期</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>優先顯示資料夾</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>在檔案總管中開啟</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>搜尋此資料夾及其子資料夾 (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>搜尋</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>正在搜尋…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>無法搜尋部分資料夾</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>僅顯示前 500 筆相符的結果</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>沒有相符的檔案或資料夾</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>此資料夾是空的</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>無法存取此資料夾</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>磁碟機 {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>無法判斷執行檔路徑</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>正在檢查更新…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>已是最新版本 (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>您使用的是最新版本 v{0}。</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>檢查更新</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>有新版本 v{0} 可用</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>有可用的更新</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>新版本 v{0} 已發行，您目前使用的是 v{1}。&#10;&#10;要下載並安裝嗎？應用程式將重新啟動。</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>更新</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>稍後</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>正在下載 v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>正在安裝…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>無法安裝更新</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>更新錯誤</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API：HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>無法辨識的發行標籤：「{0}」</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>無法辨識目前的版本：「{0}」</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>版本 {0} 沒有適用於 {1} 的安裝程式</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>無法檢查更新：{0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>已選取</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>正在載入資料夾…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>登入時在背景啟動</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>預先載入資料夾快顯視窗，讓首次點選時的反應更快。您也可以在 Windows 的「啟動應用程式」中停用背景啟動。</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>背景啟動</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>無法變更背景啟動設定：{0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>無法設定背景啟動。</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>預設資料夾檢視</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>已儲存檢視設定的資料夾會保留原本的檢視。</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>格線</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>清單</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>按空白鍵快速預覽</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>關閉</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>選擇已安裝的應用程式…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>選擇內建外掛程式或已安裝的應用程式。將滑鼠指標移至檔案上，或使用方向鍵選取檔案，然後按空白鍵預覽。</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>選擇檔案進行測試…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>快速預覽</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>無法與 {0} 通訊。&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>詳細資料：{0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>找不到要預覽的檔案。</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>請在 FolderDock 設定中選擇預覽用的應用程式。</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>此選項僅在本次執行期間有效，無法儲存供下次啟動時使用。{0}</value></data>
+</root>

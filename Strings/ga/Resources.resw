@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Ceart go leor</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Cuir fillteán leis chun aicearra a chruthú. Deaschliceáil ar an aicearra sa liosta agus roghnaigh “Pionnáil leis an tascbharra”. Cliceáil ar an deilbhín chun inneachar an fhillteáin a fheiceáil i bpreabfhuinneog.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Cuir fillteán leis</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Seiceáil le haghaidh nuashonruithe</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Íoslódáil agus suiteáil nuashonruithe go huathoibríoch</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>Seiceálann FolderDock gach lá an bhfuil nuashonruithe ar fáil. Má chumasaíonn tú an rogha seo, íoslódálfaidh agus suiteálfaidh FolderDock na nuashonruithe sa chúlra agus atosóidh sé go huathoibríoch. Seans go n-iarrfaidh Windows cead riarthóra.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Taispeáin an t-aicearra</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Cruthaíodh an t-aicearra</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Deaschliceáil ar an bhfillteán sa liosta agus roghnaigh “Pionnáil leis an tascbharra”.&#10;&#10;Tar éis duit é a phionnáil, cliceáil ar an deilbhín chun an fillteán a oscailt i bpreabfhuinneog.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Earráid</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Tógáil: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Siar</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Pionnáil an phreabfhuinneog</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Díphionnáil an phreabfhuinneog</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Dún an phreabfhuinneog (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Greille / liosta</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Sórtáil de réir</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Ainm</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Dáta curtha leis</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Dáta mionathraithe</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Fillteáin ar dtús</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Oscail in Taiscéalaí Comhad</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Cuardaigh an fillteán seo agus na fofhillteáin (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Cuardaigh</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Ag cuardach…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Níorbh fhéidir roinnt fillteán a chuardach</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Tá an chéad 500 toradh á dtaispeáint</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Níor aimsíodh aon chomhad ná fillteán a mheaitseálann an cuardach</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Tá an fillteán folamh</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Ní féidir teacht ar an bhfillteán</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Tiomántán {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Níorbh fhéidir conair an chomhaid inrite a aimsiú</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Ag seiceáil le haghaidh nuashonruithe…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Tá an leagan is déanaí agat (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Tá do leagan cothrom le dáta — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Seiceáil nuashonruithe</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Tá leagan v{0} ar fáil</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Nuashonrú ar fáil</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Tá leagan v{0} eisithe (tá v{1} agat).&#10;&#10;Ar mhaith leat é a íoslódáil agus a shuiteáil? Atosóidh an aip.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Nuashonraigh</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Níos déanaí</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Leagan v{0} á íoslódáil…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Á shuiteáil…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Níorbh fhéidir an nuashonrú a shuiteáil</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Earráid nuashonraithe</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Clib eisiúna anaithnid: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Níor aithníodh an leagan reatha: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Níl suiteálaí san eisiúint {0} le haghaidh {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Níorbh fhéidir seiceáil le haghaidh nuashonruithe: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Roghnaithe</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>An fillteán á luchtú…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Tosaigh sa chúlra nuair a shíním isteach</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Ullmhaíonn sé preabfhuinneog an fhillteáin don chéad chlic. Is féidir leat tosú sa chúlra a dhíchumasú freisin i socruithe na n-aipeanna tosaithe in Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Tosú sa chúlra</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Níorbh fhéidir socrú an tosaithe sa chúlra a athrú: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Níorbh fhéidir tosú sa chúlra a chumrú.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Amharc réamhshocraithe na bhfillteán</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Coinníonn fillteáin a n-amharc sábháilte féin.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Greille</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Liosta</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Réamhamharc tapa leis an spásbharra</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Múchta</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Roghnaigh aip shuiteáilte…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Roghnaigh breiseán ionsuite nó aip shuiteáilte. Pointeáil ar chomhad nó roghnaigh é leis na saigheadeochracha, ansin brúigh an spásbharra chun réamhamharc a fheiceáil.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Bain triail as le comhad…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Réamhamharc tapa</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Níorbh fhéidir cumarsáid a dhéanamh le {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Sonraí: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Níor aimsíodh an comhad don réamhamharc.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Roghnaigh aip réamhamhairc i socruithe FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Baineann an rogha seo leis an seisiún reatha. Níorbh fhéidir í a shábháil don chéad tosú eile. {0}</value></data>
+</root>

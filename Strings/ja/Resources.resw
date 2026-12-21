@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>フォルダーを追加するとショートカットが作成されます。一覧でフォルダーを右クリックし、［タスク バーにピン留めする］を選択してください。アイコンをクリックすると、フォルダーの内容がポップアップに表示されます。</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>フォルダーを追加</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>更新プログラムの確認</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>更新プログラムを自動的にダウンロードしてインストールする</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock は毎日更新を確認します。この設定を有効にすると、バックグラウンドで更新プログラムをダウンロードしてインストールし、FolderDock を自動的に再起動します。Windows で管理者の承認を求められる場合があります。</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>ショートカットを表示</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>ショートカットを作成しました</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>一覧でフォルダーを右クリックし、［タスク バーにピン留めする］を選択してください。&#10;&#10;ピン留めしたアイコンをクリックすると、フォルダーがポップアップで開きます。</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>エラー</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>ビルド：{0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>戻る</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>ポップアップをピン留め</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>ポップアップのピン留めを外す</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>ポップアップを閉じる (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>グリッド / 一覧</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>並べ替え</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>名前</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>追加日時</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>更新日時</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>フォルダーを先に表示</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>エクスプローラーで開く</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>このフォルダーとサブフォルダーを検索 (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>検索</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>検索中…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>一部のフォルダーを検索できませんでした</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>最初の 500 件を表示しています</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>一致するファイルやフォルダーはありません</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>このフォルダーは空です</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>このフォルダーにアクセスできません</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>ドライブ {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>実行ファイルのパスを特定できませんでした</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>更新プログラムを確認中…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>最新バージョンです (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>最新バージョン v{0} を使用しています。</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>更新プログラムの確認</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>新しいバージョン v{0} を利用できます</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>更新プログラムがあります</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>新しいバージョン v{0} が公開されました。現在のバージョンは v{1} です。&#10;&#10;ダウンロードしてインストールしますか？ アプリが再起動します。</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>更新</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>後で</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>v{0} をダウンロード中…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>インストール中…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>更新プログラムをインストールできませんでした</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>更新エラー</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API：HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>リリースタグ「{0}」を認識できません</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>現在のバージョン「{0}」を認識できません</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>リリース {0} に {1} 用のインストーラーがありません</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>更新プログラムを確認できませんでした：{0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>選択済み</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>フォルダーを読み込み中…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>サインイン時にバックグラウンドで起動する</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>最初のクリックですぐに開けるように、フォルダーのポップアップを準備します。バックグラウンドでの起動は Windows の［スタートアップ アプリ］でも無効にできます。</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>バックグラウンドでの起動</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>バックグラウンドでの起動設定を変更できませんでした：{0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>バックグラウンドでの起動を設定できませんでした。</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>フォルダーの既定の表示形式</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>表示形式を保存したフォルダーでは、その設定が維持されます。</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>グリッド</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>一覧</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>スペース キーでクイック プレビュー</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>オフ</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>インストール済みのアプリを選択…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>組み込みのプラグインかインストール済みのアプリを選択してください。ファイルにポインターを合わせるか、方向キーでファイルを選択してから、スペース キーを押すとプレビューが表示されます。</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>ファイルでテスト…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>クイック プレビュー</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>{0} と通信できませんでした。&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>詳細：{0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>プレビューするファイルが見つかりませんでした。</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>FolderDock の設定でプレビュー用のアプリを選択してください。</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>今回の設定は次回の起動用に保存できなかったため、このセッションにのみ適用されます。{0}</value></data>
+</root>
