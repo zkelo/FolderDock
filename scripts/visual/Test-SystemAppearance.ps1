@@ -135,7 +135,7 @@ function Test-FolderLanguage([string] $Language, [string] $ResourceFolder, [bool
         Set-WinUserLanguageList -LanguageList $preferred -Force -ErrorAction Stop
         $folder = [IO.Directory]::CreateDirectory((Join-Path $script:WorkPath "$Language empty folder")).FullName
         $popup = Open-VisualPopup -Folder $folder
-        $directory = Join-Path $PSScriptRoot "../../Strings/$ResourceFolder"
+        $directory = Join-Path $PSScriptRoot "../../Strings/language-$ResourceFolder"
         $resources = [xml][IO.File]::ReadAllText("$directory/Resources.resw")
         Assert-LocalizedHeader $popup $resources $Language
         if ($env:FOLDERDOCK_PR_NUMBER) {

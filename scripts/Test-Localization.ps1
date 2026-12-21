@@ -57,15 +57,15 @@ function Assert-Language([string] $Tag, $Strings) {
     if ($indexedSearch[$Tag] -cne $Strings['Search_Placeholder']) { throw "Wrong search text for $Tag in FolderDock.pri." }
 }
 
-$english = Read-Translations "$root/en-US/Resources.resw"
-$englishLabels = Read-Translations "$root/en-US/PullRequest.resw"
+$english = Read-Translations "$root/language-en-US/Resources.resw"
+$englishLabels = Read-Translations "$root/language-en-US/PullRequest.resw"
 $indexedSearch = Get-IndexedStrings 'Search_Placeholder'
 $indexedLabels = Get-IndexedStrings 'Build_TestPullRequest'
 $folders = Get-ChildItem -LiteralPath $root -Directory
 foreach ($folder in $folders) {
-    $tag = $folder.Name
-    $strings = Read-Translations "$root/$tag/Resources.resw"
-    $labels = Read-Translations "$root/$tag/PullRequest.resw"
+    $tag = $folder.Name -replace '^language-', ''
+    $strings = Read-Translations "$root/language-$tag/Resources.resw"
+    $labels = Read-Translations "$root/language-$tag/PullRequest.resw"
     Assert-Translations $english $strings "$tag/Resources.resw"
     Assert-Translations $englishLabels $labels "$tag/PullRequest.resw"
     Assert-Language $tag $strings
