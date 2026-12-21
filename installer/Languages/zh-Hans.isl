@@ -12,7 +12,7 @@ LanguageCodePage=0
 SetupAppTitle=安装
 SetupWindowTitle=安装 - %1
 UninstallAppTitle=卸载
-UninstallAppFullTitle=%1 卸载
+UninstallAppFullTitle=卸载 %1
 
 ; *** Misc. common
 InformationTitle=信息
@@ -20,35 +20,35 @@ ConfirmTitle=确认
 ErrorTitle=错误
 
 ; *** SetupLdr messages
-SetupLdrStartupMessage=现在将安装 %1。您想要继续吗？
+SetupLdrStartupMessage=即将安装 %1。要继续吗？
 LdrCannotCreateTemp=无法创建临时文件。安装程序已中止
 LdrCannotExecTemp=无法执行临时目录中的文件。安装程序已中止
 HelpTextNote=
 
 ; *** Startup error messages
-LastErrorMessage=%1。%n%n错误 %2: %3
-SetupFileMissing=安装目录中缺少文件 %1。请修正这个问题或者获取程序的新副本。
-SetupFileCorrupt=安装文件已损坏。请获取程序的新副本。
-SetupFileCorruptOrWrongVer=安装文件已损坏，或是与这个安装程序的版本不兼容。请修正这个问题或获取新的程序副本。
+LastErrorMessage=%1。%n%n错误 %2：%3
+SetupFileMissing=安装目录中缺少文件 %1。请解决此问题或重新获取安装文件。
+SetupFileCorrupt=安装文件已损坏。请重新获取安装文件。
+SetupFileCorruptOrWrongVer=安装文件已损坏或与当前版本的安装程序不兼容。请解决此问题或重新获取安装文件。
 InvalidParameter=无效的命令行参数：%n%n%1
 SetupAlreadyRunning=安装程序已在运行。
 WindowsVersionNotSupported=此程序不支持当前计算机运行的 Windows 版本。
-WindowsServicePackRequired=此程序需要 %1 服务包 %2 或更高版本。
+WindowsServicePackRequired=此程序需要 %1 Service Pack %2 或更高版本。
 NotOnThisPlatform=此程序不能在 %1 上运行。
 OnlyOnThisPlatform=此程序只能在 %1 上运行。
 OnlyOnTheseArchitectures=此程序只能安装到为下列处理器架构设计的 Windows 版本中：%n%n%1
-WinVersionTooLowError=此程序需要 %1 版本 %2 或更高。
-WinVersionTooHighError=此程序不能安装于 %1 版本 %2 或更高。
-AdminPrivilegesRequired=在安装此程序时您必须以管理员身份登录。
-PowerUserPrivilegesRequired=在安装此程序时您必须以管理员身份或高级用户组身份登录。
-SetupAppRunningError=安装程序检测到 %1 当前正在运行。%n%n请先关闭正在运行的程序，然后点击“确定”继续，或点击“取消”退出。
-UninstallAppRunningError=卸载程序检测到 %1 当前正在运行。%n%n请先关闭正在运行的程序，然后点击“确定”继续，或点击“取消”退出。
+WinVersionTooLowError=此程序需要 %1 版本 %2 或更高版本。
+WinVersionTooHighError=此程序无法安装在 %1 版本 %2 或更高版本上。
+AdminPrivilegesRequired=您必须以管理员身份登录才能安装此程序。
+PowerUserPrivilegesRequired=您必须以管理员或 Power Users 组成员的身份登录才能安装此程序。
+SetupAppRunningError=安装程序检测到 %1 正在运行。%n%n请关闭该程序的所有实例，然后点击“确定”继续，或点击“取消”退出。
+UninstallAppRunningError=卸载程序检测到 %1 正在运行。%n%n请关闭该程序的所有实例，然后点击“确定”继续，或点击“取消”退出。
 
 ; *** Startup questions
-PrivilegesRequiredOverrideTitle=选择安装程序安装模式
-PrivilegesRequiredOverrideInstruction=选择安装模式
-PrivilegesRequiredOverrideText1=%1 可以为所有用户安装（需要管理员权限），或仅为您安装。
-PrivilegesRequiredOverrideText2=%1 可以仅为您安装，或为所有用户安装（需要管理员权限）。
+PrivilegesRequiredOverrideTitle=选择安装模式
+PrivilegesRequiredOverrideInstruction=您想为哪些用户安装此程序？
+PrivilegesRequiredOverrideText1=您可以为所有用户安装 %1（需要管理员权限），也可以仅为自己安装。
+PrivilegesRequiredOverrideText2=您可以仅为自己安装 %1，也可以为所有用户安装（需要管理员权限）。
 PrivilegesRequiredOverrideAllUsers=为所有用户安装(&A)
 PrivilegesRequiredOverrideAllUsersRecommended=为所有用户安装(&A)（推荐）
 PrivilegesRequiredOverrideCurrentUser=仅为我安装(&M)
@@ -56,11 +56,11 @@ PrivilegesRequiredOverrideCurrentUserRecommended=仅为我安装(&M)（推荐）
 
 ; *** Misc. errors
 ErrorCreatingDir=安装程序无法创建目录“%1”
-ErrorTooManyFilesInDir=无法在目录“%1”中创建文件，因为里面包含太多文件。
+ErrorTooManyFilesInDir=目录“%1”中的文件过多，无法再创建文件
 
 ; *** Setup common messages
 ExitSetupTitle=退出安装程序
-ExitSetupMessage=安装程序尚未完成。如果现在退出，将不会安装该程序。%n%n您之后可以再次运行安装程序完成安装。%n%n现在退出安装程序吗？
+ExitSetupMessage=安装尚未完成。如果现在退出，将不会安装此程序。%n%n您可以稍后重新运行安装程序以完成安装。%n%n确定要退出安装程序吗？
 AboutSetupMenuItem=关于安装程序(&A)...
 AboutSetupTitle=关于安装程序
 AboutSetupMessage=%1 版本 %2%n%3%n%n%1 主页：%n%4
@@ -107,7 +107,7 @@ IncorrectPassword=您输入的密码不正确，请重新输入。
 ; *** "License Agreement" wizard page
 WizardLicense=许可协议
 LicenseLabel=请在继续安装前阅读以下重要信息。
-LicenseLabel3=请阅读下列许可协议。在继续安装前您必须同意这些协议条款。
+LicenseLabel3=请阅读以下许可协议。您必须同意协议条款才能继续安装。
 LicenseAccepted=我同意此协议(&A)
 LicenseNotAccepted=我不同意此协议(&D)
 
@@ -130,30 +130,30 @@ UserInfoNameRequired=请输入用户名。
 ; *** "Select Destination Location" wizard page
 WizardSelectDir=选择目标位置
 SelectDirDesc=您想将 [name] 安装在哪里？
-SelectDirLabel3=安装程序将安装 [name] 到下面的文件夹中。
+SelectDirLabel3=[name] 将安装到以下文件夹。
 SelectDirBrowseLabel=点击“下一步”继续。如果您想选择其他文件夹，点击“浏览”。
 DiskSpaceGBLabel=至少需要有 [gb] GB 的可用磁盘空间。
 DiskSpaceMBLabel=至少需要有 [mb] MB 的可用磁盘空间。
-CannotInstallToNetworkDrive=安装程序无法安装到一个网络驱动器。
-CannotInstallToUNCPath=安装程序无法安装到一个 UNC 路径。
-InvalidPath=您必须输入一个带驱动器盘符的完整路径，例如：%n%nC:\App%n%n或UNC路径：%n%n\\server\share
+CannotInstallToNetworkDrive=无法将此程序安装到网络驱动器。
+CannotInstallToUNCPath=无法将此程序安装到 UNC 路径。
+InvalidPath=请输入包含驱动器号的完整路径，例如：%n%nC:\App%n%n或使用以下格式的 UNC 路径：%n%n\\server\share
 InvalidDrive=您选定的驱动器或 UNC 共享不存在或不能访问。请选择其他位置。
 DiskSpaceWarningTitle=磁盘空间不足
-DiskSpaceWarning=安装程序至少需要 %1 KB 的可用空间才能安装，但选定驱动器只有 %2 KB 的可用空间。%n%n您确定要继续吗？
+DiskSpaceWarning=安装至少需要 %1 KB 的可用空间，但所选驱动器仅剩 %2 KB。%n%n仍要继续吗？
 DirNameTooLong=文件夹名称或路径太长。
 InvalidDirName=文件夹名称无效。
 BadDirName32=文件夹名称不能包含下列任何字符：%n%n%1
 DirExistsTitle=文件夹已存在
-DirExists=文件夹：%n%n%1%n%n已经存在。您确定安装到这个文件夹中吗？
+DirExists=以下文件夹已存在：%n%n%1%n%n仍要安装到此文件夹吗？
 DirDoesntExistTitle=文件夹不存在
-DirDoesntExist=文件夹：%n%n%1%n%n不存在。您想要创建此文件夹吗？
+DirDoesntExist=以下文件夹不存在：%n%n%1%n%n要创建此文件夹吗？
 
 ; *** "Select Components" wizard page
 WizardSelectComponents=选择组件
 SelectComponentsDesc=您想安装哪些程序组件？
-SelectComponentsLabel2=选中您想安装的组件；取消您不想安装的组件。然后点击“下一步”继续。
+SelectComponentsLabel2=请勾选要安装的组件，并取消勾选不需要的组件。准备就绪后，点击“下一步”。
 FullInstallation=完全安装
-CompactInstallation=简洁安装
+CompactInstallation=精简安装
 CustomInstallation=自定义安装
 NoUninstallWarningTitle=组件已存在
 NoUninstallWarning=安装程序检测到下列组件已安装在您的计算机中：%n%n%1%n%n取消选中这些组件不会卸载它们。%n%n您确定要继续吗？
@@ -164,30 +164,30 @@ ComponentsDiskSpaceMBLabel=当前选择的组件需要至少 [mb] MB 的磁盘�
 
 ; *** "Select Additional Tasks" wizard page
 WizardSelectTasks=选择附加任务
-SelectTasksDesc=您想要安装程序执行哪些附加任务？
-SelectTasksLabel2=选择您想要安装程序在安装 [name] 时执行的附加任务，然后点击“下一步”。
+SelectTasksDesc=您希望安装程序执行哪些附加任务？
+SelectTasksLabel2=请选择安装 [name] 时要执行的附加任务，然后点击“下一步”。
 
 ; *** "Select Start Menu Folder" wizard page
-WizardSelectProgramGroup=选择开始菜单文件夹
-SelectStartMenuFolderDesc=安装程序应该在哪里放置程序的快捷方式？
-SelectStartMenuFolderLabel3=安装程序将在下列“开始”菜单文件夹中创建程序的快捷方式。
+WizardSelectProgramGroup=选择“开始”菜单文件夹
+SelectStartMenuFolderDesc=您希望在哪里创建程序快捷方式？
+SelectStartMenuFolderLabel3=安装程序将在“开始”菜单的以下文件夹中创建程序快捷方式。
 SelectStartMenuFolderBrowseLabel=点击“下一步”继续。如果您想选择其他文件夹，点击“浏览”。
 MustEnterGroupName=您必须输入一个文件夹名称。
 GroupNameTooLong=文件夹名称或路径太长。
 InvalidGroupName=文件夹名称无效。
 BadGroupName=文件夹名称不能包含下列任何字符：%n%n%1
-NoProgramGroupCheck2=不创建开始菜单文件夹(&D)
+NoProgramGroupCheck2=不在“开始”菜单中创建文件夹(&D)
 
 ; *** "Ready to Install" wizard page
 WizardReady=准备安装
-ReadyLabel1=安装程序准备就绪，现在可以开始安装 [name] 到您的计算机。
-ReadyLabel2a=点击“安装”继续此安装程序。如果您想重新查看或修改任何设置，点击“上一步”。
-ReadyLabel2b=点击“安装”继续此安装程序。
+ReadyLabel1=已准备好在您的计算机上安装 [name]。
+ReadyLabel2a=点击“安装”继续，或点击“上一步”查看或更改设置。
+ReadyLabel2b=点击“安装”继续。
 ReadyMemoUserInfo=用户信息：
 ReadyMemoDir=目标位置：
 ReadyMemoType=安装类型：
-ReadyMemoComponents=已选择组件：
-ReadyMemoGroup=开始菜单文件夹：
+ReadyMemoComponents=已选组件：
+ReadyMemoGroup=“开始”菜单文件夹：
 ReadyMemoTasks=附加任务：
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
@@ -214,24 +214,24 @@ ArchiveUnsupportedFormat=不支持的压缩包格式。
 
 ; *** "Preparing to Install" wizard page
 WizardPreparing=正在准备安装
-PreparingDesc=安装程序正在准备安装 [name] 到您的计算机。
-PreviousInstallNotCompleted=先前的程序安装或卸载未完成，需要您重启计算机以完成该安装。%n%n在重启计算机后，再次运行安装程序以完成 [name] 的安装。
+PreparingDesc=正在准备将 [name] 安装到您的计算机上。
+PreviousInstallNotCompleted=之前的安装或卸载操作尚未完成，需要重启计算机才能完成该操作。%n%n重启后，请再次运行安装程序以完成 [name] 的安装。
 CannotContinue=安装程序不能继续。请点击“取消”退出。
 ApplicationsFound=以下应用程序正在使用将由安装程序更新的文件。建议您允许安装程序自动关闭这些应用程序。
 ApplicationsFound2=以下应用程序正在使用将由安装程序更新的文件。建议您允许安装程序自动关闭这些应用程序。安装完成后，安装程序将尝试重新启动这些应用程序。
 CloseApplications=自动关闭应用程序(&A)
 DontCloseApplications=不要关闭应用程序(&D)
-ErrorCloseApplications=安装程序无法自动关闭所有应用程序。建议您在继续之前，关闭所有在使用需要由安装程序更新的文件的应用程序。
+ErrorCloseApplications=安装程序无法自动关闭所有应用程序。建议您在继续之前，先关闭所有正在使用待更新文件的应用程序。
 PrepareToInstallNeedsRestart=安装程序必须重启您的计算机。计算机重启后，请再次运行安装程序以完成 [name] 的安装。%n%n要立即重启吗？
 
 ; *** "Installing" wizard page
 WizardInstalling=正在安装
-InstallingLabel=安装程序正在安装 [name] 到您的计算机，请稍候。
+InstallingLabel=正在安装 [name]，请稍候。
 
 ; *** "Setup Completed" wizard page
-FinishedHeadingLabel=完成 [name] 安装向导
-FinishedLabelNoIcons=安装程序已在您的计算机中安装了 [name]。
-FinishedLabel=安装程序已在您的计算机中安装了 [name]。您可以通过已安装的快捷方式运行此应用程序。
+FinishedHeadingLabel=[name] 安装完成
+FinishedLabelNoIcons=已在您的计算机上安装 [name]。
+FinishedLabel=已在您的计算机上安装 [name]。您可以使用刚创建的快捷方式启动此应用程序。
 ClickFinish=点击“完成”退出安装程序。
 FinishedRestartLabel=为完成 [name] 的安装，安装程序必须重新启动您的计算机。要立即重启吗？
 FinishedRestartMessage=为完成 [name] 的安装，安装程序必须重新启动您的计算机。%n%n要立即重启吗？
@@ -243,13 +243,13 @@ RunEntryShellExec=查阅 %1
 
 ; *** "Setup Needs the Next Disk" stuff
 ChangeDiskTitle=安装程序需要下一张磁盘
-SelectDiskLabel2=请插入磁盘 %1 并点击“确定”。%n%n如果这个磁盘中的文件可以在下列文件夹之外的文件夹中找到，请输入正确的路径或点击“浏览”。
+SelectDiskLabel2=请插入磁盘 %1，然后点击“确定”。%n%n如果磁盘上的文件不在下方显示的文件夹中，请输入正确的路径或点击“浏览”。
 PathLabel=路径(&P)：
 FileNotInDir2=“%2”中找不到文件“%1”。请插入正确的磁盘或选择其他文件夹。
 SelectDirectoryLabel=请指定下一张磁盘的位置。
 
 ; *** Installation phase messages
-SetupAborted=安装程序未完成安装。%n%n请修正这个问题并重新运行安装程序。
+SetupAborted=安装未完成。%n%n请解决此问题后重新运行安装程序。
 AbortRetryIgnoreSelectAction=选择操作
 AbortRetryIgnoreRetry=重试(&T)
 AbortRetryIgnoreIgnore=忽略错误并继续(&I)
@@ -300,27 +300,27 @@ VerificationFileNameIncorrect=文件名不正确。
 VerificationFileTagIncorrect=文件标签不正确。
 VerificationFileSizeIncorrect=文件大小不正确。
 VerificationFileHashIncorrect=文件哈希值不正确。
-ExistingFileReadOnly2=无法替换已存在的文件，它是只读的。
+ExistingFileReadOnly2=现有文件已设为只读，无法替换。
 ExistingFileReadOnlyRetry=移除只读属性并重试(&R)
-ExistingFileReadOnlyKeepExisting=保留已存在的文件(&K)
-ErrorReadingExistingDest=尝试读取已存在的文件时出错：
+ExistingFileReadOnlyKeepExisting=保留现有文件(&K)
+ErrorReadingExistingDest=尝试读取现有文件时出错：
 FileExistsSelectAction=选择操作
 FileExists2=文件已经存在。
-FileExistsOverwriteExisting=覆盖已存在的文件(&O)
-FileExistsKeepExisting=保留已存在的文件(&K)
-FileExistsOverwriteOrKeepAll=为接下来的冲突文件执行此操作(&D)
+FileExistsOverwriteExisting=覆盖现有文件(&O)
+FileExistsKeepExisting=保留现有文件(&K)
+FileExistsOverwriteOrKeepAll=对后续所有冲突执行相同操作(&D)
 ExistingFileNewerSelectAction=选择操作
-ExistingFileNewer2=已存在的文件比安装程序将要安装的文件还要新。
-ExistingFileNewerOverwriteExisting=覆盖已存在的文件(&O)
-ExistingFileNewerKeepExisting=保留已存在的文件(&K)（推荐）
-ExistingFileNewerOverwriteOrKeepAll=为接下来的冲突文件执行此操作(&D)
-ErrorChangingAttr=尝试更改下列已存在的文件属性时出错：
+ExistingFileNewer2=现有文件比即将安装的文件更新。
+ExistingFileNewerOverwriteExisting=覆盖现有文件(&O)
+ExistingFileNewerKeepExisting=保留现有文件(&K)（推荐）
+ExistingFileNewerOverwriteOrKeepAll=对后续所有冲突执行相同操作(&D)
+ErrorChangingAttr=尝试更改下列现有文件属性时出错：
 ErrorCreatingTemp=尝试在目标目录创建文件时出错：
 ErrorReadingSource=尝试读取下列源文件时出错：
 ErrorCopying=尝试复制下列文件时出错：
 ErrorDownloading=尝试下载文件时出错：
 ErrorExtracting=尝试提取压缩包时出错：
-ErrorReplacingExistingFile=尝试替换已存在的文件时出错：
+ErrorReplacingExistingFile=尝试替换现有文件时出错：
 ErrorRestartReplace=重启并替换失败：
 ErrorRenamingTemp=尝试重命名下列目标目录中的一个文件时出错：
 ErrorRegisterServer=无法注册 DLL/OCX：%1
@@ -341,12 +341,12 @@ ErrorRestartingComputer=安装程序无法重启计算机，请手动重启。
 
 ; *** Uninstaller messages
 UninstallNotFound=文件“%1”不存在。无法卸载。
-UninstallOpenError=文件“%1”不能被打开。无法卸载
+UninstallOpenError=无法打开文件“%1”。无法卸载
 UninstallUnsupportedVer=此版本的卸载程序无法识别卸载日志文件“%1”的格式。无法卸载。
 UninstallUnknownEntry=卸载日志中遇到一个未知条目（%1）。
 ConfirmUninstall=您确认要完全移除 %1 及其所有组件吗？
 UninstallOnlyOnWin64=仅允许在 64 位 Windows 中卸载此程序。
-OnlyAdminCanUninstall=仅使用管理员权限的用户能完成此卸载。
+OnlyAdminCanUninstall=只有具备管理员权限的用户才能卸载此程序。
 UninstallStatusLabel=正在从您的计算机中移除 %1，请稍候。
 UninstalledAll=已顺利从您的计算机中移除 %1。
 UninstalledMost=%1 卸载完成。%n%n有部分内容未能被删除，但您可以手动删除它们。
@@ -355,7 +355,7 @@ UninstallDataCorrupted=文件“%1”已损坏。无法卸载。
 
 ; *** Uninstallation phase messages
 ConfirmDeleteSharedFileTitle=删除共享文件？
-ConfirmDeleteSharedFile2=系统表示下列共享文件已不再有任何程序使用。您希望卸载程序删除此共享文件吗？%n%n如果仍有程序正在使用此文件，删除后这些程序可能无法正常运行。如果您不能确定，请选择“否”，保留此文件在系统中不会造成任何损害。
+ConfirmDeleteSharedFile2=系统显示，已没有程序使用以下共享文件。要删除此文件吗？%n%n如果仍有程序在使用此文件，删除后这些程序可能无法正常运行。如果不确定，请选择“否”。保留此文件不会对系统造成影响。
 SharedFileNameLabel=文件名：
 SharedFileLocationLabel=位置：
 WizardUninstalling=卸载状态

@@ -44,8 +44,8 @@ WinVersionTooLowError=এই প্রোগ্রামের জন্য %1 �
 WinVersionTooHighError=এই প্রোগ্রামটি %1 সংস্করণ %2 বা তার পরের কোনো সংস্করণে ইনস্টল করা যায় না।
 AdminPrivilegesRequired=এই প্রোগ্রামটি ইনস্টল করতে আপনাকে প্রশাসক হিসেবে সাইন ইন করতে হবে।
 PowerUserPrivilegesRequired=এই প্রোগ্রামটি ইনস্টল করতে আপনাকে প্রশাসক অথবা Power Users গ্রুপের সদস্য হিসেবে সাইন ইন করতে হবে।
-SetupAppRunningError=সেটআপ শনাক্ত করেছে যে %1 এখন চলছে।%n%nএর সব চলমান কপি বন্ধ করুন। তারপর এগিয়ে যেতে “ঠিক আছে” বা বেরিয়ে যেতে “বাতিল করুন” ক্লিক করুন।
-UninstallAppRunningError=আনইনস্টলার শনাক্ত করেছে যে %1 এখন চলছে।%n%nএর সব চলমান কপি বন্ধ করুন। তারপর এগিয়ে যেতে “ঠিক আছে” বা বেরিয়ে যেতে “বাতিল করুন” ক্লিক করুন।
+SetupAppRunningError=সেটআপ শনাক্ত করেছে যে %1 এখন চলছে।%n%nপ্রোগ্রামটির সব চলমান কপি বন্ধ করুন। তারপর এগিয়ে যেতে “ঠিক আছে” বা বেরিয়ে যেতে “বাতিল করুন” ক্লিক করুন।
+UninstallAppRunningError=আনইনস্টলার শনাক্ত করেছে যে %1 এখন চলছে।%n%nপ্রোগ্রামটির সব চলমান কপি বন্ধ করুন। তারপর এগিয়ে যেতে “ঠিক আছে” বা বেরিয়ে যেতে “বাতিল করুন” ক্লিক করুন।
 
 ; *** Startup questions
 PrivilegesRequiredOverrideTitle=ইনস্টল করার পদ্ধতি বেছে নিন
@@ -147,9 +147,9 @@ DirNameTooLong=ফোল্ডারের নাম বা পাথ অনে�
 InvalidDirName=ফোল্ডারের নামটি বৈধ নয়।
 BadDirName32=ফোল্ডারের নামে নিচের কোনো অক্ষর বা চিহ্ন ব্যবহার করা যাবে না:%n%n%1
 DirExistsTitle=ফোল্ডারটি আগে থেকেই আছে
-DirExists=এই ফোল্ডারটি:%n%n%1%n%nআগে থেকেই আছে। তারপরও কি এই ফোল্ডারেই ইনস্টল করতে চান?
+DirExists=নিচের ফোল্ডারটি আগে থেকেই আছে:%n%n%1%n%nতারপরও কি এই ফোল্ডারেই ইনস্টল করতে চান?
 DirDoesntExistTitle=ফোল্ডারটি নেই
-DirDoesntExist=এই ফোল্ডারটি:%n%n%1%n%nনেই। আপনি কি ফোল্ডারটি তৈরি করতে চান?
+DirDoesntExist=নিচের ফোল্ডারটি নেই:%n%n%1%n%nআপনি কি ফোল্ডারটি তৈরি করতে চান?
 
 ; *** "Select Components" wizard page
 WizardSelectComponents=উপাদান বেছে নিন
@@ -168,7 +168,7 @@ ComponentsDiskSpaceMBLabel=নির্বাচিত উপাদানগু�
 ; *** "Select Additional Tasks" wizard page
 WizardSelectTasks=অতিরিক্ত কাজ বেছে নিন
 SelectTasksDesc=আর কোন কোন কাজ করতে চান?
-SelectTasksLabel2=[name] ইনস্টল করার সময় সেটআপকে দিয়ে যে অতিরিক্ত কাজগুলো করাতে চান সেগুলো বেছে নিয়ে “পরবর্তী” ক্লিক করুন।
+SelectTasksLabel2=[name] ইনস্টল করার সময় সেটআপ আর কোন কাজগুলো করবে তা বেছে নিন। তারপর “পরবর্তী” ক্লিক করুন।
 
 ; *** "Select Start Menu Folder" wizard page
 WizardSelectProgramGroup=স্টার্ট মেনুর ফোল্ডার বেছে নিন

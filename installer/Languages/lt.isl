@@ -20,27 +20,27 @@ ConfirmTitle=Patvirtinimas
 ErrorTitle=Klaida
 
 ; *** SetupLdr messages
-SetupLdrStartupMessage=%1 diegimas. Norite tęsti?
-LdrCannotCreateTemp=Negaliu sukurti laikinojo failo. Diegimas nutraukiamas
-LdrCannotExecTemp=Negaliu įvykdyti failo laikinajame kataloge. Diegimas nutraukiamas
+SetupLdrStartupMessage=Bus įdiegta programa „%1“. Ar norite tęsti?
+LdrCannotCreateTemp=Nepavyko sukurti laikinojo failo. Diegimas nutrauktas
+LdrCannotExecTemp=Nepavyko paleisti failo laikinajame aplanke. Diegimas nutrauktas
 HelpTextNote=
 
 ; *** Startup error messages
 LastErrorMessage=%1.%n%nKlaida %2: %3
-SetupFileMissing=Diegimo kataloge nerastas „%1“ failas. Pašalinkite šią problemą arba įsigykite naują programos kopiją.
-SetupFileCorrupt=Įdiegiami failai sugadinti. Įsigykite naują programos kopiją.
-SetupFileCorruptOrWrongVer=Įdiegiami failai yra sugadinti arba nesuderinami su šia diegimo programos versija. Ištaisykite problemą arba įsigykite naują programos kopiją.
-InvalidParameter=Klaidingas parametras buvo gautas iš komandinės eilutės:%n%n%1
+SetupFileMissing=Diegimo aplanke nėra failo „%1“. Išspręskite problemą arba atsisiųskite naują programos kopiją.
+SetupFileCorrupt=Diegimo failai sugadinti. Atsisiųskite naują programos kopiją.
+SetupFileCorruptOrWrongVer=Diegimo failai sugadinti arba nesuderinami su šia diegimo programos versija. Išspręskite problemą arba atsisiųskite naują programos kopiją.
+InvalidParameter=Komandų eilutėje nurodytas netinkamas parametras:%n%n%1
 SetupAlreadyRunning=Diegimo programa jau yra paleista.
-WindowsVersionNotSupported=Ši programa nesuderinama su Jūsų kompiuteryje įdiegta Windows versija.
+WindowsVersionNotSupported=Ši programa nepalaiko jūsų kompiuteryje naudojamos „Windows“ versijos.
 WindowsServicePackRequired=Ši programa reikalauja %1 Service Pack %2 ar vėlesnės versijos.
 NotOnThisPlatform=Ši programa negali būti paleista %1 aplinkoje.
-OnlyOnThisPlatform=Ši programa turi būti leidžiama %1 aplinkoje.
-OnlyOnTheseArchitectures=Ši programa gali būti įdiegta tik Windows versijose, turinčiose šias procesoriaus architektūras:%n%n%1
-WinVersionTooLowError=Ši programa reikalauja %1 %2 ar vėlesnės versijos.
-WinVersionTooHighError=Ši programa negali būti įdiegta %1 %2 ar vėlesnės versijos aplinkoje.
-AdminPrivilegesRequired=Šios programos diegimui privalote būti prisijungęs administratoriaus teisėmis.
-PowerUserPrivilegesRequired=Šios programos diegimui privalote būti prisijungęs administratoriaus arba „valdančiųjų vartotojų“ grupės nario teisėmis.
+OnlyOnThisPlatform=Šią programą reikia paleisti „%1“ aplinkoje.
+OnlyOnTheseArchitectures=Šią programą galima įdiegti tik tose „Windows“ versijose, kurios skirtos toliau nurodytoms procesorių architektūroms:%n%n%1
+WinVersionTooLowError=Šiai programai reikia „%1“ %2 arba naujesnės versijos.
+WinVersionTooHighError=Šios programos negalima įdiegti „%1“ %2 arba naujesnėje versijoje.
+AdminPrivilegesRequired=Norėdami įdiegti šią programą, prisijunkite administratoriaus teisėmis.
+PowerUserPrivilegesRequired=Norėdami įdiegti šią programą, prisijunkite kaip administratorius arba grupės „Power Users“ narys.
 SetupAppRunningError=Diegimo programa aptiko, kad yra paleista „%1“.%n%nDabar uždarykite visas paleistas šios programos kopijas ir, jei norite tęsti, paspauskite „Gerai“ arba „Atšaukti“, jei norite išeiti.
 UninstallAppRunningError=Pašalinimo programa aptiko, kad yra paleista „%1“.%n%nDabar uždarykite visas paleistas šios programos kopijas ir, jei norite tęsti, paspauskite „Gerai“ arba „Atšaukti“, jei norite išeiti.
 
@@ -48,7 +48,7 @@ UninstallAppRunningError=Pašalinimo programa aptiko, kad yra paleista „%1“.
 PrivilegesRequiredOverrideTitle=Diegimo režimo pasirinkimas
 PrivilegesRequiredOverrideInstruction=Pasirinkite diegimo režimą
 PrivilegesRequiredOverrideText1=%1 gali būti įdiegta visiems naudotojams (reikalingos administratoriaus teisės) arba tik jums.
-PrivilegesRequiredOverrideText2=%1 gali būti įdiegta arba tik jums arba visiems naudotojams (reikalingos administratoriaus teisės).
+PrivilegesRequiredOverrideText2=„%1“ galima įdiegti tik jums arba visiems naudotojams (reikalingos administratoriaus teisės).
 PrivilegesRequiredOverrideAllUsers=Įdiegti &visiems naudotojams
 PrivilegesRequiredOverrideAllUsersRecommended=Įdiegti &visiems naudotojams (rekomenduojama)
 PrivilegesRequiredOverrideCurrentUser=Įdiegti tik &man
@@ -74,10 +74,10 @@ ButtonInstall=Į&diegti
 ButtonOK=Gerai
 ButtonCancel=Atšaukti
 ButtonYes=&Taip
-ButtonYesToAll=Taip &viską
+ButtonYesToAll=Taip &visiems
 ButtonNo=&Ne
-ButtonNoToAll=N&e nieko
-ButtonFinish=&Pabaiga
+ButtonNoToAll=N&e visiems
+ButtonFinish=&Baigti
 ButtonBrowse=&Nurodyti...
 ButtonWizardBrowse=Nu&rodyti...
 ButtonNewFolder=&Sukurti naują aplanką
@@ -107,17 +107,17 @@ IncorrectPassword=Įvestas slaptažodis yra neteisingas. Pabandykite iš naujo.
 ; *** "License Agreement" wizard page
 WizardLicense=Licencinė sutartis
 LicenseLabel=Perskaitykite šią svarbią informaciją prieš tęsiant diegimą.
-LicenseLabel3=Perskaitykite Licencijos sutartį. Prieš tęsdami diegimą Jūs turite sutikti su reikalavimais.
-LicenseAccepted=Aš &sutinku su reikalavimais
-LicenseNotAccepted=Aš &nesutinku su reikalavimais
+LicenseLabel3=Perskaitykite toliau pateiktą licencinę sutartį. Norėdami tęsti diegimą, turite sutikti su šios sutarties sąlygomis.
+LicenseAccepted=&Sutinku su sutarties sąlygomis
+LicenseNotAccepted=&Nesutinku su sutarties sąlygomis
 
 ; *** "Information" wizard pages
 WizardInfoBefore=Informacija
 InfoBeforeLabel=Perskaitykite šią svarbią informaciją prieš tęsiant diegimą.
-InfoBeforeClickLabel=Kai būsite pasiruošęs tęsti diegimą, spauskite „Pirmyn“.
+InfoBeforeClickLabel=Kai būsite pasirengę tęsti diegimą, spustelėkite „Pirmyn“.
 WizardInfoAfter=Informacija
 InfoAfterLabel=Perskaitykite šią svarbią informaciją prieš tęsiant diegimą.
-InfoAfterClickLabel=Kai būsite pasiruošęs tęsti diegimą, spauskite „Pirmyn“.
+InfoAfterClickLabel=Kai būsite pasirengę tęsti diegimą, spustelėkite „Pirmyn“.
 
 ; *** "User Information" wizard page
 WizardUserInfo=Informacija apie naudotoją
@@ -132,17 +132,17 @@ WizardSelectDir=Pasirinkite diegimo vietą
 SelectDirDesc=Kur turi būti įdiegta „[name]“?
 SelectDirLabel3=Diegimo programa įdiegs „[name]“ į nurodytą aplanką.
 SelectDirBrowseLabel=Norėdami tęsti diegimą spauskite „Pirmyn“. Jei norite pasirinkti kitą aplanką, spauskite „Nurodyti“.
-DiskSpaceGBLabel=Reikia mažiausiai [gb] GB laisvos vietos kietajame diske.
-DiskSpaceMBLabel=Reikia mažiausiai [mb] MB laisvos vietos kietajame diske.
+DiskSpaceGBLabel=Diske reikia bent [gb] GB laisvos vietos.
+DiskSpaceMBLabel=Diske reikia bent [mb] MB laisvos vietos.
 CannotInstallToNetworkDrive=Diegimo programa negali diegti į tinklinį diską.
 CannotInstallToUNCPath=Diegimo programa negali diegti į UNC kelią.
-InvalidPath=Jūs privalote įrašyti pilną kelią su disko raide; pavyzdžiui:%n%nC:\APP%n%narba UNC kelią tokiu pavidalu:%n%n\\Serveris\share
+InvalidPath=Įveskite visą kelią su disko raide, pavyzdžiui:%n%nC:\APP%n%narba UNC kelią tokiu formatu:%n%n\\server\share
 InvalidDrive=Diskas ar UNC bendrinys, kurį nurodėte, neegzistuoja arba yra neprieinamas. Nurodykite kitą.
 DiskSpaceWarningTitle=Nepakanka laisvos vietos diske
 DiskSpaceWarning=Diegimui reikia bent %1 KB laisvos vietos, bet nurodytame diske yra tik %2 KB laisvos vietos.%n%nVis tiek norite tęsti?
 DirNameTooLong=Aplanko pavadinimas ar kelias iki jo per ilgas.
-InvalidDirName=Aplanko pavadinimas yra nekorektiškas.
-BadDirName32=Aplanko pavadinime neturi būti simbolių:%n%n%1
+InvalidDirName=Aplanko pavadinimas netinkamas.
+BadDirName32=Aplanko pavadinime negali būti šių simbolių:%n%n%1
 DirExistsTitle=Toks aplankas yra
 DirExists=Aplankas:%n%n%1%n%njau yra. Vis tiek norite diegti programą tame aplanke?
 DirDoesntExistTitle=Tokio aplanko nėra
@@ -151,16 +151,16 @@ DirDoesntExist=Aplanko:%n%n%1%n%nnėra. Norite, kad aplankas būtų sukurtas?
 ; *** "Select Components" wizard page
 WizardSelectComponents=Komponentų pasirinkimas
 SelectComponentsDesc=Kurie komponentai turi būti įdiegti?
-SelectComponentsLabel2=Pažymėkite komponentus, kuriuos norite įdiegti; nuimkite žymes nuo komponentų, kurių nenorite diegti. Kai būsite pasiruošęs tęsti, spauskite „Pirmyn“.
-FullInstallation=Pilnas diegimas
-CompactInstallation=Glaustas diegimas
+SelectComponentsLabel2=Pažymėkite norimus įdiegti komponentus ir išvalykite nepageidaujamų komponentų žymės langelius. Norėdami tęsti, spustelėkite „Pirmyn“.
+FullInstallation=Visiškas diegimas
+CompactInstallation=Kompaktiškas diegimas
 CustomInstallation=Pasirinktinis diegimas
-NoUninstallWarningTitle=Komponentai egzistuoja
-NoUninstallWarning=Diegimo programa aptiko, kad šie komponentai jau įdiegti Jūsų kompiuteryje:%n%n%1%n%nJei nuimsite žymes nuo šių komponentų, jie vis tiek nebus ištrinti.%n%nVis tiek norite tęsti diegimą?
+NoUninstallWarningTitle=Komponentai jau įdiegti
+NoUninstallWarning=Jūsų kompiuteryje jau įdiegti šie komponentai:%n%n%1%n%nJei panaikinsite šių komponentų žymėjimą, jie nebus pašalinti.%n%nAr vis tiek norite tęsti?
 ComponentSize1=%1 KB
 ComponentSize2=%1 MB
-ComponentsDiskSpaceGBLabel=Dabartinis Jūsų pasirinkimas reikalauja mažiausiai [gb] GB laisvos vietos diske.
-ComponentsDiskSpaceMBLabel=Dabartinis Jūsų pasirinkimas reikalauja mažiausiai [mb] MB laisvos vietos diske.
+ComponentsDiskSpaceGBLabel=Pasirinktiems komponentams diske reikia bent [gb] GB vietos.
+ComponentsDiskSpaceMBLabel=Pasirinktiems komponentams diske reikia bent [mb] MB vietos.
 
 ; *** "Select Additional Tasks" wizard page
 WizardSelectTasks=Nurodykite papildomus veiksmus
@@ -168,15 +168,15 @@ SelectTasksDesc=Kokius papildomus veiksmus reikia atlikti?
 SelectTasksLabel2=Nurodykite papildomus veiksmus, kuriuos diegimo programa turės atlikti „[name]“ diegimo metu, tada spauskite „Pirmyn“.
 
 ; *** "Select Start Menu Folder" wizard page
-WizardSelectProgramGroup=Nurodykite „Pradžios meniu“ aplanką
+WizardSelectProgramGroup=Pasirinkite meniu „Pradėti“ aplanką
 SelectStartMenuFolderDesc=Kur diegimo programa turėtų sukurti nuorodas?
-SelectStartMenuFolderLabel3=Nuorodos bus sukurtos šiame „Pradžios meniu“ aplanke.
+SelectStartMenuFolderLabel3=Programos nuorodos bus sukurtos šiame meniu „Pradėti“ aplanke.
 SelectStartMenuFolderBrowseLabel=Norėdami tęsti diegimą spauskite „Pirmyn“. Jei norite pasirinkti kitą aplanką, spauskite „Nurodyti“.
 MustEnterGroupName=Jūs privalote įvesti aplanko pavadinimą.
 GroupNameTooLong=Aplanko pavadinimas ar kelias iki jo per ilgas.
-InvalidGroupName=Aplanko pavadinimas yra nekorektiškas.
-BadGroupName=Aplanko pavadinime neturi būti simbolių:%n%n%1
-NoProgramGroupCheck2=&Nekurti „Pradžios meniu“ aplanko
+InvalidGroupName=Aplanko pavadinimas netinkamas.
+BadGroupName=Aplanko pavadinime negali būti šių simbolių:%n%n%1
+NoProgramGroupCheck2=&Nekurti aplanko meniu „Pradėti“
 
 ; *** "Ready to Install" wizard page
 WizardReady=Pasirengta diegimui
@@ -187,15 +187,15 @@ ReadyMemoUserInfo=Naudotojo informacija:
 ReadyMemoDir=Diegimo vieta:
 ReadyMemoType=Diegimo tipas:
 ReadyMemoComponents=Pasirinkti komponentai:
-ReadyMemoGroup=„Pradžios meniu“ aplankas:
+ReadyMemoGroup=Meniu „Pradėti“ aplankas:
 ReadyMemoTasks=Papildomi veiksmai:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
-DownloadingLabel2=Parsisiunčiami failai...
-ButtonStopDownload=&Stabdyti parsisiuntimą
-StopDownload=Ar tikrai norite sustabdyti parsisiuntimą?
-ErrorDownloadAborted=Parsisiuntimas nutrauktas
-ErrorDownloadFailed=Parsisiųsti nepavyko: %1 %2
+DownloadingLabel2=Atsisiunčiami failai...
+ButtonStopDownload=&Stabdyti atsisiuntimą
+StopDownload=Ar tikrai norite sustabdyti atsisiuntimą?
+ErrorDownloadAborted=Atsisiuntimas nutrauktas
+ErrorDownloadFailed=Nepavyko atsisiųsti: %1 %2
 ErrorDownloadSizeFailed=Nepavyko gauti dydžio: %1 %2
 ErrorProgress=Netinkama eiga: %1 iš %2
 ErrorFileSize=Neteisingas failo dydis: numatytas %1, rastas %2
@@ -215,14 +215,14 @@ ArchiveUnsupportedFormat=Nepalaikomas archyvo formatas
 ; *** "Preparing to Install" wizard page
 WizardPreparing=Pasirengimas diegimui
 PreparingDesc=Diegimo programa rengiasi diegti „[name]“ Jūsų kompiuteryje.
-PreviousInstallNotCompleted=Ankstesnės programos diegimas/šalinimas buvo neužbaigtas. Jums reikėtų perkrauti kompiuterį, kad užbaigtumėte diegimą.%n%nKai perkrausite kompiuterį, paleiskite diegimo programą dar kartą, kad pabaigtumėte „[name]“ diegimą.
+PreviousInstallNotCompleted=Ankstesnės programos diegimas arba šalinimas nebaigtas. Kad šis procesas būtų baigtas, reikia iš naujo paleisti kompiuterį.%n%nKai kompiuteris bus paleistas iš naujo, dar kartą paleiskite diegimo programą, kad baigtumėte diegti „[name]“.
 CannotContinue=Diegimas negali būti tęsiamas. Paspauskite „Atšaukti“, kad išeitumėte.
 ApplicationsFound=Šios programos naudoja failus, kurie turi būti perrašyti diegimo metu. Rekomenduojama leisti diegimo programai automatiškai uždaryti šias programas.
 ApplicationsFound2=Šios programos naudoja failus, kurie turi būti perrašyti diegimo metu. Rekomenduojama leisti diegimo programai automatiškai uždaryti šias programas. Po to, kai diegimas bus baigtas, diegimo programa bandys iš naujo paleisti šias programas.
 CloseApplications=Automatiškai &uždaryti programas
-DontCloseApplications=&Neuždarinėti programų
+DontCloseApplications=&Neuždaryti programų
 ErrorCloseApplications=Diegimo programai nepavyko automatiškai uždaryti visų programų. Prieš tęsiant diegimą, rekomenduojama uždaryti visas programas, naudojančias failus, kurie turi būti perrašyti diegimo metu.
-PrepareToInstallNeedsRestart=Diegimo programai reikia perkrauti kompiuterį. Po perkrovimo, vėl paleiskite diegimo programą „[name]“ diegimo užbaigimui.%n%nNorite perkrauti jį dabar?
+PrepareToInstallNeedsRestart=Diegimo programai reikia iš naujo paleisti kompiuterį. Tada dar kartą paleiskite diegimo programą, kad baigtumėte diegti „[name]“.%n%nAr paleisti kompiuterį iš naujo dabar?
 
 ; *** "Installing" wizard page
 WizardInstalling=Vyksta diegimas
@@ -230,14 +230,14 @@ InstallingLabel=Palaukite, kol diegimo programa įdiegs „[name]“ Jūsų komp
 
 ; *** "Setup Completed" wizard page
 FinishedHeadingLabel=„[name]“ diegimas baigtas
-FinishedLabelNoIcons=Diegimo programa baigė „[name]“ diegimą Jūsų kompiuteryje.
-FinishedLabel=Diegimo programa baigė „[name]“ diegimą Jūsų kompiuteryje. Programa gali būti paleista pasirinkus įdiegtas nuorodas.
-ClickFinish=Spauskite „Pabaiga“, kad uždarytumėte diegimo programą.
-FinishedRestartLabel=„[name]“ diegimo užbaigimui, reikia perkrauti kompiuterį. Norite perkrauti jį dabar?
-FinishedRestartMessage=„[name]“ diegimo užbaigimui, reikia perkrauti kompiuterį.%n%nNorite perkrauti jį dabar?
+FinishedLabelNoIcons=Programa „[name]“ įdiegta jūsų kompiuteryje.
+FinishedLabel=Programa „[name]“ įdiegta jūsų kompiuteryje. Ją galite paleisti naudodami sukurtas nuorodas.
+ClickFinish=Norėdami uždaryti diegimo programą, spustelėkite „Baigti“.
+FinishedRestartLabel=Norint baigti diegti „[name]“, reikia iš naujo paleisti kompiuterį. Ar paleisti jį iš naujo dabar?
+FinishedRestartMessage=Norint baigti diegti „[name]“, reikia iš naujo paleisti kompiuterį.%n%nAr paleisti jį iš naujo dabar?
 ShowReadmeCheck=Taip, aš norėčiau perskaityti „README“ failą
-YesRadio=&Taip, aš noriu perkrauti kompiuterį dabar
-NoRadio=&Ne, aš perkrausiu kompiuterį vėliau
+YesRadio=&Taip, paleisti kompiuterį iš naujo dabar
+NoRadio=&Ne, kompiuterį iš naujo paleisiu vėliau
 RunEntryExec=Vykdyti „%1“
 RunEntryShellExec=Peržiūrėti „%1“
 
@@ -249,7 +249,7 @@ FileNotInDir2=„%1“ failas nerastas „%2“ aplanke. Įdėkite teisingą dis
 SelectDirectoryLabel=Nurodykite kito disko vietą.
 
 ; *** Installation phase messages
-SetupAborted=Diegimas nebuvo baigtas.%n%nPašalinkite priežastį ir pakartokite diegimą vėl.
+SetupAborted=Diegimas nebaigtas.%n%nIšspręskite problemą ir dar kartą paleiskite diegimo programą.
 AbortRetryIgnoreSelectAction=Pasirinkite veiksmą
 AbortRetryIgnoreRetry=Bandy&ti vėl
 AbortRetryIgnoreIgnore=&Ignoruoti klaidą ir tęsti
@@ -260,14 +260,14 @@ RetryCancelCancel=Atšaukti
 
 ; *** Installation status messages
 StatusClosingApplications=Uždaromos programos...
-StatusCreateDirs=Kuriami katalogai...
+StatusCreateDirs=Kuriami aplankai...
 StatusExtractFiles=Išpakuojami failai...
-StatusDownloadFiles=Parsisiunčiami failai...
+StatusDownloadFiles=Atsisiunčiami failai...
 StatusCreateIcons=Kuriamos nuorodos...
 StatusCreateIniEntries=Kuriami INI įrašai...
 StatusCreateRegistryEntries=Kuriami registro įrašai...
 StatusRegisterFiles=Registruojami failai...
-StatusSavingUninstall=Išsaugoma informacija programos pašalinimui...
+StatusSavingUninstall=Įrašoma informacija, reikalinga programai pašalinti...
 StatusRunProgram=Baigiamas diegimas...
 StatusRestartingApplications=Iš naujo paleidžiamos programos...
 StatusRollback=Anuliuojami pakeitimai...
@@ -299,7 +299,7 @@ VerificationKeyNotFound=Parašo failas „%1“ naudoja nežinomą raktą
 VerificationFileNameIncorrect=Neteisingas failo vardas
 VerificationFileTagIncorrect=Neteisinga failo žymė
 VerificationFileSizeIncorrect=Neteisingas failo dydis
-VerificationFileHashIncorrect=Neteisinga failo „hash“ reikšmė
+VerificationFileHashIncorrect=Netinkama failo maišos reikšmė
 ExistingFileReadOnly2=Esamas failas yra pažymėtas „Tik skaitymui“, todėl negali būti pakeistas.
 ExistingFileReadOnlyRetry=Pašalinkite at&ributą „Tik skaitymui“ ir bandykite vėl
 ExistingFileReadOnlyKeepExisting=Pali&kti esamą failą
@@ -318,10 +318,10 @@ ErrorChangingAttr=Keičiant esamo failo atributus įvyko klaida:
 ErrorCreatingTemp=Kuriant failą pasirinktame kataloge įvyko klaida:
 ErrorReadingSource=Skaitant pradinį failą įvyko klaida:
 ErrorCopying=Kopijuojant failą įvyko klaida:
-ErrorDownloading=Parsisiunčiant failą įvyko klaida:
+ErrorDownloading=Atsisiunčiant failą įvyko klaida:
 ErrorExtracting=Išpakuojant archyvą įvyko klaida:
 ErrorReplacingExistingFile=Perrašant esamą failą įvyko klaida:
-ErrorRestartReplace=Perkrovimas/Perrašymas nepavyko:
+ErrorRestartReplace=Nepavyko atlikti veiksmo „RestartReplace“:
 ErrorRenamingTemp=Pervadinant failą pasirinktame kataloge įvyko klaida:
 ErrorRegisterServer=Nepavyko užregistruoti DLL/OCX bibliotekos: „%1“
 ErrorRegSvr32Failed=RegSvr32 nepavyko; išėjimo kodas %1
@@ -330,27 +330,27 @@ ErrorRegisterTypeLib=Nepavyko užregistruoti tipų bibliotekos: „%1“
 ; *** Uninstall display name markings
 UninstallDisplayNameMark=%1 (%2)
 UninstallDisplayNameMarks=%1 (%2, %3)
-UninstallDisplayNameMark32Bit=32-bitų
-UninstallDisplayNameMark64Bit=64-bitų
+UninstallDisplayNameMark32Bit=32 bitų
+UninstallDisplayNameMark64Bit=64 bitų
 UninstallDisplayNameMarkAllUsers=Visiems naudotojams
 UninstallDisplayNameMarkCurrentUser=Esamam naudotojui
 
 ; *** Post-installation errors
 ErrorOpeningReadme=Bandant atidaryti „README“ failą įvyko klaida.
-ErrorRestartingComputer=Diegimo programa negali perkrauti kompiuterio. Perkraukite kompiuterį rankiniu būdu.
+ErrorRestartingComputer=Diegimo programai nepavyko iš naujo paleisti kompiuterio. Paleiskite jį iš naujo patys.
 
 ; *** Uninstaller messages
 UninstallNotFound=„%1“ failo nėra. Pašalinti neįmanoma.
 UninstallOpenError=„%1“ failas negali būti atidarytas. Pašalinti neįmanoma
 UninstallUnsupportedVer=Pašalinimo žurnalo failas „%1“ yra šiai pašalinimo programos versijai nesuprantamo formato. Pašalinti neįmanoma
 UninstallUnknownEntry=Nežinomas įrašas (%1) rastas pašalinimo žurnalo faile
-ConfirmUninstall=Esate tikri, kad norite visiškai pašalinti „%1“ ir visus priklausančius komponentus?
-UninstallOnlyOnWin64=Šis diegimas gali būti pašalintas tik 64 bitų Windows sistemose.
+ConfirmUninstall=Ar tikrai norite visiškai pašalinti „%1“ ir visus šios programos komponentus?
+UninstallOnlyOnWin64=Šią programą galima pašalinti tik 64 bitų „Windows“ sistemoje.
 OnlyAdminCanUninstall=Tik administratoriaus teises turintis naudotojas gali pašalinti programą.
 UninstallStatusLabel=Palaukite, kol „%1“ bus pašalinta iš Jūsų kompiuterio.
 UninstalledAll=„%1“ buvo sėkmingai pašalinta iš Jūsų kompiuterio.
 UninstalledMost=„%1“ pašalinimas baigtas.%n%nKai kurie elementai nebuvo ištrinti - juos galite pašalinti rankiniu būdu.
-UninstalledAndNeedsRestart=„%1“ pašalinimui užbaigti Jūsų kompiuteris turi būti perkrautas.%n%nNorite perkrauti jį dabar?
+UninstalledAndNeedsRestart=Norint baigti šalinti „%1“, reikia iš naujo paleisti kompiuterį.%n%nAr paleisti jį iš naujo dabar?
 UninstallDataCorrupted=„%1“ failas yra sugadintas. Programos pašalinti neįmanoma
 
 ; *** Uninstallation phase messages
@@ -369,7 +369,7 @@ ShutdownBlockReasonUninstallingApp=Šalinama „%1“.
 UninstallProgram=Pašalinti „%1“
 LaunchProgram=Paleisti „%1“
 ShortcutComment=FolderDock — aplankai užduočių juostoje
-UpgradeWithoutElevation=Norėdami atnaujinti dabartiniam vartotojui įdiegtą programą, paleiskite diegimo programą be administratoriaus teisių.
+UpgradeWithoutElevation=Norėdami atnaujinti dabartiniam naudotojui įdiegtą programą, paleiskite diegimo programą be administratoriaus teisių.
 UninstallerMissing=Nepavyko rasti užregistruotos „FolderDock“ šalinimo programos.
 UninstallFailed=Nepavyko pašalinti ankstesnės versijos (išėjimo kodas %1).
 UninstallTimeout=Nepavyko laiku baigti šalinti ankstesnės „FolderDock“ versijos.

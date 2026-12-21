@@ -37,8 +37,8 @@ WindowsServicePackRequired=Perisian ini memerlukan %1 Service Pack %2 atau versi
 NotOnThisPlatform=Perisian ini tidak boleh dijalankan dalam %1.
 OnlyOnThisPlatform=Perisian ini mesti dijalankan pada %1.
 OnlyOnTheseArchitectures=Perisian ini hanya boleh dipasang pada versi Windows yang direka bentuk untuk seni bina pemproses berikut:%n%n%1
-WinVersionTooLowError=Perisian ini memerlukan %1 versi %2 atau yang terkemudian.
-WinVersionTooHighError=Perisian ini tidak boleh dipasang pada %1 versi %2 atau yang terkemudian.
+WinVersionTooLowError=Perisian ini memerlukan %1 versi %2 atau versi yang lebih baharu.
+WinVersionTooHighError=Perisian ini tidak boleh dipasang pada %1 versi %2 atau versi yang lebih baharu.
 AdminPrivilegesRequired=Anda mesti mendaftar masuk sebagai pentadbir untuk memasang perisian ini.
 PowerUserPrivilegesRequired=Anda mesti mendaftar masuk sebagai pentadbir atau ahli kumpulan Power Users untuk memasang perisian ini.
 SetupAppRunningError=Pemasang mengesan bahawa %1 sedang berjalan.%n%nTutup semua salinan aplikasi ini yang sedang berjalan, kemudian klik OK untuk meneruskan atau Batal untuk keluar.
@@ -101,7 +101,7 @@ WelcomeLabel2=[name/ver] akan dipasang pada komputer anda.%n%nAnda disyorkan sup
 WizardPassword=Kata laluan
 PasswordLabel1=Pemasangan ini dilindungi dengan kata laluan.
 PasswordLabel3=Masukkan kata laluan, kemudian klik Seterusnya untuk meneruskan. Kata laluan peka huruf besar dan kecil.
-PasswordEditLabel=&Kata laluan:
+PasswordEditLabel=Kata &laluan:
 IncorrectPassword=Kata laluan yang anda masukkan salah. Sila cuba lagi.
 
 ; *** "License Agreement" wizard page
@@ -130,7 +130,7 @@ UserInfoNameRequired=Anda mesti memasukkan nama.
 ; *** "Select Destination Location" wizard page
 WizardSelectDir=Pilih lokasi pemasangan
 SelectDirDesc=Di manakah anda mahu memasang [name]?
-SelectDirLabel3=Pemasang akan memasang [name] dalam folder berikut.
+SelectDirLabel3=[name] akan dipasang dalam folder berikut.
 SelectDirBrowseLabel=Klik Seterusnya untuk meneruskan. Untuk memilih folder lain, klik Semak imbas.
 DiskSpaceGBLabel=Sekurang-kurangnya [gb] GB ruang cakera kosong diperlukan.
 DiskSpaceMBLabel=Sekurang-kurangnya [mb] MB ruang cakera kosong diperlukan.
@@ -152,7 +152,7 @@ DirDoesntExist=Folder berikut tidak wujud:%n%n%1%n%nAdakah anda mahu mencipta fo
 WizardSelectComponents=Pilih komponen
 SelectComponentsDesc=Komponen yang manakah perlu dipasang?
 SelectComponentsLabel2=Tandakan komponen yang mahu anda pasang dan kosongkan tanda bagi komponen yang tidak mahu anda pasang. Klik Seterusnya apabila anda bersedia untuk meneruskan.
-FullInstallation=Pemasangan Penuh
+FullInstallation=Pemasangan penuh
 CompactInstallation=Pemasangan padat
 CustomInstallation=Pemasangan tersuai
 NoUninstallWarningTitle=Komponen sudah dipasang
@@ -184,11 +184,11 @@ ReadyLabel1=Pemasang kini bersedia untuk memasang [name] pada komputer anda.
 ReadyLabel2a=Klik Pasang untuk meneruskan pemasangan atau klik Kembali untuk menyemak atau mengubah tetapan.
 ReadyLabel2b=Klik Pasang untuk meneruskan pemasangan.
 ReadyMemoUserInfo=Maklumat Pengguna:
-ReadyMemoDir=Direktori Destinasi:
+ReadyMemoDir=Lokasi pemasangan:
 ReadyMemoType=Jenis Pemasangan:
 ReadyMemoComponents=Komponen terpilih:
 ReadyMemoGroup=Folder menu Mula:
-ReadyMemoTasks=Tugasan tambahan:
+ReadyMemoTasks=Tugas tambahan:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
 DownloadingLabel2=Sedang memuat turun fail...
@@ -245,7 +245,7 @@ RunEntryShellExec=Lihat %1
 ChangeDiskTitle=Pemasang memerlukan cakera seterusnya
 SelectDiskLabel2=Masukkan Cakera %1 dan klik OK.%n%nJika fail pada cakera ini berada dalam folder selain yang ditunjukkan di bawah, masukkan laluan yang betul atau klik Semak imbas.
 PathLabel=&Laluan:
-FileNotInDir2=Fail "%1" tidak ditemukan dalam "%2". Masukkan cakera yang betul atau pilih folder lain.
+FileNotInDir2=Fail "%1" tidak ditemui dalam "%2". Masukkan cakera yang betul atau pilih folder lain.
 SelectDirectoryLabel=Sila nyatakan lokasi cakera seterusnya.
 
 ; *** Installation phase messages
@@ -274,9 +274,9 @@ StatusRollback=Sedang memulihkan keadaan asal...
 
 ; *** Misc. errors
 ErrorInternal2=Ralat dalaman: %1
-ErrorFunctionFailedNoCode=%1 Gagal
-ErrorFunctionFailed=%1 Gagal; Kod %2
-ErrorFunctionFailedWithMessage=%1 Gagal; Kod %2.%n%3
+ErrorFunctionFailedNoCode=%1 gagal
+ErrorFunctionFailed=%1 gagal (kod %2)
+ErrorFunctionFailedWithMessage=%1 gagal (kod %2).%n%3
 ErrorExecutingProgram=Tidak dapat memulakan fail program:%n%1
 
 ; *** Registry errors
@@ -343,13 +343,13 @@ ErrorRestartingComputer=Pemasang tidak dapat memulakan semula komputer. Sila mul
 UninstallNotFound=Fail "%1" tidak wujud. Perisian tidak dapat dinyahpasang.
 UninstallOpenError=Fail "%1" tidak dapat dibuka. Perisian tidak dapat dinyahpasang
 UninstallUnsupportedVer=Format fail log penyahpasangan "%1" tidak dikenali oleh versi penyahpasang ini. Perisian tidak dapat dinyahpasang
-UninstallUnknownEntry=Entri yang tidak dikenali (%1) ditemukan dalam log penyahpasangan
+UninstallUnknownEntry=Entri yang tidak dikenali (%1) ditemui dalam log penyahpasangan
 ConfirmUninstall=Adakah anda pasti mahu mengalih keluar %1 dan semua komponennya?
 UninstallOnlyOnWin64=Perisian ini hanya boleh dinyahpasang pada Windows 64-bit.
 OnlyAdminCanUninstall=Hanya pengguna dengan hak pentadbir boleh menyahpasang perisian ini.
 UninstallStatusLabel=Sila tunggu sementara %1 dialih keluar daripada komputer anda.
 UninstalledAll=%1 berjaya dialih keluar daripada komputer anda.
-UninstalledMost=Penyahpasangan %1 selesai.%n%nBeberapa unsur tidak dapat dialih keluar. Anda boleh mengalih keluarnya secara manual.
+UninstalledMost=Penyahpasangan %1 selesai.%n%nBeberapa item tidak dapat dialih keluar. Anda boleh mengalih keluarnya secara manual.
 UninstalledAndNeedsRestart=Komputer anda mesti dimulakan semula untuk melengkapkan penyahpasangan %1.%n%nAdakah anda mahu memulakan semula komputer sekarang?
 UninstallDataCorrupted=Fail "%1" rosak. Perisian tidak dapat dinyahpasang
 
@@ -370,6 +370,6 @@ UninstallProgram=Nyahpasang %1
 LaunchProgram=Jalankan %1
 ShortcutComment=FolderDock — folder pada bar tugas
 UpgradeWithoutElevation=Jalankan pemasang tanpa hak pentadbir untuk menaik taraf pemasangan bagi pengguna semasa sahaja.
-UninstallerMissing=Penyahpasang FolderDock yang didaftarkan tidak ditemukan.
+UninstallerMissing=Penyahpasang FolderDock yang berdaftar tidak ditemui.
 UninstallFailed=Gagal menyahpasang versi terdahulu (kod keluar %1).
 UninstallTimeout=Proses menyahpasang versi terdahulu FolderDock tidak selesai dalam masa yang ditetapkan.

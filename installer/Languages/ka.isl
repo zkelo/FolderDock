@@ -36,11 +36,11 @@ WindowsVersionNotSupported=ეს პროგრამა Windows-ის ამ
 WindowsServicePackRequired=ამ პროგრამას სჭირდება %1 Service Pack %2 ან უფრო ახალი.
 NotOnThisPlatform=ეს პროგრამა არ გაეშვება სისტემაზე %1.
 OnlyOnThisPlatform=ეს პროგრამა უნდა გაეშვას სისტემაზე %1.
-OnlyOnTheseArchitectures=ეს პროგრამა დაინსტალდება მხოლოდ Windows-ის შემდეგ არქიტექტურაზე:%n%n%1
+OnlyOnTheseArchitectures=პროგრამის დაინსტალება შესაძლებელია მხოლოდ Windows-ის იმ ვერსიებზე, რომლებიც განკუთვნილია შემდეგი პროცესორის არქიტექტურებისთვის:%n%n%1
 WinVersionTooLowError=ამ პროგრამას სჭირდება %1 ვერსია %2 ან უფრო ახალი.
 WinVersionTooHighError=ეს პროგრამა ვერ დაინსტალდება %1 ვერსია %2-ზე ან უფრო ახალზე.
 AdminPrivilegesRequired=ამ პროგრამის დასაინსტალებლად საჭიროა ადმინისტრატორის ანგარიში.
-PowerUserPrivilegesRequired=ამ პროგრამის დასაინსტალებლად საჭიროა ადმინისტრატორის ან მძლავრი იუზერის (Power User) ანგარიში.
+PowerUserPrivilegesRequired=ამ პროგრამის დასაინსტალებლად შედით სისტემაში როგორც ადმინისტრატორი ან ჯგუფის „Power Users“ წევრი.
 SetupAppRunningError=საინსტალაციო პროგრამამ დაადგინა, რომ %1 გაშვებულია.%n%nდახურეთ ამ პროგრამის ყველა გაშვებული ასლი. გასაგრძელებლად დააჭირეთ „კარგი“, გამოსასვლელად კი „გაუქმება“.
 UninstallAppRunningError=წაშლის პროგრამამ დაადგინა, რომ %1 გაშვებულია.%n%nდახურეთ ამ პროგრამის ყველა გაშვებული ასლი. გასაგრძელებლად დააჭირეთ „კარგი“, გამოსასვლელად კი „გაუქმება“.
 
@@ -59,10 +59,10 @@ ErrorCreatingDir=საინსტალაციომ ვერ შექმ�
 ErrorTooManyFilesInDir=საქაღალდეში "%1" ვერ შეიქმნა ფაილი, რადგან ის შეიცავს ძალიან ბევრ ფაილს
 
 ; *** Setup common messages
-ExitSetupTitle=საინსტალაციოს გათიშვა
-ExitSetupMessage=ინსტალაცია არ დასრულებულა, გათიშვის შემთხვევაში პროცესი გაუქმდება.%n%nინსტალაციის დასასრულებლად მოგიწევთ საინსტალაციოს თავიდან გაშვება.%n%nგსურთ გათიშვა?
-AboutSetupMenuItem=&ინსტალაციის შეწყვეტა...
-AboutSetupTitle=ინსტალაციის შეწყვეტა
+ExitSetupTitle=ინსტალაციის შეწყვეტა
+ExitSetupMessage=ინსტალაცია ჯერ არ დასრულებულა. თუ ახლა გამოხვალთ, პროგრამა არ დაინსტალდება.%n%nპროგრამის დასაინსტალებლად ხელახლა გაუშვით საინსტალაციო პროგრამა.%n%nგსურთ გამოსვლა?
+AboutSetupMenuItem=საინსტალაციო პროგრამის &შესახებ...
+AboutSetupTitle=საინსტალაციო პროგრამის შესახებ
 AboutSetupMessage=%1 ვერსია %2%n%3%n%n%1 ვებ-გვერდი:%n%4
 AboutSetupNote=
 TranslatorNote=
@@ -84,23 +84,23 @@ ButtonNewFolder=&ახალი საქაღალდე
 
 ; *** "Select Language" dialog messages
 SelectLanguageTitle=ინსტალაციის ენის არჩევა
-SelectLanguageLabel=მიუთითეთ ენა, რომელზეც გაეშვება საინსტალაციო.
+SelectLanguageLabel=აირჩიეთ ინსტალაციის ენა.
 
 ; *** Common wizard text
-ClickNext=გასაგრძელებლად დააჭირეთ შემდეგს, გასაუქმებლად გაუქმებას.
+ClickNext=გასაგრძელებლად დააჭირეთ „შემდეგი“, ხოლო გამოსასვლელად — „გაუქმება“.
 BeveledLabel=
 BrowseDialogTitle=საქაღალდის მითითება
-BrowseDialogLabel=აირჩიეთ საქაღალდე და დააჭირეთ ღილაკს კარგი.
+BrowseDialogLabel=აირჩიეთ საქაღალდე და დააჭირეთ „კარგი“.
 NewFolderName=ახალი საქაღალდე
 
 ; *** "Welcome" wizard page
-WelcomeLabel1=მოგესალმებით [name]-(ი)ს საინსტალაციოში
-WelcomeLabel2=საინსტალაციო დააინსტალებს [name/ver] კომპიუტერში.%n%nგაგრძელებამდე რეკომენდებულია დახუროთ გახსნილი პროგრამები.
+WelcomeLabel1=მოგესალმებათ [name]-ის საინსტალაციო პროგრამა
+WelcomeLabel2=თქვენს კომპიუტერში დაინსტალდება [name/ver].%n%nგაგრძელებამდე გირჩევთ, დახუროთ ყველა სხვა პროგრამა.
 
 ; *** "Password" wizard page
 WizardPassword=პაროლი
 PasswordLabel1=საინსტალაციო დაცულია პაროლით.
-PasswordLabel3=შეიყვანეთ პაროლი და დააჭირეთ გაგრძელებას.
+PasswordLabel3=შეიყვანეთ პაროლი და დააჭირეთ „შემდეგი“.
 PasswordEditLabel=&პაროლი:
 IncorrectPassword=შეყვანილი პაროლი არასწორია.
 
@@ -114,10 +114,10 @@ LicenseNotAccepted=&არ ვეთანხმები სალიცენ�
 ; *** "Information" wizard pages
 WizardInfoBefore=ინფორმაცია
 InfoBeforeLabel=გაგრძელებამდე გთხოვთ წაიკითხოთ მნიშვნელოვანი ინფორმაცია.
-InfoBeforeClickLabel=როცა მზად იქნები დააჭირე შემდეგს.
+InfoBeforeClickLabel=როცა მზად იქნებით, დააჭირეთ „შემდეგი“.
 WizardInfoAfter=ინფორმაცია
 InfoAfterLabel=გაგრძელებამდე გთხოვთ წაიკითხოთ მნიშვნელოვანი ინფორმაცია.
-InfoAfterClickLabel=როცა მზად იქნები დააჭირე შემდეგს.
+InfoAfterClickLabel=როცა მზად იქნებით, დააჭირეთ „შემდეგი“.
 
 ; *** "User Information" wizard page
 WizardUserInfo=ინფორმაცია მომხმარებელზე
@@ -130,10 +130,10 @@ UserInfoNameRequired=უნდა შეიყვანოთ სახელი
 ; *** "Select Destination Location" wizard page
 WizardSelectDir=მიუთითეთ საინსტალაციო საქაღალდე
 SelectDirDesc=სად დაინსტალდეს [name]?
-SelectDirLabel3=საინსტალაციო დააინსტალებს [name]-(ი)ს მოცემულ საქაღალდეში.
+SelectDirLabel3=[name] დაინსტალდება ქვემოთ მითითებულ საქაღალდეში.
 SelectDirBrowseLabel=გასაგრძელებლად დააჭირეთ „შემდეგი“. სხვა საქაღალდის ასარჩევად დააჭირეთ „მითითება“.
-DiskSpaceGBLabel=საჭიროა მინიმუმ [gb] გბ სივრცე.
-DiskSpaceMBLabel=საჭიროა მინიმუმ [mb] მბ სივრცე.
+DiskSpaceGBLabel=დისკზე საჭიროა მინიმუმ [gb] გბ თავისუფალი ადგილი.
+DiskSpaceMBLabel=დისკზე საჭიროა მინიმუმ [mb] მბ თავისუფალი ადგილი.
 CannotInstallToNetworkDrive=ვერ დაინსტალდება ქსელურ მისამართზე.
 CannotInstallToUNCPath=ვერ დაინსტალდება UNC მისამართზე.
 InvalidPath=უნდა შეიყვანეთ სრული მისამართი, დისკის სახელის ჩათვლით; მაგალითად:%n%nC:\APP%n%nან UNC მისამართი ფორმატში:%n%n\\server\share
@@ -144,50 +144,50 @@ DirNameTooLong=საქაღალდის დასახელება ძ
 InvalidDirName=საქაღალდის დასახელება არასწორია.
 BadDirName32=საქაღალდის სახელში არ უნდა იყოს სიმბოლოები:%n%n%1
 DirExistsTitle=საქაღალდე არსებობს
-DirExists=საქაღალდე:%n%n%1%n%nუკვე არსებობს. გსურთ მაგ საქაღალდეში დაინსტალება?
+DirExists=საქაღალდე%n%n%1%n%nუკვე არსებობს. გსურთ პროგრამის ამ საქაღალდეში დაინსტალება?
 DirDoesntExistTitle=საქაღალდე არ არსებობს
 DirDoesntExist=საქაღალდე:%n%n%1%n%nარ არსებობს. გსურთ შექმნა?
 
 ; *** "Select Components" wizard page
 WizardSelectComponents=აირჩიეთ კომპონენტები
 SelectComponentsDesc=რომელი კომპონენტები დაინსტალდეს?
-SelectComponentsLabel2=აირჩიეთ რომელი კომპონენტის დაინსტალებაც გსურთ; არ მონიშნოთ ის კომპონენტი რომლის დაინსტალებაც არ გსურთ. როცა მზად იქნებით დააჭირეთ გაგრძელებას.
+SelectComponentsLabel2=მონიშნეთ კომპონენტები, რომელთა დაინსტალებაც გსურთ. დანარჩენებს მოუხსენით მონიშვნა და დააჭირეთ „შემდეგი“.
 FullInstallation=სრული ინსტალაცია
 CompactInstallation=კომპაქტური ინსტალაცია
 CustomInstallation=არჩევითი ინსტალაცია
 NoUninstallWarningTitle=კომპონენტები არსებობს
-NoUninstallWarning=საინსტალაციომ დაადგინა რომ ზოგიერთი კომპონენტი უკვე დაინსტალებულია:%n%n%1%n%nმათი არ მონიშვნა არ ნიშნავს რომ ისინი წაიშლება.%n%nგსურთ გაგრძელებას?
+NoUninstallWarning=შემდეგი კომპონენტები უკვე დაინსტალებულია:%n%n%1%n%nმონიშვნის მოხსნა ამ კომპონენტებს არ წაშლის.%n%nგსურთ გაგრძელება?
 ComponentSize1=%1 კბ
 ComponentSize2=%1 მბ
-ComponentsDiskSpaceGBLabel=საჭიროა მინიმუმ [gb] გბ სივრცე.
-ComponentsDiskSpaceMBLabel=საჭიროა მინიმუმ [mb] მბ სივრცე.
+ComponentsDiskSpaceGBLabel=დისკზე საჭიროა მინიმუმ [gb] გბ თავისუფალი ადგილი.
+ComponentsDiskSpaceMBLabel=დისკზე საჭიროა მინიმუმ [mb] მბ თავისუფალი ადგილი.
 
 ; *** "Select Additional Tasks" wizard page
 WizardSelectTasks=მიუთითეთ დამატებითი დავალებები
 SelectTasksDesc=რა დამატებითი დავალება შესრულდეს?
-SelectTasksLabel2=აირჩიეთ თუ რომელიმე დამატებითი ფუნქციის შესრულება გსურთ [name]-(ი)ს ინსტალაციისას და დააჭირეთ შემდეგს.
+SelectTasksLabel2=აირჩიეთ დამატებითი დავალებები, რომლებიც [name]-ის ინსტალაციისას უნდა შესრულდეს და დააჭირეთ „შემდეგი“.
 
 ; *** "Select Start Menu Folder" wizard page
-WizardSelectProgramGroup=აირჩიეთ გაშვების მენიუს საქაღალდე
+WizardSelectProgramGroup=აირჩიეთ „დაწყების“ მენიუს საქაღალდე
 SelectStartMenuFolderDesc=სად დაინსტალდეს პროგრამის ხატულები?
-SelectStartMenuFolderLabel3=საინსტალაციო პროგრამის ხატულებს გაშვების მენიუსთვის დააინსტალებს ქვემოთ მოცემულ საქაღალდეში.
+SelectStartMenuFolderLabel3=საინსტალაციო პროგრამა შექმნის მალსახმობებს „დაწყების“ მენიუს ქვემოთ მითითებულ საქაღალდეში.
 SelectStartMenuFolderBrowseLabel=გასაგრძელებლად დააჭირეთ „შემდეგი“. სხვა საქაღალდის ასარჩევად დააჭირეთ „მითითება“.
 MustEnterGroupName=ჩაწერეთ საქაღალდის სახელი.
 GroupNameTooLong=საქაღალდის სახელი ან მისამართი ძალიან გრძელია.
 InvalidGroupName=საქაღალდის სახელი არასწორია.
 BadGroupName=სახელში არ უნდა იყოს შემდეგი სიმბოლოები:%n%n%1
-NoProgramGroupCheck2=&არ შეიქმნას საქაღალდე გაშვების მენიუში
+NoProgramGroupCheck2=&არ შეიქმნას საქაღალდე „დაწყების“ მენიუში
 
 ; *** "Ready to Install" wizard page
 WizardReady=მზადაა დასაინსტალებლად
-ReadyLabel1=საინსტალაციო მზადაა დააინსტალოს [name] თქვენს კომპიუტერში.
-ReadyLabel2a=დასაინსტალებლად დააჭირეთ ინსტალაციას ან დაბრუნდით უკან და გადახედეთ პარამეტრებს.
-ReadyLabel2b=დასაინსტალებლად დააჭირეთ ინსტალაციას.
+ReadyLabel1=ყველაფერი მზადაა თქვენს კომპიუტერში [name]-ის დასაინსტალებლად.
+ReadyLabel2a=დასაინსტალებლად დააჭირეთ „ინსტალაცია“. პარამეტრების გადასახედად ან შესაცვლელად დააჭირეთ „უკან“.
+ReadyLabel2b=დასაინსტალებლად დააჭირეთ „ინსტალაცია“.
 ReadyMemoUserInfo=ინფორმაცია მომხმარებელზე:
-ReadyMemoDir=ინფორმაცია საქაღალდეზე:
+ReadyMemoDir=ინსტალაციის საქაღალდე:
 ReadyMemoType=ინსტალაციის სახეობა:
 ReadyMemoComponents=არჩეული კომპონენტები:
-ReadyMemoGroup=გაშვების მენიუს საქაღალდე:
+ReadyMemoGroup=„დაწყების“ მენიუს საქაღალდე:
 ReadyMemoTasks=დამატებითი დავალებები:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
@@ -214,26 +214,26 @@ ArchiveUnsupportedFormat=არქივის ეს ფორმატი მ�
 
 ; *** "Preparing to Install" wizard page
 WizardPreparing=მზადდება დასაინსტალებლად
-PreparingDesc=საინსტალაციო ემზადება რომ [name] დააინსტალოს კომპიუტერში.
+PreparingDesc=მიმდინარეობს [name]-ის ინსტალაციისთვის მომზადება.
 PreviousInstallNotCompleted=წინა პროგრამის ინსტალაცია/წაშლა არ მოხერხდა. საჭიროა კომპიუტერის გადატვირთვა.%n%nკომპიუტერის გადატვირთვის შემდეგ ხელახლა გაუშვით [name]-(ი)ს საინსტალაციო.
 CannotContinue=ინსტალაცია არ გაგრძელდა. გასაუქმებლად დააჭირეთ გაუქმებას.
-ApplicationsFound=მოცემული პროგრამები იყენებენ ფაილებს რომელიც საინსტალაციომ უნდა განახლოს. რეკომენდებულია უფლება მისცეთ საინსტალაციოს გათიშოს ეს პროგრამები.
-ApplicationsFound2=ოცემული პროგრამები იყენებენ ფაილებს რომელიც საინსტალაციომ უნდა განახლოს. რეკომენდებულია უფლება მისცეთ საინსტალაციოს გათიშოს ეს პროგრამები. ინსტალაციის დასრულების შემდეგ საინსტალაციო შეეცდება ხელახლა ჩართოს ეს პროგრამები.
-CloseApplications=&აპლიკაციების ავტომატურად გათიშვა
-DontCloseApplications=&არ გაითიშოს აპლიკაციები
-ErrorCloseApplications=საინსტალაციომ ავტომატურად ვერ გათიშა ყველა აპლიკაცია. რეკომენდებულია რომ გათიშოთ ყველა აპლიკაცია.
+ApplicationsFound=ქვემოთ ჩამოთვლილი პროგრამები იყენებს ფაილებს, რომლებიც უნდა განახლდეს. გირჩევთ, საინსტალაციო პროგრამას მათი ავტომატურად დახურვის უფლება მისცეთ.
+ApplicationsFound2=ქვემოთ ჩამოთვლილი პროგრამები იყენებს ფაილებს, რომლებიც უნდა განახლდეს. გირჩევთ, საინსტალაციო პროგრამას მათი ავტომატურად დახურვის უფლება მისცეთ. ინსტალაციის შემდეგ ის შეეცდება მათ ხელახლა გაშვებას.
+CloseApplications=პროგრამების ავტომატურად &დახურვა
+DontCloseApplications=პროგრამები &არ დაიხუროს
+ErrorCloseApplications=ყველა პროგრამის ავტომატურად დახურვა ვერ მოხერხდა. გირჩევთ, გაგრძელებამდე ხელით დახუროთ ისინი.
 PrepareToInstallNeedsRestart=საინსტალაციომ უნდა გადატვირთოს კომპიუტერი. კომპიუტერის გადატვირთვის შემდეგ ხელახლა გაუშვით საინსტალაციო რათა გაგრძელდეს [name]-(ი)ს ინსტალაცია.%n%nგსურთ ახლა გადატვირთვა?
 
 ; *** "Installing" wizard page
 WizardInstalling=ინსტალდება
-InstallingLabel=მოითმინეთ სანამ საინსტალაციო დააინსტალებს [name]-(ი)ს კომპიუტერში.
+InstallingLabel=გთხოვთ, დაელოდოთ [name]-ის ინსტალაციის დასრულებას.
 
 ; *** "Setup Completed" wizard page
-FinishedHeadingLabel=სრულდება [name]-(ი)ს ინსტალაცია
-FinishedLabelNoIcons=საინსტალაციომ დაასრულა [name]-(ი)ს ინსტალაცია კომპიუტერში.
+FinishedHeadingLabel=[name]-ის ინსტალაციის დასრულება
+FinishedLabelNoIcons=[name] დაინსტალდა თქვენს კომპიუტერში.
 FinishedLabel=[name] დაინსტალირდა თქვენს კომპიუტერში. პროგრამის გასაშვებად გამოიყენეთ შექმნილი მალსახმობები.
-ClickFinish=საინსტალაციოს გასათიშად დააჭირეთ დასრულებას.
-FinishedRestartLabel=[name]-(ი)ს ინსტალაციის დასრულებისთვის საჭიროა კომპიუტეირს გადატვირთვა. გსურთ ახლა გადატვირთვა?
+ClickFinish=საინსტალაციო პროგრამიდან გამოსასვლელად დააჭირეთ „დასრულება“.
+FinishedRestartLabel=[name]-ის ინსტალაციის დასასრულებლად საჭიროა კომპიუტერის გადატვირთვა. გსურთ ახლა გადატვირთვა?
 FinishedRestartMessage=[name]-ის ინსტალაციის დასასრულებლად საჭიროა კომპიუტერის გადატვირთვა.%n%nგსურთ ახლა გადატვირთვა?
 ShowReadmeCheck=README ფაილის ჩვენება
 YesRadio=&კი, გადაიტვირთოს კომპიუტერი
@@ -243,7 +243,7 @@ RunEntryShellExec=%1-(ი)ს ნახვა
 
 ; *** "Setup Needs the Next Disk" stuff
 ChangeDiskTitle=ინსტალაციისთვის საჭიროა შემდეგი დისკი
-SelectDiskLabel2=ჩადეთ დისკი %1 და დააჭირეთ ღილაკს კარგი.%n%nთუ ფაილები არაა ქვემოთ მოცემულ მისამართზე დააჭირეთ მითითებას და მიუთითეთ სწორი მისამართი.
+SelectDiskLabel2=ჩადეთ დისკი %1 და დააჭირეთ „კარგი“.%n%nთუ ფაილები სხვა საქაღალდეშია, დააჭირეთ „მითითება“ და აირჩიეთ სწორი საქაღალდე.
 PathLabel=&მისამართი:
 FileNotInDir2=ფაილი "%1" არ მოიძებნა "%2" მისამართზე. ჩადეთ სწორი დისკი და ან აირჩიეთ სხვა საქაღალდე.
 SelectDirectoryLabel=მიუთითეთ შემდეგი დისკის მდებარეობა.
@@ -308,12 +308,12 @@ FileExistsSelectAction=აირჩიეთ მოქმედება
 FileExists2=ფაილი უკვე არსებობს.
 FileExistsOverwriteExisting=&არსებულ ფაილზე გადაწერა
 FileExistsKeepExisting=ა&რსებული ფაილის დატოვება
-FileExistsOverwriteOrKeepAll=&მოქმედების გამეორება შემდეგი კონფლიქტის დროს
+FileExistsOverwriteOrKeepAll=ამ &მოქმედების გამოყენება ყველა მსგავს შემთხვევაში
 ExistingFileNewerSelectAction=აირჩიეთ მოქმედება
 ExistingFileNewer2=არსებული ფაილი უფრო ახალია ვიდრე საინსტალაციოში მოცემული.
 ExistingFileNewerOverwriteExisting=&არსებულ ფაილზე გადაწერა
 ExistingFileNewerKeepExisting=ა&რსებული ფაილის დატოვება (რეკომენდებულია)
-ExistingFileNewerOverwriteOrKeepAll=&მოქმედების გამეორება შემდეგი კონფლიქტის დროს
+ExistingFileNewerOverwriteOrKeepAll=ამ &მოქმედების გამოყენება ყველა მსგავს შემთხვევაში
 ErrorChangingAttr=შეცდომა არსებულ ფაილზე ატრიბუტის შეცვლისას:
 ErrorCreatingTemp=შეცდომა საქაღალდეში ფაილის შექმნისას:
 ErrorReadingSource=შეცდომა საწყისი ფაილის წაკითხვისას:
@@ -342,7 +342,7 @@ ErrorRestartingComputer=საინსტალაციომ ვერ გა
 ; *** Uninstaller messages
 UninstallNotFound=ფაილი "%1" არ არსებობს. არ წაიშალა.
 UninstallOpenError=ფაილი "%1" არ არსებობს. არ წაიშალა
-UninstallUnsupportedVer=წასაშლელი ჟურნალის ფაილი "%1" ისეთ ფორმატშია რომ ამ ვერსიის წამშლელი ვერ აღიქვამს. არ წაიშალა
+UninstallUnsupportedVer=წაშლის პროგრამის ეს ვერსია ვერ ცნობს ჟურნალის ფაილის „%1“ ფორმატს. პროგრამის წაშლა შეუძლებელია.
 UninstallUnknownEntry=უცნობი ჩანაწერი (%1)
 ConfirmUninstall=ნამდვილად გსურთ სრულად წაშალოთ %1 და ყველა მისი კომპონენტი?
 UninstallOnlyOnWin64=ეს ინსტალაცია შეიძლება წაიშალოს მხოლოდ 64 ბიტიან Windows-ში.
@@ -355,7 +355,7 @@ UninstallDataCorrupted="%1" ფაილი დაზიანებულია
 
 ; *** Uninstallation phase messages
 ConfirmDeleteSharedFileTitle=წაიშალოს გაზიარებული ფაილი?
-ConfirmDeleteSharedFile2=სისტემამ აღმოაჩინა რომ მოცემულ გაზიარებულ ფაილს არ იყენებს არც ერთი პროგრამა. გსურთ წამშლელმა წაშალოს გაზიარებული ფაილი?%n%nთუ რომელიმე პროგრამა ისევ იყენებს ამ ფაილს და მას წაშლით, ეს პროგრამები ვეღარ იმუშავებენ ნორმალურად. დარწმუნებული თუ არ ხართ დააჭირეთ არას. ფაილის დატოვება არაფერს გააფუჭებს.
+ConfirmDeleteSharedFile2=სისტემის მონაცემებით, ქვემოთ მითითებულ საზიარო ფაილს აღარ იყენებს არცერთი პროგრამა. წაიშალოს ეს ფაილი?%n%nთუ ფაილი სხვა პროგრამას ჯერ კიდევ სჭირდება, მისმა წაშლამ შეიძლება ამ პროგრამის მუშაობა შეაფერხოს. თუ დარწმუნებული არ ხართ, დააჭირეთ „არა“. ფაილის დატოვება უსაფრთხოა.
 SharedFileNameLabel=ფაილის სახელი:
 SharedFileLocationLabel=მდებარეობა:
 WizardUninstalling=წაშლის სტატუსი

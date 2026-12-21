@@ -2,7 +2,7 @@
 ; See LICENSE.txt for the original license.
 
 [LangOptions]
-LanguageName=Қазақ
+LanguageName=Қазақ тілі
 LanguageID=$043F
 LanguageCodePage=0
 
@@ -10,9 +10,9 @@ LanguageCodePage=0
 
 ; *** Application titles
 SetupAppTitle=Орнату
-SetupWindowTitle=%1 орнату
+SetupWindowTitle=%1 бағдарламасын орнату
 UninstallAppTitle=Жою
-UninstallAppFullTitle=%1 жою
+UninstallAppFullTitle=%1 бағдарламасын жою
 
 ; *** Misc. common
 InformationTitle=Ақпарат
@@ -20,50 +20,50 @@ ConfirmTitle=Растау
 ErrorTitle=Қате
 
 ; *** SetupLdr messages
-SetupLdrStartupMessage=Бұл шебер сіздің компьютеріңізге %1 бағдарламасын орнатпақшы, жалғастыруды қалайсыз ба?
-LdrCannotCreateTemp=Уақытша файлдарды жасау мүмкін емес. Орнату тоқтатылды
-LdrCannotExecTemp=Уақытша файлдар каталогындағы файлдарды орындау мүмкін емес. Орнату тоқтатылды
+SetupLdrStartupMessage=Компьютеріңізге %1 бағдарламасы орнатылады. Жалғастырғыңыз келе ме?
+LdrCannotCreateTemp=Уақытша файл жасау мүмкін болмады. Орнату тоқтатылды
+LdrCannotExecTemp=Уақытша қалтадағы файлды іске қосу мүмкін болмады. Орнату тоқтатылды
 HelpTextNote=
 
 ; *** Startup error messages
 LastErrorMessage=%1.%n%nҚате %2: %3
-SetupFileMissing=Орнату папкасында %1 файлы жоқ. Бағдарламаның жаңартылған нұсқасын алыңыз.
-SetupFileCorrupt=Орнатылатын файлдар зақымданған. Бағдарламаның жаңартылған нұсқасын алыңыз.
-SetupFileCorruptOrWrongVer=Орнатылатын файлдар зақымданған не нұсқалары сәйкес келмейді. Бағдарламаның жаңартылған нұсқасын алыңыз.
-InvalidParameter=Команда жолында қате параметр көрсетілді:%n%n%1
-SetupAlreadyRunning=Орнату бағдарламасының басқа данасы ашылып тұр.
-WindowsVersionNotSupported=Бұл бағдарлама сіздің Windows жүйеңізді қолдамайды.
-WindowsServicePackRequired=Бұл бағдарлама %1 жаңарту бумасын (Service Pack) %2 не одан жаңасын талап етеді.
-NotOnThisPlatform=Бұл бағдарлама %1 платформасында жұмыс істей алмайды.
-OnlyOnThisPlatform=Бұл бағдарлама %1 платформасында жұмыс істей алады.
-OnlyOnTheseArchitectures=Бұл бағдарлама төмендегі процессорларға арналған Windows жүйесінде ғана орнатыла алады:%n%n%1
-WinVersionTooLowError=Бұл бағдарламаның жұмысына %2 не одан да жоғары нұсқалы %1 қажет.
-WinVersionTooHighError=Бұл бағдарламаның жұмысына %2 не одан да төмен нұсқалы %1 қажет.
-AdminPrivilegesRequired=Бұл бағдарламаны орнату үшін, жүйеге Администратор ретінде кіру қажет.
-PowerUserPrivilegesRequired=Бұл бағдарламаны орнату үшін, жүйеге Администратор не «Қуатты қолданушы» (Power User) ретінде кіру қажет.
-SetupAppRunningError=Орнату бағдарламасы %1 бағдарламасының іске қосылғанын анықтады.%n%nОсы бағдарламаның барлық ашық көшірмесін жабыңыз. Жалғастыру үшін «OK», шығу үшін «Бас тарту» түймесін басыңыз.
-UninstallAppRunningError=Жою бағдарламасы %1 бағдарламасының іске қосылғанын анықтады.%n%nОсы бағдарламаның барлық ашық көшірмесін жабыңыз. Жалғастыру үшін «OK», шығу үшін «Бас тарту» түймесін басыңыз.
+SetupFileMissing=Орнату қалтасында «%1» файлы жоқ. Мәселені шешіңіз немесе бағдарламаның жаңа көшірмесін алыңыз.
+SetupFileCorrupt=Орнату файлдары зақымдалған. Бағдарламаның жаңа көшірмесін алыңыз.
+SetupFileCorruptOrWrongVer=Орнату файлдары зақымдалған немесе орнату бағдарламасының осы нұсқасымен үйлесімді емес. Мәселені шешіңіз немесе бағдарламаның жаңа көшірмесін алыңыз.
+InvalidParameter=Пәрмен жолында жарамсыз параметр көрсетілді:%n%n%1
+SetupAlreadyRunning=Орнату бағдарламасы іске қосылған.
+WindowsVersionNotSupported=Бұл бағдарлама компьютеріңіздегі Windows нұсқасын қолдамайды.
+WindowsServicePackRequired=Бұл бағдарламаға %1 жүйесінің Service Pack %2 жаңарту бумасы немесе одан кейінгі нұсқасы қажет.
+NotOnThisPlatform=Бұл бағдарлама %1 платформасында жұмыс істемейді.
+OnlyOnThisPlatform=Бұл бағдарламаны тек %1 платформасында іске қосуға болады.
+OnlyOnTheseArchitectures=Бұл бағдарламаны төмендегі процессор архитектураларына арналған Windows нұсқаларына ғана орнатуға болады:%n%n%1
+WinVersionTooLowError=Бұл бағдарламаға %1 жүйесінің %2 немесе одан кейінгі нұсқасы қажет.
+WinVersionTooHighError=Бұл бағдарламаны %1 жүйесінің %2 немесе одан кейінгі нұсқасына орнату мүмкін емес.
+AdminPrivilegesRequired=Бұл бағдарламаны орнату үшін жүйеге әкімші ретінде кіруіңіз керек.
+PowerUserPrivilegesRequired=Бұл бағдарламаны орнату үшін жүйеге әкімші немесе «Power Users» тобының мүшесі ретінде кіруіңіз керек.
+SetupAppRunningError=%1 бағдарламасы қазір жұмыс істеп тұр.%n%nБағдарламаның ашық тұрған барлық данасын жабыңыз. Жалғастыру үшін «Жарайды», шығу үшін «Бас тарту» түймесін басыңыз.
+UninstallAppRunningError=%1 бағдарламасы қазір жұмыс істеп тұр.%n%nБағдарламаның ашық тұрған барлық данасын жабыңыз. Жалғастыру үшін «Жарайды», шығу үшін «Бас тарту» түймесін басыңыз.
 
 ; *** Startup questions
 PrivilegesRequiredOverrideTitle=Орнату режимін таңдау
 PrivilegesRequiredOverrideInstruction=Орнату режимін таңдаңыз
-PrivilegesRequiredOverrideText1=%1 бағдарламасын барлық пайдаланушыға (әкімші құқықтары қажет) немесе тек өзіңізге орната аласыз.
-PrivilegesRequiredOverrideText2=%1 бағдарламасын тек өзіңізге немесе барлық пайдаланушыға (әкімші құқықтары қажет) орната аласыз.
-PrivilegesRequiredOverrideAllUsers=&Барлық пайдаланушыға орнату
-PrivilegesRequiredOverrideAllUsersRecommended=&Барлық пайдаланушыға орнату (ұсынылады)
-PrivilegesRequiredOverrideCurrentUser=Тек &маған орнату
-PrivilegesRequiredOverrideCurrentUserRecommended=Тек &маған орнату (ұсынылады)
+PrivilegesRequiredOverrideText1=%1 бағдарламасын барлық пайдаланушы үшін (әкімші құқықтары қажет) немесе тек өзіңіз үшін орната аласыз.
+PrivilegesRequiredOverrideText2=%1 бағдарламасын тек өзіңіз үшін немесе барлық пайдаланушы үшін (әкімші құқықтары қажет) орната аласыз.
+PrivilegesRequiredOverrideAllUsers=&Барлық пайдаланушы үшін орнату
+PrivilegesRequiredOverrideAllUsersRecommended=&Барлық пайдаланушы үшін орнату (ұсынылады)
+PrivilegesRequiredOverrideCurrentUser=Тек &мен үшін орнату
+PrivilegesRequiredOverrideCurrentUserRecommended=Тек &мен үшін орнату (ұсынылады)
 
 ; *** Misc. errors
-ErrorCreatingDir="%1" папкасын жасау мүмкін емес
-ErrorTooManyFilesInDir="%1" каталогында файл жасау мүмкін емес, өйткені ішіндегі файл саны тым көп
+ErrorCreatingDir=«%1» қалтасын жасау мүмкін болмады
+ErrorTooManyFilesInDir=«%1» қалтасындағы файлдар саны тым көп болғандықтан, жаңа файл жасау мүмкін болмады
 
 ; *** Setup common messages
 ExitSetupTitle=Орнату бағдарламасынан шығу
-ExitSetupMessage=Орнату соңына дейін аяқталмады. Егер орнатуды тоқтатсаңыз, бағдарлама орнатылмайтын болады.%n%nОрнатуды кейін де қайта бастауға болады.%n%nОрнатуды тоқтатуды қалайсыз ба?
-AboutSetupMenuItem=&Бағдарлама туралы...
+ExitSetupMessage=Орнату аяқталмады. Қазір шықсаңыз, бағдарлама орнатылмайды.%n%nОрнатуды аяқтау үшін орнату бағдарламасын кейін қайта іске қоса аласыз.%n%nОрнату бағдарламасынан шығасыз ба?
+AboutSetupMenuItem=&Орнату бағдарламасы туралы...
 AboutSetupTitle=Орнату бағдарламасы туралы
-AboutSetupMessage=%1, нұсқасы %2%n%3%n%nСайты %1:%n%4
+AboutSetupMessage=%1, %2 нұсқасы%n%3%n%n%1 веб-сайты:%n%4
 AboutSetupNote=
 TranslatorNote=
 
@@ -71,61 +71,61 @@ TranslatorNote=
 ButtonBack=< А&ртқа
 ButtonNext=&Келесі >
 ButtonInstall=&Орнату
-ButtonOK=OK
+ButtonOK=Жарайды
 ButtonCancel=Бас тарту
 ButtonYes=&Иә
-ButtonYesToAll=&Барлығына Иә
+ButtonYesToAll=&Барлығына иә
 ButtonNo=&Жоқ
-ButtonNoToAll=Ба&рлығына Жоқ
+ButtonNoToAll=Ба&рлығына жоқ
 ButtonFinish=А&яқтау
 ButtonBrowse=&Шолу...
 ButtonWizardBrowse=&Шолу...
-ButtonNewFolder=&Папка жасау
+ButtonNewFolder=&Жаңа қалта жасау
 
 ; *** "Select Language" dialog messages
-SelectLanguageTitle=Тіл таңдаңыз
-SelectLanguageLabel=Орнату бағдарламасының тілін таңдаңыз:
+SelectLanguageTitle=Орнату тілін таңдау
+SelectLanguageLabel=Орнату кезінде қолданылатын тілді таңдаңыз.
 
 ; *** Common wizard text
-ClickNext=Жалғастыру үшін «Келесі», бағдарламадан шығу үшін «Бас тарту» кнопкасын басыңыз.
+ClickNext=Жалғастыру үшін «Келесі», орнату бағдарламасынан шығу үшін «Бас тарту» түймесін басыңыз.
 BeveledLabel=
-BrowseDialogTitle=Папка шолу
-BrowseDialogLabel=Қалаған папкаңызды таңдап, «ОК» кнопкасын басыңыз.
-NewFolderName=Жаңа папка
+BrowseDialogTitle=Қалтаны таңдау
+BrowseDialogLabel=Тізімнен қалтаны таңдап, «Жарайды» түймесін басыңыз.
+NewFolderName=Жаңа қалта
 
 ; *** "Welcome" wizard page
-WelcomeLabel1=[name] орнату шеберіне %nқош келдіңіз
-WelcomeLabel2=Бұл бағдарлама сіздің компьютеріңізге [name/ver] орнататын болады.%n%nЖалғастырмас бұрын, артық бағдарламаны жапқан жөн.
+WelcomeLabel1=[name] бағдарламасын орнату шеберіне%nқош келдіңіз
+WelcomeLabel2=Компьютеріңізге [name/ver] орнатылады.%n%nЖалғастырмас бұрын басқа қолданбалардың барлығын жапқан жөн.
 
 ; *** "Password" wizard page
-WizardPassword=Пароль
-PasswordLabel1=Бұл бағдарлама парольмен қорғалған.
-PasswordLabel3=Парольді енгізіп, «Келесі» кнопкасын басыңыз. Јріптің үлкен-кішілігі ескерілетінін еске саламыз.
-PasswordEditLabel=&Пароль:
-IncorrectPassword=Сіз енгізген пароль қате, тағы да қайталап көріңіз.
+WizardPassword=Құпиясөз
+PasswordLabel1=Орнату бағдарламасы құпиясөзбен қорғалған.
+PasswordLabel3=Құпиясөзді енгізіп, «Келесі» түймесін басыңыз. Құпиясөзде бас және кіші әріптер ажыратылады.
+PasswordEditLabel=&Құпиясөз:
+IncorrectPassword=Құпиясөз қате. Қайталап көріңіз.
 
 ; *** "License Agreement" wizard page
-WizardLicense=Лицензиялық Келісім
-LicenseLabel=Орнатуды жалғастырмас бұрын осы келісімді оқып шығыңыз.
-LicenseLabel3=Орнатуды жалғастыру үшін төмендегі Лицензиялық Келісімнің Шарттарын қабылдау керек.
-LicenseAccepted=Келісім шарттарын қ&абылдаймын
-LicenseNotAccepted=Келісім &шарттарын қабылдамаймын
+WizardLicense=Лицензиялық келісім
+LicenseLabel=Жалғастырмас бұрын төмендегі маңызды ақпаратты оқып шығыңыз.
+LicenseLabel3=Лицензиялық келісімді оқып шығыңыз. Орнатуды жалғастыру үшін келісімнің шарттарын қабылдауыңыз керек.
+LicenseAccepted=Келісімнің шарттарын қ&абылдаймын
+LicenseNotAccepted=Келісімнің &шарттарын қабылдамаймын
 
 ; *** "Information" wizard pages
 WizardInfoBefore=Ақпарат
-InfoBeforeLabel=Орнатуды жалғастырмас бұрын осы ақпаратты оқып шығыңыз.
-InfoBeforeClickLabel=Дайын болғанда, «Келесі» кнопкасын басыңыз.
+InfoBeforeLabel=Жалғастырмас бұрын төмендегі маңызды ақпаратты оқып шығыңыз.
+InfoBeforeClickLabel=Орнатуды жалғастыру үшін «Келесі» түймесін басыңыз.
 WizardInfoAfter=Ақпарат
-InfoAfterLabel=Орнатуды жалғастырмас бұрын осы ақпаратты оқып шығыңыз.
-InfoAfterClickLabel=Дайын болғанда, «Келесі» кнопкасын басыңыз.
+InfoAfterLabel=Жалғастырмас бұрын төмендегі маңызды ақпаратты оқып шығыңыз.
+InfoAfterClickLabel=Орнатуды жалғастыру үшін «Келесі» түймесін басыңыз.
 
 ; *** "User Information" wizard page
-WizardUserInfo=Қолданушы туралы ақпарат
-UserInfoDesc=Өзіңіз жайлы біраз ақпарат енгізгеніңізді сұраймыз.
-UserInfoName=Қ&олданушының аты-жөні:
-UserInfoOrg=Жұмыс істейтін &мекемесі:
+WizardUserInfo=Пайдаланушы туралы ақпарат
+UserInfoDesc=Өзіңіз туралы ақпаратты енгізіңіз.
+UserInfoName=&Пайдаланушы аты:
+UserInfoOrg=&Ұйым:
 UserInfoSerial=&Сериялық нөмір:
-UserInfoNameRequired=Есіміңізді енгізу міндетті.
+UserInfoNameRequired=Атыңызды енгізіңіз.
 
 ; *** "Select Destination Location" wizard page
 WizardSelectDir=Орнату қалтасын таңдау
@@ -133,61 +133,61 @@ SelectDirDesc=[name] бағдарламасын қай қалтаға орнат
 SelectDirLabel3=[name] бағдарламасы мына қалтаға орнатылады.
 SelectDirBrowseLabel=Жалғастыру үшін «Келесі» түймесін басыңыз. Басқа қалтаны таңдау үшін «Шолу» түймесін басыңыз.
 DiskSpaceGBLabel=Дискіде кем дегенде [gb] ГБ бос орын қажет.
-DiskSpaceMBLabel=Кем дегенде [mb] Мб бос орын қажет.
-CannotInstallToNetworkDrive=Бағдарлама желілік құрылғыға орнатыла алмайды.
-CannotInstallToUNCPath=Бағдарлама UNC түрінде көрсетілген папкаға орнатыла алмайды.
-InvalidPath=Орнату жолы диск әрпімен бірге түгел жазылуы тиіс; мысалы:%n%nC:\APP%n%nне UNC түрінде:%n%n\\сервер_аты\ресурс_аты
-InvalidDrive=Сіз таңдаған диск не желілік жол қатынасуға дайын емес не олар мүлдем жоқ. Басқасын таңдап көріңіз.
-DiskSpaceWarningTitle=Дискіде орын жоқ
-DiskSpaceWarning=Орнату үшін кем дегенде %1 Кб бос орын қажет, сіз таңдаған дискте небары %2 Кб бос орын бар.%n%nСоған қарамастан орнатуды жалғастырасыз ба?
-DirNameTooLong=Папканың аты не оның жолы тым ұзын.
-InvalidDirName=Сіз көрсеткен папканың аты жарамсыз.
-BadDirName32=Папка атында мына таңбалар болмау керек: %n%n%1
-DirExistsTitle=Папка бар
-DirExists=%1%n%n%n%n папкасы бұрыннан бар. Соған қарамастан жалғастыруды қалайсыз ба?
-DirDoesntExistTitle=Папка жоқ
-DirDoesntExist=%1%n%n%n%n папкасы жоқ. Жасай салайық па?
+DiskSpaceMBLabel=Дискіде кем дегенде [mb] МБ бос орын қажет.
+CannotInstallToNetworkDrive=Бағдарламаны желілік дискіге орнату мүмкін емес.
+CannotInstallToUNCPath=Бағдарламаны UNC жолымен көрсетілген қалтаға орнату мүмкін емес.
+InvalidPath=Диск әрпімен басталатын толық жолды енгізіңіз, мысалы:%n%nC:\APP%n%nНемесе UNC жолын мына пішімде көрсетіңіз:%n%n\\server\share
+InvalidDrive=Таңдалған диск немесе ортақ желілік ресурс жоқ немесе оған қол жеткізу мүмкін емес. Басқасын таңдаңыз.
+DiskSpaceWarningTitle=Дискіде бос орын жеткіліксіз
+DiskSpaceWarning=Орнату үшін кем дегенде %1 КБ бос орын қажет, ал таңдалған дискіде тек %2 КБ бос орын бар.%n%nСонда да жалғастырасыз ба?
+DirNameTooLong=Қалта атауы немесе жолы тым ұзын.
+InvalidDirName=Қалта атауы жарамсыз.
+BadDirName32=Қалта атауында мына таңбаларды қолдануға болмайды:%n%n%1
+DirExistsTitle=Қалта бұрыннан бар
+DirExists=Мына қалта бұрыннан бар:%n%n%1%n%nБағдарламаны осы қалтаға орнатқыңыз келе ме?
+DirDoesntExistTitle=Қалта жоқ
+DirDoesntExist=Мына қалта жоқ:%n%n%1%n%nҚалтаны жасау керек пе?
 
 ; *** "Select Components" wizard page
-WizardSelectComponents=Компонент таңдау
-SelectComponentsDesc=Қай компоненттер орнатылуға тиіс?
-SelectComponentsLabel2=Қалаған компоненттердің алдына белгі қойыңыз; орнатылуға тиіс емес компоненттен белгіні алып тастаңыз. Дайын болғанда, «Келесі» кнопкасын басыңыз.
-FullInstallation=Толығымен орнату
-CompactInstallation=Шағын орнату
-CustomInstallation=Таңдаумен орнату
-NoUninstallWarningTitle=Орнатылған компоненттер
-NoUninstallWarning=Орнату бағдарламасы мына компоненттердің орнатылғанын тапты:%n%n%1%n%nТаңдауды болдырмау оларды бәрібір жоймайды.%n%nЖалғастырайық па?
-ComponentSize1=%1 Кб
-ComponentSize2=%1 Мб
-ComponentsDiskSpaceGBLabel=Таңдалған бөліктер үшін дискіде кем дегенде [gb] ГБ орын қажет.
-ComponentsDiskSpaceMBLabel=Қазіргі таңдауға кем дегенде [mb] Мб бос орын керек.
+WizardSelectComponents=Компоненттерді таңдау
+SelectComponentsDesc=Қандай компоненттерді орнату керек?
+SelectComponentsLabel2=Орнатқыңыз келетін компоненттерді белгілеңіз, ал қажет еместерінен белгіні алып тастаңыз. Жалғастыру үшін «Келесі» түймесін басыңыз.
+FullInstallation=Толық орнату
+CompactInstallation=Ықшам орнату
+CustomInstallation=Таңдап орнату
+NoUninstallWarningTitle=Бұрын орнатылған компоненттер
+NoUninstallWarning=Компьютеріңізге мына компоненттер бұрын орнатылған:%n%n%1%n%nОлардан белгіні алып тастасаңыз да, бұл компоненттер жойылмайды.%n%nСонда да жалғастырасыз ба?
+ComponentSize1=%1 КБ
+ComponentSize2=%1 МБ
+ComponentsDiskSpaceGBLabel=Таңдалған компоненттер үшін дискіде кем дегенде [gb] ГБ бос орын қажет.
+ComponentsDiskSpaceMBLabel=Таңдалған компоненттер үшін дискіде кем дегенде [mb] МБ бос орын қажет.
 
 ; *** "Select Additional Tasks" wizard page
-WizardSelectTasks=Қосымша тапсырма таңдаңыз
-SelectTasksDesc=Қосымша қандай тапсырма орындау керек?
-SelectTasksLabel2=[name] орнату кезінде орындалатын тапсырма таңдаңыз да, «Келесі» кнопкасын басыңыз.
+WizardSelectTasks=Қосымша тапсырмаларды таңдау
+SelectTasksDesc=Қандай қосымша тапсырмаларды орындау керек?
+SelectTasksLabel2=[name] бағдарламасын орнату кезінде орындалатын қосымша тапсырмаларды таңдап, «Келесі» түймесін басыңыз.
 
 ; *** "Select Start Menu Folder" wizard page
-WizardSelectProgramGroup=«Бастау» менюіндегі папканы таңдаңыз
-SelectStartMenuFolderDesc=Лақаптар қай жерде жасалуы тиіс?
-SelectStartMenuFolderLabel3=Орнату бағдарламасы лақаптарды «Бастау» менюінің мына папкасына жасайды.
+WizardSelectProgramGroup=«Бастау» мәзіріндегі қалтаны таңдау
+SelectStartMenuFolderDesc=Бағдарламаның төте жолдарын қайда жасау керек?
+SelectStartMenuFolderLabel3=Бағдарламаның төте жолдары «Бастау» мәзіріндегі мына қалтада жасалады.
 SelectStartMenuFolderBrowseLabel=Жалғастыру үшін «Келесі» түймесін басыңыз. Басқа қалтаны таңдау үшін «Шолу» түймесін басыңыз.
-MustEnterGroupName=Сіз папканың атын енгізуіңіз тиіс.
-GroupNameTooLong=Папканың аты не оның жолы тым ұзақ.
-InvalidGroupName=Сіз көрсеткен папканың аты жарамсыз.
-BadGroupName=Папка атында мына таңбалар болмау керек: %n%n%1
-NoProgramGroupCheck2=«Бастау» менюі&нде папка жасалмасын
+MustEnterGroupName=Қалта атауын енгізіңіз.
+GroupNameTooLong=Қалта атауы немесе жолы тым ұзын.
+InvalidGroupName=Қалта атауы жарамсыз.
+BadGroupName=Қалта атауында мына таңбаларды қолдануға болмайды:%n%n%1
+NoProgramGroupCheck2=«Бастау» мәзірінде &қалта жасамау
 
 ; *** "Ready to Install" wizard page
-WizardReady=Орнатуды бастауға бәрі дайын
-ReadyLabel1=[name] сіздің компьютерге орнатылуға дайын тұр.
+WizardReady=Орнатуға дайын
+ReadyLabel1=[name] бағдарламасын компьютеріңізге орнатуға бәрі дайын.
 ReadyLabel2a=Орнатуды жалғастыру үшін «Орнату» түймесін басыңыз. Параметрлерді қарап шығу немесе өзгерту үшін «Артқа» түймесін басыңыз.
 ReadyLabel2b=Орнатуды жалғастыру үшін «Орнату» түймесін басыңыз.
-ReadyMemoUserInfo=Қолданушы туралы ақпарат:
-ReadyMemoDir=Орнатылатын папка:
+ReadyMemoUserInfo=Пайдаланушы туралы ақпарат:
+ReadyMemoDir=Орнату қалтасы:
 ReadyMemoType=Орнату түрі:
-ReadyMemoComponents=Таңдалған компонент:
-ReadyMemoGroup=«Бастау» менюіндегі папка:
+ReadyMemoComponents=Таңдалған компоненттер:
+ReadyMemoGroup=«Бастау» мәзіріндегі қалта:
 ReadyMemoTasks=Қосымша тапсырмалар:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
@@ -215,41 +215,41 @@ ArchiveUnsupportedFormat=Мұрағат пішіміне қолдау көрсе
 ; *** "Preparing to Install" wizard page
 WizardPreparing=Орнатуға дайындық
 PreparingDesc=[name] бағдарламасын орнатуға дайындық жүруде.
-PreviousInstallNotCompleted=Алдыңғы рет жасалған орнату не жою аяғына дейін жүргізілмеді. Сол орнатуды аяқтау үшін компьютерді қайта қосу керек.%n%nСодан кейін орнату бағдарламасын қосып, [name] орнатуын аяқтау керек.
-CannotContinue=Орнатуды жалғастыру мүмкін емес, шығу үшін «Бас тарту» кнопкасын басыңыз.
-ApplicationsFound=Мына бағдарламалар орнату кезінде жаңартылатын файлдарды пайдалануда. Орнату кезінде осы бағдарламаларды жабуға рұқсат берген жөн.
-ApplicationsFound2=Мына бағдарламалар орнату кезінде жаңартылатын файлдарды пайдалануда. Орнату кезінде осы бағдарламаларды жабуға рұқсат берген жөн. Орнату аяқталған соң бағдарламалар қайтадан ашылады.
-CloseApplications=Бағ&дарламаларды өздігінен жабу
-DontCloseApplications=Бағдарламаларды &жаппау
+PreviousInstallNotCompleted=Алдыңғы орнату немесе жою әрекеті аяқталмады. Бұл әрекетті аяқтау үшін компьютерді қайта іске қосыңыз.%n%nСодан кейін [name] бағдарламасын орнатуды аяқтау үшін орнату бағдарламасын қайта іске қосыңыз.
+CannotContinue=Орнатуды жалғастыру мүмкін емес. Шығу үшін «Бас тарту» түймесін басыңыз.
+ApplicationsFound=Мына қолданбалар орнату кезінде жаңартылатын файлдарды пайдаланып жатыр. Орнату бағдарламасына осы қолданбаларды автоматты түрде жабуға рұқсат берген жөн.
+ApplicationsFound2=Мына қолданбалар орнату кезінде жаңартылатын файлдарды пайдаланып жатыр. Орнату бағдарламасына осы қолданбаларды автоматты түрде жабуға рұқсат берген жөн. Орнату аяқталғаннан кейін ол қолданбаларды қайта іске қосуға тырысады.
+CloseApplications=Қолданбаларды &автоматты түрде жабу
+DontCloseApplications=Қолданбаларды &жаппау
 ErrorCloseApplications=Орнату бағдарламасы барлық қолданбаны автоматты түрде жаба алмады. Жалғастырмас бұрын жаңартылуы тиіс файлдарды пайдаланып жатқан барлық қолданбаны жабыңыз.
 PrepareToInstallNeedsRestart=Орнату бағдарламасы компьютерді қайта іске қосуы керек. Компьютер қайта іске қосылғаннан кейін [name] бағдарламасын орнатуды аяқтау үшін орнату бағдарламасын қайта іске қосыңыз.%n%nКомпьютерді қазір қайта іске қосу керек пе?
 
 ; *** "Installing" wizard page
 WizardInstalling=Орнату
-InstallingLabel=[name] сіздің компьютерге орнатылып біткенше күте тұрыңыз.
+InstallingLabel=[name] бағдарламасы компьютеріңізге орнатылғанша күтіңіз.
 
 ; *** "Setup Completed" wizard page
-FinishedHeadingLabel=[name] орнату Шеберін аяқтау
-FinishedLabelNoIcons=[name] бағдарламасы сіздің компьютерге орнатылды.
-FinishedLabel=[name] бағдарламасы сіздің компьютерге орнатылды. Оны сәйкес белгімен қосуға болады.
+FinishedHeadingLabel=[name] бағдарламасын орнатуды аяқтау
+FinishedLabelNoIcons=[name] бағдарламасы компьютеріңізге орнатылды.
+FinishedLabel=[name] бағдарламасы компьютеріңізге орнатылды. Оны жасалған төте жолдар арқылы іске қосуға болады.
 ClickFinish=Орнату бағдарламасынан шығу үшін «Аяқтау» түймесін басыңыз.
-FinishedRestartLabel=[name] орнатуды аяқтау үшін компьютерді қайта қосу керек. Компьютерді қайта қосайық па?
-FinishedRestartMessage=[name] орнатуды аяқтау үшін компьютерді қайта қосу керек.%n%nКомпьютерді қайта қосайық па?
+FinishedRestartLabel=[name] бағдарламасын орнатуды аяқтау үшін компьютерді қайта іске қосу керек. Қазір қайта іске қосқыңыз келе ме?
+FinishedRestartMessage=[name] бағдарламасын орнатуды аяқтау үшін компьютерді қайта іске қосу керек.%n%nҚазір қайта іске қосқыңыз келе ме?
 ShowReadmeCheck=README файлын оқу
-YesRadio=&Иә, компьютер қайта қосылсын
-NoRadio=&Жоқ, кейінге қалдырылсын
-RunEntryExec=%1 ашу
-RunEntryShellExec=%1 ашу
+YesRadio=&Иә, компьютерді қазір қайта іске қосу
+NoRadio=&Жоқ, компьютерді кейін қайта іске қосамын
+RunEntryExec=%1 бағдарламасын іске қосу
+RunEntryShellExec=%1 файлын ашу
 
 ; *** "Setup Needs the Next Disk" stuff
-ChangeDiskTitle=Келесі дискті енгізу қажет
-SelectDiskLabel2=%1 дискісін салып, «OK» түймесін басыңыз.%n%nЕгер дискідегі файлдар төменде көрсетілген қалтадан басқа қалтада болса, дұрыс жолды енгізіңіз немесе «Шолу» түймесін басыңыз.
+ChangeDiskTitle=Келесі диск қажет
+SelectDiskLabel2=№%1 дискіні салып, «Жарайды» түймесін басыңыз.%n%nЕгер дискідегі файлдар төменде көрсетілген қалтадан басқа қалтада болса, дұрыс жолды енгізіңіз немесе «Шолу» түймесін басыңыз.
 PathLabel=&Жол:
-FileNotInDir2="%1" файлы "%2" папкасында табылмады. Дұрыс дискті салыңыз не басқа папка көрсетіңіз.
-SelectDirectoryLabel=Келесі дисктің жолын енгізіңіз.
+FileNotInDir2=«%2» қалтасында «%1» файлы табылмады. Дұрыс дискіні салыңыз немесе басқа қалтаны таңдаңыз.
+SelectDirectoryLabel=Келесі дискінің орналасқан жерін көрсетіңіз.
 
 ; *** Installation phase messages
-SetupAborted=Орнату аяқталмады.%n%nПайда болған проблемаларды жойып, қайта көріңіз.
+SetupAborted=Орнату аяқталмады.%n%nМәселені шешіп, орнату бағдарламасын қайта іске қосыңыз.
 AbortRetryIgnoreSelectAction=Әрекетті таңдаңыз
 AbortRetryIgnoreRetry=&Қайталап көру
 AbortRetryIgnoreIgnore=Қатені &елемей жалғастыру
@@ -259,38 +259,38 @@ RetryCancelRetry=&Қайталап көру
 RetryCancelCancel=Бас тарту
 
 ; *** Installation status messages
-StatusClosingApplications=Бағдарламаларды жабу...
-StatusCreateDirs=Папка жасау...
-StatusExtractFiles=Файлдарды шығару...
+StatusClosingApplications=Қолданбалар жабылуда...
+StatusCreateDirs=Қалталар жасалуда...
+StatusExtractFiles=Файлдар шығарылуда...
 StatusDownloadFiles=Файлдар жүктеп алынуда...
-StatusCreateIcons=Бағдарлама лақаптарын жасау...
-StatusCreateIniEntries=INI-файлдарын жасау...
-StatusCreateRegistryEntries=Реестр жазбаларын орналастыру...
-StatusRegisterFiles=Файлдарды тіркеу...
-StatusSavingUninstall=Бағдарламаны жою туралы ақпаратты сақтау...
-StatusRunProgram=Орнатуды аяқтау...
-StatusRestartingApplications=Бағдарламаларды қайтадан жүктеу...
-StatusRollback=Жасалған өзгертулерді қалпына келтіру...
+StatusCreateIcons=Төте жолдар жасалуда...
+StatusCreateIniEntries=INI файлдарында жазбалар жасалуда...
+StatusCreateRegistryEntries=Тізілім жазбалары жасалуда...
+StatusRegisterFiles=Файлдар тіркелуде...
+StatusSavingUninstall=Бағдарламаны жою туралы ақпарат сақталуда...
+StatusRunProgram=Орнату аяқталуда...
+StatusRestartingApplications=Қолданбалар қайта іске қосылуда...
+StatusRollback=Өзгерістерден бас тартылуда...
 
 ; *** Misc. errors
 ErrorInternal2=Ішкі қате: %1
-ErrorFunctionFailedNoCode=%1: қате
-ErrorFunctionFailed=%1: қате; коды %2
-ErrorFunctionFailedWithMessage=%1: қате; коды %2.%n%3
-ErrorExecutingProgram=%1%n файлын жегу мүмкін емес
+ErrorFunctionFailedNoCode=%1 орындалмады
+ErrorFunctionFailed=%1 орындалмады. Қате коды: %2
+ErrorFunctionFailedWithMessage=%1 орындалмады. Қате коды: %2.%n%3
+ErrorExecutingProgram=Файлды іске қосу мүмкін болмады:%n%1
 
 ; *** Registry errors
-ErrorRegOpenKey=Реестр кілтін ашуда қате:%n%1\%2
-ErrorRegCreateKey=Реестр кілтін жасауда қате:%n%1\%2
-ErrorRegWriteKey=Реестр кілтін жазуда қате:%n%1\%2
+ErrorRegOpenKey=Тізілім кілтін ашу кезінде қате пайда болды:%n%1\%2
+ErrorRegCreateKey=Тізілім кілтін жасау кезінде қате пайда болды:%n%1\%2
+ErrorRegWriteKey=Тізілім кілтіне жазу кезінде қате пайда болды:%n%1\%2
 
 ; *** INI errors
-ErrorIniEntry="%1" INI-файлына жазу қосу мүмкін емес.
+ErrorIniEntry=«%1» INI файлына жазба қосу мүмкін болмады.
 
 ; *** File copying errors
 FileAbortRetryIgnoreSkipNotRecommended=Бұл файлды &өткізіп жіберу (ұсынылмайды)
 FileAbortRetryIgnoreIgnoreNotRecommended=Қатені &елемей жалғастыру (ұсынылмайды)
-SourceIsCorrupted=Бастапқы файлдар зақымданған
+SourceIsCorrupted=Бастапқы файл зақымдалған
 SourceDoesntExist="%1" бастапқы файлы табылмады
 SourceVerificationFailed=Бастапқы файлды тексеру сәтсіз аяқталды: %1
 VerificationSignatureDoesntExist=«%1» қолтаңба файлы жоқ
@@ -303,7 +303,7 @@ VerificationFileHashIncorrect=Файлдың хэш мәні қате
 ExistingFileReadOnly2=Бар файл тек оқуға арналғандықтан, оны ауыстыру мүмкін болмады.
 ExistingFileReadOnlyRetry=«Тек оқуға арналған» төлсипатын &алып тастап, қайталап көру
 ExistingFileReadOnlyKeepExisting=Бар файлды &сақтау
-ErrorReadingExistingDest=Файл оқу кезінде қате кетті:
+ErrorReadingExistingDest=Бар файлды оқу кезінде қате пайда болды:
 FileExistsSelectAction=Әрекетті таңдаңыз
 FileExists2=Бұл файл бұрыннан бар.
 FileExistsOverwriteExisting=Бар файлды &ауыстыру
@@ -314,18 +314,18 @@ ExistingFileNewer2=Бар файл орнатылатын файлдан жаң�
 ExistingFileNewerOverwriteExisting=Бар файлды &ауыстыру
 ExistingFileNewerKeepExisting=Бар файлды &сақтау (ұсынылады)
 ExistingFileNewerOverwriteOrKeepAll=&Келесі қайшылықтарда да осы әрекетті орындау
-ErrorChangingAttr=Файл атрибутын өзгерту кезінде қате кетті:
-ErrorCreatingTemp=Папка ішіне файл жасау кезінде қате кетті:
-ErrorReadingSource=Бастапқы файлды оқу кезінде қате кетті:
-ErrorCopying=Файлды көшіру кезінде қате кетті:
+ErrorChangingAttr=Бар файлдың төлсипаттарын өзгерту кезінде қате пайда болды:
+ErrorCreatingTemp=Мақсатты қалтада файл жасау кезінде қате пайда болды:
+ErrorReadingSource=Бастапқы файлды оқу кезінде қате пайда болды:
+ErrorCopying=Файлды көшіру кезінде қате пайда болды:
 ErrorDownloading=Файлды жүктеп алу кезінде қате пайда болды:
 ErrorExtracting=Файлдарды мұрағаттан шығару кезінде қате пайда болды:
-ErrorReplacingExistingFile=Файлды ауыстыру кезінде қате кетті:
+ErrorReplacingExistingFile=Бар файлды ауыстыру кезінде қате пайда болды:
 ErrorRestartReplace=RestartReplace қатесі:
-ErrorRenamingTemp=Папка ішінде файлды қайта атау кезінде қате кетті:
+ErrorRenamingTemp=Мақсатты қалтадағы файлдың атауын өзгерту кезінде қате пайда болды:
 ErrorRegisterServer=DLL/OCX тіркеу мүмкін емес: %1
 ErrorRegSvr32Failed=RegSvr32 %1 кодын қайтарып, сәтсіз аяқталды
-ErrorRegisterTypeLib=Тип жинағын (Type Library) тіркеу мүмкін емес: %1
+ErrorRegisterTypeLib=Түрлер кітапханасын тіркеу мүмкін болмады: %1
 
 ; *** Uninstall display name markings
 UninstallDisplayNameMark=%1 (%2)
@@ -336,38 +336,38 @@ UninstallDisplayNameMarkAllUsers=Барлық пайдаланушылар
 UninstallDisplayNameMarkCurrentUser=Ағымдағы пайдаланушы
 
 ; *** Post-installation errors
-ErrorOpeningReadme=README файлын ашу кезінде қате кетті.
-ErrorRestartingComputer=Орнату бағдарламасы компьютерді қайта қоса алмады. Компьютерді қолдан қайта қосыңыз.
+ErrorOpeningReadme=README файлын ашу кезінде қате пайда болды.
+ErrorRestartingComputer=Орнату бағдарламасы компьютерді қайта іске қоса алмады. Компьютерді өзіңіз қайта іске қосыңыз.
 
 ; *** Uninstaller messages
-UninstallNotFound="%1" файлы табылмады, жоюды жалғастыру мүмкін емес.
-UninstallOpenError="%1" файлы ашылмады. Жоюды жалғастыру мүмкін емес
-UninstallUnsupportedVer="%1" жою үшін арналған протокол файлы жою бағдарламасының бұл нұсқасына таныс емес. Жоюды жалғастыру мүмкін емес
-UninstallUnknownEntry=Жою үшін арналған протоколда белгісіз пункт табылды (%1)
-ConfirmUninstall=Сіз шынымен %1 және оның барлық компонентін жоюды қалайсыз ба?
-UninstallOnlyOnWin64=Бұл бағдарламаны тек 64-биттік Windows ортасында жоюға болады.
-OnlyAdminCanUninstall=Бұл бағдарламаны тек администратор құқықтары бар қолданушы жоя алады.
-UninstallStatusLabel=%1 компьютеріңізден жойылып біткенше күте тұрыңыз.
+UninstallNotFound=«%1» файлы табылмады. Бағдарламаны жою мүмкін емес.
+UninstallOpenError=«%1» файлын ашу мүмкін болмады. Бағдарламаны жою мүмкін емес.
+UninstallUnsupportedVer=Жою бағдарламасының бұл нұсқасы «%1» журнал файлының пішімін танымайды. Бағдарламаны жою мүмкін емес.
+UninstallUnknownEntry=Жою журналынан белгісіз жазба (%1) табылды.
+ConfirmUninstall=%1 бағдарламасын барлық компонентімен бірге толығымен жойғыңыз келе ме?
+UninstallOnlyOnWin64=Бұл бағдарламаны тек 64 биттік Windows жүйесінде жоюға болады.
+OnlyAdminCanUninstall=Бұл бағдарламаны тек әкімші құқықтары бар пайдаланушы жоя алады.
+UninstallStatusLabel=%1 бағдарламасы компьютеріңізден жойылғанша күтіңіз.
 UninstalledAll=%1 бағдарламасы компьютеріңізден толығымен жойылды.
-UninstalledMost=%1 жою аяқталды.%n%nКейбір элементтерді жою мүмкін болмады, сондықтан оларды қолдан жою керек болады.
+UninstalledMost=%1 бағдарламасын жою аяқталды.%n%nКейбір элементтерді жою мүмкін болмады. Оларды өзіңіз жоя аласыз.
 UninstalledAndNeedsRestart=%1 бағдарламасын жоюды аяқтау үшін компьютерді қайта іске қосу керек.%n%nҚазір қайта іске қосқыңыз келе ме?
-UninstallDataCorrupted="%1" файлы зақымданған. Жоюды жалғастыру мүмкін емес
+UninstallDataCorrupted=«%1» файлы зақымдалған. Бағдарламаны жою мүмкін емес.
 
 ; *** Uninstallation phase messages
-ConfirmDeleteSharedFileTitle=Ортақ файлды жою?
-ConfirmDeleteSharedFile2=Жүйедегі мына ортақ файл басқа ешқандай бағдарламамен қолданбаған сияқты. Осы файлды жоюды мақұлдайсыз ба?%n%nЕгер осы файлды басқа бір бағдарламалар қолданатын болса, олар дұрыс жұмыс істемей қалуы мүмкін. Егер не істеріңізді білмесеңіз, «Жоқ» кнопкасын басыңыз. Жойылмай қалған файл жүйеңізге теріс әсер етпейді.
-SharedFileNameLabel=Файл аты:
+ConfirmDeleteSharedFileTitle=Ортақ файлды жою керек пе?
+ConfirmDeleteSharedFile2=Жүйе деректеріне сәйкес, төмендегі ортақ файлды енді ешбір бағдарлама пайдаланбайды. Бұл файлды жою керек пе?%n%nФайлды әлі де пайдаланатын бағдарламалар болса, оны жойғаннан кейін олар дұрыс жұмыс істемеуі мүмкін. Сенімді болмасаңыз, «Жоқ» түймесін басыңыз. Файлды жүйеде қалдырудың зияны жоқ.
+SharedFileNameLabel=Файл атауы:
 SharedFileLocationLabel=Орналасуы:
 WizardUninstalling=Жою күйі
-StatusUninstalling=%1 жою...
+StatusUninstalling=%1 бағдарламасы жойылуда...
 
 ; *** Shutdown block reasons
-ShutdownBlockReasonInstallingApp=%1 орнату.
-ShutdownBlockReasonUninstallingApp=%1 жою.
+ShutdownBlockReasonInstallingApp=%1 бағдарламасы орнатылуда.
+ShutdownBlockReasonUninstallingApp=%1 бағдарламасы жойылуда.
 
 [CustomMessages]
-UninstallProgram=%1 жою
-LaunchProgram=%1 ашу
+UninstallProgram=%1 бағдарламасын жою
+LaunchProgram=%1 бағдарламасын іске қосу
 ShortcutComment=FolderDock — тапсырмалар тақтасындағы қалталар
 UpgradeWithoutElevation=Ағымдағы пайдаланушыға орнатылған нұсқаны жаңарту үшін орнату бағдарламасын әкімші құқықтарынсыз іске қосыңыз.
 UninstallerMissing=Жүйеде тіркелген FolderDock жою бағдарламасы табылмады.

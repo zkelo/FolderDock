@@ -51,9 +51,11 @@ function Assert-Language([string] $Tag, $Strings) {
     foreach ($key in 'ManagerIntro.Text', 'AutoInstall_Help', 'Preview_Help') {
         if ($Tag -ne 'en-US' -and $Strings[$key] -ceq $english[$key]) { throw "Untranslated $key in $Tag." }
     }
-    if ($Strings['Search_ResultLimit'] -cnotmatch '500' -or
-        $Strings['Search_Placeholder'] -cnotmatch 'Ctrl\+F' -or
-        $Strings['Tooltip_ClosePopup'] -cnotmatch 'Esc') { throw "Wrong limit or shortcut in $Tag." }
+    $find = if ($Tag -eq 'de') { 'Strg+F' } else { 'Ctrl+F' }
+    $close = if ($Tag -eq 'fr') { 'Échap' } else { 'Esc' }
+    if (!$Strings['Search_ResultLimit'].Contains('500') -or
+        !$Strings['Search_Placeholder'].Contains($find) -or
+        !$Strings['Tooltip_ClosePopup'].Contains($close)) { throw "Wrong limit or shortcut in $Tag." }
     if ($indexedSearch[$Tag] -cne $Strings['Search_Placeholder']) { throw "Wrong search text for $Tag in FolderDock.pri." }
 }
 

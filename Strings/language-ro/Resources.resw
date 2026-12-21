@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Adăugați un folder pentru a crea o comandă rapidă. Faceți clic dreapta pe ea în listă și alegeți „Fixați în bara de activități”. Un clic pe pictogramă afișează conținutul folderului într-o fereastră pop-up.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Adăugați un folder pentru a crea o comandă rapidă. Faceți clic dreapta pe folderul din listă și alegeți „Fixați în bara de activități”. Un clic pe pictogramă afișează conținutul folderului într-o fereastră pop-up.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Adăugați un folder</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Căutați actualizări</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Descărcați și instalați automat actualizările</value></data>

@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>U redu</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Dodajte mapu da biste stvorili prečac. Desnom tipkom miša kliknite prečac na popisu i odaberite „Prikvači na programsku traku”. Klikom na ikonu otvarate sadržaj mape u skočnom prozoru.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Dodajte mapu da biste stvorili prečac. Desnom tipkom miša kliknite mapu na popisu i odaberite „Prikvači na programsku traku”. Klikom na ikonu otvarate sadržaj mape u skočnom prozoru.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Dodaj mapu</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Provjeri ima li ažuriranja</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Automatski preuzmi i instaliraj ažuriranja</value></data>

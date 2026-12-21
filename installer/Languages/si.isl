@@ -39,7 +39,7 @@ WindowsVersionNotSupported=මෙම වැඩසටහන ඔබේ පරි�
 WindowsServicePackRequired=මෙම වැඩසටහනට %1 Service Pack %2 හෝ ඊට පසු අනුවාදයක් අවශ්‍යයි.
 NotOnThisPlatform=මෙම වැඩසටහන %1 මත ධාවනය කළ නොහැක.
 OnlyOnThisPlatform=මෙම වැඩසටහන %1 මත ධාවනය කළ යුතුය.
-OnlyOnTheseArchitectures=මෙම වැඩසටහන ස්ථාපනය කළ හැක්කේ පහත ප්‍රොසෙසර සැකසුම් සඳහා නිර්මාණය කළ Windows අනුවාදවල පමණි:%n%n%1
+OnlyOnTheseArchitectures=මෙම වැඩසටහන ස්ථාපනය කළ හැක්කේ පහත දැක්වෙන ප්‍රොසෙසර වර්ග සඳහා නිර්මාණය කළ Windows අනුවාදවල පමණි:%n%n%1
 WinVersionTooLowError=මෙම වැඩසටහනට %1 හි %2 අනුවාදය හෝ ඊට පසු අනුවාදයක් අවශ්‍යයි.
 WinVersionTooHighError=මෙම වැඩසටහන %1 හි %2 අනුවාදයේ හෝ ඊට පසු අනුවාදවල ස්ථාපනය කළ නොහැක.
 AdminPrivilegesRequired=මෙම වැඩසටහන ස්ථාපනය කිරීමට ඔබ පරිපාලකයකු ලෙස පුරනය වී සිටිය යුතුය.
@@ -59,7 +59,7 @@ PrivilegesRequiredOverrideCurrentUserRecommended=මා සඳහා පමණ�
 
 ; *** Misc. errors
 ErrorCreatingDir=ස්ථාපකයට “%1” ෆෝල්ඩරය සෑදිය නොහැකි විය
-ErrorTooManyFilesInDir=“%1” ෆෝල්ඩරයේ ගොනු බොහෝ වැඩි බැවින් එහි අලුත් ගොනුවක් සෑදිය නොහැකි විය
+ErrorTooManyFilesInDir=“%1” ෆෝල්ඩරයේ ගොනු ඕනෑවට වඩා ඇති බැවින් එහි අලුත් ගොනුවක් සෑදිය නොහැකි විය
 
 ; *** Setup common messages
 ExitSetupTitle=ස්ථාපකයෙන් පිටවීම
@@ -166,9 +166,9 @@ ComponentsDiskSpaceGBLabel=වත්මන් තේරීම සඳහා ත�
 ComponentsDiskSpaceMBLabel=වත්මන් තේරීම සඳහා තැටියේ අවම වශයෙන් [mb] MB ඉඩක් අවශ්‍යයි.
 
 ; *** "Select Additional Tasks" wizard page
-WizardSelectTasks=අමතර කාර්ය තෝරන්න
-SelectTasksDesc=ඉටු කළ යුත්තේ කුමන අමතර කාර්යද?
-SelectTasksLabel2=[name] ස්ථාපනය කරන අතරතුර ස්ථාපකය විසින් ඉටු කළ යුතු අමතර කාර්ය තෝරා “ඊළඟ” ක්ලික් කරන්න.
+WizardSelectTasks=අමතර කාර්යයන් තෝරන්න
+SelectTasksDesc=ඉටු කළ යුතු අමතර කාර්යයන් මොනවාද?
+SelectTasksLabel2=[name] ස්ථාපනය කරන අතරතුර ස්ථාපකය විසින් ඉටු කළ යුතු අමතර කාර්යයන් තෝරා “ඊළඟ” ක්ලික් කරන්න.
 
 ; *** "Select Start Menu Folder" wizard page
 WizardSelectProgramGroup=ආරම්භක මෙනුවේ ෆෝල්ඩරයක් තෝරන්න
@@ -191,7 +191,7 @@ ReadyMemoDir=ස්ථාපන ස්ථානය:
 ReadyMemoType=ස්ථාපන වර්ගය:
 ReadyMemoComponents=තෝරාගත් සංරචක:
 ReadyMemoGroup=ආරම්භක මෙනුවේ ෆෝල්ඩරය:
-ReadyMemoTasks=අමතර කාර්ය:
+ReadyMemoTasks=අමතර කාර්යයන්:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
 DownloadingLabel2=ගොනු බාගත කරමින්...
@@ -313,7 +313,7 @@ FileExistsOverwriteExisting=පවතින ගොනුව මත ලියන�
 FileExistsKeepExisting=පවතින ගොනුව තබා ගන්න (&K)
 FileExistsOverwriteOrKeepAll=ඉදිරි ගැටුම්වලදී ද මෙයම කරන්න (&D)
 ExistingFileNewerSelectAction=ක්‍රියාවක් තෝරන්න
-ExistingFileNewer2=පවතින ගොනුව ස්ථාපනය කිරීමට උත්සාහ කරන ගොනුවට වඩා අලුත්ය.
+ExistingFileNewer2=දැනට පවතින ගොනුව, ස්ථාපකය ස්ථාපනය කිරීමට උත්සාහ කරන ගොනුවට වඩා අලුත්ය.
 ExistingFileNewerOverwriteExisting=පවතින ගොනුව මත ලියන්න (&O)
 ExistingFileNewerKeepExisting=පවතින ගොනුව තබා ගන්න (&K) (නිර්දේශිතයි)
 ExistingFileNewerOverwriteOrKeepAll=ඉදිරි ගැටුම්වලදී ද මෙයම කරන්න (&D)
@@ -358,7 +358,7 @@ UninstallDataCorrupted=“%1” ගොනුවට හානි වී ඇත. �
 
 ; *** Uninstallation phase messages
 ConfirmDeleteSharedFileTitle=හවුල් ගොනුව ඉවත් කරන්නද?
-ConfirmDeleteSharedFile2=පද්ධතියට අනුව පහත හවුල් ගොනුව දැන් කිසිදු වැඩසටහනක් භාවිත නොකරයි. අස්ථාපකය මෙම හවුල් ගොනුව ඉවත් කරන්නද?%n%nයම් වැඩසටහනක් තවමත් මෙම ගොනුව භාවිත කරන්නේ නම් එය ඉවත් කළ විට එම වැඩසටහන නිසි ලෙස ක්‍රියා නොකරනු ඇත. ඔබට විශ්වාස නැත්නම් “නැහැ” තෝරන්න. ගොනුව පද්ධතියේ තබා ගැනීමෙන් කිසිදු හානියක් සිදු නොවේ.
+ConfirmDeleteSharedFile2=පද්ධතියට අනුව පහත හවුල් ගොනුව දැන් කිසිදු වැඩසටහනක් භාවිත නොකරයි. අස්ථාපකය මඟින් මෙම හවුල් ගොනුව ඉවත් කරන්නද?%n%nයම් වැඩසටහනක් තවමත් මෙම ගොනුව භාවිත කරන්නේ නම් එය ඉවත් කළ විට එම වැඩසටහන නිසි ලෙස ක්‍රියා නොකිරීමට ඉඩ ඇත. ඔබට විශ්වාස නැත්නම් “නැහැ” තෝරන්න. ගොනුව පද්ධතියේ තබා ගැනීමෙන් කිසිදු හානියක් සිදු නොවේ.
 SharedFileNameLabel=ගොනුවේ නම:
 SharedFileLocationLabel=ස්ථානය:
 WizardUninstalling=අස්ථාපනයේ තත්ත්වය

@@ -10,8 +10,8 @@ LanguageCodePage=0
 
 ; *** Application titles
 SetupAppTitle=Installasie
-SetupWindowTitle=Installasie - %1
-UninstallAppTitle=Verwyder
+SetupWindowTitle=Installasie – %1
+UninstallAppTitle=Verwydering
 UninstallAppFullTitle=Verwyder %1
 
 ; *** Misc. common
@@ -20,50 +20,50 @@ ConfirmTitle=Bevestig
 ErrorTitle=Fout
 
 ; *** SetupLdr messages
-SetupLdrStartupMessage=Hierdie program sal %1 installeer. Wil u voortgaan?
-LdrCannotCreateTemp=Onmoontlik om 'n tydelike leer te skep. Installasie gestaak.
-LdrCannotExecTemp=Onmoontlik om 'n uitvoerbare leer in die tydelike vouer te skep. Installasie gestaak.
+SetupLdrStartupMessage=%1 sal geïnstalleer word. Wil jy voortgaan?
+LdrCannotCreateTemp=Kon nie ’n tydelike lêer skep nie. Die installasie is gestaak
+LdrCannotExecTemp=Kon nie die lêer in die tydelike vouer uitvoer nie. Die installasie is gestaak
 HelpTextNote=
 
 ; *** Startup error messages
 LastErrorMessage=%1.%n%nFout %2: %3
-SetupFileMissing=Die leer %1 word vermis in die installasiegids. Korrigeer die fout of verkry 'n nuwe weergawe van die program.
-SetupFileCorrupt=Die installasie leers is korrup. Verkry 'n nuwe weergawe van die program.
-SetupFileCorruptOrWrongVer=Die installasieleers is korrup, of onversoenbaar met hierdie weergawe van Installeerder. Korrigeer die problem of verkry 'n nuwe weergawe van die program.
-InvalidParameter='n Ongeldige parameter is deurgegee op die opdraglyn:%n%n%1
-SetupAlreadyRunning=Installasie reeds aktief.
-WindowsVersionNotSupported=Hierdie program ondersteun nie die Windows-weergawe op u rekenaar nie.
-WindowsServicePackRequired=Hierdie program benodig %1 Service Pack %2 of nuwer.
-NotOnThisPlatform=Hierdie program sal nie uitvoer op %1 nie.
-OnlyOnThisPlatform=Hierdie program moet uitgevoer word op %1.
-OnlyOnTheseArchitectures=Hierdie program kan net installeer word op weergawes van Windows ontwerp vir die volgende verwerkerargitekture:%n%n%1
-WinVersionTooLowError=Hierdie program vereis %1 weergawe %2 of nuwer.
-WinVersionTooHighError=Hierdie program kan nie installeer word op %1 weergawe %2 of nuwer nie.
-AdminPrivilegesRequired=U moet ingeteken wees as 'n administrateur om hierdie program te installeer.
-PowerUserPrivilegesRequired=U moet aangeteken wees as 'n administrateur of as 'n lid van die Power Users groep om hierdie program te installeer.
-SetupAppRunningError=Die installeerder het bespeur dat %1 op die oomblik loop.%n%nMaak asb. nou alle kopiee daarvan toe, en kliek dan Aanvaar om voort te gaan, of Kanselleer om die installasie te verlaat.
-UninstallAppRunningError=Verwyder het bespeur dat %1 op die oomblik oop is.%n%nMaak asb. alle kopiee daarvan toe, en kliek dan op Aanvaar om voort te gaan, of Kanselleer om die verwyderaar te verlaat.
+SetupFileMissing=Die lêer %1 ontbreek in die installasievouer. Stel die probleem reg of kry ’n nuwe kopie van die program.
+SetupFileCorrupt=Die installasielêers is beskadig. Kry ’n nuwe kopie van die program.
+SetupFileCorruptOrWrongVer=Die installasielêers is beskadig of werk nie met hierdie weergawe van die installeerder nie. Stel die probleem reg of kry ’n nuwe kopie van die program.
+InvalidParameter=Die volgende parameter op die opdragreël is ongeldig:%n%n%1
+SetupAlreadyRunning=Die installeerder loop reeds.
+WindowsVersionNotSupported=Hierdie program ondersteun nie die Windows-weergawe op jou rekenaar nie.
+WindowsServicePackRequired=Hierdie program vereis %1 Service Pack %2 of nuwer.
+NotOnThisPlatform=Hierdie program werk nie op %1 nie.
+OnlyOnThisPlatform=Hierdie program kan net op %1 loop.
+OnlyOnTheseArchitectures=Jy kan hierdie program net installeer op weergawes van Windows wat vir die volgende verwerkerargitekture ontwerp is:%n%n%1
+WinVersionTooLowError=Hierdie program vereis weergawe %2 van %1 of nuwer.
+WinVersionTooHighError=Jy kan hierdie program nie op weergawe %2 van %1 of nuwer installeer nie.
+AdminPrivilegesRequired=Jy moet as administrateur aangemeld wees om hierdie program te installeer.
+PowerUserPrivilegesRequired=Jy moet as administrateur of as lid van die groep “Power Users” aangemeld wees om hierdie program te installeer.
+SetupAppRunningError=Die installeerder het bespeur dat %1 reeds loop.%n%nSluit alle lopende kopieë van die program. Klik dan op Goed om voort te gaan of op Kanselleer om die installeerder te sluit.
+UninstallAppRunningError=Die verwyderingsprogram het bespeur dat %1 steeds loop.%n%nSluit alle lopende kopieë van die program. Klik dan op Goed om voort te gaan of op Kanselleer om die verwyderingsprogram te sluit.
 
 ; *** Startup questions
-PrivilegesRequiredOverrideTitle=Kies Installeerder Modus
-PrivilegesRequiredOverrideInstruction=Kies Installeerder Modus
-PrivilegesRequiredOverrideText1=%1 kan vir alle gebruikers (vereis administrateurregte) of slegs vir u geïnstalleer word.
-PrivilegesRequiredOverrideText2=%1 kan slegs vir u of vir alle gebruikers (vereis administrateurregte) geïnstalleer word.
+PrivilegesRequiredOverrideTitle=Kies ’n installasiemodus
+PrivilegesRequiredOverrideInstruction=Vir wie wil jy die program installeer?
+PrivilegesRequiredOverrideText1=Jy kan %1 vir alle gebruikers installeer (dit vereis administrateurregte) of net vir jouself.
+PrivilegesRequiredOverrideText2=Jy kan %1 net vir jouself installeer of vir alle gebruikers (dit vereis administrateurregte).
 PrivilegesRequiredOverrideAllUsers=Installeer vir &alle gebruikers
 PrivilegesRequiredOverrideAllUsersRecommended=Installeer vir &alle gebruikers (aanbeveel)
-PrivilegesRequiredOverrideCurrentUser=Installeer slegs vir &my
-PrivilegesRequiredOverrideCurrentUserRecommended=Installeer slegs vir &my (aanbeveel)
+PrivilegesRequiredOverrideCurrentUser=Installeer net vir &my
+PrivilegesRequiredOverrideCurrentUserRecommended=Installeer net vir &my (aanbeveel)
 
 ; *** Misc. errors
-ErrorCreatingDir=Die installeerder kon nie die gids %1 skep nie
-ErrorTooManyFilesInDir=Onmoontlik om 'n leer in die gids "%1" te skep omdat dit te veel leers bevat
+ErrorCreatingDir=Die installeerder kon nie die vouer “%1” skep nie
+ErrorTooManyFilesInDir=Kon nie ’n lêer in die vouer “%1” skep nie omdat dit reeds te veel lêers bevat
 
 ; *** Setup common messages
-ExitSetupTitle=Verlaat Installeerder
-ExitSetupMessage=Installasie is nog nie voltooi nie. Indien u dit nou verlaat, sal die program nie geinstalleerd wees nie.%n%nU kan die Installeerder later weer uitvoer om die installasie te voltooi.%n%nVerlaat die Installeerder?
-AboutSetupMenuItem=&Meer oor die Installeerder...
-AboutSetupTitle=Meer oor die Installeerder
-AboutSetupMessage=%1 weergawe %2%n%3%n%n%1 tuisblad: %n%4
+ExitSetupTitle=Sluit die installeerder
+ExitSetupMessage=Die installasie is nog nie voltooi nie. As jy die installeerder nou sluit, sal die program nie geïnstalleer word nie.%n%nJy kan die installeerder later weer begin om die installasie te voltooi.%n%nWil jy die installeerder sluit?
+AboutSetupMenuItem=&Meer oor die installeerder...
+AboutSetupTitle=Meer oor die installeerder
+AboutSetupMessage=%1 weergawe %2%n%3%n%nTuisblad van %1:%n%4
 AboutSetupNote=
 TranslatorNote=
 
@@ -71,261 +71,261 @@ TranslatorNote=
 ButtonBack=< &Terug
 ButtonNext=&Volgende >
 ButtonInstall=&Installeer
-ButtonOK=Aanvaar
+ButtonOK=Goed
 ButtonCancel=Kanselleer
 ButtonYes=&Ja
-ButtonYesToAll=Ja vir &Almal
+ButtonYesToAll=Ja vir &alles
 ButtonNo=&Nee
-ButtonNoToAll=N&ee vir Almal
+ButtonNoToAll=N&ee vir alles
 ButtonFinish=&Voltooi
-ButtonBrowse=&Rondblaai...
-ButtonWizardBrowse=R&ondblaai...
-ButtonNewFolder=&Skep Nuwe Vouer
+ButtonBrowse=&Blaai...
+ButtonWizardBrowse=B&laai...
+ButtonNewFolder=&Skep nuwe vouer
 
 ; *** "Select Language" dialog messages
-SelectLanguageTitle=Kies Installeerdertaal
-SelectLanguageLabel=Kies die taal om te gebruik gedurende die installasie:
+SelectLanguageTitle=Kies die installasietaal
+SelectLanguageLabel=Kies die taal wat jy tydens die installasie wil gebruik.
 
 ; *** Common wizard text
-ClickNext=Kliek Volgende om voort te gaan, of Kanselleer om die installeerder te verlaat.
+ClickNext=Klik op Volgende om voort te gaan of op Kanselleer om die installeerder te sluit.
 BeveledLabel=
-BrowseDialogTitle=Blaai rond vir vouer
-BrowseDialogLabel=Kies 'n vouer in die lys hieronder en kliek Aanvaar.
-NewFolderName=Nuwe Vouer
+BrowseDialogTitle=Kies ’n vouer
+BrowseDialogLabel=Kies ’n vouer in die lys hieronder en klik op Goed.
+NewFolderName=Nuwe vouer
 
 ; *** "Welcome" wizard page
-WelcomeLabel1=Welkom by die Installasie-Assistent vir [name]
-WelcomeLabel2=Hierdie program sal [name/ver] installeer op u rekenaar.%n%nDit word aanbeveel dat u alle ander programme toemaak voor dat u voortgaan.
+WelcomeLabel1=Welkom by die installasieassistent vir [name]
+WelcomeLabel2=Die installeerder sal [name/ver] op jou rekenaar installeer.%n%nOns beveel aan dat jy alle ander toepassings sluit voordat jy voortgaan.
 
 ; *** "Password" wizard page
 WizardPassword=Wagwoord
-PasswordLabel1=Hierdie installasie word deur 'n wagwoord beskerm.
-PasswordLabel3=Verskaf asb die wagwoord, en kliek Volgende om voor te gaan. Wagwoorde is kassensitief.
+PasswordLabel1=Hierdie installasie word met ’n wagwoord beskerm.
+PasswordLabel3=Voer die wagwoord in en klik op Volgende om voort te gaan. Hoofletters en kleinletters maak ’n verskil.
 PasswordEditLabel=&Wagwoord:
-IncorrectPassword=Die wagwoord wat u ingesleutel het, is nie korrek nie. Probeer weer.
+IncorrectPassword=Die wagwoord wat jy ingevoer het, is verkeerd. Probeer weer.
 
 ; *** "License Agreement" wizard page
-WizardLicense=Lisensie-ooreenkoms
-LicenseLabel=Lees asb die volgende belangrike inligting voordat u voortgaan.
-LicenseLabel3=Lees asb die volgende lisensieooreenkoms. U moet die terme van hierdie ooreenkoms aanvaar voordat u voortgaan met die installasie.
-LicenseAccepted=Ek &aanvaar die ooreenkoms.
-LicenseNotAccepted=Ek aan&vaar nie die ooreenkoms nie.
+WizardLicense=Lisensieooreenkoms
+LicenseLabel=Lees die volgende belangrike inligting voordat jy voortgaan.
+LicenseLabel3=Lees die volgende lisensieooreenkoms. Jy moet die bepalings van die ooreenkoms aanvaar voordat jy met die installasie kan voortgaan.
+LicenseAccepted=Ek &aanvaar die ooreenkoms
+LicenseNotAccepted=Ek aanvaar &nie die ooreenkoms nie
 
 ; *** "Information" wizard pages
 WizardInfoBefore=Inligting
-InfoBeforeLabel=Lees asb die volgende belangrike inligting voordat u voortgaan.
-InfoBeforeClickLabel=Wanneer u gereed is om voort te gaan met die Installasie, kliek Volgende.
+InfoBeforeLabel=Lees die volgende belangrike inligting voordat jy voortgaan.
+InfoBeforeClickLabel=Klik op Volgende wanneer jy gereed is om met die installasie voort te gaan.
 WizardInfoAfter=Inligting
-InfoAfterLabel=Lees asb die volgende belangrike inligting voordat u voortgaan.
-InfoAfterClickLabel=Wanneer u gereed is om voort te gaan met die Installasie, kliek Volgende.
+InfoAfterLabel=Lees die volgende belangrike inligting voordat jy voortgaan.
+InfoAfterClickLabel=Klik op Volgende wanneer jy gereed is om met die installasie voort te gaan.
 
 ; *** "User Information" wizard page
-WizardUserInfo=Gebruikerinligting
-UserInfoDesc=Sleutel asb u inligting in.
-UserInfoName=&Gebruikernaam:
+WizardUserInfo=Gebruikersinligting
+UserInfoDesc=Voer jou besonderhede in.
+UserInfoName=&Gebruikersnaam:
 UserInfoOrg=&Organisasie:
-UserInfoSerial=&Registrasienommer:
-UserInfoNameRequired=U moet 'n naam insleutel.
+UserInfoSerial=&Reeksnommer:
+UserInfoNameRequired=Jy moet ’n naam invoer.
 
 ; *** "Select Destination Location" wizard page
-WizardSelectDir=Kies bestemming
-SelectDirDesc=Waar moet [name] installeer word?
-SelectDirLabel3=Die installeerder sal [name] installeer in die volgende vouer.
-SelectDirBrowseLabel=Om voort te gaan, kliek Volgende. Indien u 'n ander vouer wil kies, kliek Rondblaai.
-DiskSpaceGBLabel=Ten minste [gb] GG oop hardeskyfspasie word benodig.
-DiskSpaceMBLabel=Ten minste [mb] MG oop hardeskyfspasie word benodig.
-CannotInstallToNetworkDrive=Installeerder kan nie op 'n netwerk-skyf installeer word nie.
-CannotInstallToUNCPath=Installeerder kan nie na 'n UNC-roete installeer nie.
-InvalidPath=U moet 'n volledige roete insleutel met 'n aandrywerletter; bv.:%n%nC:\APP%n%nof 'n UNC-pad in die vorm:%n%n\\server\share
-InvalidDrive=Die aandrywer of UNC-netwerkgids wat u gekies het, bestaan nie of is nie toeganklik nie. Kies asb 'n ander een.
+WizardSelectDir=Kies die installasievouer
+SelectDirDesc=Waar wil jy [name] installeer?
+SelectDirLabel3=[name] sal in die volgende vouer geïnstalleer word.
+SelectDirBrowseLabel=Klik op Volgende om voort te gaan. Klik op Blaai om ’n ander vouer te kies.
+DiskSpaceGBLabel=Minstens [gb] GB vrye skyfspasie word vereis.
+DiskSpaceMBLabel=Minstens [mb] MB vrye skyfspasie word vereis.
+CannotInstallToNetworkDrive=Jy kan nie die program op ’n netwerkskyf installeer nie.
+CannotInstallToUNCPath=Jy kan nie die program by ’n UNC-pad installeer nie.
+InvalidPath=Voer ’n volledige pad met ’n skyfletter in, byvoorbeeld:%n%nC:\APP%n%nof gebruik ’n UNC-pad in die volgende formaat:%n%n\\server\share
+InvalidDrive=Die skyf of gedeelde UNC-ligging wat jy gekies het, bestaan nie of is ontoeganklik. Kies ’n ander een.
 DiskSpaceWarningTitle=Onvoldoende skyfspasie
-DiskSpaceWarning=Die installasie vereis ten minste %1 KG oop spasie, maar die gekose skyf het slegs %2 KG spasie beskikbaar.%n%nWil u voortgaan ten spyte daarvan?
-DirNameTooLong=Die vouernaam of roete is te lank.
+DiskSpaceWarning=Die installasie vereis minstens %1 KB vrye skyfspasie, maar net %2 KB is op die gekose skyf beskikbaar.%n%nWil jy tog voortgaan?
+DirNameTooLong=Die vouernaam of pad is te lank.
 InvalidDirName=Die vouernaam is ongeldig.
 BadDirName32=Vouername mag nie een van die volgende karakters bevat nie:%n%n%1
-DirExistsTitle=Vouer bestaan
-DirExists=Die vouer:%n%n%1%n%nbestaan alreeds. Wil u ten spyte daarvan steeds daarheen installeer?
-DirDoesntExistTitle=Vouer bestaan nie
-DirDoesntExist=Die vouer:%n%n%1%n%n bestaan nie. Wil u die vouer skep?
+DirExistsTitle=Die vouer bestaan reeds
+DirExists=Die volgende vouer bestaan reeds:%n%n%1%n%nWil jy die program tog in dié vouer installeer?
+DirDoesntExistTitle=Die vouer bestaan nie
+DirDoesntExist=Die volgende vouer bestaan nie:%n%n%1%n%nWil jy die vouer skep?
 
 ; *** "Select Components" wizard page
 WizardSelectComponents=Kies komponente
-SelectComponentsDesc=Watter komponente moet installeer word?
-SelectComponentsLabel2=Kies die komponente wat u wil installeer; deselekteer die komponente wat u nie wil installeer nie. Kliek Volgende wanneer u gereed is om voort te gaan.
+SelectComponentsDesc=Watter komponente wil jy installeer?
+SelectComponentsLabel2=Merk die komponente wat jy wil installeer en verwyder die regmerkies by die ander. Klik op Volgende wanneer jy gereed is om voort te gaan.
 FullInstallation=Volledige installasie
 CompactInstallation=Kompakte installasie
 CustomInstallation=Pasgemaakte installasie
-NoUninstallWarningTitle=Komponente Bestaan
-NoUninstallWarning=Die installeerder het bespeur dat die volgende komponente reeds op u rekenaar installeer is:%n%n%1%n%nDeur die komponente te deselekteer sal hulle nie verwyder nie.%n%nWil u ten spyte daarvan voortgaan?
-ComponentSize1=%1 KG
-ComponentSize2=%1 MG
-ComponentsDiskSpaceGBLabel=Huidige keuse vereis ten minste [gb] GG skyfspasie.
-ComponentsDiskSpaceMBLabel=Huidige keuse vereis ten minste [mb] MG skyfspasie.
+NoUninstallWarningTitle=Komponente is reeds geïnstalleer
+NoUninstallWarning=Die volgende komponente is reeds op jou rekenaar geïnstalleer:%n%n%1%n%nAs jy die regmerkies by dié komponente weghaal, sal die komponente steeds geïnstalleer bly.%n%nWil jy tog voortgaan?
+ComponentSize1=%1 KB
+ComponentSize2=%1 MB
+ComponentsDiskSpaceGBLabel=Jou keuse vereis minstens [gb] GB skyfspasie.
+ComponentsDiskSpaceMBLabel=Jou keuse vereis minstens [mb] MB skyfspasie.
 
 ; *** "Select Additional Tasks" wizard page
 WizardSelectTasks=Kies bykomende take
 SelectTasksDesc=Watter bykomende take moet uitgevoer word?
-SelectTasksLabel2=Kies die bykomende take wat u wil verwag die Installeerder moet uitvoer tydens die installasie van [name], en kliek dan Volgende.
+SelectTasksLabel2=Kies die bykomende take wat die installeerder tydens die installasie van [name] moet uitvoer en klik dan op Volgende.
 
 ; *** "Select Start Menu Folder" wizard page
-WizardSelectProgramGroup=Kies Begin-kieslysvouer
-SelectStartMenuFolderDesc=Waar moet die Installeerder die program se kortpaaie plaas?
-SelectStartMenuFolderLabel3=Die installeerder sal die program se kortpaaie in die volgende Begin-kieslysvouer plaas.
-SelectStartMenuFolderBrowseLabel=Om voort te gaan, kliek Volgende. Indien u 'n ander vouer wil kies, kliek Rondblaai.
-MustEnterGroupName=U moet 'n vouernaam insleutel.
-GroupNameTooLong=Die vouernaam of roete is te lank.
+WizardSelectProgramGroup=Kies ’n vouer in die Begin-kieslys
+SelectStartMenuFolderDesc=Waar moet die installeerder die kortpaaie vir die program plaas?
+SelectStartMenuFolderLabel3=Die installeerder sal die kortpaaie vir die program in die volgende vouer in die Begin-kieslys skep.
+SelectStartMenuFolderBrowseLabel=Klik op Volgende om voort te gaan. Klik op Blaai om ’n ander vouer te kies.
+MustEnterGroupName=Jy moet ’n vouernaam invoer.
+GroupNameTooLong=Die vouernaam of pad is te lank.
 InvalidGroupName=Die vouernaam is ongeldig.
-BadGroupName=Die vouernaam mag nie enige van die volgende karakters bevat nie:%n%n%1
-NoProgramGroupCheck2=&Moenie 'n Begin-kieslysvouer skep nie
+BadGroupName=Die vouernaam mag nie een van die volgende karakters bevat nie:%n%n%1
+NoProgramGroupCheck2=&Moenie ’n vouer in die Begin-kieslys skep nie
 
 ; *** "Ready to Install" wizard page
-WizardReady=Gereed om te Installeer
-ReadyLabel1=Die installeerder is nou gereed om [name] te installeer op u rekenaar.
-ReadyLabel2a=Kliek Installeer om voort te gaan met die installasie, of kliek Terug indien u enige keuses wil hersien of verander.
-ReadyLabel2b=Kliek Installeer om voort te gaan met die installasie.
-ReadyMemoUserInfo=Gebruikerinligting:
-ReadyMemoDir=Bestemmingligging:
+WizardReady=Gereed om te installeer
+ReadyLabel1=Die installeerder is nou gereed om [name] op jou rekenaar te installeer.
+ReadyLabel2a=Klik op Installeer om voort te gaan of op Terug om jou instellings na te gaan of te verander.
+ReadyLabel2b=Klik op Installeer om met die installasie voort te gaan.
+ReadyMemoUserInfo=Gebruikersinligting:
+ReadyMemoDir=Installasievouer:
 ReadyMemoType=Installasietipe:
-ReadyMemoComponents=Geselekteerde komponente:
-ReadyMemoGroup=Begin-kieslysvouer:
+ReadyMemoComponents=Gekose komponente:
+ReadyMemoGroup=Vouer in die Begin-kieslys:
 ReadyMemoTasks=Bykomende take:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
-DownloadingLabel2=Leers word afgelaai...
+DownloadingLabel2=Laai tans lêers af...
 ButtonStopDownload=&Staak aflaai
-StopDownload=Is jy seker jy will die aflaai staak?
-ErrorDownloadAborted=Aflaai laat vaar
-ErrorDownloadFailed=Aflaai fout: %1 %2
-ErrorDownloadSizeFailed=Groote van aflaai fout: %1 %2
-ErrorProgress=Ongeldige vordering: %1 of %2
-ErrorFileSize=Ongeldige leer grootte: %1 verwag, %2 gevind
+StopDownload=Is jy seker jy wil die aflaai staak?
+ErrorDownloadAborted=Aflaai gestaak
+ErrorDownloadFailed=Kon nie aflaai nie: %1 %2
+ErrorDownloadSizeFailed=Kon nie die aflaaigrootte bepaal nie: %1 %2
+ErrorProgress=Ongeldige vordering: %1 van %2
+ErrorFileSize=Ongeldige lêergrootte: %1 verwag, %2 gevind
 
 ; *** TExtractionWizardPage wizard page and ExtractArchive
-ExtractingLabel=Onttrek leers...
-ButtonStopExtraction=&Staak onttrekking
-StopExtraction=Is jy seker jy wil die onttrekking staak?
-ErrorExtractionAborted=Ontrekking laat vaar
-ErrorExtractionFailed=Onttrekking fout: %1
+ExtractingLabel=Pak tans lêers uit...
+ButtonStopExtraction=&Staak uitpak
+StopExtraction=Is jy seker jy wil ophou om die lêers uit te pak?
+ErrorExtractionAborted=Uitpak gestaak
+ErrorExtractionFailed=Kon nie die lêers uitpak nie: %1
 
 ; *** Archive extraction failure details
 ArchiveIncorrectPassword=Die wagwoord is verkeerd
-ArchiveIsCorrupted=Die argief is korrup
-ArchiveUnsupportedFormat=Die argief formaat word nie ondersteun nie
+ArchiveIsCorrupted=Die argief is beskadig
+ArchiveUnsupportedFormat=Die argiefformaat word nie ondersteun nie
 
 ; *** "Preparing to Install" wizard page
-WizardPreparing=Berei voor om te Installeer
-PreparingDesc=Die installeerder is besig om voor te berei om [name] op u rekenaar te installeer.
-PreviousInstallNotCompleted=Die installasie/verwydering van 'n vorige program is nie voltooi nie. U moet u rekenaar herbegin om daardie installasie te voltooi.%n%nNadat u die rekenaar herbegin het, kan u die installeerder weer uitvoer om die installasie van [name] te voltooi.
-CannotContinue=Die installeerder kan nie voortgaan nie. Kliek asb. Kanselleer om dit te verlaat.
-ApplicationsFound=Die volgende programme gebruik tans leers wat deur die installeerder opgedateer moet word. Dit word aanbeveel dat u die installeerder toelaat om die programme outomaties toe te maak.
-ApplicationsFound2=Die volgende programme gebruik tans leers wat deur die installeerder opgedateer moet word. Dit word aanbeveel dat u die installeerder toelaat om hierdie programme outomaties toe te maak. Na afloop van die installasie, sal die installeerder probeer om die programme te herbegin.
-CloseApplications=&Maak die programme outomaties toe
-DontCloseApplications=M&oet nie die programme toemaak nie
-ErrorCloseApplications=Die Installeerder kon nie al die programme outomaties sluit nie. Dit word aanbeveel dat u al die programme toemaak wat leers bevat wat opdateer moet word voor u aangaan.
-PrepareToInstallNeedsRestart=Die Installeerder moet jou rekenaar herbegin. Begin die Installeerder daarna weer om die installasie  van [name] te voltooi .%n%nWil jy aangaan?
+WizardPreparing=Voorbereiding vir installasie
+PreparingDesc=Die installeerder berei voor om [name] op jou rekenaar te installeer.
+PreviousInstallNotCompleted=Die installasie of verwydering van ’n ander program is nog nie voltooi nie. Jy moet jou rekenaar herbegin om dié proses te voltooi.%n%nBegin die installeerder weer nadat jou rekenaar herbegin het om die installasie van [name] te voltooi.
+CannotContinue=Die installeerder kan nie voortgaan nie. Klik op Kanselleer om dit te sluit.
+ApplicationsFound=Die volgende toepassings gebruik lêers wat die installeerder moet opdateer. Ons beveel aan dat jy die installeerder toelaat om dié toepassings outomaties te sluit.
+ApplicationsFound2=Die volgende toepassings gebruik lêers wat die installeerder moet opdateer. Ons beveel aan dat jy die installeerder toelaat om dié toepassings outomaties te sluit. Ná die installasie sal die installeerder probeer om die toepassings weer te begin.
+CloseApplications=&Sluit die toepassings outomaties
+DontCloseApplications=&Moenie die toepassings sluit nie
+ErrorCloseApplications=Die installeerder kon nie al die toepassings outomaties sluit nie. Voordat jy voortgaan, sluit alle toepassings wat lêers gebruik wat die installeerder moet opdateer.
+PrepareToInstallNeedsRestart=Die installeerder moet jou rekenaar herbegin. Begin die installeerder daarna weer om die installasie van [name] te voltooi.%n%nWil jy jou rekenaar nou herbegin?
 
 ; *** "Installing" wizard page
-WizardInstalling=Besig om te Installeer
-InstallingLabel=Wag asb. terwyl [name] op u rekenaar installeer word.
+WizardInstalling=Besig om te installeer
+InstallingLabel=Wag terwyl die installeerder [name] op jou rekenaar installeer.
 
 ; *** "Setup Completed" wizard page
-FinishedHeadingLabel=Finalisering van die Installasie-Assistent van [name]
-FinishedLabelNoIcons=Die installasie van [name] is voltooi.
-FinishedLabel=Die installasie van [name] is voltooi. Die program kan uitgevoer word deur die geinstalleerde ikone te gebruik.
-ClickFinish=Kliek Voltooi om die installeerder te verlaat.
-FinishedRestartLabel=Om die installasie van [name] te voltooi, moet u rekenaar herbegin word. Wil u die rekenaar nou herbegin?
-FinishedRestartMessage=Om die [name] installasie te voltooi, moet u rekenaar herbegin word.%n%nWil u die rekenaar nou herbegin?
-ShowReadmeCheck=Ja, ek wil die README-leer sien
+FinishedHeadingLabel=Voltooi die installasie van [name]
+FinishedLabelNoIcons=[name] is op jou rekenaar geïnstalleer.
+FinishedLabel=[name] is op jou rekenaar geïnstalleer. Gebruik die nuwe kortpaaie om die toepassing te begin.
+ClickFinish=Klik op Voltooi om die installeerder te sluit.
+FinishedRestartLabel=Die installeerder moet jou rekenaar herbegin om die installasie van [name] te voltooi. Wil jy jou rekenaar nou herbegin?
+FinishedRestartMessage=Die installeerder moet jou rekenaar herbegin om die installasie van [name] te voltooi.%n%nWil jy jou rekenaar nou herbegin?
+ShowReadmeCheck=Ja, ek wil die README-lêer sien
 YesRadio=&Ja, herbegin die rekenaar nou
 NoRadio=&Nee, ek sal die rekenaar later herbegin
 RunEntryExec=Voer %1 uit
 RunEntryShellExec=Bekyk %1
 
 ; *** "Setup Needs the Next Disk" stuff
-ChangeDiskTitle=Installeerder benodig volgende CD/DVD
-SelectDiskLabel2=Plaas asb. skyf %1 in die aandrywer en kliek Aanvaar.%n%nIndien die leers in 'n ander vouer gevind kan word as die een hieronder, sleutel die korrekte roete in of kliek Rondblaai.
-PathLabel=&Roete:
-FileNotInDir2=Die leer "%1" kan nie gevind word in "%2" nie. Plaas asb. die korrekte skyf in die aandrywer of kies 'n ander vouer.
-SelectDirectoryLabel=Spesifiseer asb. die ligging van die volgende skyf.
+ChangeDiskTitle=Die installeerder benodig die volgende skyf
+SelectDiskLabel2=Plaas skyf %1 in die skyfaandrywer en klik op Goed.%n%nAs die lêers op dié skyf in ’n ander vouer is as die een hieronder, voer die regte pad in of klik op Blaai.
+PathLabel=&Pad:
+FileNotInDir2=Kon nie die lêer “%1” in “%2” vind nie. Plaas die regte skyf in die skyfaandrywer of kies ’n ander vouer.
+SelectDirectoryLabel=Gee die ligging van die volgende skyf aan.
 
 ; *** Installation phase messages
-SetupAborted=Die installasie is nie voltooi nie.%n%nKorrigeer asb. die probleem en voer die installeerder weer uit.
-AbortRetryIgnoreSelectAction=Kies aksie
+SetupAborted=Die installasie is nie voltooi nie.%n%nStel die probleem reg en begin die installeerder weer.
+AbortRetryIgnoreSelectAction=Kies ’n handeling
 AbortRetryIgnoreRetry=&Probeer weer
-AbortRetryIgnoreIgnore=&Ignoreer die fout en gaan aan
-AbortRetryIgnoreCancel=Kanseleer die installasie
-RetryCancelSelectAction=Kies aksie
+AbortRetryIgnoreIgnore=&Ignoreer die fout en gaan voort
+AbortRetryIgnoreCancel=Kanselleer die installasie
+RetryCancelSelectAction=Kies ’n handeling
 RetryCancelRetry=&Probeer weer
-RetryCancelCancel=Kanseleer
+RetryCancelCancel=Kanselleer
 
 ; *** Installation status messages
-StatusClosingApplications=Maak programme toe...
+StatusClosingApplications=Sluit toepassings...
 StatusCreateDirs=Skep vouers...
-StatusExtractFiles=Pak leers uit...
-StatusDownloadFiles=leers word afgelaai...
+StatusExtractFiles=Pak lêers uit...
+StatusDownloadFiles=Laai lêers af...
 StatusCreateIcons=Skep kortpaaie...
 StatusCreateIniEntries=Skep INI-inskrywings...
-StatusCreateRegistryEntries=Skep van registerinskrywings...
-StatusRegisterFiles=Registreer leers...
-StatusSavingUninstall=Stoor verwyderingsinligting...
+StatusCreateRegistryEntries=Skep registerinskrywings...
+StatusRegisterFiles=Registreer lêers...
+StatusSavingUninstall=Stoor inligting vir verwydering...
 StatusRunProgram=Voltooi installasie...
-StatusRestartingApplications=Herbegin programme...
-StatusRollback=Rol veranderinge terug...
+StatusRestartingApplications=Herbegin toepassings...
+StatusRollback=Maak veranderinge ongedaan...
 
 ; *** Misc. errors
 ErrorInternal2=Interne fout: %1
-ErrorFunctionFailedNoCode=%1 gefaal
-ErrorFunctionFailed=%1 gefaal; kode %2
-ErrorFunctionFailedWithMessage=%1 gefaal; kode %2.%n%3
-ErrorExecutingProgram=Onmoontlik om die volgende leer uit te voer:%n%1
+ErrorFunctionFailedNoCode=%1 het misluk
+ErrorFunctionFailed=%1 het misluk (kode %2)
+ErrorFunctionFailedWithMessage=%1 het misluk (kode %2).%n%3
+ErrorExecutingProgram=Kon nie die volgende lêer uitvoer nie:%n%1
 
 ; *** Registry errors
-ErrorRegOpenKey=Fout terwyl registersleutel oopgemaak word:%n%1\%2
-ErrorRegCreateKey=Fout terwyl registersleutel geskep word:%n%1\%2
-ErrorRegWriteKey=Fout terwyl geskryf word na registersleutel:%n%1\%2
+ErrorRegOpenKey=Kon nie die volgende registersleutel oopmaak nie:%n%1\%2
+ErrorRegCreateKey=Kon nie die volgende registersleutel skep nie:%n%1\%2
+ErrorRegWriteKey=Kon nie na die volgende registersleutel skryf nie:%n%1\%2
 
 ; *** INI errors
-ErrorIniEntry=Fout terwyl INI-inskrywing in die leer "%1" gemaak word.
+ErrorIniEntry=Kon nie die INI-inskrywing in die lêer “%1” skep nie.
 
 ; *** File copying errors
-FileAbortRetryIgnoreSkipNotRecommended=&Slaan hierdie leer oor (nie aanbeveel nie)
-FileAbortRetryIgnoreIgnoreNotRecommended=&Ignoreer die fout en gaan aan (nie aanbeveel nie)
-SourceIsCorrupted=Die bronleer is korrup
-SourceDoesntExist=Die bronleer "%1" bestaan nie
-SourceVerificationFailed=Bevestiging van die bronleer het gefaal: %1
-VerificationSignatureDoesntExist=Die getekende leer "%1" bestaan nie
-VerificationSignatureInvalid=Die getekende leer "%1" is ongeldig
-VerificationKeyNotFound=Die getekende leer "%1" gebruik 'n onbekende sleutel
-VerificationFileNameIncorrect=Die naam van die leer is verkeerd
-VerificationFileTagIncorrect=Die merk van die leer is verkeerd
-VerificationFileSizeIncorrect=Die grootte van die leer is verkeerd
-VerificationFileHashIncorrect=Die huts van die leer is verkeerd
-ExistingFileReadOnly2=Die bestaande leer kon nie vervang word nie want dit is Alleenlik vir lees gemerk.
-ExistingFileReadOnlyRetry=&Verwyder die Alleenlik-lees merker en probeer weer
-ExistingFileReadOnlyKeepExisting=&Behou die bestaande leer
-ErrorReadingExistingDest='n Fout het voorgekom terwyl die bestaande leer gelees is:
-FileExistsSelectAction=Kies aksie
-FileExists2=Die leer bestaan alreeds.
-FileExistsOverwriteExisting=&Vervang die bestaande leer
-FileExistsKeepExisting=&Behou die bestaande leer
-FileExistsOverwriteOrKeepAll=&Doen dit vir al die volgende probleme
-ExistingFileNewerSelectAction=Kies aksie
-ExistingFileNewer2=Die bestaande leer is nuwer as die een wat die installeerder probeer installeer.
-ExistingFileNewerOverwriteExisting=&Vervang die bestaande leer
-ExistingFileNewerKeepExisting=&Behou die bestaande leer (aanbeveel)
-ExistingFileNewerOverwriteOrKeepAll=&Doen dit vir al die volgende probleme
-ErrorChangingAttr='n Fout het voorgekom terwyl die attribute van die bestaande leer verander is:
-ErrorCreatingTemp='n Fout het voorgekom toe 'n leer in die bestaande gids geskep is:
-ErrorReadingSource='n Fout het voorgekom terwyl die bronleer gelees is:
-ErrorCopying='n Fout het voorgekom terwyl 'n leer gekopieer is:
-ErrorDownloading='n Fout het voorgekom terwyl 'n leer afgelaai is:
-ErrorExtracting='n Fout het voorgekom terwyl die argief onttrek is:
-ErrorReplacingExistingFile='n Fout het voorgekom toe die bestaande leer oorskryf is:
-ErrorRestartReplace=HerbeginVervang gefaal:
-ErrorRenamingTemp='n Fout het voorgekom terwyl 'n leer in die bestemmingsgids van naam verander is:
-ErrorRegisterServer=Onmoontlik om die DLL/OCX te registreer: %1
-ErrorRegSvr32Failed=RegSvr32 het gefaal met kode %1
-ErrorRegisterTypeLib=Onmoontlik om die biblioteek tipe te registreer: %1
+FileAbortRetryIgnoreSkipNotRecommended=&Slaan hierdie lêer oor (nie aanbeveel nie)
+FileAbortRetryIgnoreIgnoreNotRecommended=&Ignoreer die fout en gaan voort (nie aanbeveel nie)
+SourceIsCorrupted=Die bronlêer is beskadig
+SourceDoesntExist=Die bronlêer “%1” bestaan nie
+SourceVerificationFailed=Kon nie die bronlêer verifieer nie: %1
+VerificationSignatureDoesntExist=Die handtekeninglêer “%1” bestaan nie
+VerificationSignatureInvalid=Die handtekeninglêer “%1” is ongeldig
+VerificationKeyNotFound=Die handtekeninglêer “%1” gebruik ’n onbekende sleutel
+VerificationFileNameIncorrect=Die lêernaam is verkeerd
+VerificationFileTagIncorrect=Die lêermerker is verkeerd
+VerificationFileSizeIncorrect=Die lêergrootte is verkeerd
+VerificationFileHashIncorrect=Die lêer se hutswaarde is verkeerd
+ExistingFileReadOnly2=Kon nie die bestaande lêer vervang nie omdat dit as leesalleen gemerk is.
+ExistingFileReadOnlyRetry=&Verwyder die leesalleenkenmerk en probeer weer
+ExistingFileReadOnlyKeepExisting=&Behou die bestaande lêer
+ErrorReadingExistingDest=Kon nie die bestaande lêer lees nie:
+FileExistsSelectAction=Kies ’n handeling
+FileExists2=Die lêer bestaan reeds.
+FileExistsOverwriteExisting=&Oorskryf die bestaande lêer
+FileExistsKeepExisting=&Behou die bestaande lêer
+FileExistsOverwriteOrKeepAll=&Gebruik dieselfde keuse vir die volgende konflikte
+ExistingFileNewerSelectAction=Kies ’n handeling
+ExistingFileNewer2=Die bestaande lêer is nuwer as die een wat die installeerder probeer installeer.
+ExistingFileNewerOverwriteExisting=&Oorskryf die bestaande lêer
+ExistingFileNewerKeepExisting=&Behou die bestaande lêer (aanbeveel)
+ExistingFileNewerOverwriteOrKeepAll=&Gebruik dieselfde keuse vir die volgende konflikte
+ErrorChangingAttr=Kon nie die kenmerke van die bestaande lêer verander nie:
+ErrorCreatingTemp=Kon nie ’n lêer in die bestemmingsvouer skep nie:
+ErrorReadingSource=Kon nie die bronlêer lees nie:
+ErrorCopying=Kon nie ’n lêer kopieer nie:
+ErrorDownloading=Kon nie ’n lêer aflaai nie:
+ErrorExtracting=Kon nie ’n argief uitpak nie:
+ErrorReplacingExistingFile=Kon nie die bestaande lêer vervang nie:
+ErrorRestartReplace=RestartReplace het misluk:
+ErrorRenamingTemp=Kon nie ’n lêer in die bestemmingsvouer hernoem nie:
+ErrorRegisterServer=Kon nie die DLL of OCX registreer nie: %1
+ErrorRegSvr32Failed=RegSvr32 het met uitgangskode %1 misluk
+ErrorRegisterTypeLib=Kon nie die tipebiblioteek registreer nie: %1
 
 ; *** Uninstall display name markings
 UninstallDisplayNameMark=%1 (%2)
@@ -336,40 +336,40 @@ UninstallDisplayNameMarkAllUsers=Alle gebruikers
 UninstallDisplayNameMarkCurrentUser=Huidige gebruiker
 
 ; *** Post-installation errors
-ErrorOpeningReadme='n Fout het voorgekom terwyl die README-leer oopgemaak is.
-ErrorRestartingComputer=Die installeerder kon nie die rekenaar herbegin nie. Doen dit asb self.
+ErrorOpeningReadme=Kon nie die README-lêer oopmaak nie.
+ErrorRestartingComputer=Die installeerder kon nie die rekenaar herbegin nie. Herbegin dit self.
 
 ; *** Uninstaller messages
-UninstallNotFound=Leer "%1" bestaan nie. Kan nie verwyder nie.
-UninstallOpenError=Leer "%1" kan nie oopgemaak word nie. Onmoontlik om te verwyder.
-UninstallUnsupportedVer=Die verwyder staafleer "%1" se formaat word nie herken deur hierdie weergawe van die verwyderaar nie. Onmoontlik om te verwyder.
-UninstallUnknownEntry='n Onbekende inskrywing (%1) is teegekom in die verwyder staafleer.
-ConfirmUninstall=Is u seker dat u %1 en al die komponente daarvan heeltemal wil verwyder?
-UninstallOnlyOnWin64=Hierdie installasie kan slegs verwyder word op 64-bis-Windows.
-OnlyAdminCanUninstall=Hierdie installasie kan slegs verwyder word deur 'n gebruiker met administratiewe regte.
-UninstallStatusLabel=Wag asb. terwyl %1 van u rekenaar verwyder word.
-UninstalledAll=%1 is suksesvol verwyder vanaf u rekenaar.
-UninstalledMost=%1 verwydering voltooi.%n%nSommige elemente kon nie verwyder word nie. Hierdie elemente kan handmatig verwyder word.
-UninstalledAndNeedsRestart=Om die verwydering van %1 te voltooi, moet u rekenaar herbegin word.%n%nWil u nou herbegin?
-UninstallDataCorrupted="%1" leer is korrup. Onmoontlik om te verwyder.
+UninstallNotFound=Die lêer “%1” bestaan nie. Die program kan nie verwyder word nie.
+UninstallOpenError=Kon nie die lêer “%1” oopmaak nie. Die program kan nie verwyder word nie
+UninstallUnsupportedVer=Hierdie weergawe van die verwyderingsprogram herken nie die formaat van die verwyderingsloglêer “%1” nie. Die program kan nie verwyder word nie
+UninstallUnknownEntry=Die verwyderingslog bevat ’n onbekende inskrywing (%1)
+ConfirmUninstall=Is jy seker jy wil %1 en al die komponente daarvan heeltemal verwyder?
+UninstallOnlyOnWin64=Jy kan hierdie program net op ’n 64-bis-weergawe van Windows verwyder.
+OnlyAdminCanUninstall=Net ’n gebruiker met administrateurregte kan hierdie program verwyder.
+UninstallStatusLabel=Wag terwyl %1 van jou rekenaar verwyder word.
+UninstalledAll=%1 is suksesvol van jou rekenaar verwyder.
+UninstalledMost=Die verwydering van %1 is voltooi.%n%nSommige items kon nie verwyder word nie. Jy kan dit self verwyder.
+UninstalledAndNeedsRestart=Jy moet jou rekenaar herbegin om die verwydering van %1 te voltooi.%n%nWil jy jou rekenaar nou herbegin?
+UninstallDataCorrupted=Die lêer “%1” is beskadig. Die program kan nie verwyder word nie
 
 ; *** Uninstallation phase messages
-ConfirmDeleteSharedFileTitle=Verwyder gedeelde leer?
-ConfirmDeleteSharedFile2=Volgens die stelsel gebruik geen programme meer die volgende gedeelde lêer nie. Wil u hê dat die lêer verwyder moet word?%n%nAs enige programme die lêer steeds gebruik en dit verwyder word, sal hulle moontlik nie meer reg werk nie. As u onseker is, kies Nee. Dit is veilig om die lêer op u stelsel te laat.
-SharedFileNameLabel=Leernaam:
+ConfirmDeleteSharedFileTitle=Verwyder gedeelde lêer?
+ConfirmDeleteSharedFile2=Volgens die stelsel gebruik geen program meer die volgende gedeelde lêer nie. Wil jy die lêer verwyder?%n%nAs enige programme die lêer steeds gebruik en jy dit verwyder, sal dié programme dalk nie meer reg werk nie. Kies Nee as jy onseker is. Dit is veilig om die lêer op jou rekenaar te laat.
+SharedFileNameLabel=Lêernaam:
 SharedFileLocationLabel=Ligging:
-WizardUninstalling=Verwyderingstatus
-StatusUninstalling=Verwyder %1...
+WizardUninstalling=Vordering van verwydering
+StatusUninstalling=Verwyder tans %1...
 
 ; *** Shutdown block reasons
-ShutdownBlockReasonInstallingApp=Installeer %1.
-ShutdownBlockReasonUninstallingApp=Verwyder %1.
+ShutdownBlockReasonInstallingApp=%1 word geïnstalleer.
+ShutdownBlockReasonUninstallingApp=%1 word verwyder.
 
 [CustomMessages]
 UninstallProgram=Verwyder %1
-LaunchProgram=Voer %1 uit
+LaunchProgram=Begin %1
 ShortcutComment=FolderDock — vouers op die taakbalk
 UpgradeWithoutElevation=Begin die installeerder sonder administrateurregte om die installasie vir die huidige gebruiker op te gradeer.
-UninstallerMissing=Die geregistreerde deïnstalleerder vir FolderDock kon nie gevind word nie.
-UninstallFailed=Die vorige weergawe kon nie verwyder word nie (uitgangskode %1).
-UninstallTimeout=Die tyd vir die verwydering van die vorige weergawe van FolderDock het verstryk.
+UninstallerMissing=Kon nie die geregistreerde verwyderingsprogram vir FolderDock vind nie.
+UninstallFailed=Kon nie die vorige weergawe verwyder nie (uitgangskode %1).
+UninstallTimeout=Die verwydering van die vorige weergawe van FolderDock is nie betyds voltooi nie.

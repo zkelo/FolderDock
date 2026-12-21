@@ -24,7 +24,7 @@
   <data name="Tooltip_Back" xml:space="preserve"><value>Retour</value></data>
   <data name="Tooltip_PinPopup" xml:space="preserve"><value>Épingler la fenêtre</value></data>
   <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Détacher la fenêtre</value></data>
-  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Fermer la fenêtre (Esc)</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Fermer la fenêtre (Échap)</value></data>
   <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Grille / liste</value></data>
   <data name="Tooltip_SortBy" xml:space="preserve"><value>Trier par</value></data>
   <data name="SortByName.Text" xml:space="preserve"><value>Nom</value></data>

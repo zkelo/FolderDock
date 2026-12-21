@@ -31,8 +31,8 @@ HelpTextNote=
 ; *** Startup error messages
 LastErrorMessage=%1.%n%nत्रुटी %2: %3
 SetupFileMissing=इन्स्टॉलेशनच्या फोल्डरमध्ये %1 ही फाइल नाही. समस्या सोडवा किंवा प्रोग्रामची नवीन प्रत मिळवा.
-SetupFileCorrupt=सेटअपच्या फाइल खराब झाल्या आहेत. प्रोग्रामची नवीन प्रत मिळवा.
-SetupFileCorruptOrWrongVer=सेटअपच्या फाइल खराब झाल्या आहेत किंवा सेटअपच्या या आवृत्तीशी सुसंगत नाहीत. समस्या सोडवा किंवा प्रोग्रामची नवीन प्रत मिळवा.
+SetupFileCorrupt=सेटअपच्या फाइली खराब झाल्या आहेत. प्रोग्रामची नवीन प्रत मिळवा.
+SetupFileCorruptOrWrongVer=सेटअपच्या फाइली खराब झाल्या आहेत किंवा सेटअपच्या या आवृत्तीशी सुसंगत नाहीत. समस्या सोडवा किंवा प्रोग्रामची नवीन प्रत मिळवा.
 InvalidParameter=कमांड लाइनवर अवैध पॅरामीटर दिला आहे:%n%n%1
 SetupAlreadyRunning=सेटअप आधीच चालू आहे.
 WindowsVersionNotSupported=तुमच्या संगणकावरील Windows च्या आवृत्तीला हा प्रोग्राम समर्थन देत नाही.
@@ -59,7 +59,7 @@ PrivilegesRequiredOverrideCurrentUserRecommended=फक्त माझ्या
 
 ; *** Misc. errors
 ErrorCreatingDir=सेटअपला "%1" हे फोल्डर तयार करता आले नाही
-ErrorTooManyFilesInDir="%1" या फोल्डरमध्ये खूप फाइल असल्याने नवीन फाइल तयार करता आली नाही
+ErrorTooManyFilesInDir="%1" या फोल्डरमध्ये खूप जास्त फाइली असल्याने नवीन फाइल तयार करता आली नाही
 
 ; *** Setup common messages
 ExitSetupTitle=सेटअपमधून बाहेर पडा
@@ -194,7 +194,7 @@ ReadyMemoGroup=स्टार्ट मेनूमधील फोल्डर
 ReadyMemoTasks=अतिरिक्त कामे:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
-DownloadingLabel2=फाइल डाउनलोड होत आहेत...
+DownloadingLabel2=फाइली डाउनलोड होत आहेत...
 ButtonStopDownload=डाउनलोड थांबवा (&S)
 StopDownload=तुम्हाला नक्की डाउनलोड थांबवायचे आहे का?
 ErrorDownloadAborted=डाउनलोड थांबवले
@@ -204,11 +204,11 @@ ErrorProgress=अवैध प्रगती: %2 पैकी %1
 ErrorFileSize=फाइलचा आकार वैध नाही: अपेक्षित %1, प्रत्यक्षात %2
 
 ; *** TExtractionWizardPage wizard page and ExtractArchive
-ExtractingLabel=फाइल बाहेर काढत आहोत...
-ButtonStopExtraction=फाइल बाहेर काढणे थांबवा (&S)
-StopExtraction=तुम्हाला नक्की फाइल बाहेर काढणे थांबवायचे आहे का?
-ErrorExtractionAborted=फाइल बाहेर काढणे थांबवले
-ErrorExtractionFailed=फाइल बाहेर काढता आल्या नाहीत: %1
+ExtractingLabel=संग्रहातून फाइली बाहेर काढत आहोत...
+ButtonStopExtraction=फाइली बाहेर काढणे थांबवा (&S)
+StopExtraction=तुम्हाला नक्की फाइली बाहेर काढणे थांबवायचे आहे का?
+ErrorExtractionAborted=फाइली बाहेर काढणे थांबवले
+ErrorExtractionFailed=फाइली बाहेर काढता आल्या नाहीत: %1
 
 ; *** Archive extraction failure details
 ArchiveIncorrectPassword=पासवर्ड चुकीचा आहे
@@ -220,11 +220,11 @@ WizardPreparing=इन्स्टॉलेशनची तयारी
 PreparingDesc=सेटअप तुमच्या संगणकावर [name] इन्स्टॉल करण्याची तयारी करत आहे.
 PreviousInstallNotCompleted=आधीच्या एका प्रोग्रामचे इन्स्टॉलेशन किंवा तो काढण्याची प्रक्रिया पूर्ण झालेली नाही. ती पूर्ण करण्यासाठी संगणक पुन्हा सुरू करावा लागेल.%n%nसंगणक पुन्हा सुरू झाल्यावर [name] चे इन्स्टॉलेशन पूर्ण करण्यासाठी सेटअप पुन्हा चालवा.
 CannotContinue=सेटअप सुरू ठेवता येत नाही. बाहेर पडण्यासाठी “रद्द करा” वर क्लिक करा.
-ApplicationsFound=सेटअपला अपडेट कराव्या लागणाऱ्या फाइल खालील ॲप्स वापरत आहेत. ही ॲप्स आपोआप बंद करण्याची परवानगी सेटअपला देण्याची शिफारस केली जाते.
-ApplicationsFound2=सेटअपला अपडेट कराव्या लागणाऱ्या फाइल खालील ॲप्स वापरत आहेत. ही ॲप्स आपोआप बंद करण्याची परवानगी सेटअपला देण्याची शिफारस केली जाते. इन्स्टॉलेशन पूर्ण झाल्यावर सेटअप ही ॲप्स पुन्हा सुरू करण्याचा प्रयत्न करेल.
+ApplicationsFound=सेटअपला ज्या फाइली अपडेट करायच्या आहेत त्या खालील ॲप्स वापरत आहेत. ही ॲप्स आपोआप बंद करण्याची परवानगी सेटअपला देण्याची शिफारस केली जाते.
+ApplicationsFound2=सेटअपला ज्या फाइली अपडेट करायच्या आहेत त्या खालील ॲप्स वापरत आहेत. ही ॲप्स आपोआप बंद करण्याची परवानगी सेटअपला देण्याची शिफारस केली जाते. इन्स्टॉलेशन पूर्ण झाल्यावर सेटअप ही ॲप्स पुन्हा सुरू करण्याचा प्रयत्न करेल.
 CloseApplications=ॲप्स आपोआप बंद करा (&A)
 DontCloseApplications=ॲप्स बंद करू नका (&D)
-ErrorCloseApplications=सेटअपला सर्व ॲप्स आपोआप बंद करता आली नाहीत. पुढे जाण्यापूर्वी अपडेट करण्याच्या फाइल वापरणारी सर्व ॲप्स बंद करण्याची शिफारस केली जाते.
+ErrorCloseApplications=सेटअपला सर्व ॲप्स आपोआप बंद करता आली नाहीत. पुढे जाण्यापूर्वी अपडेट करायच्या फाइली वापरणारी सर्व ॲप्स बंद करण्याची शिफारस केली जाते.
 PrepareToInstallNeedsRestart=सेटअपला तुमचा संगणक पुन्हा सुरू करावा लागेल. संगणक पुन्हा सुरू झाल्यावर [name] चे इन्स्टॉलेशन पूर्ण करण्यासाठी सेटअप पुन्हा चालवा.%n%nआता संगणक पुन्हा सुरू करायचा का?
 
 ; *** "Installing" wizard page
@@ -246,7 +246,7 @@ RunEntryShellExec=%1 पहा
 
 ; *** "Setup Needs the Next Disk" stuff
 ChangeDiskTitle=सेटअपला पुढील डिस्क आवश्यक आहे
-SelectDiskLabel2=डिस्क %1 घाला आणि “ठीक आहे” वर क्लिक करा.%n%nया डिस्कवरील फाइल खाली दाखवलेल्या फोल्डरऐवजी दुसऱ्या फोल्डरमध्ये असतील, तर योग्य मार्ग टाका किंवा “ब्राउझ करा” वर क्लिक करा.
+SelectDiskLabel2=डिस्क %1 घाला आणि “ठीक आहे” वर क्लिक करा.%n%nया डिस्कवरील फाइली खाली दाखवलेल्या फोल्डरऐवजी दुसऱ्या फोल्डरमध्ये असतील, तर योग्य मार्ग टाका किंवा “ब्राउझ करा” वर क्लिक करा.
 PathLabel=मार्ग (&P):
 FileNotInDir2="%2" मध्ये "%1" ही फाइल सापडली नाही. योग्य डिस्क घाला किंवा दुसरे फोल्डर निवडा.
 SelectDirectoryLabel=पुढील डिस्कचे ठिकाण सांगा.
@@ -264,12 +264,12 @@ RetryCancelCancel=रद्द करा
 ; *** Installation status messages
 StatusClosingApplications=ॲप्स बंद करत आहोत...
 StatusCreateDirs=फोल्डर तयार करत आहोत...
-StatusExtractFiles=फाइल बाहेर काढत आहोत...
-StatusDownloadFiles=फाइल डाउनलोड होत आहेत...
+StatusExtractFiles=संग्रहातून फाइली बाहेर काढत आहोत...
+StatusDownloadFiles=फाइली डाउनलोड होत आहेत...
 StatusCreateIcons=शॉर्टकट तयार करत आहोत...
 StatusCreateIniEntries=INI नोंदी तयार करत आहोत...
 StatusCreateRegistryEntries=रेजिस्ट्री नोंदी तयार करत आहोत...
-StatusRegisterFiles=फाइलची नोंदणी करत आहोत...
+StatusRegisterFiles=फाइलींची नोंदणी करत आहोत...
 StatusSavingUninstall=अनइन्स्टॉल करण्याची माहिती जतन करत आहोत...
 StatusRunProgram=इन्स्टॉलेशन पूर्ण करत आहोत...
 StatusRestartingApplications=ॲप्स पुन्हा सुरू करत आहोत...
@@ -303,26 +303,26 @@ VerificationFileNameIncorrect=फाइलचे नाव चुकीचे �
 VerificationFileTagIncorrect=फाइलचा टॅग चुकीचा आहे
 VerificationFileSizeIncorrect=फाइलचा आकार चुकीचा आहे
 VerificationFileHashIncorrect=फाइलचा हॅश चुकीचा आहे
-ExistingFileReadOnly2=सध्याची फाइल फक्त वाचण्यासाठी म्हणून चिन्हांकित असल्याने ती बदलता आली नाही.
-ExistingFileReadOnlyRetry=फक्त वाचण्यासाठी हे बंधन काढून पुन्हा प्रयत्न करा (&R)
+ExistingFileReadOnly2=सध्याच्या फाइलवर “फक्त वाचण्यासाठी” हे बंधन असल्याने ती बदलता आली नाही.
+ExistingFileReadOnlyRetry=“फक्त वाचण्यासाठी” हे बंधन काढून पुन्हा प्रयत्न करा (&R)
 ExistingFileReadOnlyKeepExisting=सध्याची फाइल ठेवा (&K)
 ErrorReadingExistingDest=सध्याची फाइल वाचताना त्रुटी आली:
 FileExistsSelectAction=कृती निवडा
 FileExists2=फाइल आधीच अस्तित्वात आहे.
 FileExistsOverwriteExisting=सध्याच्या फाइलवर लिहा (&O)
 FileExistsKeepExisting=सध्याची फाइल ठेवा (&K)
-FileExistsOverwriteOrKeepAll=पुढच्या वेळीही हीच कृती करा (&D)
+FileExistsOverwriteOrKeepAll=यापुढे असा प्रश्न आल्यास प्रत्येक वेळी हीच कृती करा (&D)
 ExistingFileNewerSelectAction=कृती निवडा
 ExistingFileNewer2=सेटअप जी फाइल इन्स्टॉल करण्याचा प्रयत्न करत आहे तिच्यापेक्षा सध्याची फाइल नवीन आहे.
 ExistingFileNewerOverwriteExisting=सध्याच्या फाइलवर लिहा (&O)
 ExistingFileNewerKeepExisting=सध्याची फाइल ठेवा (&K) (शिफारस केलेले)
-ExistingFileNewerOverwriteOrKeepAll=पुढच्या वेळीही हीच कृती करा (&D)
+ExistingFileNewerOverwriteOrKeepAll=यापुढे असा प्रश्न आल्यास प्रत्येक वेळी हीच कृती करा (&D)
 ErrorChangingAttr=सध्याच्या फाइलचे गुणधर्म बदलताना त्रुटी आली:
 ErrorCreatingTemp=गंतव्य फोल्डरमध्ये फाइल तयार करताना त्रुटी आली:
 ErrorReadingSource=मूळ फाइल वाचताना त्रुटी आली:
 ErrorCopying=फाइल कॉपी करताना त्रुटी आली:
 ErrorDownloading=फाइल डाउनलोड करताना त्रुटी आली:
-ErrorExtracting=संग्रहातून फाइल बाहेर काढताना त्रुटी आली:
+ErrorExtracting=संग्रहातून फाइली बाहेर काढताना त्रुटी आली:
 ErrorReplacingExistingFile=सध्याची फाइल बदलताना त्रुटी आली:
 ErrorRestartReplace=RestartReplace अयशस्वी झाले:
 ErrorRenamingTemp=गंतव्य फोल्डरमध्ये फाइलचे नाव बदलताना त्रुटी आली:
@@ -358,7 +358,7 @@ UninstallDataCorrupted="%1" फाइल खराब झाली आहे. �
 
 ; *** Uninstallation phase messages
 ConfirmDeleteSharedFileTitle=सामायिक फाइल काढायची का?
-ConfirmDeleteSharedFile2=सिस्टमनुसार खालील सामायिक फाइल आता कोणताही प्रोग्राम वापरत नाही. अनइन्स्टॉलरने ही फाइल काढावी का?%n%nअजूनही काही प्रोग्राम ही फाइल वापरत असतील, तर ती काढल्यामुळे ते योग्य प्रकारे चालणार नाहीत. खात्री नसल्यास “नाही” निवडा. फाइल संगणकावर तशीच ठेवल्याने काहीही नुकसान होणार नाही.
+ConfirmDeleteSharedFile2=सिस्टमनुसार खालील सामायिक फाइल आता कोणताही प्रोग्राम वापरत नाही. अनइन्स्टॉलरने ही फाइल काढावी का?%n%nकाही प्रोग्राम अजूनही ही फाइल वापरत असतील, तर ती काढल्यामुळे त्यांच्या कामात अडथळा येऊ शकतो. खात्री नसल्यास “नाही” निवडा. फाइल संगणकावर तशीच ठेवल्याने काहीही नुकसान होणार नाही.
 SharedFileNameLabel=फाइलचे नाव:
 SharedFileLocationLabel=ठिकाण:
 WizardUninstalling=अनइन्स्टॉलेशनची स्थिती

@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Aghjunghjite un cartulare per creà un accurtatoghju. Fate un cliccu drittu nant’à l’accurtatoghju in a lista è sceglite « Fissà à a barra di i compiti ». Un cliccu nant’à l’icona mostra u cuntenutu di u cartulare in una finestra spuntanea.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Aghjunghjite un cartulare per creà un accurtatoghju. Fate un cliccu drittu nant’à u cartulare in a lista è sceglite « Fissà à a barra di i compiti ». Un cliccu nant’à l’icona mostra u cuntenutu di u cartulare in una finestra spuntanea.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Aghjunghje un cartulare</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Circà l’aghjurnamenti</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Scaricà è installà l’aghjurnamenti in autumàticu</value></data>

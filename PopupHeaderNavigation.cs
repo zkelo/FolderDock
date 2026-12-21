@@ -38,11 +38,10 @@ internal sealed class PopupHeaderNavigation
         var caret = _search.SelectionStart;
         if (caret > 0 && caret < length) return true;
 
-        // A Latin file name can run in the opposite direction to the header.
-        // Compare both ends of the query in window coordinates.
-        var transform = _search.TransformToVisual(null);
-        var start = transform.TransformBounds(_search.GetRectFromCharacterIndex(0, false));
-        var end = transform.TransformBounds(_search.GetRectFromCharacterIndex(length - 1, true));
+        // TextBox already reports the visual positions of the characters.
+        // Mirroring them again would reverse Latin queries in an RTL header.
+        var start = _search.GetRectFromCharacterIndex(0, false);
+        var end = _search.GetRectFromCharacterIndex(length - 1, true);
         if (start.X == end.X) return true;
         var atLeft = (caret == 0) == (start.X < end.X);
         return arrow == PopupArrow.Left ? !atLeft : atLeft;

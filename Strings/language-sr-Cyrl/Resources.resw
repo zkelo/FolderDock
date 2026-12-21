@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>У реду</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Додајте фасциклу да бисте направили пречицу. Кликните десним тастером миша на пречицу на листи и изаберите „Закачи на траку задатака“. Кликом на икону отварате садржај фасцикле у искачућем прозору.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Додајте фасциклу да бисте направили пречицу. Кликните десним тастером миша на фасциклу на листи и изаберите „Закачи на траку задатака“. Кликом на икону отварате садржај фасцикле у искачућем прозору.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Додај фасциклу</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Провери да ли има исправки</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Аутоматски преузимај и инсталирај исправке</value></data>

@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>Iawn</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Ychwanegwch ffolder i greu llwybr byr. De-gliciwch ar y llwybr byr yn y rhestr a dewiswch “Pinio i’r bar tasgau”. Cliciwch ar yr eicon i weld cynnwys y ffolder mewn ffenestr naid.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Ychwanegwch ffolder i greu llwybr byr. De-gliciwch ar y ffolder yn y rhestr a dewiswch “Pinio i’r bar tasgau”. Cliciwch ar yr eicon i weld cynnwys y ffolder mewn ffenestr naid.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Ychwanegu ffolder</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Chwilio am ddiweddariadau</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Llwytho diweddariadau i lawr a’u gosod yn awtomatig</value></data>

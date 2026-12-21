@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Přidáním složky vytvoříte zástupce. Klikněte na něj v seznamu pravým tlačítkem a vyberte „Připnout na hlavní panel“. Kliknutím na ikonu otevřete obsah složky ve vyskakovacím okně.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Přidáním složky vytvoříte zástupce. Klikněte na složku v seznamu pravým tlačítkem a vyberte „Připnout na hlavní panel“. Kliknutím na ikonu otevřete obsah složky ve vyskakovacím okně.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Přidat složku</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Vyhledat aktualizace</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Automaticky stahovat a instalovat aktualizace</value></data>

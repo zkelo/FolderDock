@@ -11,42 +11,42 @@ LanguageCodePage=0
 ; *** Application titles
 SetupAppTitle=Quraşdırma
 SetupWindowTitle=Quraşdırma - %1
-UninstallAppTitle=Silmə köməkçisi
-UninstallAppFullTitle=%1 silmə köməkçisi
+UninstallAppTitle=Silmə
+UninstallAppFullTitle=Silmə - %1
 
 ; *** Misc. common
 InformationTitle=Məlumat
-ConfirmTitle=Təsdiq et
+ConfirmTitle=Təsdiq
 ErrorTitle=Xəta
 
 ; *** SetupLdr messages
 SetupLdrStartupMessage=%1 quraşdırılacaq. Davam etmək istəyirsiniz?
-LdrCannotCreateTemp=Müvəqqəti fayllar yaradıla bilmədiyi üçün yükləmə ləğv edildi
-LdrCannotExecTemp=Müvəqqəti qovluqdakı fayl başlıdılmadığı üçün, yükləmə ləğv edildi
+LdrCannotCreateTemp=Müvəqqəti fayl yaratmaq mümkün olmadı. Quraşdırma dayandırıldı
+LdrCannotExecTemp=Müvəqqəti qovluqdakı faylı işə salmaq mümkün olmadı. Quraşdırma dayandırıldı
 HelpTextNote=
 
 ; *** Startup error messages
 LastErrorMessage=%1.%n%nXəta %2: %3
-SetupFileMissing=Tərtibat qovluğunda %1 faylı əksikdi. Zəhmət olmasa problemi düzəldin və ya proqramın təzə bir kopiyası ilə yükləməyi yoxlayın.
-SetupFileCorrupt=Tərtibat faylları xarabdır. Zəhmət olmasa proqramın təzə bir kopiyası ilə yükləməyi yoxlayın.
-SetupFileCorruptOrWrongVer=Tərtibat faylları xarab olub və ya tərtibatın bu versiyası ilə uyğunlaşmır. Zəhmət olmasa problemi düzəldin və ya Proqramın təzə bir kopiyasıyla yükləməyi yoxlayın.
-InvalidParameter=Əmr sətrində etibarsız bir parametr yazılıb:%n%n%1
-SetupAlreadyRunning=Tərtibat köməkçisi onsuz da işləyir.
+SetupFileMissing=Quraşdırma qovluğunda “%1” faylı yoxdur. Problemi aradan qaldırın və ya proqramın yeni nüsxəsini əldə edin.
+SetupFileCorrupt=Quraşdırma faylları zədələnib. Proqramın yeni nüsxəsini əldə edin.
+SetupFileCorruptOrWrongVer=Quraşdırma faylları zədələnib və ya quraşdırıcının bu versiyası ilə uyğun deyil. Problemi aradan qaldırın və ya proqramın yeni nüsxəsini əldə edin.
+InvalidParameter=Əmr sətrində etibarsız parametr göstərilib:%n%n%1
+SetupAlreadyRunning=Quraşdırıcı artıq işləyir.
 WindowsVersionNotSupported=Bu proqram kompüterinizdəki Windows versiyası ilə uyğun deyil.
-WindowsServicePackRequired=Bu proqram, %1 xidmət paketi %2 və üstündəki versiyaları ilə işləyir.
-NotOnThisPlatform=Bu proqram, %1 üstündə işləyə bilməz.
-OnlyOnThisPlatform=Bu proqram, %1 üstündə işlədilməməlidir.
-OnlyOnTheseArchitectures=Bu proqram, sadəcə bu prosessor arxitekturası üçün hazırlanmış Windows proqramları ilə işləyə bilər:%n%n%1
-WinVersionTooLowError=Bu proqram üçün %1 versiyası %2 və ya daha yüksək versiyası olmalıdır.
-WinVersionTooHighError=Bu proqram, '%1' versiyası '%2' və ya daha yüksək versiyasına yüklənə bilməz.
-AdminPrivilegesRequired=Bu proqramı quraşdırmaq üçün İnzibatçı olaraq sistemə daxil olmalısınız.
-PowerUserPrivilegesRequired=Bu proqramı quraşdırmaq üçün İnzibatçı və ya Güclü İdarəçi Qrupu üzvü olaraq daxil olmaq lazımdır.
-SetupAppRunningError=Quraşdırma proqramı %1 tətbiqinin işlədiyini aşkar etdi.%n%nTətbiqin bütün işləyən nüsxələrini bağlayın. Sonra davam etmək üçün “Təsdiq et”, çıxmaq üçün “Çıxış” düyməsinə basın.
-UninstallAppRunningError=Silmə proqramı %1 tətbiqinin işlədiyini aşkar etdi.%n%nTətbiqin bütün işləyən nüsxələrini bağlayın. Sonra davam etmək üçün “Təsdiq et”, çıxmaq üçün “Çıxış” düyməsinə basın.
+WindowsServicePackRequired=Bu proqram üçün %1 Service Pack %2 və ya daha yeni versiya tələb olunur.
+NotOnThisPlatform=Bu proqram %1 platformasında işləmir.
+OnlyOnThisPlatform=Bu proqram yalnız %1 platformasında işləyir.
+OnlyOnTheseArchitectures=Bu proqramı yalnız aşağıdakı prosessor arxitekturaları üçün nəzərdə tutulmuş Windows versiyalarında quraşdırmaq olar:%n%n%1
+WinVersionTooLowError=Bu proqram üçün %1 sisteminin %2 və ya daha yeni versiyası tələb olunur.
+WinVersionTooHighError=Bu proqramı %1 sisteminin %2 və ya daha yeni versiyasında quraşdırmaq olmaz.
+AdminPrivilegesRequired=Bu proqramı quraşdırmaq üçün sistemə inzibatçı kimi daxil olmalısınız.
+PowerUserPrivilegesRequired=Bu proqramı quraşdırmaq üçün sistemə inzibatçı və ya “Power Users” qrupunun üzvü kimi daxil olmalısınız.
+SetupAppRunningError=%1 hazırda işləyir.%n%nTətbiqin bütün açıq nüsxələrini bağlayın. Davam etmək üçün “Tamam”, çıxmaq üçün “Ləğv et” düyməsinə basın.
+UninstallAppRunningError=%1 hazırda işləyir.%n%nTətbiqin bütün açıq nüsxələrini bağlayın. Davam etmək üçün “Tamam”, çıxmaq üçün “Ləğv et” düyməsinə basın.
 
 ; *** Startup questions
-PrivilegesRequiredOverrideTitle=Yükləmə Rejimi Seçin
-PrivilegesRequiredOverrideInstruction=Yükləmə rejimi seçin
+PrivilegesRequiredOverrideTitle=Quraşdırma rejiminin seçimi
+PrivilegesRequiredOverrideInstruction=Quraşdırma rejimini seçin
 PrivilegesRequiredOverrideText1=%1 bütün istifadəçilər üçün (inzibatçı hüquqları tələb olunur) və ya yalnız sizin üçün quraşdırıla bilər.
 PrivilegesRequiredOverrideText2=%1 yalnız sizin üçün və ya bütün istifadəçilər üçün (inzibatçı hüquqları tələb olunur) quraşdırıla bilər.
 PrivilegesRequiredOverrideAllUsers=&Bütün istifadəçilər üçün quraşdır
@@ -55,15 +55,15 @@ PrivilegesRequiredOverrideCurrentUser=Yalnız &mənim üçün quraşdır
 PrivilegesRequiredOverrideCurrentUserRecommended=Yalnız &mənim üçün quraşdır (tövsiyə olunur)
 
 ; *** Misc. errors
-ErrorCreatingDir=Tərtibat köməkçisi "%1" qovluğunu yarada bilmədi.
-ErrorTooManyFilesInDir="%1" qovluğunda bir fayl yaradıla bilmədi. Çünki qovluqda həddən çox fayl mövcuddur.
+ErrorCreatingDir=Quraşdırıcı “%1” qovluğunu yarada bilmədi
+ErrorTooManyFilesInDir=“%1” qovluğunda həddindən çox fayl olduğuna görə yeni fayl yaratmaq mümkün olmadı
 
 ; *** Setup common messages
 ExitSetupTitle=Quraşdırmadan çıxış
-ExitSetupMessage=Quraşdırma tamamlanmayıb. İndi çıxsanız, proqram quraşdırılmayacaq.%n%nQuraşdırmanı tamamlamaq üçün quraşdırma proqramını daha sonra yenidən işə sala bilərsiniz.%n%nQuraşdırmadan çıxmaq istəyirsiniz?
-AboutSetupMenuItem=Tərtibat h&aqqında...
-AboutSetupTitle=Tərtibat haqqında
-AboutSetupMessage=%1 %2 versiyası%n%3%n%n%1 veb səhifə:%n%4
+ExitSetupMessage=Quraşdırma tamamlanmayıb. İndi çıxsanız, proqram quraşdırılmayacaq.%n%nQuraşdırmanı tamamlamaq üçün quraşdırıcını daha sonra yenidən işə sala bilərsiniz.%n%nQuraşdırmadan çıxmaq istəyirsiniz?
+AboutSetupMenuItem=Qur&aşdırıcı haqqında...
+AboutSetupTitle=Quraşdırıcı haqqında
+AboutSetupMessage=%1, versiya %2%n%3%n%n%1 veb-saytı:%n%4
 AboutSetupNote=
 TranslatorNote=
 
@@ -71,112 +71,112 @@ TranslatorNote=
 ButtonBack=< &Geri
 ButtonNext=&İrəli >
 ButtonInstall=&Quraşdır
-ButtonOK=Təsdiq et
-ButtonCancel=Çıxış
+ButtonOK=Tamam
+ButtonCancel=Ləğv et
 ButtonYes=&Bəli
-ButtonYesToAll=&Hamısına Bəli
-ButtonNo=&Xeyir
-ButtonNoToAll=H&amısına xeyir
-ButtonFinish=&Bağla
+ButtonYesToAll=&Hamısına bəli
+ButtonNo=&Xeyr
+ButtonNoToAll=H&amısına xeyr
+ButtonFinish=&Bitir
 ButtonBrowse=&Bax...
 ButtonWizardBrowse=&Bax...
-ButtonNewFolder=&Təzə Qovluq Yarat
+ButtonNewFolder=&Yeni qovluq yarat
 
 ; *** "Select Language" dialog messages
-SelectLanguageTitle=Tərtibat Köməkçisi dilini seçin
-SelectLanguageLabel=Quraşdırılma əsnasında istifadə ediləcək dili seçin.
+SelectLanguageTitle=Quraşdırma dilini seçin
+SelectLanguageLabel=Quraşdırma zamanı istifadə olunacaq dili seçin.
 
 ; *** Common wizard text
-ClickNext=Davam etmək üçün İrəli düyməsinə, çıxmaq üçün isə Çıxış düyməsinə  basın.
+ClickNext=Davam etmək üçün “İrəli”, çıxmaq üçün “Ləğv et” düyməsinə basın.
 BeveledLabel=
-BrowseDialogTitle=Qovluğa bax
-BrowseDialogLabel=Siyahıdakı qovluqlardan birini seçin və Təsdiq et düyməsinə basın.
-NewFolderName=Təzə Qovluq
+BrowseDialogTitle=Qovluq seçin
+BrowseDialogLabel=Siyahıdan qovluq seçib “Tamam” düyməsinə basın.
+NewFolderName=Yeni qovluq
 
 ; *** "Welcome" wizard page
-WelcomeLabel1=[name] Tərtibat Köməkçisinə Xoş Gəldiniz.
-WelcomeLabel2=Tərtibat köməkçisi [name/ver] proqramını kompüterinizə yükləyəcək.%n%nDavam etməzdən əvvəl, açıq digər bütün proqramlardan çıxmanızı tövsiyə edirik.
+WelcomeLabel1=[name] quraşdırma ustasına xoş gəlmisiniz
+WelcomeLabel2=Kompüterinizdə [name/ver] quraşdırılacaq.%n%nDavam etməzdən əvvəl bütün digər tətbiqləri bağlamağınız tövsiyə olunur.
 
 ; *** "Password" wizard page
-WizardPassword=Şifrə
-PasswordLabel1=Bu Tərtibat şifrə tələb edir.
-PasswordLabel3=Zəhmət olmasa şifrəni daxil edin və davam etmək üçün İrəli düyməsinə basın. Şifrələr böyük-kiçik hərfə həssasdır.
-PasswordEditLabel=&Şifrə:
-IncorrectPassword=Daxil etdiyiniz şifrə düz deyil. Zəhmət olmasa təkrar yoxlayın.
+WizardPassword=Parol
+PasswordLabel1=Bu quraşdırma parolla qorunur.
+PasswordLabel3=Parolu daxil edin və davam etmək üçün “İrəli” düyməsinə basın. Parolda böyük və kiçik hərflər fərqləndirilir.
+PasswordEditLabel=&Parol:
+IncorrectPassword=Daxil etdiyiniz parol yanlışdır. Yenidən cəhd edin.
 
 ; *** "License Agreement" wizard page
 WizardLicense=Lisenziya müqaviləsi
-LicenseLabel=Zəhmət olmasa bu müqaviləni oxuyub qəbul etdikdən sonra davam edin.
+LicenseLabel=Davam etməzdən əvvəl aşağıdakı vacib məlumatı oxuyun.
 LicenseLabel3=Lisenziya müqaviləsini oxuyun. Quraşdırmanı davam etdirmək üçün müqavilənin şərtlərini qəbul etməlisiniz.
-LicenseAccepted=Oxuduğum lisenziya müqaviləsini &qəbul edirəm.
-LicenseNotAccepted=Oxuduğum lisenziya müqaviləsini qəbul &etmirəm.
+LicenseAccepted=Müqavilənin şərtlərini &qəbul edirəm
+LicenseNotAccepted=Müqavilənin şərtlərini qəbul &etmirəm
 
 ; *** "Information" wizard pages
-WizardInfoBefore=Məlumatlar
-InfoBeforeLabel=Zəhmət olmasa proqram ilə əlaqədar əhəmiyyətli məlumatları oxuduqdan sonra davam edin.
-InfoBeforeClickLabel=Yükləməyə davam etmək üçün hazır olduğunuz zaman İrəli düyməsinə basın.
-WizardInfoAfter=Məlumatlar
-InfoAfterLabel=Zəhmət olmasa proqram ilə əlaqədar əhəmiyyətli məlumatları oxuduqdan sonra davam edin.
-InfoAfterClickLabel=Yükləməyə davam etmək üçün hazır olduğunuz zaman İrəli düyməsinə basın.
+WizardInfoBefore=Məlumat
+InfoBeforeLabel=Davam etməzdən əvvəl aşağıdakı vacib məlumatı oxuyun.
+InfoBeforeClickLabel=Quraşdırmaya davam etmək üçün “İrəli” düyməsinə basın.
+WizardInfoAfter=Məlumat
+InfoAfterLabel=Davam etməzdən əvvəl aşağıdakı vacib məlumatı oxuyun.
+InfoAfterClickLabel=Quraşdırmaya davam etmək üçün “İrəli” düyməsinə basın.
 
 ; *** "User Information" wizard page
-WizardUserInfo=İstifadəçi Məlumatları
-UserInfoDesc=Zəhmət olmasa məlumatlarınızı daxil edin.
-UserInfoName=&İstifadəçi adı:
-UserInfoOrg=&Təşkilat Adı:
-UserInfoSerial=&Seriya nömrəsi:
-UserInfoNameRequired=Bir ad yazmalısınız.
+WizardUserInfo=İstifadəçi məlumatları
+UserInfoDesc=Məlumatlarınızı daxil edin.
+UserInfoName=İ&stifadəçi adı:
+UserInfoOrg=&Təşkilat:
+UserInfoSerial=Seriya &nömrəsi:
+UserInfoNameRequired=Adınızı daxil edin.
 
 ; *** "Select Destination Location" wizard page
 WizardSelectDir=Quraşdırma qovluğunu seçin
 SelectDirDesc=[name] harada quraşdırılsın?
 SelectDirLabel3=[name] aşağıdakı qovluqda quraşdırılacaq.
-SelectDirBrowseLabel=Davam etmək üçün İrəli düyməsinə basın. Təyin edilən qovluğun xaricində qovluq təyin etmək üçün Bax düyməsinə basın.
-DiskSpaceGBLabel=Ən az [gb] GB boş sahə lazımdır.
-DiskSpaceMBLabel=Ən az [mb] MB boş sahə lazımdır.
-CannotInstallToNetworkDrive=Tətbiq bir şəbəkə diskinə quraşdırıla bilməz.
-CannotInstallToUNCPath=Tərtibat UNC mövqe mövqeyinə (\\mövqey kimi) quraşdırıla bilməz. Əgər bu quraşdırmanı şəbəkə üzərindən edirsinizsə zəhmət olmasa şəbəkə hesabınızı daxil edin.
-InvalidPath=Disk adıyla qovluğun tam mövqeyini yazmalısınız. Misal: %n%nC:\APP%n%n və ya bu şəkildə bir UNC mövqeyini:%n%n\\server\paylaşma
-InvalidDrive=Disk və ya UNC paylaşımı mövcud deyil və ya əlçatmazdır. Zəhmət olmasa başqa birini seçin.
-DiskSpaceWarningTitle=Kifayət qədər disk sahəsi mövcud deyil
-DiskSpaceWarning=Yükləmək üçün %1 KB boş yer tələb olunur, ancaq seçilmiş diskdə sadəcə %2 KB boş yer var.%n%nYenə də davam etmək istəyirsinizmi?
-DirNameTooLong=Qovluq adı və ya mövqeyi çox uzundur.
-InvalidDirName=Qovluq adı etibarsızdır.
-BadDirName32=Qovluq adlarında bu simvollardan hər hansı biri istifadə edə bilməz:%n%n%1
+SelectDirBrowseLabel=Davam etmək üçün “İrəli” düyməsinə basın. Başqa qovluq seçmək üçün “Bax” düyməsinə basın.
+DiskSpaceGBLabel=Diskdə ən azı [gb] GB boş yer tələb olunur.
+DiskSpaceMBLabel=Diskdə ən azı [mb] MB boş yer tələb olunur.
+CannotInstallToNetworkDrive=Tətbiqi şəbəkə diskinə quraşdırmaq olmaz.
+CannotInstallToUNCPath=Tətbiqi UNC yolu ilə göstərilən qovluğa quraşdırmaq olmaz.
+InvalidPath=Diskin hərfi ilə başlayan tam yolu daxil edin, məsələn:%n%nC:\APP%n%nvə ya UNC yolunu bu formada göstərin:%n%n\\server\share
+InvalidDrive=Seçilmiş disk və ya paylaşılan şəbəkə resursu mövcud deyil və ya əlçatmazdır. Başqasını seçin.
+DiskSpaceWarningTitle=Diskdə kifayət qədər boş yer yoxdur
+DiskSpaceWarning=Quraşdırma üçün ən azı %1 KB boş yer tələb olunur. Seçilmiş diskdə isə cəmi %2 KB boş yer var.%n%nYenə də davam etmək istəyirsiniz?
+DirNameTooLong=Qovluğun adı və ya yolu çox uzundur.
+InvalidDirName=Qovluğun adı etibarsızdır.
+BadDirName32=Qovluq adında bu simvollardan istifadə etmək olmaz:%n%n%1
 DirExistsTitle=Qovluq mövcuddur
-DirExists=Qovluq:%n%n%1%n%nmövcuddur. Quraşdırmaq üçün bu qovluğu istifadə etmək istəyirsiniz mi?
+DirExists=Aşağıdakı qovluq artıq mövcuddur:%n%n%1%n%nTətbiqi yenə də bu qovluğa quraşdırmaq istəyirsiniz?
 DirDoesntExistTitle=Qovluq tapılmadı
-DirDoesntExist=Qovluq:%n%n%1%n%tapılmadı. Qovluğu yaratmaq istəyirsinizmi?
+DirDoesntExist=Aşağıdakı qovluq tapılmadı:%n%n%1%n%nQovluq yaradılsın?
 
 ; *** "Select Components" wizard page
 WizardSelectComponents=Komponentləri seçin
-SelectComponentsDesc=Hansı komponentləri yükləməyə daxil etmək istəyirsiniz?
-SelectComponentsLabel2=Yükləmək istədiyiniz komponentləri seçin; yükləmək istəmədiyiniz komponentlərin işarəsini passiv edin. Seçiminizi edib İrəli düyməsinə basın.
-FullInstallation=Tam yükləmə
-CompactInstallation=Normal yükləmə
-CustomInstallation=Xüsusi yükləmə
-NoUninstallWarningTitle=Komponentlər mövcuddur
-NoUninstallWarning=Tərtibat bu komponentlərin kompüterinizdə yüklənmiş olduğunu müəyyən etdi:%n%n%1%n%n Bu komponentlərin işarələrinin passiv edilməsi mövcud olan komponentləri silməz.%n%nYenə də de davam etmək istəyirsiniz mi?
+SelectComponentsDesc=Hansı komponentlər quraşdırılsın?
+SelectComponentsLabel2=Quraşdırmaq istədiyiniz komponentləri işarələyin, digərlərinin işarəsini silin. Davam etmək üçün “İrəli” düyməsinə basın.
+FullInstallation=Tam quraşdırma
+CompactInstallation=Yığcam quraşdırma
+CustomInstallation=Fərdi quraşdırma
+NoUninstallWarningTitle=Quraşdırılmış komponentlər
+NoUninstallWarning=Aşağıdakı komponentlər artıq kompüterinizdə quraşdırılıb:%n%n%1%n%nBu komponentlərin işarəsini silsəniz, onlar kompüterdən silinməyəcək.%n%nYenə də davam etmək istəyirsiniz?
 ComponentSize1=%1 KB
 ComponentSize2=%1 MB
-ComponentsDiskSpaceGBLabel=Seçdiyiniz komponentlər üçün diskdə ən az [gb] GB boş sahə lazımdır.
-ComponentsDiskSpaceMBLabel=Seçdiyiniz komponentlər üçün diskdə ən az [mb] MB boş sahə lazımdır.
+ComponentsDiskSpaceGBLabel=Seçilmiş komponentlər üçün diskdə ən azı [gb] GB boş yer tələb olunur.
+ComponentsDiskSpaceMBLabel=Seçilmiş komponentlər üçün diskdə ən azı [mb] MB boş yer tələb olunur.
 
 ; *** "Select Additional Tasks" wizard page
 WizardSelectTasks=Əlavə tapşırıqları seçin
-SelectTasksDesc=Başqa hansı tapşırıqlar görülməlidir?
-SelectTasksLabel2=[name] yükləmə zamanı yerinə yetirmək istədiyiniz əlavə tapşırıqları seçin və İrəli düyməsini basın.
+SelectTasksDesc=Hansı əlavə tapşırıqlar yerinə yetirilsin?
+SelectTasksLabel2=[name] quraşdırılarkən yerinə yetiriləcək əlavə tapşırıqları seçin və “İrəli” düyməsinə basın.
 
 ; *** "Select Start Menu Folder" wizard page
-WizardSelectProgramGroup=Başlat menyusu qovluğunu seçin
-SelectStartMenuFolderDesc=Tətbiq qısayollarını hara əlvə edilsin?
-SelectStartMenuFolderLabel3=Tərtibat tətbiq qısayollarını, şirkətinin veb saytını, silmə proqramını və digər qısayolları aşağıdakı Başlat Menyusu qovluğuna əlvə edəcək.
-SelectStartMenuFolderBrowseLabel=Davam etmək üçün İrəli düyməsinə, fərqli qovluq seçmək üçün isə Bax düyməsinə basın.
-MustEnterGroupName=Bir qovluq adı yazmalısınız.
-GroupNameTooLong=Qovluq adı və ya mövqeyi çox uzundur.
-InvalidGroupName=Qovluq adı etibarsızdı.
-BadGroupName=Qovluq adında bu simvollar istifadə edəilə bilməz:%n%n%1
-NoProgramGroupCheck2=&Başlat menyusu qovluğu yaradılmasın
+WizardSelectProgramGroup=“Başlat” menyusunda qovluq seçin
+SelectStartMenuFolderDesc=Proqramın qısayolları harada yaradılsın?
+SelectStartMenuFolderLabel3=Proqramın qısayolları “Başlat” menyusunun aşağıdakı qovluğunda yaradılacaq.
+SelectStartMenuFolderBrowseLabel=Davam etmək üçün “İrəli” düyməsinə basın. Başqa qovluq seçmək üçün “Bax” düyməsinə basın.
+MustEnterGroupName=Qovluğun adını daxil edin.
+GroupNameTooLong=Qovluğun adı və ya yolu çox uzundur.
+InvalidGroupName=Qovluğun adı etibarsızdır.
+BadGroupName=Qovluq adında bu simvollardan istifadə etmək olmaz:%n%n%1
+NoProgramGroupCheck2=“Başlat” menyusunda &qovluq yaradılmasın
 
 ; *** "Ready to Install" wizard page
 WizardReady=Quraşdırmağa hazırdır
@@ -184,114 +184,114 @@ ReadyLabel1=Artıq [name] proqramını kompüterinizdə quraşdırmaq olar.
 ReadyLabel2a=Quraşdırmağa davam etmək üçün “Quraşdır” düyməsinə, parametrləri nəzərdən keçirmək və ya dəyişmək üçün “Geri” düyməsinə basın.
 ReadyLabel2b=Quraşdırmağa davam etmək üçün “Quraşdır” düyməsinə basın.
 ReadyMemoUserInfo=İstifadəçi məlumatları:
-ReadyMemoDir=Yükləmə mövqeyi:
-ReadyMemoType=Yükləmə növü:
+ReadyMemoDir=Quraşdırma qovluğu:
+ReadyMemoType=Quraşdırma növü:
 ReadyMemoComponents=Seçilmiş komponentlər:
-ReadyMemoGroup=Başlat menyusu qovluğu:
+ReadyMemoGroup=“Başlat” menyusundakı qovluq:
 ReadyMemoTasks=Əlavə tapşırıqlar:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
 DownloadingLabel2=Fayllar endirilir...
-ButtonStopDownload=Yükləməni &dayandır
-StopDownload=Yükləməni dayandırmaq istədiyinizə əminsiniz?
-ErrorDownloadAborted=Yükləmə dayandırıldı
-ErrorDownloadFailed=Yüklənmədi: %1 %2
-ErrorDownloadSizeFailed=Ölçü ala bilmədi: %1 %2
-ErrorProgress=Etibarsızdır: %1 / %2
-ErrorFileSize=Fayl ölçüsü etibarsızdır: %1 olmalıdı %2
+ButtonStopDownload=Endirməni &dayandır
+StopDownload=Endirməni dayandırmaq istədiyinizə əminsiniz?
+ErrorDownloadAborted=Endirmə dayandırıldı
+ErrorDownloadFailed=Endirmək mümkün olmadı: %1 %2
+ErrorDownloadSizeFailed=Faylın ölçüsünü müəyyən etmək mümkün olmadı: %1 %2
+ErrorProgress=İcra göstəricisi yanlışdır: %1 / %2
+ErrorFileSize=Faylın ölçüsü yanlışdır: gözlənilən %1, faktiki %2
 
 ; *** TExtractionWizardPage wizard page and ExtractArchive
 ExtractingLabel=Fayllar arxivdən çıxarılır...
-ButtonStopExtraction=Çıxarmağı &dayandır
-StopExtraction=Çıxarmağı dayandır istədiyinizə əminsiniz?
-ErrorExtractionAborted=Çıxarma dayandırıldı
-ErrorExtractionFailed=Çıxarılmadı: %1
+ButtonStopExtraction=Arxivdən çıxarmağı &dayandır
+StopExtraction=Faylların arxivdən çıxarılmasını dayandırmaq istəyirsiniz?
+ErrorExtractionAborted=Arxivdən çıxarma dayandırıldı
+ErrorExtractionFailed=Arxivdən çıxarmaq mümkün olmadı: %1
 
 ; *** Archive extraction failure details
-ArchiveIncorrectPassword=Şifrə yanlışdır
+ArchiveIncorrectPassword=Parol yanlışdır
 ArchiveIsCorrupted=Arxiv zədələnib
 ArchiveUnsupportedFormat=Arxivin formatı dəstəklənmir
 
 ; *** "Preparing to Install" wizard page
-WizardPreparing=Quraşdırılma hazırlanır
-PreparingDesc=[name] kompüterinizə yüklənməyə hazırlanır.
-PreviousInstallNotCompleted=Əvvəlki Yükləmə və ya Silmə əməliyyatı başa çatmayıb. Bu Yükləmə və ya Silmə əməliyyatının başa çatması üçün kompüterinizi təzədən başlatmalısınız.%n%nProsesi başa çatdırmaq üçün kompüterinizi təzədən başlatdıqdan sonra [name] tərtibat köməkçisini təzədən açın.
-CannotContinue=Yükləmə uğursuz oldu. Çıxmaq üçün Ləğv et düyməsinə basıb çıxın.
-ApplicationsFound=Yükləmə köməkçisi tərəfindən yenilənməsi lazım olan fayllar, bu proqramlar tərəfindən istifadə olunur. Yükləmə köməkçisinə bu proqramları avtomatik bağlamağa icazə verməyiniz tövsiyə olunur.
-ApplicationsFound2=Yükləmə köməkçisi tərəfindən yenilənməsi lazım olan fayllar, bu proqramlar tərəfindən istifadə olunur. Yükləmə köməkçisinə bu proqramları avtomatik bağlamağa icazə verməyiniz tövsiyə olunur. Yükləmə başa çatdıqdan sonra proqramları təzədən başlatmağa çalışacaq.
-CloseApplications=&Tətbiqlər bağlansın
-DontCloseApplications=Tətbiqlər &bağlanmasın
-ErrorCloseApplications=Tərtibat köməkçisi tətbiqləri bağlaya bilmədi. Tərtibat köməkçisi tərəfindən yenilənməli olan fayılları istifadə edən tətbiləri əl ilə bağlamağınız məsləhətdir.
-PrepareToInstallNeedsRestart=Yükləmə üçün kompüter təzədən başladılmalıdır. Kompüteri təzədən başlatdıqdan sonra [name] Yükləməni başa çatdırmaq üçün yükləmə köməkçisini təzədən başladın..%n%nİndi kompüteri təzədən başlatmaq istəyirsiniz mi?
+WizardPreparing=Quraşdırmaya hazırlıq
+PreparingDesc=[name] proqramının kompüterinizdə quraşdırılmasına hazırlıq gedir.
+PreviousInstallNotCompleted=Əvvəlki quraşdırma və ya silmə əməliyyatı tamamlanmayıb. Əməliyyatı tamamlamaq üçün kompüteri yenidən başladın.%n%nKompüter yenidən başladıqdan sonra [name] proqramının quraşdırılmasını tamamlamaq üçün quraşdırıcını yenidən işə salın.
+CannotContinue=Quraşdırmaya davam etmək mümkün deyil. Çıxmaq üçün “Ləğv et” düyməsinə basın.
+ApplicationsFound=Aşağıdakı tətbiqlər quraşdırma zamanı yenilənməli olan fayllardan istifadə edir. Quraşdırıcıya bu tətbiqləri avtomatik bağlamağa icazə verməyiniz tövsiyə olunur.
+ApplicationsFound2=Aşağıdakı tətbiqlər quraşdırma zamanı yenilənməli olan fayllardan istifadə edir. Quraşdırıcıya bu tətbiqləri avtomatik bağlamağa icazə verməyiniz tövsiyə olunur. Quraşdırma başa çatdıqdan sonra quraşdırıcı onları yenidən işə salmağa çalışacaq.
+CloseApplications=&Tətbiqləri avtomatik bağla
+DontCloseApplications=Tətbiqləri &bağlama
+ErrorCloseApplications=Quraşdırıcı bütün tətbiqləri avtomatik bağlaya bilmədi. Davam etməzdən əvvəl yenilənməli olan fayllardan istifadə edən bütün tətbiqləri bağlayın.
+PrepareToInstallNeedsRestart=Kompüteri yenidən başlatmaq lazımdır. Kompüter yenidən başladıqdan sonra [name] proqramının quraşdırılmasını tamamlamaq üçün quraşdırıcını yenidən işə salın.%n%nKompüter indi yenidən başladılsın?
 
 ; *** "Installing" wizard page
 WizardInstalling=Quraşdırılır
 InstallingLabel=[name] kompüterinizdə quraşdırılana qədər gözləyin.
 
 ; *** "Setup Completed" wizard page
-FinishedHeadingLabel=[name] quraşdırmasının tamamlanması
+FinishedHeadingLabel=[name] quraşdırması başa çatır
 FinishedLabelNoIcons=[name] kompüterinizdə quraşdırıldı.
 FinishedLabel=[name] kompüterinizdə quraşdırıldı. Tətbiqi yaradılmış qısayollar vasitəsilə işə sala bilərsiniz.
-ClickFinish=Quraşdırma proqramından çıxmaq üçün “Bağla” düyməsinə basın.
-FinishedRestartLabel=[name] tətbiqinin tam yüklənməsi üçün, Tərtibat kompüterinizi təzədən başlatmalıdır. Kompüteriniz təzədən başladılsın mı?
-FinishedRestartMessage=[name] tətbiqinin tam yüklənməsi üçün, kompüterinizi təzədən başlatmaq lazımdır.%n%nİndi kompüteriniz təzədən başladılsın mı?
-ShowReadmeCheck=Bəli, Məni Oxu faylını göstərin
-YesRadio=&Bəli, kompüter indi təzədən başladılsın
-NoRadio=&Xeyir, kompüteri daha sonra təzədən başladaram
-RunEntryExec=%1 tətbiqini başlat
+ClickFinish=Quraşdırıcıdan çıxmaq üçün “Bitir” düyməsinə basın.
+FinishedRestartLabel=[name] proqramının quraşdırılmasını tamamlamaq üçün kompüteri yenidən başlatmaq lazımdır. İndi yenidən başladılsın?
+FinishedRestartMessage=[name] proqramının quraşdırılmasını tamamlamaq üçün kompüteri yenidən başlatmaq lazımdır.%n%nİndi yenidən başladılsın?
+ShowReadmeCheck=Bəli, README faylını göstər
+YesRadio=&Bəli, kompüter indi yenidən başladılsın
+NoRadio=&Xeyr, kompüteri daha sonra yenidən başladacağam
+RunEntryExec=%1 tətbiqini işə sal
 RunEntryShellExec=%1 faylını göstər
 
 ; *** "Setup Needs the Next Disk" stuff
-ChangeDiskTitle=Yükləmə köməkçisinə növbəti disk lazımdır
-SelectDiskLabel2=Zəhmət olmasa %1 diski taxın və Təsdiq et düyməsinə basın.%n%nDiskdəki fayllar aşağıdakılardan başqa bir qovluqda yerləşirsə, düzgün mövqeyi yazın və ya düzgün qovluğu seçmək üçün "Bax" düyməsinə basın.
-PathLabel=&Mövqey:
-FileNotInDir2="%1" faylı "%2" mövqesində tapılmadı. Zəhmət olmasa düzgün diski taxın və ya fərqli qovluğu seçin.
-SelectDirectoryLabel=Zəhmət olmasa sonrakı diskin mövqeyini təyin edin.
+ChangeDiskTitle=Növbəti disk tələb olunur
+SelectDiskLabel2=%1 nömrəli diski daxil edin və “Tamam” düyməsinə basın.%n%nDiskdəki fayllar aşağıda göstərilən qovluqdan başqa qovluqdadırsa, düzgün yolu daxil edin və ya qovluğu seçmək üçün “Bax” düyməsinə basın.
+PathLabel=&Yol:
+FileNotInDir2=“%1” faylı “%2” qovluğunda tapılmadı. Düzgün diski daxil edin və ya başqa qovluq seçin.
+SelectDirectoryLabel=Növbəti diskin yerini göstərin.
 
 ; *** Installation phase messages
-SetupAborted=Yükləmə başa çatdırılmadı.%n%nZəhmət olmasa problemi həll edərək yükləmə köməkçisini təkrar yoxlayın.
-AbortRetryIgnoreSelectAction=Edəcəyiniz əməliyyatı seçin
-AbortRetryIgnoreRetry=&Təkrar yoxla
-AbortRetryIgnoreIgnore=&Problemə məhəl qoymayın və davam edin.
-AbortRetryIgnoreCancel=Yükləməni ləğv edin
-RetryCancelSelectAction=Edəcəyiniz əməliyyatı seçin
-RetryCancelRetry=&Təkrar yoxla
+SetupAborted=Quraşdırma tamamlanmadı.%n%nProblemi aradan qaldırın və quraşdırıcını yenidən işə salın.
+AbortRetryIgnoreSelectAction=Əməliyyatı seçin
+AbortRetryIgnoreRetry=&Yenidən cəhd et
+AbortRetryIgnoreIgnore=&Xətaya məhəl vermədən davam et
+AbortRetryIgnoreCancel=Quraşdırmanı ləğv et
+RetryCancelSelectAction=Əməliyyatı seçin
+RetryCancelRetry=&Yenidən cəhd et
 RetryCancelCancel=Ləğv et
 
 ; *** Installation status messages
 StatusClosingApplications=Tətbiqlər bağlanır...
 StatusCreateDirs=Qovluqlar yaradılır...
-StatusExtractFiles=Fayllar ayırd edilir...
+StatusExtractFiles=Fayllar çıxarılır...
 StatusDownloadFiles=Fayllar endirilir...
-StatusCreateIcons=Simvollar yaradılır...
-StatusCreateIniEntries=INI fayl məlumatları yaradılır...
-StatusCreateRegistryEntries=Qeyd dəftəri qeydləri yaradılır...
-StatusRegisterFiles=Fayllar yaradılır...
-StatusSavingUninstall=Silmə məlumatları yaradılır...
-StatusRunProgram=Yükləmə başa çatdırılır...
-StatusRestartingApplications=Tətbiqlər təzədən başladılır...
-StatusRollback=Dəyişikliklər geri yüklənilir...
+StatusCreateIcons=Qısayollar yaradılır...
+StatusCreateIniEntries=INI fayllarında qeydlər yaradılır...
+StatusCreateRegistryEntries=Reyestrdə qeydlər yaradılır...
+StatusRegisterFiles=Fayllar qeydiyyata alınır...
+StatusSavingUninstall=Silmə məlumatları saxlanılır...
+StatusRunProgram=Quraşdırma tamamlanır...
+StatusRestartingApplications=Tətbiqlər yenidən işə salınır...
+StatusRollback=Dəyişikliklər geri qaytarılır...
 
 ; *** Misc. errors
 ErrorInternal2=Daxili xəta: %1
-ErrorFunctionFailedNoCode=%1 başa çatdırılmadı.
-ErrorFunctionFailed=%1 başa çatdırılmadı; kod %2
-ErrorFunctionFailedWithMessage=%1 başa çatdırılmadı; kod %2.%n%3
-ErrorExecutingProgram=Bu fayl işləmədi:%n%1
+ErrorFunctionFailedNoCode=%1 əməliyyatı uğursuz oldu
+ErrorFunctionFailed=%1 əməliyyatı uğursuz oldu. Xəta kodu: %2
+ErrorFunctionFailedWithMessage=%1 əməliyyatı uğursuz oldu. Xəta kodu: %2.%n%3
+ErrorExecutingProgram=Faylı işə salmaq mümkün olmadı:%n%1
 
 ; *** Registry errors
-ErrorRegOpenKey=eydiyyat dəftəri açarları açılanda bu xəta yarandı:%n%1%2
-ErrorRegCreateKey=Qeydiyyat dəftəri açarları yüklənəndə bu xəta yarandı:%n%1%2
-ErrorRegWriteKey=Qeydiyyat dəftəri açarları yazılanda bu xəta yarandı:%n%1%2
+ErrorRegOpenKey=Reyestr açarını açarkən xəta baş verdi:%n%1\%2
+ErrorRegCreateKey=Reyestr açarını yaradarkən xəta baş verdi:%n%1\%2
+ErrorRegWriteKey=Reyestr açarına yazarkən xəta baş verdi:%n%1\%2
 
 ; *** INI errors
-ErrorIniEntry="%1" fayılına INI məlumatları yüklənəndə xəta yarandı.
+ErrorIniEntry=“%1” faylında INI qeydi yaradılarkən xəta baş verdi.
 
 ; *** File copying errors
-FileAbortRetryIgnoreSkipNotRecommended=&Bu dosya atlansın (tövsiyə edilmir)
-FileAbortRetryIgnoreIgnoreNotRecommended=&Problem olmadığını bildirib davam et (tövsiyə edilmir)
-SourceIsCorrupted=Mənbəə faylı xarabdır
-SourceDoesntExist="%1" Mənbəə faylı tapılmadı
+FileAbortRetryIgnoreSkipNotRecommended=Bu &faylı ötür (tövsiyə edilmir)
+FileAbortRetryIgnoreIgnoreNotRecommended=&Xətaya məhəl vermədən davam et (tövsiyə edilmir)
+SourceIsCorrupted=Mənbə faylı zədələnib
+SourceDoesntExist=“%1” mənbə faylı mövcud deyil
 SourceVerificationFailed=Mənbə faylını yoxlamaq mümkün olmadı: %1
 VerificationSignatureDoesntExist=“%1” imza faylı mövcud deyil
 VerificationSignatureInvalid=“%1” imza faylı etibarsızdır
@@ -300,32 +300,32 @@ VerificationFileNameIncorrect=Faylın adı yanlışdır
 VerificationFileTagIncorrect=Faylın etiketi yanlışdır
 VerificationFileSizeIncorrect=Faylın ölçüsü yanlışdır
 VerificationFileHashIncorrect=Faylın heş dəyəri yanlışdır
-ExistingFileReadOnly2=Mövcud faylın üstünə yazıla bilmədi, çünki sadəcə oxunan kimi qeyd olunub.
-ExistingFileReadOnlyRetry=&Sadəcə oxunan xüsusiyyətini ləğv edib təzədən yoxlansın
-ExistingFileReadOnlyKeepExisting=&Mövcud fayl qorunsun
-ErrorReadingExistingDest=Mövcud faylı oxuyanda bir problem yarandı.
-FileExistsSelectAction=Görüləcək prosesi seçin
-FileExists2=Fayl onsuz da mövcuddur.
-FileExistsOverwriteExisting=&Mövcud faylın üstünə yazın
-FileExistsKeepExisting=Mövcud &faylın qorunsun
-FileExistsOverwriteOrKeepAll=&Sonrakı münaqişələrdə bu proses aparılsın.
-ExistingFileNewerSelectAction=Görüləcək prosesi seçin
-ExistingFileNewer2=Mövcud fayl yükləmə köməkçisinin yazmağa çalışdığı fayldan daha təzədir.
-ExistingFileNewerOverwriteExisting=&Var olan faylın üstünə yazılsın
-ExistingFileNewerKeepExisting=Mövcud &fayl qorunsun (tövsiyə edilir)
-ExistingFileNewerOverwriteOrKeepAll=&Sonrakı münaqişələrdə bu proses aparılsın.
-ErrorChangingAttr=Mövcud faylın atributlarını dəyişdirərkən problem baş verdi:
-ErrorCreatingTemp=Hədəf mövqeydə fayl yaradılanda bir xəta yarandı:
-ErrorReadingSource=Mənbəə fayl oxunanda bir xəta yarandı:
-ErrorCopying=Faylın kopyalananda problem yarandı:
+ExistingFileReadOnly2=Mövcud fayl yalnız oxumaq üçün nəzərdə tutulduğuna görə onu əvəz etmək mümkün olmadı.
+ExistingFileReadOnlyRetry=“Yalnız &oxumaq üçün” atributunu sil və yenidən cəhd et
+ExistingFileReadOnlyKeepExisting=Mövcud faylı &saxla
+ErrorReadingExistingDest=Mövcud faylı oxuyarkən xəta baş verdi:
+FileExistsSelectAction=Əməliyyatı seçin
+FileExists2=Bu fayl artıq mövcuddur.
+FileExistsOverwriteExisting=Mövcud faylı &əvəz et
+FileExistsKeepExisting=Mövcud faylı &saxla
+FileExistsOverwriteOrKeepAll=&Növbəti ziddiyyətlərdə də eyni əməliyyatı yerinə yetir
+ExistingFileNewerSelectAction=Əməliyyatı seçin
+ExistingFileNewer2=Mövcud fayl quraşdırılacaq fayldan daha yenidir.
+ExistingFileNewerOverwriteExisting=Mövcud faylı &əvəz et
+ExistingFileNewerKeepExisting=Mövcud faylı &saxla (tövsiyə olunur)
+ExistingFileNewerOverwriteOrKeepAll=&Növbəti ziddiyyətlərdə də eyni əməliyyatı yerinə yetir
+ErrorChangingAttr=Mövcud faylın atributlarını dəyişərkən xəta baş verdi:
+ErrorCreatingTemp=Təyinat qovluğunda fayl yaradarkən xəta baş verdi:
+ErrorReadingSource=Mənbə faylını oxuyarkən xəta baş verdi:
+ErrorCopying=Faylın surətini çıxararkən xəta baş verdi:
 ErrorDownloading=Faylı endirərkən xəta baş verdi:
 ErrorExtracting=Faylları arxivdən çıxararkən xəta baş verdi:
-ErrorReplacingExistingFile=Var olan dosya değiştirilirken sorun çıktı:
-ErrorRestartReplace=Təzədən başladıqda üstünə yazmaq alınmadı:
-ErrorRenamingTemp=Hədəf mövqesində olan faylın adı dəyişdiriləndə bir xəta yarandı:
-ErrorRegisterServer=DLL/OCX yazıla bilmədi: %1
-ErrorRegSvr32Failed=RegSvr32 əməliyyatı bu kod ilə başa çatdırılmadı: %1
-ErrorRegisterTypeLib=Reyestrə tip kitabxanası əlavə etmək mümkün deyil: %1
+ErrorReplacingExistingFile=Mövcud faylı əvəz edərkən xəta baş verdi:
+ErrorRestartReplace=RestartReplace əməliyyatı uğursuz oldu:
+ErrorRenamingTemp=Təyinat qovluğunda faylın adını dəyişərkən xəta baş verdi:
+ErrorRegisterServer=DLL/OCX faylını qeydiyyata almaq mümkün olmadı: %1
+ErrorRegSvr32Failed=RegSvr32 əməliyyatı %1 çıxış kodu ilə uğursuz oldu
+ErrorRegisterTypeLib=Tip kitabxanasını qeydiyyata almaq mümkün olmadı: %1
 
 ; *** Uninstall display name markings
 UninstallDisplayNameMark=%1 (%2)
@@ -336,29 +336,29 @@ UninstallDisplayNameMarkAllUsers=Bütün istifadəçilər
 UninstallDisplayNameMarkCurrentUser=Cari istifadəçi
 
 ; *** Post-installation errors
-ErrorOpeningReadme="Oxu məni" faylını açanda problem yarandı.
-ErrorRestartingComputer=Yükləmə köməkçisi kompüterinizi təzədən başlada bilmir. Zəhmət olmasa kompüterinizi təzədən başladın.
+ErrorOpeningReadme=README faylını açarkən xəta baş verdi.
+ErrorRestartingComputer=Quraşdırıcı kompüteri yenidən başlada bilmədi. Kompüteri özünüz yenidən başladın.
 
 ; *** Uninstaller messages
-UninstallNotFound="%1" faylı tapılmadı. Tətbiq silinmir.
-UninstallOpenError="%1" faylı açılmadı. Tətbiq silinmir.
-UninstallUnsupportedVer="%1" tətbiqinin silinməsi jurnalının formatı silmə köməkçisinin bu versiyası tərəfindən başa düşülmür. Tətbiq silinmir.
-UninstallUnknownEntry=Silmə məlumat faylında bilinməyən (%1) adlı sətir var.
-ConfirmUninstall=%1 tətbiqini bütün komponentləri ilə silmək istədiyinizdən əminsinizmi?
-UninstallOnlyOnWin64=Bu tətbiq sadəcə 64-bit Windows'lardan silinə bilər.
-OnlyAdminCanUninstall=Bu tətbiq sadəcə inzibatçı səlahiyyətinə sahib istifadəçilər tərəfindən silinə bilər.
-UninstallStatusLabel=Zəhmət olmasa %1 tətbiqi kompüterinizdən silərkən gözləyin...
+UninstallNotFound=“%1” faylı tapılmadı. Tətbiqi silmək mümkün deyil.
+UninstallOpenError=“%1” faylını açmaq mümkün olmadı. Tətbiqi silmək mümkün deyil.
+UninstallUnsupportedVer=Silmə proqramının bu versiyası “%1” jurnal faylının formatını tanımır. Tətbiqi silmək mümkün deyil.
+UninstallUnknownEntry=Silmə jurnalında naməlum qeyd (%1) aşkarlandı.
+ConfirmUninstall=%1 tətbiqini bütün komponentləri ilə birlikdə silmək istədiyinizə əminsiniz?
+UninstallOnlyOnWin64=Bu tətbiqi yalnız 64 bitlik Windows sistemində silmək olar.
+OnlyAdminCanUninstall=Bu tətbiqi yalnız inzibatçı hüquqlarına malik istifadəçi silə bilər.
+UninstallStatusLabel=%1 tətbiqi kompüterinizdən silinənədək gözləyin.
 UninstalledAll=%1 tətbiqi kompüterinizdən tamamilə silindi.
-UninstalledMost=%1 tətbiqinin silinmə əməliyyatı başa çatdırıldı.%n%nBəzi komponentlər silinmədi. Bu faylları özünüz silə bilərsiniz.
-UninstalledAndNeedsRestart=%1 tətbiqinin silinməsinin başa çatdırılması üçün, Kompüterinizi təzədən başlatmalısınız.%n%nİndi təzədən başladılsın mı?
-UninstallDataCorrupted="%1" faylı xarabdır. Silinmir..
+UninstalledMost=%1 tətbiqinin silinməsi başa çatdı.%n%nBəzi elementləri silmək mümkün olmadı. Onları özünüz silə bilərsiniz.
+UninstalledAndNeedsRestart=%1 tətbiqinin silinməsini tamamlamaq üçün kompüteri yenidən başlatmaq lazımdır.%n%nİndi yenidən başladılsın?
+UninstallDataCorrupted=“%1” faylı zədələnib. Tətbiqi silmək mümkün deyil.
 
 ; *** Uninstallation phase messages
-ConfirmDeleteSharedFileTitle=Paylaşılan fayl silinsin mi?
-ConfirmDeleteSharedFile2=Sistemin məlumatına əsasən, aşağıdakı ortaq fayldan artıq heç bir proqram istifadə etmir. Bu faylı silmək istəyirsiniz?%n%nƏgər hansısa proqram hələ də bu fayldan istifadə edirsə, fayl silindikdən sonra düzgün işləməyə bilər. Əmin deyilsinizsə, “Xeyir” düyməsinə basın. Faylı sistemdə saxlamaq zərərsizdir.
-SharedFileNameLabel=Fayl adı:
-SharedFileLocationLabel=Mövqey:
-WizardUninstalling=Silinmə vəziyyəti
+ConfirmDeleteSharedFileTitle=Paylaşılan fayl silinsin?
+ConfirmDeleteSharedFile2=Sistemin məlumatına görə, aşağıdakı paylaşılan fayldan artıq heç bir proqram istifadə etmir. Bu fayl silinsin?%n%nƏgər hansısa proqram hələ də bu fayldan istifadə edirsə, fayl silindikdən sonra düzgün işləməyə bilər. Əmin deyilsinizsə, “Xeyr” düyməsinə basın. Faylı sistemdə saxlamağın zərəri yoxdur.
+SharedFileNameLabel=Faylın adı:
+SharedFileLocationLabel=Yeri:
+WizardUninstalling=Silmə prosesi
 StatusUninstalling=%1 silinir...
 
 ; *** Shutdown block reasons
@@ -367,7 +367,7 @@ ShutdownBlockReasonUninstallingApp=%1 silinir.
 
 [CustomMessages]
 UninstallProgram=%1 tətbiqini sil
-LaunchProgram=%1 tətbiqini işlət
+LaunchProgram=%1 tətbiqini işə sal
 ShortcutComment=FolderDock — tapşırıq panelində qovluqlar
 UpgradeWithoutElevation=Cari istifadəçi üçün quraşdırılmış versiyanı yeniləmək üçün quraşdırma proqramını inzibatçı hüquqları olmadan işə salın.
 UninstallerMissing=Sistemdə qeydiyyatdan keçmiş FolderDock silmə proqramı tapılmadı.

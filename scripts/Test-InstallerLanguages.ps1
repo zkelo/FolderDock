@@ -37,6 +37,8 @@ function Test-Messages([string] $Tag, $Reference, $Translation) {
         $message = $Translation[$key]
         if ([string]::IsNullOrWhiteSpace($message)) {
             "$Tag is missing $key."
+        } elseif ($message -cmatch '%(?!n)[a-zA-Z]' -or ($Reference[$key].Contains('%n') -and !$message.Contains('%n'))) {
+            "$Tag has an invalid line break in $key."
         } elseif ((Get-Variables $Reference[$key]) -cne (Get-Variables $message)) {
             "$Tag has different placeholders for $key."
         }

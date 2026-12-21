@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>U redu</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Dodajte fasciklu da biste napravili prečicu. Kliknite desnim tasterom miša na prečicu na listi i izaberite „Zakači na traku zadataka“. Klikom na ikonu otvarate sadržaj fascikle u iskačućem prozoru.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Dodajte fasciklu da biste napravili prečicu. Kliknite desnim tasterom miša na fasciklu na listi i izaberite „Zakači na traku zadataka“. Klikom na ikonu otvarate sadržaj fascikle u iskačućem prozoru.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Dodaj fasciklu</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Proveri da li ima ispravki</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Automatski preuzimaj i instaliraj ispravke</value></data>

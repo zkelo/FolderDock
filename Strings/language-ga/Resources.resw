@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>Ceart go leor</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Cuir fillteán leis chun aicearra a chruthú. Deaschliceáil ar an aicearra sa liosta agus roghnaigh “Pionnáil leis an tascbharra”. Cliceáil ar an deilbhín chun inneachar an fhillteáin a fheiceáil i bpreabfhuinneog.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Cuir fillteán leis chun aicearra a chruthú. Deaschliceáil ar an bhfillteán sa liosta agus roghnaigh “Pionnáil leis an tascbharra”. Cliceáil ar an deilbhín chun inneachar an fhillteáin a fheiceáil i bpreabfhuinneog.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Cuir fillteán leis</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Seiceáil le haghaidh nuashonruithe</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Íoslódáil agus suiteáil nuashonruithe go huathoibríoch</value></data>

@@ -9,16 +9,16 @@
   <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Add a folder to get a shortcut. Right-click it in the list → "Pin to taskbar". Clicking the icon opens the folder contents in a popup.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Add a folder to create a shortcut. Right-click the folder in the list and choose “Pin to taskbar”. Click the icon to see the folder’s contents in a popup.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Add folder</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Check for updates</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Download and install updates automatically</value></data>
   <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock checks for updates daily. Enable this option to download and install updates in the background and restart FolderDock automatically. Windows may ask for administrator approval.</value></data>
   <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Show shortcut</value></data>
   <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Shortcut created</value></data>
-  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Right-click the folder in the list → "Pin to taskbar".
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Right-click the folder in the list and choose “Pin to taskbar”.
 
-After pinning, clicking the icon opens the folder as a popup.</value></data>
+Click the pinned icon to see the folder’s contents in a popup.</value></data>
   <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Error</value></data>
   <data name="Build_Label" xml:space="preserve"><value>Build: {0}</value></data>
 

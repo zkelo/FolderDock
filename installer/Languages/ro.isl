@@ -10,200 +10,200 @@ LanguageCodePage=0
 
 ; *** Application titles
 SetupAppTitle=Instalare
-SetupWindowTitle=Instalare - %1
+SetupWindowTitle=Instalare – %1
 UninstallAppTitle=Dezinstalare
 UninstallAppFullTitle=Dezinstalare %1
 
 ; *** Misc. common
-InformationTitle=Informaţii
+InformationTitle=Informații
 ConfirmTitle=Confirmare
 ErrorTitle=Eroare
 
 ; *** SetupLdr messages
-SetupLdrStartupMessage=Va fi instalat programul %1. Vrei să continui?
-LdrCannotCreateTemp=Nu pot crea o filă temporară. Instalare abandonată
-LdrCannotExecTemp=Nu pot executa o filă din dosarul temporar. Instalare abandonată
+SetupLdrStartupMessage=Urmează să instalați %1. Doriți să continuați?
+LdrCannotCreateTemp=Nu s-a putut crea un fișier temporar. Instalarea a fost întreruptă
+LdrCannotExecTemp=Nu s-a putut executa fișierul din folderul temporar. Instalarea a fost întreruptă
 HelpTextNote=
 
 ; *** Startup error messages
 LastErrorMessage=%1.%n%nEroarea %2: %3
-SetupFileMissing=Fila %1 lipseşte din dosarul de instalare. Corectează problema sau foloseşte o altă copie a programului.
-SetupFileCorrupt=Filele de instalare sînt stricate (corupte). Foloseşte o altă copie a programului.
-SetupFileCorruptOrWrongVer=Filele de instalare sînt stricate (corupte) sau sînt incompatibile cu această versiune a Instalatorului. Remediază problema sau foloseşte o altă copie a programului.
-InvalidParameter=Un parametru invalid a fost trecut către linia de comandă:%n%n%1
-SetupAlreadyRunning=Instalarea rulează deja.
-WindowsVersionNotSupported=Acest program nu suportă versiunea de Windows care rulează pe calculatorul tău.
-WindowsServicePackRequired=Acest program necesită %1 Service Pack %2 sau mai nou.
-NotOnThisPlatform=Acest program nu va rula pe %1.
-OnlyOnThisPlatform=Acest program trebuie să ruleze pe %1.
-OnlyOnTheseArchitectures=Acest program poate fi instalat doar pe versiuni de Windows proiectate pentru următoarele arhitecturi de procesor:%n%n%1
-WinVersionTooLowError=Acest program necesită %1 versiunea %2 sau mai nouă.
-WinVersionTooHighError=Acest program nu poate fi instalat pe %1 versiunea %2 sau mai nouă.
-AdminPrivilegesRequired=Trebuie să fii logat ca Administrator pentru instalarea acestui program.
-PowerUserPrivilegesRequired=Trebuie să fii logat ca Administrator sau ca Membru al Grupului de Utilizatori Pricepuţi ("Power Users") pentru a instala acest program.
-SetupAppRunningError=Instalatorul a detectat că %1 rulează în acest moment.%n%nÎnchide toate instanţele programului respectiv, apoi clichează OK pentru a continua sau Anulează pentru a abandona instalarea.
-UninstallAppRunningError=Dezinstalatorul a detectat că %1 rulează în acest moment.%n%nÎnchide toate instanţele programului respectiv, apoi clichează OK pentru a continua sau Anulează pentru a abandona dezinstalarea.
+SetupFileMissing=Fișierul %1 lipsește din folderul de instalare. Remediați problema sau obțineți o nouă copie a programului.
+SetupFileCorrupt=Fișierele de instalare sunt deteriorate. Obțineți o nouă copie a programului.
+SetupFileCorruptOrWrongVer=Fișierele de instalare sunt deteriorate sau incompatibile cu această versiune a programului de instalare. Remediați problema sau obțineți o nouă copie a programului.
+InvalidParameter=În linia de comandă a fost specificat un parametru nevalid:%n%n%1
+SetupAlreadyRunning=Programul de instalare rulează deja.
+WindowsVersionNotSupported=Acest program nu este compatibil cu versiunea de Windows instalată pe computer.
+WindowsServicePackRequired=Acest program necesită %1 cu Service Pack %2 sau o versiune mai recentă.
+NotOnThisPlatform=Acest program nu poate rula pe %1.
+OnlyOnThisPlatform=Acest program poate rula numai pe %1.
+OnlyOnTheseArchitectures=Acest program se poate instala numai pe versiuni de Windows concepute pentru următoarele arhitecturi de procesor:%n%n%1
+WinVersionTooLowError=Acest program necesită %1 versiunea %2 sau o versiune mai recentă.
+WinVersionTooHighError=Acest program nu se poate instala pe %1 versiunea %2 sau pe o versiune mai recentă.
+AdminPrivilegesRequired=Pentru a instala acest program, trebuie să vă conectați ca administrator.
+PowerUserPrivilegesRequired=Pentru a instala acest program, trebuie să vă conectați ca administrator sau ca membru al grupului „Utilizatori avansați” (Power Users).
+SetupAppRunningError=%1 rulează în prezent.%n%nÎnchideți toate instanțele programului, apoi selectați „OK” pentru a continua sau „Anulare” pentru a ieși din programul de instalare.
+UninstallAppRunningError=%1 rulează în prezent.%n%nÎnchideți toate instanțele programului, apoi selectați „OK” pentru a continua sau „Anulare” pentru a ieși din programul de dezinstalare.
 
 ; *** Startup questions
-PrivilegesRequiredOverrideTitle=Select Modul de Instalare al Instalatorului
-PrivilegesRequiredOverrideInstruction=Selectează modul de instalare
-PrivilegesRequiredOverrideText1=%1 poate fi instalat pentru toţi utilizatorii (necesită calitatea de administrator), sau doar pentru tine.
-PrivilegesRequiredOverrideText2=%1 poate fi instalat doar pentru tine, sau pentru toţi utilizatorii (necesită calitatea de administrator).
-PrivilegesRequiredOverrideAllUsers=Instalează pentru toţi utiliz&atorii
-PrivilegesRequiredOverrideAllUsersRecommended=Instalează pentru toţi utiliz&atorii (recomandat)
-PrivilegesRequiredOverrideCurrentUser=Instalează doar pentru &mine
-PrivilegesRequiredOverrideCurrentUserRecommended=Instalează doar pentru &mine (recomandat)
+PrivilegesRequiredOverrideTitle=Alegerea modului de instalare
+PrivilegesRequiredOverrideInstruction=Alegeți modul de instalare
+PrivilegesRequiredOverrideText1=Puteți instala %1 pentru toți utilizatorii (sunt necesare drepturi de administrator) sau doar pentru dumneavoastră.
+PrivilegesRequiredOverrideText2=Puteți instala %1 doar pentru dumneavoastră sau pentru toți utilizatorii (sunt necesare drepturi de administrator).
+PrivilegesRequiredOverrideAllUsers=Instalați pentru &toți utilizatorii
+PrivilegesRequiredOverrideAllUsersRecommended=Instalați pentru &toți utilizatorii (recomandat)
+PrivilegesRequiredOverrideCurrentUser=Instalați doar pentru &mine
+PrivilegesRequiredOverrideCurrentUserRecommended=Instalați doar pentru &mine (recomandat)
 
 ; *** Misc. errors
-ErrorCreatingDir=Instalatorul nu a putut crea dosarul "%1"
-ErrorTooManyFilesInDir=Nu pot crea o filă în dosarul "%1" din cauză că are deja prea multe file
+ErrorCreatingDir=Programul de instalare nu a putut crea folderul „%1”
+ErrorTooManyFilesInDir=Nu s-a putut crea un fișier în folderul „%1” deoarece acesta conține prea multe fișiere
 
 ; *** Setup common messages
-ExitSetupTitle=Abandonarea Instalării
-ExitSetupMessage=Instalarea nu este terminată. Dacă o abandonezi acum, programul nu va fi instalat.%n%nPoţi să rulezi Instalatorul din nou altă dată pentru a termina instalarea.%n%nAbandonezi Instalarea?
-AboutSetupMenuItem=&Despre Instalator...
-AboutSetupTitle=Despre Instalator
-AboutSetupMessage=%1 versiunea %2%n%3%n%n%1 sit:%n%4
+ExitSetupTitle=Ieșire din programul de instalare
+ExitSetupMessage=Instalarea nu s-a încheiat. Dacă ieșiți acum, programul nu va fi instalat.%n%nPuteți porni din nou programul de instalare mai târziu pentru a finaliza instalarea.%n%nDoriți să ieșiți din programul de instalare?
+AboutSetupMenuItem=&Despre programul de instalare...
+AboutSetupTitle=Despre programul de instalare
+AboutSetupMessage=%1, versiunea %2%n%3%n%nPagina de pornire a programului %1:%n%4
 AboutSetupNote=
 TranslatorNote=
 
 ; *** Buttons
-ButtonBack=< Îna&poi
-ButtonNext=&Continuă >
-ButtonInstall=&Instalează
+ButtonBack=< Înap&oi
+ButtonNext=Îna&inte >
+ButtonInstall=&Instalați
 ButtonOK=OK
-ButtonCancel=Anulează
+ButtonCancel=Anulare
 ButtonYes=&Da
-ButtonYesToAll=Da la &Tot
+ButtonYesToAll=Da pentru &toate
 ButtonNo=&Nu
-ButtonNoToAll=N&u la Tot
-ButtonFinish=&Finalizează
-ButtonBrowse=&Explorează...
-ButtonWizardBrowse=Explo&rează...
-ButtonNewFolder=Creea&ză Dosar Nou
+ButtonNoToAll=N&u pentru toate
+ButtonFinish=&Finalizare
+ButtonBrowse=&Răsfoire...
+ButtonWizardBrowse=Ră&sfoire...
+ButtonNewFolder=&Folder nou
 
 ; *** "Select Language" dialog messages
-SelectLanguageTitle=Selectarea Limbii Instalatorului
-SelectLanguageLabel=Selectează limba folosită pentru instalare:
+SelectLanguageTitle=Alegerea limbii de instalare
+SelectLanguageLabel=Alegeți limba pe care doriți să o folosiți în timpul instalării.
 
 ; *** Common wizard text
-ClickNext=Clichează pe Continuă pentru a avansa cu instalarea sau pe Anulează pentru a o abandona.
+ClickNext=Selectați „Înainte” pentru a continua sau „Anulare” pentru a ieși din programul de instalare.
 BeveledLabel=
-BrowseDialogTitle=Explorare după Dosar
-BrowseDialogLabel=Selectează un dosar din lista de mai jos, apoi clichează pe OK.
-NewFolderName=Dosar Nou
+BrowseDialogTitle=Selectarea unui folder
+BrowseDialogLabel=Selectați un folder din lista de mai jos, apoi apăsați pe „OK”.
+NewFolderName=Folder nou
 
 ; *** "Welcome" wizard page
-WelcomeLabel1=Bun venit la Instalarea [name]
-WelcomeLabel2=Programul [name/ver] va fi instalat pe calculator.%n%nEste recomandat să închizi toate celelalte aplicaţii înainte de a continua.
+WelcomeLabel1=Bun venit la expertul de instalare pentru [name]
+WelcomeLabel2=Pe acest computer se va instala [name/ver].%n%nVă recomandăm să închideți toate celelalte aplicații înainte de a continua.
 
 ; *** "Password" wizard page
 WizardPassword=Parolă
 PasswordLabel1=Această instalare este protejată prin parolă.
-PasswordLabel3=Completează parola, apoi clichează pe Continuă pentru a merge mai departe. Tipul literelor din parolă (Majuscule/minuscule) este luat în considerare.
+PasswordLabel3=Introduceți parola, apoi selectați „Înainte” pentru a continua. În parole se face distincție între literele mari și cele mici.
 PasswordEditLabel=&Parolă:
-IncorrectPassword=Parola pe care ai introdus-o nu este corectă. Reîncearcă.
+IncorrectPassword=Parola introdusă este incorectă. Încercați din nou.
 
 ; *** "License Agreement" wizard page
-WizardLicense=Acord de Licenţiere
-LicenseLabel=Citeşte informaţiile următoare înainte de a continua, sînt importante.
-LicenseLabel3=Citeşte următorul Acord de Licenţiere. Trebuie să accepţi termenii acestui acord înainte de a continua instalarea.
-LicenseAccepted=&Accept licenţa
-LicenseNotAccepted=&Nu accept licenţa
+WizardLicense=Contract de licență
+LicenseLabel=Înainte de a continua, citiți informațiile importante de mai jos.
+LicenseLabel3=Citiți contractul de licență de mai jos. Pentru a continua instalarea, trebuie să acceptați termenii acestui contract.
+LicenseAccepted=&Accept termenii contractului
+LicenseNotAccepted=&Nu accept termenii contractului
 
 ; *** "Information" wizard pages
-WizardInfoBefore=Informaţii
-InfoBeforeLabel=Citeşte informaţiile următoare înainte de a continua, sînt importante.
-InfoBeforeClickLabel=Cînd eşti gata de a trece la Instalare, clichează pe Continuă.
-WizardInfoAfter=Informaţii
-InfoAfterLabel=Citeşte informaţiile următoare înainte de a continua, sînt importante.
-InfoAfterClickLabel=Cînd eşti gata de a trece la Instalare, clichează pe Continuă.
+WizardInfoBefore=Informații
+InfoBeforeLabel=Înainte de a continua, citiți informațiile importante de mai jos.
+InfoBeforeClickLabel=Când sunteți gata să continuați instalarea, selectați „Înainte”.
+WizardInfoAfter=Informații
+InfoAfterLabel=Înainte de a continua, citiți informațiile importante de mai jos.
+InfoAfterClickLabel=Când sunteți gata să continuați instalarea, selectați „Înainte”.
 
 ; *** "User Information" wizard page
-WizardUserInfo=Informaţii despre Utilizator
-UserInfoDesc=Completează informaţiile cerute.
-UserInfoName=&Utilizator:
-UserInfoOrg=&Organizaţie:
-UserInfoSerial=Număr de &Serie:
-UserInfoNameRequired=Trebuie să introduci un nume.
+WizardUserInfo=Informații despre utilizator
+UserInfoDesc=Introduceți datele dumneavoastră.
+UserInfoName=&Nume de utilizator:
+UserInfoOrg=Or&ganizație:
+UserInfoSerial=Număr de &serie:
+UserInfoNameRequired=Trebuie să introduceți un nume.
 
 ; *** "Select Destination Location" wizard page
-WizardSelectDir=Selectarea Locului de Destinaţie
-SelectDirDesc=Unde vrei să instalezi [name]?
-SelectDirLabel3=Instalatorul va pune [name] în dosarul specificat mai jos.
-SelectDirBrowseLabel=Pentru a avansa cu instalarea, clichează pe Continuă. Dacă vrei să selectezi un alt dosar, clichează pe Explorează.
-DiskSpaceGBLabel=Este necesar un spaţiu liber de stocare de cel puţin [gb] GB.
-DiskSpaceMBLabel=Este necesar un spaţiu liber de stocare de cel puţin [mb] MB.
-CannotInstallToNetworkDrive=Instalatorul nu poate realiza instalarea pe un dispozitiv de reţea.
-CannotInstallToUNCPath=Instalatorul nu poate realiza instalarea pe o cale în format UNC.
-InvalidPath=Trebuie să introduci o cale completă, inclusiv litera dispozitivului; de exemplu:%n%nC:\APP%n%nsau o cale UNC de forma:%n%n\\server\share
-InvalidDrive=Dispozitivul sau partajul UNC pe care l-ai selectat nu există sau nu este accesibil. Selectează altul.
-DiskSpaceWarningTitle=Spaţiu de Stocare Insuficient
-DiskSpaceWarning=Instalarea necesită cel puţin %1 KB de spaţiu de stocare liber, dar dispozitivul selectat are doar %2 KB liberi.%n%nVrei să continui oricum?
-DirNameTooLong=Numele dosarului sau al căii este prea lung.
-InvalidDirName=Numele dosarului nu este valid.
-BadDirName32=Numele dosarelor nu pot include unul din următoarele caractere:%n%n%1
-DirExistsTitle=Dosarul Există
-DirExists=Dosarul:%n%n%1%n%nexistă deja. Vrei totuşi să instalezi în acel dosar?
-DirDoesntExistTitle=Dosarul Nu Există
-DirDoesntExist=Dosarul:%n%n%1%n%nnu există. Vrei ca el să fie creat?
+WizardSelectDir=Alegerea folderului de destinație
+SelectDirDesc=Unde doriți să instalați [name]?
+SelectDirLabel3=[name] se va instala în folderul de mai jos.
+SelectDirBrowseLabel=Pentru a continua, selectați „Înainte”. Pentru a alege un alt folder, selectați „Răsfoire”.
+DiskSpaceGBLabel=Spațiu liber necesar pe disc: cel puțin [gb] GB.
+DiskSpaceMBLabel=Spațiu liber necesar pe disc: cel puțin [mb] MB.
+CannotInstallToNetworkDrive=Nu se poate instala programul pe o unitate de rețea.
+CannotInstallToUNCPath=Nu se poate instala programul folosind o cale UNC.
+InvalidPath=Introduceți o cale completă care să includă litera unității, de exemplu:%n%nC:\APP%n%nsau o cale UNC de forma:%n%n\\server\share
+InvalidDrive=Unitatea sau resursa partajată UNC selectată nu există sau nu este accesibilă. Alegeți o altă locație.
+DiskSpaceWarningTitle=Spațiu insuficient pe disc
+DiskSpaceWarning=Pentru instalare sunt necesari cel puțin %1 KB de spațiu liber, însă pe unitatea selectată sunt disponibili doar %2 KB.%n%nDoriți totuși să continuați?
+DirNameTooLong=Calea sau numele folderului depășește lungimea maximă permisă.
+InvalidDirName=Numele folderului nu este valid.
+BadDirName32=Numele folderelor nu pot conține niciunul dintre următoarele caractere:%n%n%1
+DirExistsTitle=Folderul există deja
+DirExists=Următorul folder există deja:%n%n%1%n%nDoriți totuși să instalați programul în acest folder?
+DirDoesntExistTitle=Folderul nu există
+DirDoesntExist=Următorul folder nu există:%n%n%1%n%nDoriți să creați acest folder?
 
 ; *** "Select Components" wizard page
-WizardSelectComponents=Selectarea Componentelor
-SelectComponentsDesc=Care dintre componente trebuie instalate?
-SelectComponentsLabel2=Selectează componentele de instalat; deselectează componentele care nu trebuie instalate. Clichează pe Continuă pentru a merge mai departe.
-FullInstallation=Instalare Completă
-CompactInstallation=Instalare Compactă
-CustomInstallation=Instalare Personalizată
-NoUninstallWarningTitle=Componentele Există
-NoUninstallWarning=Instalatorul a detectat că următoarele componente sînt deja instalate pe calculator:%n%n%1%n%nDeselectarea lor nu le va dezinstala.%n%nVrei să continui oricum?
+WizardSelectComponents=Alegerea componentelor
+SelectComponentsDesc=Ce componente doriți să instalați?
+SelectComponentsLabel2=Bifați componentele pe care doriți să le instalați și debifați-le pe cele de care nu aveți nevoie. Pentru a continua, selectați „Înainte”.
+FullInstallation=Instalare completă
+CompactInstallation=Instalare compactă
+CustomInstallation=Instalare personalizată
+NoUninstallWarningTitle=Componente deja instalate
+NoUninstallWarning=Următoarele componente sunt deja instalate pe computer:%n%n%1%n%nDacă le debifați, acestea nu vor fi dezinstalate.%n%nDoriți totuși să continuați?
 ComponentSize1=%1 KB
 ComponentSize2=%1 MB
-ComponentsDiskSpaceGBLabel=Selecţia curentă necesită cel puţin [gb] GB spaţiu de stocare.
-ComponentsDiskSpaceMBLabel=Selecţia curentă necesită cel puţin [mb] MB spaţiu de stocare.
+ComponentsDiskSpaceGBLabel=Spațiu necesar pe disc pentru selecția curentă: cel puțin [gb] GB.
+ComponentsDiskSpaceMBLabel=Spațiu necesar pe disc pentru selecția curentă: cel puțin [mb] MB.
 
 ; *** "Select Additional Tasks" wizard page
-WizardSelectTasks=Selectarea Sarcinilor Suplimentare
-SelectTasksDesc=Ce sarcini suplimentare trebuie îndeplinite?
-SelectTasksLabel2=Selectează sarcinile suplimentare care trebuie îndeplinite în timpul instalării [name], apoi clichează pe Continuă.
+WizardSelectTasks=Alegerea activităților suplimentare
+SelectTasksDesc=Ce activități suplimentare doriți să se efectueze?
+SelectTasksLabel2=Selectați activitățile suplimentare de efectuat în timpul instalării programului [name], apoi selectați „Înainte”.
 
 ; *** "Select Start Menu Folder" wizard page
-WizardSelectProgramGroup=Selectarea Dosarului din Meniul de Start
-SelectStartMenuFolderDesc=Unde trebuie să fie plasate scurtăturile programului?
-SelectStartMenuFolderLabel3=Scurtăturile vor fi plasate în dosarul specificat mai jos al Meniului de Start.
-SelectStartMenuFolderBrowseLabel=Pentru a avansa cu instalarea, clichează pe Continuă. Dacă vrei să selectezi un alt dosar, clichează pe Explorează.
-MustEnterGroupName=Trebuie să introduci numele dosarului.
-GroupNameTooLong=Numele dosarului sau al căii este prea lung.
-InvalidGroupName=Numele dosarului nu este valid.
-BadGroupName=Numele dosarului nu poate include unul dintre caracterele următoarele:%n%n%1
-NoProgramGroupCheck2=Nu crea un &dosar în Meniul de Start
+WizardSelectProgramGroup=Alegerea folderului din meniul Start
+SelectStartMenuFolderDesc=Unde doriți să creați comenzile rapide ale programului?
+SelectStartMenuFolderLabel3=Comenzile rapide ale programului vor fi create în următorul folder din meniul Start.
+SelectStartMenuFolderBrowseLabel=Pentru a continua, selectați „Înainte”. Pentru a alege un alt folder, selectați „Răsfoire”.
+MustEnterGroupName=Trebuie să introduceți un nume de folder.
+GroupNameTooLong=Calea sau numele folderului depășește lungimea maximă permisă.
+InvalidGroupName=Numele folderului nu este valid.
+BadGroupName=Numele folderului nu poate conține niciunul dintre următoarele caractere:%n%n%1
+NoProgramGroupCheck2=&Nu creați un folder în meniul Start
 
 ; *** "Ready to Install" wizard page
-WizardReady=Pregătit de Instalare
-ReadyLabel1=Instalatorul e pregătit pentru instalarea [name] pe calculator.
-ReadyLabel2a=Clichează pe Instalează pentru a continua cu instalarea, sau clichează pe Înapoi dacă vrei să revezi sau să schimbi setările.
-ReadyLabel2b=Clichează pe Instalează pentru a continua cu instalarea.
-ReadyMemoUserInfo=Info Utilizator:
-ReadyMemoDir=Loc de Destinaţie:
-ReadyMemoType=Tip de Instalare:
-ReadyMemoComponents=Componente Selectate:
-ReadyMemoGroup=Dosarul Meniului de Start:
-ReadyMemoTasks=Sarcini Suplimentare:
+WizardReady=Pregătit pentru instalare
+ReadyLabel1=Instalarea programului [name] pe acest computer poate începe.
+ReadyLabel2a=Selectați „Instalați” pentru a începe instalarea sau „Înapoi” pentru a verifica ori modifica setările.
+ReadyLabel2b=Selectați „Instalați” pentru a începe instalarea.
+ReadyMemoUserInfo=Informații despre utilizator:
+ReadyMemoDir=Folder de destinație:
+ReadyMemoType=Tip de instalare:
+ReadyMemoComponents=Componente selectate:
+ReadyMemoGroup=Folder din meniul Start:
+ReadyMemoTasks=Activități suplimentare:
 
 ; *** TDownloadWizardPage wizard page and DownloadTemporaryFile
 DownloadingLabel2=Se descarcă fișierele...
-ButtonStopDownload=O&preşte descărcarea
-StopDownload=Sigur vrei să opreşti descărcarea?
-ErrorDownloadAborted=Descărcare abandonată
-ErrorDownloadFailed=Descărcare eşuată: %1 %2
-ErrorDownloadSizeFailed=Obţinerea mărimii a eşuat: %1 %2
-ErrorProgress=Progres nevalid: %1 of %2
-ErrorFileSize=Mărime a filei nevalidă: aşteptată %1, găsită %2
+ButtonStopDownload=O&priți descărcarea
+StopDownload=Sigur doriți să opriți descărcarea?
+ErrorDownloadAborted=Descărcarea a fost întreruptă
+ErrorDownloadFailed=Descărcarea a eșuat: %1 %2
+ErrorDownloadSizeFailed=Nu s-a putut determina dimensiunea fișierului: %1 %2
+ErrorProgress=Valoare nevalidă a progresului: %1 din %2
+ErrorFileSize=Dimensiune incorectă a fișierului. Dimensiunea așteptată: %1. Dimensiunea reală: %2
 
 ; *** TExtractionWizardPage wizard page and ExtractArchive
 ExtractingLabel=Se extrag fișierele...
-ButtonStopExtraction=O&prește extragerea
-StopExtraction=Sigur vrei să oprești extragerea?
+ButtonStopExtraction=O&priți extragerea
+StopExtraction=Sigur doriți să opriți extragerea?
 ErrorExtractionAborted=Extragerea a fost întreruptă
 ErrorExtractionFailed=Extragerea a eșuat: %1
 
@@ -213,85 +213,85 @@ ArchiveIsCorrupted=Arhiva este deteriorată
 ArchiveUnsupportedFormat=Formatul arhivei nu este acceptat
 
 ; *** "Preparing to Install" wizard page
-WizardPreparing=Pregătire pentru Instalare
-PreparingDesc=Instalatorul pregăteşte instalarea [name] pe calculator.
-PreviousInstallNotCompleted=Instalarea/dezinstalarea anterioară a unui program nu a fost terminată. Va trebui să reporneşti calculatorul pentru a termina operaţia precedentă.%n%nDupă repornirea calculatorului, rulează Instalatorul din nou pentru a realiza instalarea [name].
-CannotContinue=Instalarea nu poate continua. Clichează pe Anulează pentru a o închide.
-ApplicationsFound=Aplicaţiile următoare folosesc file care trebuie actualizate de către Instalator. Este recomandat să permiţi Instalatorului să închidă automat aplicaţiile respective.
-ApplicationsFound2=Aplicaţiile următoare folosesc file care trebuie actualizate de către Instalator. Este recomandat să permiţi Instalatorului să închidă automat aplicaţiile respective. După ce instalarea e terminată, Instalatorul va încerca să repornească aplicaţiile.
-CloseApplications=Închide &automat aplicaţiile
-DontCloseApplications=Nu închi&de aplicaţiile
-ErrorCloseApplications=Instalatorul nu a putut închide automat toate aplicaţiile. Înainte de a continua, e recomandat să închizi manual toate aplicaţiile care folosesc file ce trebuie actualizate de Instalator.
-PrepareToInstallNeedsRestart=Instalatorul trebuie să repornescă calculatorul. După repornire, rulează Instalatorul din nou pentru a termina instalarea [name].%n%nVrei să reporneşti acum?
+WizardPreparing=Pregătirea instalării
+PreparingDesc=Se pregătește instalarea programului [name] pe acest computer.
+PreviousInstallNotCompleted=Instalarea sau dezinstalarea unui alt program nu s-a încheiat. Pentru a finaliza operațiunea, trebuie să reporniți computerul.%n%nDupă repornire, rulați din nou programul de instalare pentru a finaliza instalarea aplicației [name].
+CannotContinue=Instalarea nu poate continua. Selectați „Anulare” pentru a ieși.
+ApplicationsFound=Următoarele aplicații folosesc fișiere care trebuie actualizate. Vă recomandăm să permiteți programului de instalare să închidă automat aceste aplicații.
+ApplicationsFound2=Următoarele aplicații folosesc fișiere care trebuie actualizate. Vă recomandăm să permiteți programului de instalare să închidă automat aceste aplicații. La finalul instalării, programul va încerca să le repornească.
+CloseApplications=Închideți &automat aplicațiile
+DontCloseApplications=&Nu închideți aplicațiile
+ErrorCloseApplications=Programul de instalare nu a putut închide automat toate aplicațiile. Înainte de a continua, vă recomandăm să închideți toate aplicațiile care folosesc fișiere ce trebuie actualizate.
+PrepareToInstallNeedsRestart=Programul de instalare trebuie să repornească computerul. După repornire, rulați din nou programul de instalare pentru a finaliza instalarea aplicației [name].%n%nDoriți să reporniți computerul acum?
 
 ; *** "Installing" wizard page
-WizardInstalling=Instalare în Desfăşurare
-InstallingLabel=Aşteaptă să se termine instalarea [name] pe calculator.
+WizardInstalling=Instalare în curs
+InstallingLabel=Așteptați până când se termină instalarea programului [name] pe acest computer.
 
 ; *** "Setup Completed" wizard page
-FinishedHeadingLabel=Finalizarea Instalării [name]
-FinishedLabelNoIcons=Instalarea [name] pe calculator a fost terminată.
-FinishedLabel=Instalarea [name] pe calculator a fost terminată. Aplicaţia poate fi lansată prin clicarea pe icoanele instalate.
-ClickFinish=Clichează pe Finalizează pentru a părăsi Instalatorul.
-FinishedRestartLabel=Pentru a termina instalarea [name], trebuie repornit calculatorul. Vrei să fie repornit acum?
-FinishedRestartMessage=Pentru a termina instalarea [name], trebuie repornit calculatorul.%n%nVrei să fie repornit acum?
-ShowReadmeCheck=Da, vreau să văd fila de informare (README)
-YesRadio=&Da, reporneşte calculatorul acum
-NoRadio=&Nu, voi reporni eu calculatorul mai tîrziu
-RunEntryExec=Rulează %1
-RunEntryShellExec=Vezi %1
+FinishedHeadingLabel=Finalizarea instalării programului [name]
+FinishedLabelNoIcons=Programul [name] a fost instalat pe acest computer.
+FinishedLabel=Programul [name] a fost instalat pe acest computer. Îl puteți porni folosind comenzile rapide create.
+ClickFinish=Selectați „Finalizare” pentru a ieși din programul de instalare.
+FinishedRestartLabel=Pentru a finaliza instalarea programului [name], trebuie să reporniți computerul. Doriți să îl reporniți acum?
+FinishedRestartMessage=Pentru a finaliza instalarea programului [name], trebuie să reporniți computerul.%n%nDoriți să îl reporniți acum?
+ShowReadmeCheck=Da, doresc să citesc fișierul README
+YesRadio=&Da, reporniți computerul acum
+NoRadio=&Nu, voi reporni computerul mai târziu
+RunEntryExec=Rulați %1
+RunEntryShellExec=Vizualizați %1
 
 ; *** "Setup Needs the Next Disk" stuff
-ChangeDiskTitle=Instalatorul Necesită Discul Următor
-SelectDiskLabel2=Introdu Discul %1 şi clichează pe OK.%n%nDacă filele de pe acest disc pot fi găsite într-un alt dosar decît cel afişat mai jos, introdu calea corectă sau clichează pe Explorează.
+ChangeDiskTitle=Este necesar următorul disc
+SelectDiskLabel2=Introduceți discul %1 și selectați „OK”.%n%nDacă fișierele de pe disc se află în alt folder decât cel afișat mai jos, introduceți calea corectă sau selectați „Răsfoire”.
 PathLabel=&Cale:
-FileNotInDir2=Fila "%1" nu poate fi găsită în "%2". Introdu discul corect sau selectează alt dosar.
-SelectDirectoryLabel=Specifică locul discului următor.
+FileNotInDir2=Fișierul „%1” nu a fost găsit în „%2”. Introduceți discul corect sau selectați alt folder.
+SelectDirectoryLabel=Specificați locația următorului disc.
 
 ; *** Installation phase messages
-SetupAborted=Instalarea nu a fost terminată.%n%nCorectează problema şi apoi rulează Instalarea din nou.
-AbortRetryIgnoreSelectAction=Selectează acţiunea
-AbortRetryIgnoreRetry=Încearcă din &nou
-AbortRetryIgnoreIgnore=&Ignoră eroarea şi continuă
-AbortRetryIgnoreCancel=Anulează instalarea
-RetryCancelSelectAction=Selectează acțiunea
-RetryCancelRetry=Încearcă din &nou
-RetryCancelCancel=Anulează
+SetupAborted=Instalarea nu s-a încheiat.%n%nRemediați problema și porniți din nou programul de instalare.
+AbortRetryIgnoreSelectAction=Alegeți o acțiune
+AbortRetryIgnoreRetry=Încercați din &nou
+AbortRetryIgnoreIgnore=&Ignorați eroarea și continuați
+AbortRetryIgnoreCancel=Anulați instalarea
+RetryCancelSelectAction=Alegeți o acțiune
+RetryCancelRetry=Încercați din &nou
+RetryCancelCancel=Anulare
 
 ; *** Installation status messages
-StatusClosingApplications=Închid aplicaţiile...
-StatusCreateDirs=Creez dosarele...
-StatusExtractFiles=Extrag filele...
+StatusClosingApplications=Se închid aplicațiile...
+StatusCreateDirs=Se creează folderele...
+StatusExtractFiles=Se extrag fișierele...
 StatusDownloadFiles=Se descarcă fișierele...
-StatusCreateIcons=Creez scurtăturile...
-StatusCreateIniEntries=Creez intrările INI...
-StatusCreateRegistryEntries=Creez intrările în registru...
-StatusRegisterFiles=Înregistrez filele...
-StatusSavingUninstall=Salvez informaţiile de dezinstalare...
-StatusRunProgram=Finalizez instalarea...
-StatusRestartingApplications=Repornesc aplicaţiile...
-StatusRollback=Reîntorc la starea iniţială, prin anularea modificărilor făcute...
+StatusCreateIcons=Se creează comenzile rapide...
+StatusCreateIniEntries=Se creează intrările în fișierele INI...
+StatusCreateRegistryEntries=Se creează intrările în registry...
+StatusRegisterFiles=Se înregistrează fișierele...
+StatusSavingUninstall=Se salvează informațiile necesare pentru dezinstalare...
+StatusRunProgram=Se finalizează instalarea...
+StatusRestartingApplications=Se repornesc aplicațiile...
+StatusRollback=Se anulează modificările...
 
 ; *** Misc. errors
-ErrorInternal2=Eroare Internă: %1
-ErrorFunctionFailedNoCode=%1 a eşuat
-ErrorFunctionFailed=%1 a eşuat; cod %2
-ErrorFunctionFailedWithMessage=%1 a eşuat; cod %2.%n%3
-ErrorExecutingProgram=Nu pot executa fila:%n%1
+ErrorInternal2=Eroare internă: %1
+ErrorFunctionFailedNoCode=%1 a eșuat
+ErrorFunctionFailed=%1 a eșuat (cod %2)
+ErrorFunctionFailedWithMessage=%1 a eșuat (cod %2).%n%3
+ErrorExecutingProgram=Nu s-a putut executa fișierul:%n%1
 
 ; *** Registry errors
-ErrorRegOpenKey=Eroare la deschiderea cheii de registru:%n%1\%2
-ErrorRegCreateKey=Eroare la crearea cheii de registru:%n%1\%2
-ErrorRegWriteKey=Eroare la scrierea în cheia de registru:%n%1\%2
+ErrorRegOpenKey=Eroare la deschiderea cheii de registry:%n%1\%2
+ErrorRegCreateKey=Eroare la crearea cheii de registry:%n%1\%2
+ErrorRegWriteKey=Eroare la scrierea în cheia de registry:%n%1\%2
 
 ; *** INI errors
-ErrorIniEntry=Eroare la crearea intrării INI în fişierul "%1".
+ErrorIniEntry=Eroare la crearea unei intrări INI în fișierul „%1”.
 
 ; *** File copying errors
-FileAbortRetryIgnoreSkipNotRecommended=&Sari peste această filă (nerecomandat)
-FileAbortRetryIgnoreIgnoreNotRecommended=&Ignoră eroarea şi continuă (nerecomandat)
-SourceIsCorrupted=Fila sursă este stricată (coruptă)
-SourceDoesntExist=Fila sursă "%1" nu există
+FileAbortRetryIgnoreSkipNotRecommended=&Omiteți acest fișier (nerecomandat)
+FileAbortRetryIgnoreIgnoreNotRecommended=&Ignorați eroarea și continuați (nerecomandat)
+SourceIsCorrupted=Fișierul sursă este deteriorat
+SourceDoesntExist=Fișierul sursă „%1” nu există
 SourceVerificationFailed=Verificarea fișierului sursă a eșuat: %1
 VerificationSignatureDoesntExist=Fișierul de semnătură „%1” nu există
 VerificationSignatureInvalid=Fișierul de semnătură „%1” nu este valid
@@ -300,76 +300,76 @@ VerificationFileNameIncorrect=Numele fișierului este incorect
 VerificationFileTagIncorrect=Eticheta fișierului este incorectă
 VerificationFileSizeIncorrect=Dimensiunea fișierului este incorectă
 VerificationFileHashIncorrect=Valoarea hash a fișierului este incorectă
-ExistingFileReadOnly2=Fila deja existentă nu poate fi înlocuită pentru că-i marcată doar-citire.
-ExistingFileReadOnlyRetry=Înlătu&ră atributul doar-citire şi reîncearcă
-ExistingFileReadOnlyKeepExisting=&Păstrează fila existentă
-ErrorReadingExistingDest=A apărut o eroare la citirea filei deja existente:
-FileExistsSelectAction=Selectează acţiunea
-FileExists2=Fila există deja.
-FileExistsOverwriteExisting=&Suprascrie fila existentă
-FileExistsKeepExisting=&Păstrează fila existentă
-FileExistsOverwriteOrKeepAll=&Fă la fel pentru conflictele următoare
-ExistingFileNewerSelectAction=Selectează acţiunea
-ExistingFileNewer2=Fila existentă e mai nouă decît cea pe care încearcă Instalatorul s-o instaleze.
-ExistingFileNewerOverwriteExisting=&Suprascrie fila existentă
-ExistingFileNewerKeepExisting=&Păstrează fila existentă (recomandat)
-ExistingFileNewerOverwriteOrKeepAll=&Fă la fel pentru conflictele următoare
-ErrorChangingAttr=A apărut o eroare în timpul schimbării atributelor filei deja existente:
-ErrorCreatingTemp=A apărut o eroare în timpul creării filei în dosarul de destinaţie:
-ErrorReadingSource=A apărut o eroare în timpul citirii filei sursă:
-ErrorCopying=A apărut o eroare în timpul copierii filei:
-ErrorDownloading=A apărut o eroare în timpul descărcării fișierului:
-ErrorExtracting=A apărut o eroare în timpul extragerii arhivei:
-ErrorReplacingExistingFile=A apărut o eroare în timpul înlocuirii filei deja existente:
-ErrorRestartReplace=Repornirea/Înlocuirea a eşuat:
-ErrorRenamingTemp=A apărut o eroare în timpul renumirii unei file din dosarul de destinaţie:
-ErrorRegisterServer=Nu pot înregistra DLL/OCX: %1
-ErrorRegSvr32Failed=RegSvr32 a eşuat, avînd codul de ieşire %1
-ErrorRegisterTypeLib=Nu pot înregistra biblioteca de tipuri: %1
+ExistingFileReadOnly2=Fișierul existent nu a putut fi înlocuit deoarece are atributul „Doar în citire”.
+ExistingFileReadOnlyRetry=&Eliminați atributul „Doar în citire” și încercați din nou
+ExistingFileReadOnlyKeepExisting=&Păstrați fișierul existent
+ErrorReadingExistingDest=A apărut o eroare la citirea fișierului existent:
+FileExistsSelectAction=Alegeți o acțiune
+FileExists2=Fișierul există deja.
+FileExistsOverwriteExisting=&Suprascrieți fișierul existent
+FileExistsKeepExisting=&Păstrați fișierul existent
+FileExistsOverwriteOrKeepAll=&Aplicați aceeași alegere și la următoarele conflicte
+ExistingFileNewerSelectAction=Alegeți o acțiune
+ExistingFileNewer2=Fișierul existent este mai recent decât cel pe care programul de instalare încearcă să îl instaleze.
+ExistingFileNewerOverwriteExisting=&Suprascrieți fișierul existent
+ExistingFileNewerKeepExisting=&Păstrați fișierul existent (recomandat)
+ExistingFileNewerOverwriteOrKeepAll=&Aplicați aceeași alegere și la următoarele conflicte
+ErrorChangingAttr=A apărut o eroare la modificarea atributelor fișierului existent:
+ErrorCreatingTemp=A apărut o eroare la crearea unui fișier în folderul de destinație:
+ErrorReadingSource=A apărut o eroare la citirea fișierului sursă:
+ErrorCopying=A apărut o eroare la copierea unui fișier:
+ErrorDownloading=A apărut o eroare la descărcarea unui fișier:
+ErrorExtracting=A apărut o eroare la extragerea unei arhive:
+ErrorReplacingExistingFile=A apărut o eroare la înlocuirea fișierului existent:
+ErrorRestartReplace=Operațiunea RestartReplace a eșuat:
+ErrorRenamingTemp=A apărut o eroare la redenumirea unui fișier în folderul de destinație:
+ErrorRegisterServer=Nu s-a putut înregistra fișierul DLL/OCX: %1
+ErrorRegSvr32Failed=RegSvr32 a eșuat cu codul de ieșire %1
+ErrorRegisterTypeLib=Nu s-a putut înregistra biblioteca de tipuri: %1
 
 ; *** Uninstall display name markings
 UninstallDisplayNameMark=%1 (%2)
 UninstallDisplayNameMarks=%1 (%2, %3)
-UninstallDisplayNameMark32Bit=32-biţi
-UninstallDisplayNameMark64Bit=64-biţi
-UninstallDisplayNameMarkAllUsers=Toţi utilizatorii
+UninstallDisplayNameMark32Bit=32 de biți
+UninstallDisplayNameMark64Bit=64 de biți
+UninstallDisplayNameMarkAllUsers=Toți utilizatorii
 UninstallDisplayNameMarkCurrentUser=Utilizatorul curent
 
 ; *** Post-installation errors
-ErrorOpeningReadme=A apărut o eroare la deschiderea filei de informare (README).
-ErrorRestartingComputer=Instalatorul nu a putut reporni calculatorul. Va trebui să-l reporneşti manual.
+ErrorOpeningReadme=A apărut o eroare la deschiderea fișierului README.
+ErrorRestartingComputer=Programul de instalare nu a putut reporni computerul. Reporniți-l manual.
 
 ; *** Uninstaller messages
-UninstallNotFound=Fila "%1" nu există. Dezinstalarea nu poate fi făcută.
-UninstallOpenError=Fila "%1" nu poate fi deschisă. Dezinstalarea nu poate fi făcută
-UninstallUnsupportedVer=Fila "%1" ce conţine jurnalul de dezinstalare este într-un format nerecunoscut de această versiune a dezinstalatorului. Dezinstalarea nu poate fi făcută
-UninstallUnknownEntry=A fost întîlnită o intrare necunoscută (%1) în jurnalul de dezinstalare
-ConfirmUninstall=Sigur vrei să înlături complet %1 şi componentele sale?
-UninstallOnlyOnWin64=Această instalare poate fi dezinstalată doar pe un sistem Windows 64-biţi.
-OnlyAdminCanUninstall=Această instalare poate fi dezinstalată doar de către un utilizator cu drepturi de Administrator.
-UninstallStatusLabel=Aşteaptă ca %1 să fie înlăturat de pe calculator.
-UninstalledAll=%1 a fost înlăturat cu succes de pe calculator.
-UninstalledMost=Dezinstalarea programului %1 s-a încheiat.%n%nUnele elemente nu au putut fi eliminate. Le poți elimina manual.
-UninstalledAndNeedsRestart=Pentru a termina dezinstalarea %1, calculatorul trebuie repornit.%n%nVrei să fie repornit acum?
-UninstallDataCorrupted=Fila "%1" este stricată (coruptă). Dezinstalarea nu poate fi făcută
+UninstallNotFound=Fișierul „%1” nu există. Dezinstalarea nu poate continua.
+UninstallOpenError=Nu s-a putut deschide fișierul „%1”. Dezinstalarea nu poate continua
+UninstallUnsupportedVer=Această versiune a programului de dezinstalare nu recunoaște formatul fișierului jurnal „%1”. Dezinstalarea nu poate continua
+UninstallUnknownEntry=În jurnalul de dezinstalare s-a găsit o intrare necunoscută (%1)
+ConfirmUninstall=Sigur doriți să eliminați complet programul %1 și toate componentele sale?
+UninstallOnlyOnWin64=Acest program se poate dezinstala numai pe o versiune de Windows pe 64 de biți.
+OnlyAdminCanUninstall=Pentru a dezinstala acest program, aveți nevoie de drepturi de administrator.
+UninstallStatusLabel=Așteptați până când programul %1 este eliminat de pe computer.
+UninstalledAll=Programul %1 a fost eliminat de pe computer.
+UninstalledMost=Dezinstalarea programului %1 s-a încheiat.%n%nUnele elemente nu au putut fi eliminate. Le puteți elimina manual.
+UninstalledAndNeedsRestart=Pentru a finaliza dezinstalarea programului %1, trebuie să reporniți computerul.%n%nDoriți să îl reporniți acum?
+UninstallDataCorrupted=Fișierul „%1” este deteriorat. Dezinstalarea nu poate continua
 
 ; *** Uninstallation phase messages
-ConfirmDeleteSharedFileTitle=Ștergi fișierul partajat?
-ConfirmDeleteSharedFile2=Conform sistemului, niciun program nu mai folosește următorul fișier partajat. Vrei să fie șters la dezinstalare?%n%nDacă ștergi fișierul și unele programe încă îl folosesc, este posibil ca acestea să nu mai funcționeze corect. Dacă nu ești sigur, alege Nu. Poți păstra fișierul pe computer fără niciun risc.
+ConfirmDeleteSharedFileTitle=Ștergeți fișierul partajat?
+ConfirmDeleteSharedFile2=Potrivit informațiilor furnizate de sistem, niciun program nu mai folosește următorul fișier partajat. Doriți să ștergeți acest fișier la dezinstalare?%n%nDacă alte programe încă îl folosesc, este posibil ca acestea să nu mai funcționeze corect după ștergerea lui. Dacă aveți îndoieli, selectați „Nu”. Puteți păstra fișierul pe computer fără niciun risc.
 SharedFileNameLabel=Nume fișier:
-SharedFileLocationLabel=Loc:
-WizardUninstalling=Starea Dezinstalării
-StatusUninstalling=Dezinstalez %1...
+SharedFileLocationLabel=Locație:
+WizardUninstalling=Starea dezinstalării
+StatusUninstalling=Se dezinstalează %1...
 
 ; *** Shutdown block reasons
-ShutdownBlockReasonInstallingApp=Instalez %1.
-ShutdownBlockReasonUninstallingApp=Dezinstalez %1.
+ShutdownBlockReasonInstallingApp=Se instalează %1.
+ShutdownBlockReasonUninstallingApp=Se dezinstalează %1.
 
 [CustomMessages]
-UninstallProgram=Dezinstalează %1
-LaunchProgram=Lansează %1
+UninstallProgram=Dezinstalați %1
+LaunchProgram=Porniți %1
 ShortcutComment=FolderDock — foldere în bara de activități
-UpgradeWithoutElevation=Pentru a actualiza instalarea utilizatorului curent, pornește programul de instalare fără drepturi de administrator.
-UninstallerMissing=Nu s-a găsit programul de dezinstalare FolderDock înregistrat în sistem.
+UpgradeWithoutElevation=Pentru a actualiza versiunea instalată doar pentru utilizatorul curent, porniți programul de instalare fără drepturi de administrator.
+UninstallerMissing=Nu s-a găsit programul de dezinstalare înregistrat în sistem pentru FolderDock.
 UninstallFailed=Nu s-a putut elimina versiunea anterioară (cod de ieșire %1).
 UninstallTimeout=Dezinstalarea versiunii anterioare de FolderDock nu s-a încheiat la timp.

@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Προσθέστε έναν φάκελο για να δημιουργήσετε μια συντόμευση. Κάντε δεξί κλικ στη συντόμευση στη λίστα και επιλέξτε «Καρφίτσωμα στη γραμμή εργασιών». Με ένα κλικ στο εικονίδιο βλέπετε τα περιεχόμενα του φακέλου σε αναδυόμενο παράθυρο.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Προσθέστε έναν φάκελο για να δημιουργήσετε μια συντόμευση. Κάντε δεξί κλικ στον φάκελο στη λίστα και επιλέξτε «Καρφίτσωμα στη γραμμή εργασιών». Με ένα κλικ στο εικονίδιο βλέπετε τα περιεχόμενα του φακέλου σε αναδυόμενο παράθυρο.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Προσθήκη φακέλου</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Έλεγχος για ενημερώσεις</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Αυτόματη λήψη και εγκατάσταση ενημερώσεων</value></data>

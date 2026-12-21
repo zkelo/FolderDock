@@ -9,7 +9,7 @@
   <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
 
   <!-- Manager window -->
-  <data name="ManagerIntro.Text" xml:space="preserve"><value>Добавете папка, за да създадете пряк път. Щракнете с десния бутон върху него в списъка и изберете „Закачи към лентата на задачите“. С щракване върху иконата отваряте съдържанието на папката в изскачащ прозорец.</value></data>
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Добавете папка, за да създадете пряк път. Щракнете с десния бутон върху папката в списъка и изберете „Закачи към лентата на задачите“. С щракване върху иконата отваряте съдържанието на папката в изскачащ прозорец.</value></data>
   <data name="AddFolderLabel.Text" xml:space="preserve"><value>Добавяне на папка</value></data>
   <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Проверка за актуализации</value></data>
   <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Автоматично изтегляне и инсталиране на актуализации</value></data>

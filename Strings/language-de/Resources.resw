@@ -32,7 +32,7 @@
   <data name="SortByDateModified.Text" xml:space="preserve"><value>Änderungsdatum</value></data>
   <data name="FoldersFirst.Text" xml:space="preserve"><value>Ordner zuerst</value></data>
   <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Im Explorer öffnen</value></data>
-  <data name="Search_Placeholder" xml:space="preserve"><value>Ordner und Unterordner durchsuchen (Ctrl+F)</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Ordner und Unterordner durchsuchen (Strg+F)</value></data>
   <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Suchen</value></data>
   <data name="Search_InProgress" xml:space="preserve"><value>Suche läuft…</value></data>
   <data name="Search_PartialResults" xml:space="preserve"><value>Einige Ordner konnten nicht durchsucht werden</value></data>

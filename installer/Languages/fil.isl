@@ -19,7 +19,7 @@ ConfirmTitle=Kumpirmahin
 ErrorTitle=Error
 
 ; *** SetupLdr messages
-SetupLdrStartupMessage=I-install ang %1. Gusto mo bang magpatuloy?
+SetupLdrStartupMessage=Sisimulan na ang pag-install ng %1. Gusto mo bang magpatuloy?
 LdrCannotCreateTemp=Hindi makagawa ng pansamantalang file. Itinigil ang pag-install
 LdrCannotExecTemp=Hindi mapatakbo ang file sa pansamantalang folder. Itinigil ang pag-install
 HelpTextNote=
@@ -40,12 +40,12 @@ WinVersionTooLowError=Kailangan ng programang ito ang %1 bersyon %2 o mas bago.
 WinVersionTooHighError=Hindi mai-install ang programang ito sa %1 bersyon %2 o mas bago.
 AdminPrivilegesRequired=Kailangan mong mag-sign in bilang administrator para ma-install ang programang ito.
 PowerUserPrivilegesRequired=Kailangan mong mag-sign in bilang administrator o miyembro ng grupong Power Users para ma-install ang programang ito.
-SetupAppRunningError=Nakita ng installer na tumatakbo ang %1.%n%nIsara ang lahat ng bukas na kopya nito. I-click ang OK para magpatuloy o Kanselahin para lumabas.
-UninstallAppRunningError=Nakita ng uninstaller na tumatakbo ang %1.%n%nIsara ang lahat ng bukas na kopya nito. I-click ang OK para magpatuloy o Kanselahin para lumabas.
+SetupAppRunningError=Nakita ng installer na tumatakbo ang %1.%n%nIsara ang lahat ng bukas na window ng programang ito. I-click ang OK para magpatuloy o Kanselahin para lumabas.
+UninstallAppRunningError=Nakita ng uninstaller na tumatakbo ang %1.%n%nIsara ang lahat ng bukas na window ng programang ito. I-click ang OK para magpatuloy o Kanselahin para lumabas.
 
 ; *** Startup questions
 PrivilegesRequiredOverrideTitle=Piliin ang paraan ng pag-install
-PrivilegesRequiredOverrideInstruction=Piliin kung para kanino ang pag-install
+PrivilegesRequiredOverrideInstruction=Para kanino mo gustong i-install ang programa?
 PrivilegesRequiredOverrideText1=Puwedeng i-install ang %1 para sa lahat ng user (kailangan ng mga pahintulot ng administrator) o para lang sa iyo.
 PrivilegesRequiredOverrideText2=Puwedeng i-install ang %1 para lang sa iyo o para sa lahat ng user (kailangan ng mga pahintulot ng administrator).
 PrivilegesRequiredOverrideAllUsers=I-install para sa &lahat ng user
@@ -55,7 +55,7 @@ PrivilegesRequiredOverrideCurrentUserRecommended=I-install para lang sa &akin (i
 
 ; *** Misc. errors
 ErrorCreatingDir=Hindi magawa ng installer ang folder na "%1"
-ErrorTooManyFilesInDir=Hindi makagawa ng file sa folder na "%1" dahil napakarami na nitong file
+ErrorTooManyFilesInDir=Hindi makagawa ng file sa folder na "%1" dahil napakarami nang file sa loob nito
 
 ; *** Setup common messages
 ExitSetupTitle=Lumabas sa installer
@@ -94,7 +94,7 @@ NewFolderName=Bagong Folder
 
 ; *** "Welcome" wizard page
 WelcomeLabel1=Maligayang pagdating sa wizard sa pag-install ng [name]
-WelcomeLabel2=I-install ang [name/ver] sa iyong computer.%n%nInirerekomendang isara mo ang lahat ng iba pang app bago magpatuloy.
+WelcomeLabel2=Malapit nang magsimula ang pag-install ng [name/ver] sa iyong computer.%n%nInirerekomendang isara mo ang lahat ng iba pang app bago magpatuloy.
 
 ; *** "Password" wizard page
 WizardPassword=Password
@@ -123,13 +123,13 @@ WizardUserInfo=Impormasyon ng user
 UserInfoDesc=Ilagay ang iyong impormasyon.
 UserInfoName=&Pangalan ng user:
 UserInfoOrg=&Organisasyon:
-UserInfoSerial=&Serial number:
+UserInfoSerial=Serial &number:
 UserInfoNameRequired=Kailangan mong maglagay ng pangalan.
 
 ; *** "Select Destination Location" wizard page
 WizardSelectDir=Piliin ang lokasyon ng pag-install
 SelectDirDesc=Saan mo gustong i-install ang [name]?
-SelectDirLabel3=I-install ang [name] sa sumusunod na folder.
+SelectDirLabel3=Sa sumusunod na folder ilalagay ng installer ang [name].
 SelectDirBrowseLabel=I-click ang Susunod para magpatuloy. Kung gusto mong pumili ng ibang folder, i-click ang Mag-browse.
 DiskSpaceGBLabel=Kailangan ng hindi bababa sa [gb] GB na bakanteng espasyo sa disk.
 DiskSpaceMBLabel=Kailangan ng hindi bababa sa [mb] MB na bakanteng espasyo sa disk.
@@ -145,7 +145,7 @@ BadDirName32=Hindi puwedeng gamitin sa pangalan ng folder ang alinman sa mga sum
 DirExistsTitle=Mayroon nang ganitong folder
 DirExists=Mayroon nang folder na ito:%n%n%1%n%nGusto mo pa rin bang mag-install sa folder na ito?
 DirDoesntExistTitle=Walang ganitong folder
-DirDoesntExist=Hindi umiiral ang folder na ito:%n%n%1%n%nGusto mo bang gawin ang folder na ito?
+DirDoesntExist=Wala pa ang folder na ito:%n%n%1%n%nGusto mo bang gawin ang folder na ito?
 
 ; *** "Select Components" wizard page
 WizardSelectComponents=Pumili ng mga bahagi
@@ -345,10 +345,10 @@ UninstallUnsupportedVer=Hindi nakikilala ng bersyong ito ng uninstaller ang form
 UninstallUnknownEntry=May nakitang hindi kilalang entry (%1) sa uninstall log
 ConfirmUninstall=Sigurado ka bang gusto mong ganap na alisin ang %1 at lahat ng bahagi nito?
 UninstallOnlyOnWin64=Sa 64-bit na Windows lang puwedeng i-uninstall ang programang ito.
-OnlyAdminCanUninstall=User lang na may mga pahintulot ng administrator ang puwedeng mag-uninstall ng programang ito.
+OnlyAdminCanUninstall=Ang mga user lang na may pahintulot ng administrator ang puwedeng mag-uninstall ng programang ito.
 UninstallStatusLabel=Maghintay habang inaalis ang %1 sa iyong computer.
 UninstalledAll=Matagumpay na naalis ang %1 sa iyong computer.
-UninstalledMost=Tapos na ang pag-uninstall ng %1.%n%nMay ilang bagay na hindi naalis. Puwede mong alisin ang mga ito nang manu-mano.
+UninstalledMost=Tapos na ang pag-uninstall ng %1.%n%nMay ilang item na hindi naalis. Puwede mong alisin ang mga ito nang manu-mano.
 UninstalledAndNeedsRestart=Kailangang i-restart ang iyong computer para matapos ang pag-uninstall ng %1.%n%nGusto mo bang mag-restart ngayon?
 UninstallDataCorrupted=Sira ang file na "%1". Hindi makapag-uninstall
 
@@ -368,7 +368,7 @@ ShutdownBlockReasonUninstallingApp=Ina-uninstall ang %1.
 UninstallProgram=I-uninstall ang %1
 LaunchProgram=Buksan ang %1
 ShortcutComment=FolderDock — mga folder sa taskbar
-UpgradeWithoutElevation=Patakbuhin ang installer nang walang mga pahintulot ng administrator para i-upgrade ang naka-install para sa kasalukuyang user.
+UpgradeWithoutElevation=Para i-upgrade ang bersyong naka-install para lang sa kasalukuyang user, patakbuhin ang installer nang walang mga pahintulot ng administrator.
 UninstallerMissing=Hindi makita ang nakarehistrong uninstaller ng FolderDock.
 UninstallFailed=Hindi maalis ang nakaraang bersyon (exit code %1).
 UninstallTimeout=Hindi natapos sa itinakdang oras ang pag-uninstall ng nakaraang bersyon ng FolderDock.
