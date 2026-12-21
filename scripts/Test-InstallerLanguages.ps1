@@ -3,7 +3,20 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '../installer'
-$compiler = Split-Path -Parent (Get-Command iscc.exe -ErrorAction Stop).Source
+
+function Find-DefaultMessages {
+    # Chocolatey may put a launcher on PATH instead of the compiler itself.
+    $directories = @(
+        (Split-Path -Parent (Get-Command iscc.exe -ErrorAction Stop).Source)
+        "${env:ProgramFiles(x86)}\Inno Setup 6"
+        "$env:ProgramFiles\Inno Setup 6"
+    )
+    foreach ($directory in $directories) {
+        $file = Join-Path $directory 'Default.isl'
+        if (Test-Path -LiteralPath $file -PathType Leaf) { return $file }
+    }
+    throw 'Cannot find Default.isl in the Inno Setup installation.'
+}
 
 function Read-Messages([string] $File) {
     $values = @{}
@@ -34,7 +47,7 @@ function Test-Messages([string] $Tag, $Reference, $Translation) {
 function Get-WizardMessages {
     $values = @{}
     $inMessages = $false
-    foreach ($line in [IO.File]::ReadAllLines("$compiler/Default.isl")) {
+    foreach ($line in [IO.File]::ReadAllLines((Find-DefaultMessages))) {
         if ($line -match '^\[(\w+)\]') { $inMessages = $Matches[1] -eq 'Messages' }
         if ($line -match '^(\w+)=(.+)$' -and ($inMessages -or $Matches[1] -in 'LaunchProgram', 'UninstallProgram')) {
             $values.Add($Matches[1], $Matches[2])
