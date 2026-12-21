@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Додайте папку, щоб створити ярлик. Клацніть папку в списку правою кнопкою миші й виберіть «Закріпити на панелі завдань». Натисніть піктограму на панелі завдань, щоб переглянути вміст папки.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Додати папку</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Перевірити оновлення</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Завантажувати й установлювати оновлення автоматично</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock перевіряє наявність оновлень раз на добу. Якщо ввімкнути цю опцію, програма сама завантажить і встановить оновлення у фоновому режимі, а потім перезапуститься. Windows може запитати дозвіл адміністратора.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Показати ярлик</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Ярлик створено</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Клацніть папку в списку правою кнопкою миші й виберіть «Закріпити на панелі завдань».
+
+Натисніть закріплену піктограму, щоб переглянути вміст папки у спливному вікні.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Помилка</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Дата збірки: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Назад</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Закріпити вікно</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Відкріпити вікно</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Закрити вікно (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Сітка / список</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Сортування</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>За іменем</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>За датою додавання</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>За датою зміни</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Спочатку папки</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Відкрити у Провіднику</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Пошук у цій папці та підпапках (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Пошук</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Пошук…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Не вдалося виконати пошук у деяких папках</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Показано перші 500 збігів</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Збігів не знайдено</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Папка порожня</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Немає доступу до папки</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Диск {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Не вдалося визначити шлях до виконуваного файлу</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Перевірка оновлень…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Встановлено останню версію (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>У вас остання версія — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Перевірка оновлень</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Доступна версія v{0}</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Доступне оновлення</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Вийшла версія v{0} (у вас v{1}).
+
+Завантажити та встановити? Застосунок буде перезапущено.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Оновити</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Пізніше</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Завантаження v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Встановлення запущено…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Не вдалося встановити оновлення</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Помилка оновлення</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Не вдалося розпізнати тег випуску «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Не вдалося розпізнати поточну версію «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>У випуску {0} немає інсталятора для {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Не вдалося перевірити оновлення: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Вибрано</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Завантаження папки…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Запускати у фоні під час входу у Windows</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Заздалегідь готує вікно папки до першого кліку. Автозапуск також можна вимкнути в параметрах Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Фоновий запуск</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Не вдалося змінити фоновий запуск: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Не вдалося налаштувати фоновий запуск.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Вигляд за замовчуванням</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Збережений вигляд окремих папок не зміниться.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Сітка</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Список</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Швидкий перегляд клавішею пробілу</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Вимкнено</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Вибрати встановлену програму…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Виберіть вбудований плагін або встановлену програму. Наведіть вказівник на файл або виберіть його клавішами зі стрілками й натисніть пробіл для перегляду.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Перевірити на файлі…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Швидкий перегляд</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Не вдалося зв’язатися з {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Подробиці: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Не вдалося знайти файл для перегляду.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Виберіть програму перегляду в параметрах FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Вибір діє в цьому сеансі. Не вдалося зберегти його для наступного запуску. {0}</value></data>
+</root>

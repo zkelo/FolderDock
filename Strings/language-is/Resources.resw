@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Í lagi</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Bættu við möppu til að búa til flýtivísi. Hægrismelltu á möppuna á listanum og veldu „Festa á verkstiku“. Smelltu á táknið til að sjá innihald möppunnar í sprettiglugga.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Bæta við möppu</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Leita að uppfærslum</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Sækja og setja upp uppfærslur sjálfkrafa</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock leitar að uppfærslum daglega. Ef þú kveikir á þessum valkosti sækir FolderDock uppfærslur og setur þær upp í bakgrunni. Forritið endurræsist svo sjálfkrafa. Windows gæti beðið um samþykki stjórnanda.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Sýna flýtivísi</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Flýtivísir búinn til</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Hægrismelltu á möppuna á listanum og veldu „Festa á verkstiku“.&#10;&#10;Þegar mappan er fest geturðu smellt á táknið til að opna hana í sprettiglugga.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Villa</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Smíðað: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Til baka</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Festa glugga</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Losa glugga</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Loka glugga (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Reitir / listi</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Raða eftir</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Heiti</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Bætt við</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Síðast breytt</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Möppur fyrst</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Opna í Skráavafra</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Leita í þessari möppu og undirmöppum (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Leita</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Leitað…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Ekki tókst að leita í sumum möppum</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Fyrstu 500 niðurstöðurnar eru sýndar</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Engar skrár eða möppur fundust sem passa við leitina</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Mappan er tóm</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Ekki er hægt að opna möppuna</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Drif {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Ekki tókst að finna slóðina að keyrsluskránni</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Leitað að uppfærslum…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Þú ert með nýjustu útgáfuna (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>FolderDock er uppfært (v{0}).</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Leit að uppfærslum</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Útgáfa v{0} er tiltæk</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Uppfærsla í boði</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Útgáfa v{0} er komin út. Þú ert með v{1}.&#10;&#10;Viltu sækja og setja upp uppfærsluna? Forritið endurræsist.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Uppfæra</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Síðar</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Sæki v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Uppsetning í gangi…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Ekki tókst að setja upp uppfærsluna</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Villa við uppfærslu</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub-forritaskil: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Óþekkt útgáfumerki: „{0}“</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Núverandi útgáfa þekkist ekki: „{0}“</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Útgáfa {0} inniheldur ekkert uppsetningarforrit fyrir {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Ekki tókst að leita að uppfærslum: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Valið</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Hleð möppu…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Ræsa í bakgrunni við innskráningu</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Undirbýr möppugluggann svo hann opnist strax við fyrsta smell. Þú getur líka slökkt á ræsingu í bakgrunni í stillingum ræsiforrita í Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Ræsing í bakgrunni</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Ekki tókst að breyta ræsingu í bakgrunni: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Ekki tókst að stilla ræsingu í bakgrunni.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Sjálfgefin möppusýn</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Möppur halda þeirri sýn sem hefur verið vistuð fyrir þær.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Reitir</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Listi</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Flýtiforskoðun með bilslánni</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Slökkt</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Velja uppsett forrit…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Veldu innbyggða viðbót eða uppsett forrit. Bentu á skrá eða veldu hana með örvatökkunum og ýttu svo á bilslána til að forskoða hana.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Prófa með skrá…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Flýtiforskoðun</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Ekki tókst að ná sambandi við {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Nánari upplýsingar: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Skráin sem á að forskoða fannst ekki.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Veldu forrit fyrir forskoðun í stillingum FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Þetta val gildir fyrir þessa lotu. Ekki tókst að vista það fyrir næstu ræsingu. {0}</value></data>
+</root>

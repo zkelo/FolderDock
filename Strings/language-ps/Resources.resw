@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>RightToLeft</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>سمه ده</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>د لنډلار د جوړولو لپاره یوه پوښۍ ورزیاته کړئ. په لېست کې پر پوښۍ ښی کلیک وکړئ او «له کاري پټې سره نښلول» وټاکئ. پر نښان په کلیک کولو سره د پوښۍ منځپانګه په یوه راڅرګندېدونکې کړکۍ کې ښکاري.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>پوښۍ زیاتول</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>د اوسمهالونو پلټنه</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>اوسمهالونه په اوتومات ډول ډاونلوډ او نصب کول</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>هره ورځ FolderDock د اوسمهالونو پلټنه کوي. که دا غوراوی فعال کړئ، اوسمهالونه به په شالید کې ډاونلوډ او نصب شي او FolderDock به په اوتومات ډول بیا پیل شي. ښايي Windows د پازوال اجازه وغواړي.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>لنډلار ښودل</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>لنډلار جوړه شوه</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>په لېست کې پر پوښۍ ښی کلیک وکړئ او «له کاري پټې سره نښلول» وټاکئ.&#10;&#10;له نښلولو وروسته چې پر نښان کلیک وکړئ، پوښۍ به په یوه راڅرګندېدونکې کړکۍ کې پرانیستل شي.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>تېروتنه</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>د جوړولو نېټه: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>شاته</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>راڅرګندېدونکې کړکۍ نښلول</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>د کړکۍ نښلون لرې کول</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>راڅرګندېدونکې کړکۍ تړل (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>جال / لېست</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>د ترتیب بنسټ</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>نوم</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>د زیاتولو نېټه</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>د بدلون نېټه</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>لومړی پوښۍ</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>په فایل سپړونکي کې پرانیستل</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>په دې پوښۍ او فرعي پوښیو کې لټول (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>لټون</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>لټون روان دی…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>په ځینو پوښیو کې لټون ونه شو</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>لومړنۍ 500 پایلې ښودل کېږي</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>له لټون سره سم فایلونه یا پوښۍ ونه موندل شول</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>پوښۍ تشه ده</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>پوښۍ ته لاسرسی نشته</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>ډرایو {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>د اجرا کېدونکي فایل مسیر معلوم نه شو</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>د اوسمهالونو پلټنه روانه ده…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>تاسو وروستۍ نسخه لرئ (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>ستاسو نسخه اوسمهاله ده — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>د اوسمهالونو پلټنه</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>د v{0} نسخه شته</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>اوسمهال شته</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>د v{0} نسخه خپره شوې ده. تاسو د v{1} نسخه لرئ.&#10;&#10;اوسمهال ډاونلوډ او نصب شي؟ کاریال به بیا پیل شي.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>اوسمهالول</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>وروسته</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>د v{0} نسخه ډاونلوډېږي…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>نصب روان دی…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>اوسمهال نصب نه شو</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>د اوسمهالولو تېروتنه</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>د GitHub API تېروتنه: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>د خپرونې نښه ونه پېژندل شوه: «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>اوسنۍ نسخه ونه پېژندل شوه: «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>په {0} خپرونه کې د {1} لپاره د نصب پروګرام نشته</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>د اوسمهالونو پلټنه ونه شوه: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>ټاکل شوی</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>پوښۍ بارېږي…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>سیسټم ته د ننوتلو پر مهال په شالید کې پیلول</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>د پوښۍ کړکۍ ستاسو د لومړي کلیک لپاره چمتو کوي. د Windows د پیل کاریالونو په امستنو کې هم په شالید کې پیلول نافعالولی شئ.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>په شالید کې پیلول</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>په شالید کې د پیلولو امستنه بدله نه شوه: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>په شالید کې پیلول تنظیم نه شول.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>د پوښیو تلواله بڼه</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>هغه پوښۍ چې بڼه یې خوندي شوې، هماغه بڼه ساتي.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>جال</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>لېست</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>د تشې په کیلي چټکه مخکتنه</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>بند</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>نصب شوی کاریال ټاکل…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>یو له مخکې شامل پلګ‌ان یا نصب شوی کاریال وټاکئ. د موږک نښه پر فایل کېږدئ یا فایل د غشو په کیلیو وټاکئ، بیا د مخکتنې لپاره د تشې کیلي کېکاږئ.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>له یوه فایل سره ازمویل…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>چټکه مخکتنه</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>له {0} سره اړیکه ټینګه نه شوه.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>جزیات: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>د مخکتنې فایل ونه موندل شو.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>د FolderDock په امستنو کې د مخکتنې لپاره یو کاریال وټاکئ.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>دا ټاکنه په اوسنۍ ناسته کې پلي کېږي. د بل ځل لپاره خوندي نه شوه. {0}</value></data>
+</root>

@@ -55,3 +55,4 @@ $resources = Get-ResourceIndex $SourceDir
 if (!$resources.Contains('Search_Placeholder')) { throw 'Missing application strings in FolderDock.pri.' }
 Assert-LabelMarker 'Build_TestPullRequest' ($resources.Contains('Build_TestPullRequest'))
 Write-Host "Verified FolderDock.dll and FolderDock.pri in $SourceDir. PR label included: $($ExpectPullRequest.IsPresent)."
+& "$PSScriptRoot/Test-Localization.ps1" -ResourceIndex ([xml]$resources) -ExpectPullRequest:$ExpectPullRequest

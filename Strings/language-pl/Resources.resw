@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Dodaj folder, aby utworzyć skrót. Kliknij go prawym przyciskiem myszy na liście i wybierz „Przypnij do paska zadań”. Kliknięcie ikony otworzy zawartość folderu w oknie podręcznym.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Dodaj folder</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Sprawdź aktualizacje</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Automatycznie pobieraj i instaluj aktualizacje</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock codziennie sprawdza dostępność aktualizacji. Włącz tę opcję, aby pobierać i instalować je w tle oraz automatycznie uruchamiać FolderDock ponownie. System Windows może poprosić o zgodę administratora.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Pokaż skrót</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Utworzono skrót</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Kliknij folder na liście prawym przyciskiem myszy i wybierz „Przypnij do paska zadań”.&#10;&#10;Po przypięciu kliknij ikonę, aby otworzyć folder w oknie podręcznym.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Błąd</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Data kompilacji: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Wstecz</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Przypnij okno podręczne</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Odepnij okno podręczne</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Zamknij okno podręczne (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Siatka / lista</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Sortuj według</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Nazwa</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Data dodania</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Data modyfikacji</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Najpierw foldery</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Otwórz w Eksploratorze plików</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Szukaj w tym folderze i podfolderach (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Szukaj</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Wyszukiwanie…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Nie udało się przeszukać niektórych folderów</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Wyświetlono pierwszych 500 wyników</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Brak pasujących plików i folderów</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Folder jest pusty</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Brak dostępu do folderu</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Dysk {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Nie udało się ustalić ścieżki do pliku wykonywalnego</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Sprawdzanie dostępności aktualizacji…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Masz najnowszą wersję (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Twoja wersja jest aktualna — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Sprawdzanie aktualizacji</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Dostępna jest wersja v{0}</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Dostępna aktualizacja</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Dostępna jest wersja v{0} (masz v{1}).&#10;&#10;Pobrać i zainstalować aktualizację? Aplikacja uruchomi się ponownie.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Aktualizuj</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Później</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Pobieranie wersji v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Instalowanie…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Nie udało się zainstalować aktualizacji</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Błąd aktualizacji</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>API GitHub: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Nierozpoznany tag wydania: „{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Nie rozpoznano bieżącej wersji: „{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Wydanie {0} nie zawiera instalatora dla architektury {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Nie udało się sprawdzić dostępności aktualizacji: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Zaznaczono</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Wczytywanie folderu…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Uruchamiaj w tle po zalogowaniu</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Przygotowuje okno folderu przed pierwszym kliknięciem. Uruchamianie w tle możesz też wyłączyć w ustawieniach autostartu systemu Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Uruchamianie w tle</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Nie udało się zmienić ustawienia uruchamiania w tle: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Nie udało się skonfigurować uruchamiania w tle.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Domyślny widok folderów</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Foldery z zapisanym widokiem zachowają go.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Siatka</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Lista</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Szybki podgląd klawiszem spacji</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Wyłączony</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Wybierz zainstalowaną aplikację…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Wybierz wbudowaną wtyczkę lub zainstalowaną aplikację. Wskaż plik myszą lub zaznacz go klawiszami strzałek, a następnie naciśnij spację, aby wyświetlić podgląd.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Wypróbuj na pliku…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Szybki podgląd</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Nie udało się nawiązać połączenia z aplikacją {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Szczegóły: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Nie znaleziono pliku do podglądu.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Wybierz aplikację do podglądu w ustawieniach FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Ten wybór obowiązuje w bieżącej sesji. Nie udało się go zapisać na następne uruchomienie. {0}</value></data>
+</root>

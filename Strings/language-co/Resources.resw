@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Aghjunghjite un cartulare per creà un accurtatoghju. Fate un cliccu drittu nant’à u cartulare in a lista è sceglite « Fissà à a barra di i compiti ». Un cliccu nant’à l’icona mostra u cuntenutu di u cartulare in una finestra spuntanea.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Aghjunghje un cartulare</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Circà l’aghjurnamenti</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Scaricà è installà l’aghjurnamenti in autumàticu</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock cerca l’aghjurnamenti ogni ghjornu. Attivate st’opzione per scaricà è installà l’aghjurnamenti in daretu è rilancià FolderDock in autumàticu. Windows pò dumandà l’auturizazione di l’amministratore.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Mustrà l’accurtatoghju</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Accurtatoghju creatu</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Fate un cliccu drittu nant’à u cartulare in a lista è sceglite « Fissà à a barra di i compiti ».&#10;&#10;Dopu, fate un cliccu nant’à l’icona per apre u cartulare in una finestra spuntanea.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Errore</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Data di cumpilazione: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Ritornu</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Fissà a finestra</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Spiccà a finestra</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Chjode a finestra (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Griglia / lista</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Classificà per</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Nome</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Data d’aghjunta</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Data di mudificazione</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Cartulari prima</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Apre in l’Espluratore di schedarii</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Circà in stu cartulare è i sottucartulari (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Circà</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Ricerca in corsu…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Ùn hè statu pussibule di circà in certi cartulari</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Sò mustrati i primi 500 risultati</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Nisun schedariu o cartulare currisponde à a ricerca</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>U cartulare hè viotu</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>U cartulare ùn hè micca accessibile</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Discu {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Ùn si pò truvà u chjassu di u schedariu eseguibile</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Ricerca d’aghjurnamenti…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Avete l’ultima versione (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>A vostra versione hè à ghjornu — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Ricerca d’aghjurnamenti</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>A versione v{0} hè dispunibule</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Aghjurnamentu dispunibule</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Hè esciuta a versione v{0} (avete a v{1}).&#10;&#10;Vulete scaricalla è installalla? L’appiecazione serà rilanciata.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Aghjurnà</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Più tardi</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Scaricamentu di a versione v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Installazione in corsu…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Ùn hè statu pussibule d’installà l’aghjurnamentu</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Errore d’aghjurnamentu</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>API GitHub: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Etichetta di versione scunnisciuta: « {0} »</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Versione attuale scunnisciuta: « {0} »</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>A versione {0} ùn cuntene nisun prugramma d’installazione per {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Ùn hè statu pussibule di circà l’aghjurnamenti: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Selezziunatu</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Caricamentu di u cartulare…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Avvià in daretu à l’apertura di a sessione</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Prepara a finestra di u cartulare per u primu cliccu. Pudete dinù disattivà l’avviu in daretu in i parametri di l’appiecazioni d’avviu di Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Avviu in daretu</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Ùn hè statu pussibule di cambià l’avviu in daretu: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Ùn hè statu pussibule di cunfigurà l’avviu in daretu.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Vista predefinita di i cartulari</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>I cartulari cù una vista arregistrata a mantenenu.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Griglia</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Lista</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Previsualizazione rapida cù a barra di spaziu</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Disattivata</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Sceglie un’appiecazione installata…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Sceglite un modulu integratu o un’appiecazione installata. Puntate un schedariu cù u topu o selezziunatelu cù e frecce, po appughjate nant’à a barra di spaziu per previsualizallu.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Pruvà cù un schedariu…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Previsualizazione rapida</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Ùn hè statu pussibule di cumunicà cù {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Detagli: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>U schedariu da previsualizà ùn hè statu trovu.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Sceglite un’appiecazione di previsualizazione in i parametri di FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Sta scelta vale per a sessione attuale. Ùn hè statu pussibule d’arregistralla per u prossimu avviu. {0}</value></data>
+</root>

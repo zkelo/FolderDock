@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>ตกลง</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>เพิ่มโฟลเดอร์เพื่อสร้างทางลัด คลิกขวาที่โฟลเดอร์ในรายการแล้วเลือก “ปักหมุดที่แถบงาน” เมื่อคลิกไอคอน เนื้อหาในโฟลเดอร์จะแสดงในหน้าต่างป็อปอัป</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>เพิ่มโฟลเดอร์</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>ตรวจหาการอัปเดต</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>ดาวน์โหลดและติดตั้งการอัปเดตโดยอัตโนมัติ</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock ตรวจหาการอัปเดตทุกวัน เมื่อเปิดตัวเลือกนี้ FolderDock จะดาวน์โหลดและติดตั้งการอัปเดตในเบื้องหลัง แล้วเริ่มการทำงานใหม่โดยอัตโนมัติ Windows อาจขอการอนุมัติจากผู้ดูแลระบบ</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>แสดงทางลัด</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>สร้างทางลัดแล้ว</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>คลิกขวาที่โฟลเดอร์ในรายการแล้วเลือก “ปักหมุดที่แถบงาน”&#10;&#10;เมื่อปักหมุดแล้ว ให้คลิกไอคอนเพื่อเปิดโฟลเดอร์ในหน้าต่างป็อปอัป</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>ข้อผิดพลาด</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>วันที่สร้าง: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>ย้อนกลับ</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>ปักหมุดป็อปอัป</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>ถอนหมุดป็อปอัป</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>ปิดป็อปอัป (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>ตาราง / รายการ</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>เรียงลำดับตาม</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>ชื่อ</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>วันที่เพิ่ม</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>วันที่แก้ไข</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>แสดงโฟลเดอร์ก่อน</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>เปิดใน File Explorer</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>ค้นหาในโฟลเดอร์นี้และโฟลเดอร์ย่อย (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>ค้นหา</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>กำลังค้นหา…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>ไม่สามารถค้นหาในบางโฟลเดอร์ได้</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>แสดงผลการค้นหา 500 รายการแรก</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>ไม่พบไฟล์หรือโฟลเดอร์ที่ตรงกัน</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>โฟลเดอร์นี้ว่างเปล่า</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>ไม่สามารถเข้าถึงโฟลเดอร์นี้ได้</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>ไดรฟ์ {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>ไม่สามารถระบุเส้นทางของไฟล์ปฏิบัติการได้</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>กำลังตรวจหาการอัปเดต…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>คุณใช้เวอร์ชันล่าสุดอยู่ (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>คุณใช้เวอร์ชันล่าสุดอยู่แล้ว (v{0})</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>ตรวจหาการอัปเดต</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>มีเวอร์ชัน v{0} พร้อมให้ใช้งาน</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>มีการอัปเดต</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>เวอร์ชัน v{0} พร้อมให้ใช้งานแล้ว คุณกำลังใช้ v{1}&#10;&#10;ต้องการดาวน์โหลดและติดตั้งหรือไม่ แอปจะเริ่มการทำงานใหม่</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>อัปเดต</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>ภายหลัง</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>กำลังดาวน์โหลด v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>กำลังติดตั้ง…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>ไม่สามารถติดตั้งการอัปเดตได้</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>เกิดข้อผิดพลาดในการอัปเดต</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>ไม่รู้จักแท็กของรุ่นที่เผยแพร่ “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>ไม่รู้จักเวอร์ชันปัจจุบัน “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>รุ่น {0} ไม่มีตัวติดตั้งสำหรับ {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>ไม่สามารถตรวจหาการอัปเดตได้: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>เลือกแล้ว</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>กำลังโหลดโฟลเดอร์…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>เริ่มทำงานในเบื้องหลังเมื่อฉันลงชื่อเข้าใช้</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>เตรียมป็อปอัปโฟลเดอร์ให้พร้อมเปิดทันทีที่คลิกครั้งแรก คุณยังปิดการเริ่มทำงานในเบื้องหลังได้ในการตั้งค่าแอปที่เริ่มทำงานเมื่อเข้าสู่ระบบ Windows</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>เริ่มทำงานในเบื้องหลัง</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>ไม่สามารถเปลี่ยนการตั้งค่าการเริ่มทำงานในเบื้องหลังได้: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>ไม่สามารถตั้งค่าการเริ่มทำงานในเบื้องหลังได้</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>มุมมองเริ่มต้นของโฟลเดอร์</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>โฟลเดอร์ที่บันทึกมุมมองไว้จะยังใช้มุมมองเดิม</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>ตาราง</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>รายการ</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>ดูตัวอย่างด่วนด้วยแป้นเว้นวรรค</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>ปิด</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>เลือกแอปที่ติดตั้งไว้…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>เลือกปลั๊กอินที่มีให้หรือแอปที่ติดตั้งไว้ ชี้เมาส์ไปที่ไฟล์หรือใช้แป้นลูกศรเลือกไฟล์ แล้วกดแป้นเว้นวรรคเพื่อดูตัวอย่าง</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>ทดสอบด้วยไฟล์…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>ดูตัวอย่างด่วน</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>ไม่สามารถติดต่อ {0} ได้&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>รายละเอียด: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>ไม่พบไฟล์ที่ต้องการดูตัวอย่าง</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>เลือกแอปสำหรับดูตัวอย่างในการตั้งค่า FolderDock</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>ตัวเลือกนี้มีผลเฉพาะในเซสชันนี้ เนื่องจากไม่สามารถบันทึกไว้ใช้ในการเปิดแอปครั้งถัดไปได้ {0}</value></data>
+</root>

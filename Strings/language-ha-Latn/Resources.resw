@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>To</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Ƙara babban fayil don ƙirƙirar gajeriyar hanya. Danna babban fayil ɗin a jeri da maɓallin dama na linzamin kwamfuta, sannan a zaɓi “Maƙala a sandar ɗawainiya”. Danna alamar don ganin abin da ke cikinsa a taga mai ɓullowa.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Ƙara babban fayil</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Nemo sabuntawa</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Sauke sabuntawa a girka su kai tsaye</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock yana neman sabuntawa kullum. Kunna wannan zaɓin don saukewa da girka sabuntawa a bayan fage da kuma sake kunna FolderDock kai tsaye. Windows na iya neman izinin mai gudanarwa.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Nuna gajeriyar hanya</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>An ƙirƙiri gajeriyar hanya</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Danna babban fayil ɗin a jeri da maɓallin dama na linzamin kwamfuta, sannan a zaɓi “Maƙala a sandar ɗawainiya”.&#10;&#10;Bayan an maƙala shi, danna alamar don buɗe babban fayil ɗin a taga mai ɓullowa.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Kuskure</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Lokacin ginawa: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Koma baya</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Maƙala taga mai ɓullowa</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Cire maƙalin taga mai ɓullowa</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Rufe taga mai ɓullowa (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Raga / jeri</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Jera bisa</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Suna</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Ranar da aka ƙara</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Ranar da aka gyara</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Manyan fayiloli da farko</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Buɗe a Mai Binciken Fayiloli</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Nema a babban fayil ɗin nan da waɗanda ke cikinsa (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Nema</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Ana nema…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Ba a iya nema a wasu manyan fayiloli ba</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Ana nuna sakamako 500 na farko</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Babu fayiloli ko manyan fayiloli da suka yi daidai da abin da ake nema</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Babu komai a babban fayil ɗin</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Ba a iya shiga babban fayil ɗin ba</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Ma’aji {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Ba a iya gano hanyar fayil ɗin da ke kunna manhajar ba</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Ana neman sabuntawa…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Kana da sigar baya-bayan nan (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Kana amfani da sabuwar siga v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Binciken sabuntawa</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Akwai siga v{0}</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Akwai sabuntawa</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>An fitar da siga v{0}. Sigarka ita ce v{1}.&#10;&#10;A sauke sabuntawar a girka? Manhajar za ta sake farawa.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Sabunta</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Daga baya</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Ana sauke v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Ana girkawa…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Ba a iya girka sabuntawar ba</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Kuskuren sabuntawa</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>API na GitHub: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Ba a gane alamar sigar ba: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Ba a gane sigar yanzu ba: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Siga {0} ba ta da shirin girkawa na {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Ba a iya duba ko akwai sabuntawa ba: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>An zaɓa</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Ana loda babban fayil…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Fara aiki a bayan fage idan na shiga</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Yana shirya tagar babban fayil domin ta buɗe da zarar ka danna alamar. Haka kuma za ka iya kashe farawa a bayan fage a saitunan manhajojin da ke farawa tare da Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Farawa a bayan fage</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Ba a iya canja saitin farawa a bayan fage ba: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Ba a iya saita farawa a bayan fage ba.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Tsarin nuna manyan fayiloli na asali</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Manyan fayilolin da aka adana tsarinsu za su ci gaba da amfani da shi.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Raga</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Jeri</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Duba da sauri da maɓallin sarari</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>A kashe</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Zaɓi manhajar da aka girka…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Zaɓi ƙarin shirin da aka haɗa ko manhajar da aka girka. Nuna fayil da linzamin kwamfuta ko zaɓe shi da maɓallan kibiya, sannan danna maɓallin sarari don ganin abin da ke ciki.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Gwada da fayil…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Duba da sauri</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Ba a iya tuntuɓar {0} ba.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Cikakkun bayanai: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Ba a sami fayil ɗin da za a duba ba.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Zaɓi manhajar duba fayiloli a saitunan FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Zaɓin nan zai yi aiki a wannan zaman. Ba a iya adana shi don farawa ta gaba ba. {0}</value></data>
+</root>

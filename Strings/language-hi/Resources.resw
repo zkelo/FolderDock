@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>ठीक है</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>शॉर्टकट बनाने के लिए फ़ोल्डर जोड़ें। सूची में उस पर राइट-क्लिक करें और “टास्कबार पर पिन करें” चुनें। आइकन पर क्लिक करने से फ़ोल्डर की सामग्री पॉपअप में दिखती है।</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>फ़ोल्डर जोड़ें</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>अपडेट की जाँच करें</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>अपडेट अपने आप डाउनलोड और इंस्टॉल करें</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock रोज़ अपडेट की जाँच करता है। इस विकल्प को चालू करने पर अपडेट पृष्ठभूमि में डाउनलोड और इंस्टॉल होंगे और FolderDock अपने आप फिर से शुरू होगा। Windows व्यवस्थापक की अनुमति माँग सकता है।</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>शॉर्टकट दिखाएँ</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>शॉर्टकट बन गया</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>सूची में फ़ोल्डर पर राइट-क्लिक करें और “टास्कबार पर पिन करें” चुनें।&#10;&#10;पिन करने के बाद आइकन पर क्लिक करने से फ़ोल्डर पॉपअप में खुलेगा।</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>त्रुटि</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>बिल्ड का समय: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>वापस</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>पॉपअप पिन करें</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>पॉपअप अनपिन करें</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>पॉपअप बंद करें (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>ग्रिड / सूची</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>इसके अनुसार क्रमित करें</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>नाम</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>जोड़े जाने की तारीख</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>बदलाव की तारीख</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>पहले फ़ोल्डर दिखाएँ</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>फ़ाइल एक्सप्लोरर में खोलें</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>इस फ़ोल्डर और इसके सबफ़ोल्डर में खोजें (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>खोजें</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>खोज जारी है…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>कुछ फ़ोल्डरों में खोज नहीं हो सकी</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>पहले 500 परिणाम दिखाए जा रहे हैं</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>कोई मेल खाती फ़ाइल या फ़ोल्डर नहीं मिला</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>फ़ोल्डर खाली है</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>फ़ोल्डर तक पहुँच नहीं है</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>ड्राइव {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>एक्ज़ीक्यूटेबल फ़ाइल का पथ नहीं मिल सका</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>अपडेट की जाँच हो रही है…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>आपके पास नवीनतम संस्करण (v{0}) है</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>आप नवीनतम संस्करण v{0} का उपयोग कर रहे हैं।</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>अपडेट की जाँच</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>संस्करण v{0} उपलब्ध है</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>अपडेट उपलब्ध है</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>संस्करण v{0} आ गया है। आपके पास v{1} है।&#10;&#10;इसे डाउनलोड और इंस्टॉल करें? ऐप फिर से शुरू होगा।</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>अपडेट करें</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>बाद में</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>v{0} डाउनलोड हो रहा है…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>इंस्टॉल हो रहा है…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>अपडेट इंस्टॉल नहीं हो सका</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>अपडेट में त्रुटि</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>रिलीज़ टैग की पहचान नहीं हुई: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>मौजूदा संस्करण की पहचान नहीं हुई: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>रिलीज़ {0} में {1} के लिए कोई इंस्टॉलर नहीं है</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>अपडेट की जाँच नहीं हो सकी: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>चयनित</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>फ़ोल्डर लोड हो रहा है…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>साइन इन करने पर पृष्ठभूमि में शुरू करें</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>पहली बार क्लिक करने से पहले ही फ़ोल्डर का पॉपअप तैयार रखता है। आप Windows के स्टार्टअप ऐप्स में भी पृष्ठभूमि में शुरू होने का विकल्प बंद कर सकते हैं।</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>पृष्ठभूमि में शुरुआत</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>पृष्ठभूमि में शुरू होने की सेटिंग नहीं बदली जा सकी: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>पृष्ठभूमि में शुरू होने की सेटिंग लागू नहीं हो सकी।</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>फ़ोल्डर का डिफ़ॉल्ट दृश्य</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>जिन फ़ोल्डरों का दृश्य पहले से सहेजा गया है, उनका दृश्य नहीं बदलेगा।</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>ग्रिड</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>सूची</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>स्पेसबार से त्वरित पूर्वावलोकन</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>बंद</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>कोई इंस्टॉल किया गया ऐप चुनें…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>पहले से मौजूद प्लगइन या इंस्टॉल किया गया ऐप चुनें। फ़ाइल पर माउस ले जाएँ या तीर कुंजियों से उसे चुनें, फिर पूर्वावलोकन के लिए स्पेसबार दबाएँ।</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>फ़ाइल के साथ आज़माएँ…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>त्वरित पूर्वावलोकन</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>{0} से संपर्क नहीं हो सका।&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>विवरण: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>पूर्वावलोकन के लिए फ़ाइल नहीं मिली।</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>FolderDock की सेटिंग में पूर्वावलोकन के लिए कोई ऐप चुनें।</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>यह विकल्प इस सत्र के लिए लागू है। अगली बार के लिए इसे सहेजा नहीं जा सका। {0}</value></data>
+</root>

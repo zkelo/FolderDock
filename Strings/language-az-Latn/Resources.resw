@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Tamam</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Qısayol yaratmaq üçün qovluq əlavə edin. Siyahıda qovluğa sağ klikləyib “Tapşırıq panelinə bərkit” seçimini edin. İşarəyə kliklədikdə qovluğun məzmunu açılan pəncərədə görünür.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Qovluq əlavə et</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Yeniləmələri yoxla</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Yeniləmələri avtomatik endir və quraşdır</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock hər gün yeniləmələri yoxlayır. Bu seçimi aktivləşdirsəniz, yeniləmələr arxa planda endirilib quraşdırılacaq və FolderDock avtomatik yenidən başladılacaq. Windows administratorun təsdiqini istəyə bilər.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Qısayolu göstər</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Qısayol yaradıldı</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Siyahıda qovluğa sağ klikləyib “Tapşırıq panelinə bərkit” seçimini edin.&#10;&#10;Bərkitdikdən sonra işarəyə kliklədikdə qovluğun məzmunu açılan pəncərədə görünür.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Xəta</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Yığım tarixi: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Geri</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Açılan pəncərəni bərkit</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Pəncərənin bərkidilməsini ləğv et</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Açılan pəncərəni bağla (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Tor / siyahı</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Çeşidləmə meyarı</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Ad</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Əlavə edilmə tarixi</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Dəyişdirilmə tarixi</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Əvvəlcə qovluqlar</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Fayl bələdçisində aç</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Bu qovluqda və alt qovluqlarda axtar (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Axtar</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Axtarılır…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Bəzi qovluqlarda axtarış aparmaq mümkün olmadı</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>İlk 500 nəticə göstərilir</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Uyğun fayl və ya qovluq tapılmadı</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Qovluq boşdur</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Qovluğa daxil olmaq mümkün deyil</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>{0} diski</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>İcra edilə bilən faylın yolunu müəyyən etmək mümkün olmadı</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Yeniləmələr yoxlanılır…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Ən son versiyadan istifadə edirsiniz (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Ən son versiya quraşdırılıb — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Yeniləmələrin yoxlanması</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>v{0} versiyası əlçatandır</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Yeniləmə var</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>v{0} versiyası çıxıb. Hazırda v{1} versiyasından istifadə edirsiniz.&#10;&#10;Yeniləmə endirilib quraşdırılsın? Tətbiq yenidən başladılacaq.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Yenilə</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Daha sonra</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>v{0} endirilir…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Quraşdırılır…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Yeniləməni quraşdırmaq mümkün olmadı</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Yeniləmə xətası</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API-si: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Buraxılış etiketi tanınmadı: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Cari versiya tanınmadı: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>{0} buraxılışında {1} üçün quraşdırıcı yoxdur</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Yeniləmələri yoxlamaq mümkün olmadı: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Seçilib</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Qovluq yüklənir…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Sistemə daxil olanda arxa planda başlat</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Qovluq pəncərəsini ilk klik üçün hazırlayır. Arxa planda başlatmanı Windows-un başlanğıc tətbiqləri parametrlərində də söndürə bilərsiniz.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Arxa planda başlatma</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Arxa planda başlatma parametrini dəyişmək mümkün olmadı: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Arxa planda başlatmanı tənzimləmək mümkün olmadı.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Standart qovluq görünüşü</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Qovluqlar üçün saxlanmış görünüşlər dəyişmir.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Tor</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Siyahı</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Boşluq düyməsi ilə cəld önbaxış</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Söndürülüb</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Quraşdırılmış tətbiq seçin…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Daxili plagin və ya quraşdırılmış tətbiq seçin. Göstəricini faylın üzərinə gətirin və ya ox düymələri ilə faylı seçin, sonra önbaxış üçün Boşluq düyməsini basın.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Faylla sına…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Cəld önbaxış</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>{0} ilə əlaqə yaratmaq mümkün olmadı.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Təfərrüatlar: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Önbaxış üçün fayl tapılmadı.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>FolderDock parametrlərində önbaxış üçün tətbiq seçin.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Bu seçim cari seansa tətbiq olunur. Onu növbəti işə salınma üçün saxlamaq mümkün olmadı. {0}</value></data>
+</root>

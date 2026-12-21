@@ -36,7 +36,8 @@ public sealed partial class PopupWindow
     private void RememberSearchPress(PointerRoutedEventArgs args)
     {
         // The pointer can already be over a file when WinUI dispatches the search click.
-        var position = args.GetCurrentPoint(Root).Position;
+        // ClientToScreen needs physical window coordinates even when the content is mirrored.
+        var position = args.GetCurrentPoint(null).Position;
         var scale = Root.XamlRoot.RasterizationScale;
         var cursor = new Native.POINT
         {
@@ -171,7 +172,8 @@ public sealed partial class PopupWindow
                 XamlRoot = Root.XamlRoot,
                 Title = Loc.Get("Preview_ErrorTitle"),
                 Content = PreviewErrors.Format(error),
-                CloseButtonText = "OK"
+                FlowDirection = Root.FlowDirection,
+                CloseButtonText = Loc.Get("Dialog_OK")
             };
             AutomationProperties.SetAutomationId(dialog, "PreviewErrorDialog");
             _previewErrorDialog = dialog;

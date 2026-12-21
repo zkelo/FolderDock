@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>ಸರಿ</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>ಶಾರ್ಟ್‌ಕಟ್ ರಚಿಸಲು ಫೋಲ್ಡರ್ ಸೇರಿಸಿ. ಪಟ್ಟಿಯಲ್ಲಿ ಅದರ ಮೇಲೆ ಬಲ ಕ್ಲಿಕ್ ಮಾಡಿ ಮತ್ತು “ಕಾರ್ಯಪಟ್ಟಿಗೆ ಪಿನ್ ಮಾಡಿ” ಆಯ್ಕೆಮಾಡಿ. ಐಕಾನ್ ಕ್ಲಿಕ್ ಮಾಡಿದಾಗ ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ ವಿಷಯ ಪಾಪ್‌ಅಪ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಸೇರಿಸಿ</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>ನವೀಕರಣಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಸ್ಥಾಪಿಸಿ</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock ಪ್ರತಿದಿನ ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸುತ್ತದೆ. ಈ ಆಯ್ಕೆಯನ್ನು ಆನ್ ಮಾಡಿದರೆ ನವೀಕರಣಗಳು ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಆಗಿ ಸ್ಥಾಪನೆಯಾಗುತ್ತವೆ ಮತ್ತು FolderDock ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಪ್ರಾರಂಭವಾಗುತ್ತದೆ. Windows ನಿರ್ವಾಹಕರ ಅನುಮತಿ ಕೇಳಬಹುದು.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>ಶಾರ್ಟ್‌ಕಟ್ ತೋರಿಸಿ</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>ಶಾರ್ಟ್‌ಕಟ್ ರಚಿಸಲಾಗಿದೆ</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>ಪಟ್ಟಿಯಲ್ಲಿ ಫೋಲ್ಡರ್ ಮೇಲೆ ಬಲ ಕ್ಲಿಕ್ ಮಾಡಿ ಮತ್ತು “ಕಾರ್ಯಪಟ್ಟಿಗೆ ಪಿನ್ ಮಾಡಿ” ಆಯ್ಕೆಮಾಡಿ.&#10;&#10;ಪಿನ್ ಮಾಡಿದ ನಂತರ ಐಕಾನ್ ಕ್ಲಿಕ್ ಮಾಡಿದರೆ ಫೋಲ್ಡರ್ ಪಾಪ್‌ಅಪ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>ದೋಷ</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>ಬಿಲ್ಡ್ ಸಮಯ: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>ಹಿಂದಕ್ಕೆ</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>ಪಾಪ್‌ಅಪ್ ಪಿನ್ ಮಾಡಿ</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>ಪಾಪ್‌ಅಪ್ ಅನ್‌ಪಿನ್ ಮಾಡಿ</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>ಪಾಪ್‌ಅಪ್ ಮುಚ್ಚಿ (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>ಗ್ರಿಡ್ / ಪಟ್ಟಿ</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>ಇದರ ಪ್ರಕಾರ ವಿಂಗಡಿಸಿ</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>ಹೆಸರು</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>ಸೇರಿಸಿದ ದಿನಾಂಕ</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>ಮಾರ್ಪಡಿಸಿದ ದಿನಾಂಕ</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>ಮೊದಲು ಫೋಲ್ಡರ್‌ಗಳು</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>ಫೈಲ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>ಈ ಫೋಲ್ಡರ್ ಮತ್ತು ಉಪಫೋಲ್ಡರ್‌ಗಳಲ್ಲಿ ಹುಡುಕಿ (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>ಹುಡುಕಿ</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>ಹುಡುಕಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>ಕೆಲವು ಫೋಲ್ಡರ್‌ಗಳಲ್ಲಿ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>ಮೊದಲ 500 ಫಲಿತಾಂಶಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>ಹೊಂದಿಕೆಯಾಗುವ ಫೈಲ್‌ಗಳು ಅಥವಾ ಫೋಲ್ಡರ್‌ಗಳು ಇಲ್ಲ</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಖಾಲಿಯಾಗಿದೆ</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಅನ್ನು ಪ್ರವೇಶಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>ಡ್ರೈವ್ {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>ಕಾರ್ಯಗತಗೊಳಿಸಬಹುದಾದ ಫೈಲ್‌ನ ಮಾರ್ಗವನ್ನು ನಿರ್ಧರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>ನಿಮ್ಮ ಬಳಿ ಇತ್ತೀಚಿನ ಆವೃತ್ತಿ (v{0}) ಇದೆ</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>ನಿಮ್ಮ ಆ್ಯಪ್ ನವೀಕೃತವಾಗಿದೆ — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>ನವೀಕರಣ ಪರಿಶೀಲನೆ</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>ಆವೃತ್ತಿ v{0} ಲಭ್ಯವಿದೆ</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>ನವೀಕರಣ ಲಭ್ಯವಿದೆ</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>ಆವೃತ್ತಿ v{0} ಬಿಡುಗಡೆಯಾಗಿದೆ. ನಿಮ್ಮ ಬಳಿ v{1} ಇದೆ.&#10;&#10;ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಸ್ಥಾಪಿಸಬೇಕೇ? ಆ್ಯಪ್ ಮರುಪ್ರಾರಂಭವಾಗುತ್ತದೆ.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>ನವೀಕರಿಸಿ</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>ನಂತರ</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>v{0} ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>ಸ್ಥಾಪಿಸಲಾಗುತ್ತಿದೆ…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>ನವೀಕರಣ ಸ್ಥಾಪಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>ನವೀಕರಣ ದೋಷ</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>ಬಿಡುಗಡೆಯ ಟ್ಯಾಗ್ ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>ಪ್ರಸ್ತುತ ಆವೃತ್ತಿಯನ್ನು ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>ಬಿಡುಗಡೆ {0}ರಲ್ಲಿ {1}ಗಾಗಿ ಸ್ಥಾಪಕವಿಲ್ಲ</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>ಫೋಲ್ಡರ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>ನಾನು ಸೈನ್ ಇನ್ ಮಾಡಿದಾಗ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಪ್ರಾರಂಭಿಸಿ</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>ನಿಮ್ಮ ಮೊದಲ ಕ್ಲಿಕ್‌ಗೆ ಮುನ್ನವೇ ಫೋಲ್ಡರ್ ಪಾಪ್‌ಅಪ್ ಅನ್ನು ಸಿದ್ಧವಾಗಿಡುತ್ತದೆ. Windows ಆರಂಭಿಕ ಆ್ಯಪ್‌ಗಳ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲೂ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುವುದನ್ನು ಆಫ್ ಮಾಡಬಹುದು.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಪ್ರಾರಂಭ</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುವ ಸೆಟ್ಟಿಂಗ್ ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಪ್ರಾರಂಭವಾಗುವಂತೆ ಹೊಂದಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>ಫೋಲ್ಡರ್‌ನ ಡೀಫಾಲ್ಟ್ ನೋಟ</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>ನೋಟವನ್ನು ಈಗಾಗಲೇ ಉಳಿಸಿರುವ ಫೋಲ್ಡರ್‌ಗಳಲ್ಲಿ ಅದು ಬದಲಾಗುವುದಿಲ್ಲ.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>ಗ್ರಿಡ್</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>ಪಟ್ಟಿ</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>ಸ್ಪೇಸ್‌ಬಾರ್ ಮೂಲಕ ತ್ವರಿತ ಪೂರ್ವವೀಕ್ಷಣೆ</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>ಆಫ್</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>ಸ್ಥಾಪಿಸಿದ ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಿ…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>ಅಂತರ್ನಿರ್ಮಿತ ಪ್ಲಗಿನ್ ಅಥವಾ ಸ್ಥಾಪಿಸಿದ ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಿ. ಫೈಲ್ ಮೇಲೆ ಮೌಸ್ ಪಾಯಿಂಟರ್ ಇರಿಸಿ ಅಥವಾ ಬಾಣದ ಕೀಗಳಿಂದ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ. ನಂತರ ಪೂರ್ವವೀಕ್ಷಣೆಗಾಗಿ ಸ್ಪೇಸ್‌ಬಾರ್ ಒತ್ತಿ.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>ಫೈಲ್ ಬಳಸಿ ಪರೀಕ್ಷಿಸಿ…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>ತ್ವರಿತ ಪೂರ್ವವೀಕ್ಷಣೆ</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>{0} ಜೊತೆಗೆ ಸಂಪರ್ಕ ಸಾಧಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>ವಿವರಗಳು: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>ಪೂರ್ವವೀಕ್ಷಣೆಗಾಗಿ ಫೈಲ್ ಸಿಗಲಿಲ್ಲ.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>FolderDock ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಪೂರ್ವವೀಕ್ಷಣೆಗಾಗಿ ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಿ.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>ನಿಮ್ಮ ಆಯ್ಕೆ ಈ ಸೆಷನ್‌ಗೆ ಅನ್ವಯಿಸುತ್ತದೆ. ಮುಂದಿನ ಬಾರಿಗೆ ಅದನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. {0}</value></data>
+</root>

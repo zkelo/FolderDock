@@ -21,13 +21,30 @@ internal sealed class PopupHeaderNavigation
     public bool Contains(DependencyObject element) =>
         element is Control control && Array.IndexOf(_controls, control) >= 0;
 
+    public PopupArrow InReadingOrder(PopupArrow arrow) =>
+        _search.FlowDirection == FlowDirection.LeftToRight ? arrow : arrow switch
+        {
+            PopupArrow.Left => PopupArrow.Right,
+            PopupArrow.Right => PopupArrow.Left,
+            _ => arrow
+        };
+
     public bool CanMoveCaret(PopupArrow arrow)
     {
         if (arrow is not (PopupArrow.Left or PopupArrow.Right)) return false;
         if (_search.SelectionLength > 0) return true;
-        return arrow == PopupArrow.Left
-            ? _search.SelectionStart > 0
-            : _search.SelectionStart < _search.Text.Length;
+        var length = _search.Text.Length;
+        if (length == 0) return false;
+        var caret = _search.SelectionStart;
+        if (caret > 0 && caret < length) return true;
+
+        // TextBox already reports the visual positions of the characters.
+        // Mirroring them again would reverse Latin queries in an RTL header.
+        var start = _search.GetRectFromCharacterIndex(0, false);
+        var end = _search.GetRectFromCharacterIndex(length - 1, true);
+        if (start.X == end.X) return true;
+        var atLeft = (caret == 0) == (start.X < end.X);
+        return arrow == PopupArrow.Left ? !atLeft : atLeft;
     }
 
     public bool FocusPrevious(DependencyObject? current) => FocusAdjacent(current, -1);

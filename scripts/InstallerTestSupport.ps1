@@ -30,8 +30,10 @@ function Invoke-InstallerProcess([string] $File, [string[]] $Arguments = @()) {
     return $log
 }
 
-function Install-TestPackage([string] $File, [string] $Directory) {
-    $null = Invoke-InstallerProcess $File @('/ALLUSERS', '/NOICONS', "/DIR=$Directory")
+function Install-TestPackage([string] $File, [string] $Directory, [string] $Language) {
+    $options = @('/ALLUSERS', '/NOICONS', "/DIR=$Directory")
+    if ($Language) { $options += "/LANG=$Language" }
+    $null = Invoke-InstallerProcess $File $options
 }
 
 function Remove-TestInstallation([string] $Directory) {

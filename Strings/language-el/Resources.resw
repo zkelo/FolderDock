@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Προσθέστε έναν φάκελο για να δημιουργήσετε μια συντόμευση. Κάντε δεξί κλικ στον φάκελο στη λίστα και επιλέξτε «Καρφίτσωμα στη γραμμή εργασιών». Με ένα κλικ στο εικονίδιο βλέπετε τα περιεχόμενα του φακέλου σε αναδυόμενο παράθυρο.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Προσθήκη φακέλου</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Έλεγχος για ενημερώσεις</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Αυτόματη λήψη και εγκατάσταση ενημερώσεων</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>Το FolderDock ελέγχει καθημερινά για ενημερώσεις. Αν ενεργοποιήσετε αυτή την επιλογή, το FolderDock θα κατεβάζει και θα εγκαθιστά τις ενημερώσεις στο παρασκήνιο και θα επανεκκινείται αυτόματα. Τα Windows ενδέχεται να ζητήσουν έγκριση διαχειριστή.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Εμφάνιση συντόμευσης</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Η συντόμευση δημιουργήθηκε</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Κάντε δεξί κλικ στον φάκελο στη λίστα και επιλέξτε «Καρφίτσωμα στη γραμμή εργασιών».&#10;&#10;Μετά το καρφίτσωμα, κάντε κλικ στο εικονίδιο για να ανοίξετε τον φάκελο σε αναδυόμενο παράθυρο.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Σφάλμα</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Ημερομηνία μεταγλώττισης: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Πίσω</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Καρφίτσωμα παραθύρου</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Ξεκαρφίτσωμα παραθύρου</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Κλείσιμο παραθύρου (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Πλέγμα / λίστα</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Ταξινόμηση κατά</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Ημερομηνία προσθήκης</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Ημερομηνία τροποποίησης</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Πρώτα οι φάκελοι</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Άνοιγμα στην Εξερεύνηση αρχείων</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Αναζήτηση στον φάκελο και στους υποφακέλους (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Αναζήτηση σε εξέλιξη…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Η αναζήτηση δεν ήταν δυνατή σε ορισμένους φακέλους</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Εμφανίζονται τα πρώτα 500 αποτελέσματα</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Δεν βρέθηκαν αρχεία ή φάκελοι που να ταιριάζουν</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Ο φάκελος είναι κενός</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Δεν είναι δυνατή η πρόσβαση στον φάκελο</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Μονάδα δίσκου {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Δεν ήταν δυνατός ο προσδιορισμός της διαδρομής του εκτελέσιμου αρχείου</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Έλεγχος για ενημερώσεις…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Έχετε την πιο πρόσφατη έκδοση (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Η έκδοσή σας είναι ενημερωμένη — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Έλεγχος για ενημερώσεις</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Η έκδοση v{0} είναι διαθέσιμη</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Διαθέσιμη ενημέρωση</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Κυκλοφόρησε η έκδοση v{0} (έχετε την v{1}).&#10;&#10;Θέλετε να γίνει λήψη και εγκατάσταση της ενημέρωσης; Η εφαρμογή θα επανεκκινηθεί.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Ενημέρωση</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Αργότερα</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Λήψη της έκδοσης v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Εγκατάσταση…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Η εγκατάσταση της ενημέρωσης απέτυχε</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Σφάλμα ενημέρωσης</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Μη αναγνωρίσιμη ετικέτα έκδοσης: «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Η τρέχουσα έκδοση δεν αναγνωρίστηκε: «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Η έκδοση {0} δεν περιλαμβάνει πρόγραμμα εγκατάστασης για {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Ο έλεγχος για ενημερώσεις απέτυχε: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Επιλεγμένο</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Φόρτωση φακέλου…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Εκκίνηση στο παρασκήνιο κατά τη σύνδεση</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Προετοιμάζει το αναδυόμενο παράθυρο του φακέλου για το πρώτο κλικ. Μπορείτε επίσης να απενεργοποιήσετε την εκκίνηση στο παρασκήνιο από τις ρυθμίσεις εφαρμογών εκκίνησης των Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Εκκίνηση στο παρασκήνιο</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Δεν ήταν δυνατή η αλλαγή της ρύθμισης εκκίνησης στο παρασκήνιο: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η ρύθμιση της εκκίνησης στο παρασκήνιο.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Προεπιλεγμένη προβολή φακέλων</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Οι φάκελοι με αποθηκευμένη προβολή τη διατηρούν.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Πλέγμα</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Λίστα</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Γρήγορη προεπισκόπηση με το πλήκτρο διαστήματος</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Ανενεργή</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Επιλογή εγκατεστημένης εφαρμογής…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Επιλέξτε ένα ενσωματωμένο πρόσθετο ή μια εγκατεστημένη εφαρμογή. Τοποθετήστε τον δείκτη σε ένα αρχείο ή επιλέξτε το με τα βέλη και πατήστε το πλήκτρο διαστήματος για προεπισκόπηση.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Δοκιμή με αρχείο…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Γρήγορη προεπισκόπηση</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Δεν ήταν δυνατή η επικοινωνία με την εφαρμογή {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Λεπτομέρειες: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Το αρχείο για προεπισκόπηση δεν βρέθηκε.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Επιλέξτε εφαρμογή προεπισκόπησης στις ρυθμίσεις του FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Η επιλογή ισχύει για την τρέχουσα περίοδο λειτουργίας. Δεν ήταν δυνατή η αποθήκευσή της για την επόμενη εκκίνηση. {0}</value></data>
+</root>

@@ -26,8 +26,13 @@ $root = Join-Path $env:ProgramFiles ("FolderDock-upgrade-test-" + [Guid]::NewGui
 $first = Join-Path $root 'original'
 $second = Join-Path $root 'upgraded'
 
-function Install-InDirectory([string] $directory) {
-    Install-TestPackage $installerPath $directory
+function Install-InDirectory([string] $directory, [string] $language) {
+    Install-TestPackage $installerPath $directory $language
+    $registeredLanguage = Get-ItemPropertyValue -LiteralPath "HKLM:\$folderDockUninstallKey" -Name 'Inno Setup: Language'
+    if ($registeredLanguage -cne $language) {
+        throw "Expected installer language '$language', found '$registeredLanguage'."
+    }
+    Write-Host "Verified installer language '$language'."
     if (!(Test-Path -LiteralPath (Join-Path $directory 'FolderDock.exe') -PathType Leaf)) {
         throw "FolderDock was not installed at $directory."
     }
@@ -43,7 +48,7 @@ function Install-InDirectory([string] $directory) {
     }
 }
 
-Install-InDirectory $first
+Install-InDirectory $first 'chinesesimplified'
 $firstCommand = '"{0}\FolderDock.exe" --background' -f $first
 $secondCommand = '"{0}\FolderDock.exe" --background' -f $second
 # Simulate an existing login registration disabled in Windows Startup Apps.
@@ -53,7 +58,7 @@ try {
     [Microsoft.Win32.Registry]::SetValue("HKEY_CURRENT_USER\$preferencesKey", 'StartupConfigured', 1)
     [Microsoft.Win32.Registry]::SetValue("HKEY_CURRENT_USER\$approvalKey", 'FolderDock', $disabled)
 
-    Install-InDirectory $second
+    Install-InDirectory $second 'pashto'
     if (Test-Path -LiteralPath (Join-Path $first 'FolderDock.exe')) {
         throw 'The upgrade left the previous application installed.'
     }

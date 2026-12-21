@@ -20,7 +20,7 @@
     <!-- Default for local builds and the minimum version for new releases. -->
     <VersionPrefix>1.0.0</VersionPrefix>
     <ApplicationIcon>Assets\FolderDock.ico</ApplicationIcon>
-    <!-- Use Strings\en-US as the fallback language for PRI resources. -->
+    <!-- Use Strings\language-en-US as the fallback language for PRI resources. -->
     <DefaultLanguage>en-US</DefaultLanguage>
     <!-- SignPath requires the ProductName and ProductVersion fields in the PE metadata. -->
     <Product>FolderDock</Product>

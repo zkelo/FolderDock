@@ -28,7 +28,7 @@
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
         </Grid>
 
-        <Border Grid.Row="1" Margin="16" Background="{ThemeResource LayerFillColorDefaultBrush}"
+        <Border x:Name="ManagerContent" x:Uid="WindowContent" Grid.Row="1" Margin="16" Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1" CornerRadius="16" Padding="24">
             <Grid RowSpacing="20">
@@ -56,7 +56,7 @@
                     </Border>
                     <TextBlock Grid.Column="1" Text="FolderDock" VerticalAlignment="Center"
                                Style="{ThemeResource TitleTextBlockStyle}"/>
-                    <Button Grid.Column="2" Click="OnAddFolder" Style="{ThemeResource AccentButtonStyle}"
+                    <Button x:Name="AddFolderButton" Grid.Column="2" Click="OnAddFolder" Style="{ThemeResource AccentButtonStyle}"
                             VerticalAlignment="Center" CornerRadius="8" Padding="16,10">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Glyph="&#xE8F4;" FontSize="16"/>
@@ -93,7 +93,7 @@
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
-                                    <TextBlock Text="{x:Bind Folder}" FontSize="12"
+                                    <TextBlock Text="{x:Bind Folder}" FlowDirection="LeftToRight" FontSize="12"
                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
@@ -113,7 +113,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock x:Name="DefaultViewHeading" x:Uid="DefaultViewHeading"
+                            <TextBlock x:Name="DefaultViewHeading" x:Uid="DefaultViewHeading" TextWrapping="Wrap"
                                        Style="{ThemeResource BodyStrongTextBlockStyle}"/>
                             <TextBlock x:Uid="DefaultViewHint" FontSize="12" TextWrapping="Wrap"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
@@ -136,7 +136,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="PreviewHeading" x:Uid="PreviewHeading" Grid.ColumnSpan="2"
+                        <TextBlock x:Name="PreviewHeading" x:Uid="PreviewHeading" TextWrapping="Wrap" Grid.ColumnSpan="2"
                                    Style="{ThemeResource BodyStrongTextBlockStyle}"/>
                         <DropDownButton x:Name="PreviewSelector" Grid.Row="1" HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch" CornerRadius="8"
@@ -152,22 +152,25 @@
                         </DropDownButton>
                         <Button x:Name="TestPreview" x:Uid="TestPreview" Grid.Row="1" Grid.Column="1"
                                 Click="OnTestPreview" CornerRadius="8"/>
-                        <TextBlock x:Name="PreviewPath" Grid.Row="2" Grid.ColumnSpan="2" FontSize="12"
+                        <TextBlock x:Name="PreviewPath" FlowDirection="LeftToRight" Grid.Row="2" Grid.ColumnSpan="2" FontSize="12"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
                     </Grid>
                     <CheckBox x:Name="StartAtLoginCheck" MinHeight="28"
                               HorizontalAlignment="Center"
                               Checked="OnStartAtLoginToggled" Unchecked="OnStartAtLoginToggled">
-                        <TextBlock x:Uid="StartAtLoginLabel" FontSize="12"/>
+                        <TextBlock x:Uid="StartAtLoginLabel" FontSize="12" TextWrapping="Wrap"/>
                     </CheckBox>
                     <TextBlock x:Name="StartupStatusText" FontSize="12"
                                HorizontalAlignment="Center" TextWrapping="Wrap"
                                Visibility="Collapsed"/>
                     <!-- Keep the update controls compact with a font size of 12
                          and a minimum height of 28 for an easy click target. -->
-                    <StackPanel Orientation="Horizontal" Spacing="16"
-                                HorizontalAlignment="Center">
+                    <Grid ColumnSpacing="16" HorizontalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
                         <Button x:Name="CheckUpdatesButton" Click="OnCheckUpdates"
                                 FontSize="12" Padding="10,4" MinHeight="28" CornerRadius="8"
                                 Background="Transparent"
@@ -177,11 +180,11 @@
                                 <TextBlock x:Uid="CheckUpdatesLabel"/>
                             </StackPanel>
                         </Button>
-                        <CheckBox x:Name="AutoInstallCheck" MinHeight="28"
+                        <CheckBox x:Name="AutoInstallCheck" Grid.Column="1" MinHeight="28"
                                   VerticalAlignment="Center" Click="OnAutoInstallToggled">
-                            <TextBlock x:Uid="AutoInstallLabel" FontSize="12"/>
+                            <TextBlock x:Uid="AutoInstallLabel" FontSize="12" TextWrapping="Wrap"/>
                         </CheckBox>
-                    </StackPanel>
+                    </Grid>
 
                     <!-- Version, build timestamp and repository link -->
                     <StackPanel Orientation="Horizontal" Spacing="12"
@@ -196,9 +199,9 @@
                         <HyperlinkButton x:Name="RepositoryLink" Content="GitHub"
                                          FontSize="12" Padding="0"
                                          VerticalAlignment="Center"/>
-                        <TextBlock x:Name="UpdateStatusText" FontSize="12" Opacity="0.6"
-                                   VerticalAlignment="Center" Visibility="Collapsed"/>
                     </StackPanel>
+                    <TextBlock x:Name="UpdateStatusText" FontSize="12" Opacity="0.6"
+                               TextAlignment="Center" TextWrapping="Wrap" Visibility="Collapsed"/>
                 </StackPanel>
             </Grid>
         </Border>

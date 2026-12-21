@@ -28,6 +28,7 @@ Assert-ProductVersion (Join-Path $SourceDir 'FolderDock.exe') $productVersion
 Assert-ProductVersion (Join-Path $SourceDir 'FolderDock.dll') $productVersion
 
 $name = "FolderDock-Setup-$fileVersion-$Arch"
+& "$PSScriptRoot/Test-InstallerLanguages.ps1"
 iscc "$PSScriptRoot/../installer/FolderDock.iss" "/DVersion=$Version" "/DArch=$Arch" `
     "/DDisplayVersion=$displayVersion" "/DSourceDir=$SourceDir" "/F$name"
 if ($LASTEXITCODE) { exit $LASTEXITCODE }

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Aceptar</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Engade un cartafol para crear un atallo. Preme co botón dereito no cartafol da lista e escolle «Fixar na barra de tarefas». Preme na icona para ver o contido do cartafol nunha xanela emerxente.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Engadir cartafol</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Buscar actualizacións</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Descargar e instalar actualizacións automaticamente</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock busca actualizacións a diario. Activa esta opción para descargalas e instalalas en segundo plano e reiniciar FolderDock automaticamente. É posible que Windows solicite a autorización dun administrador.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Amosar atallo</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Atallo creado</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Preme co botón dereito no cartafol da lista e escolle «Fixar na barra de tarefas».&#10;&#10;Unha vez fixado, preme na icona para abrir o cartafol nunha xanela emerxente.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Erro</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Data de compilación: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Atrás</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Fixar xanela</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Desfixar xanela</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Pechar xanela (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Grade / lista</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Ordenar por</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Nome</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Data de incorporación</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Data de modificación</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Cartafoles primeiro</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Abrir no Explorador de ficheiros</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Buscar neste cartafol e nos subcartafoles (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Buscando…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Non se puido buscar nalgúns cartafoles</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Amósanse os primeiros 500 resultados</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Non hai ficheiros nin cartafoles que coincidan coa busca</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>O cartafol está baleiro</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Non se pode acceder ao cartafol</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Unidade {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Non se puido determinar a ruta do executable</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Buscando actualizacións…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Tes a versión máis recente (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>FolderDock está actualizado (v{0}).</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Busca de actualizacións</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>A versión v{0} está dispoñible</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Hai unha actualización dispoñible</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Xa está dispoñible a versión v{0}. Tes a versión v{1}.&#10;&#10;Queres descargar e instalar a actualización? A aplicación reiniciarase.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Máis tarde</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Descargando a versión v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Instalando…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Non se puido instalar a actualización</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Erro de actualización</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>API de GitHub: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Etiqueta de versión descoñecida: «{0}»</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Non se recoñece a versión actual: «{0}»</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>A versión {0} non ten instalador para {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Non se puideron buscar actualizacións: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Seleccionado</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Cargando o cartafol…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Iniciar en segundo plano ao iniciar sesión</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Prepara a xanela do cartafol para que se abra co primeiro clic. Tamén podes desactivar o inicio en segundo plano na configuración das aplicacións de inicio de Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Inicio en segundo plano</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Non se puido cambiar o inicio en segundo plano: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Non se puido configurar o inicio en segundo plano.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Vista predeterminada dos cartafoles</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Os cartafoles conservan a vista que teñan gardada.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Grade</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Lista</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Vista previa rápida coa barra de espazo</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Escoller unha aplicación instalada…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Escolle un complemento integrado ou unha aplicación instalada. Sitúa o punteiro sobre un ficheiro ou selecciónao coas teclas de frecha e preme a barra de espazo para ver a vista previa.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Probar cun ficheiro…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Vista previa rápida</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Non se puido establecer comunicación con {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Detalles: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Non se atopou o ficheiro para a vista previa.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Escolle unha aplicación de vista previa na configuración de FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Esta opción aplícase á sesión actual. Non se puido gardar para o seguinte inicio. {0}</value></data>
+</root>

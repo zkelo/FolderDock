@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Parancsikon létrehozásához adjon hozzá egy mappát. Kattintson rá a jobb gombbal a listában, és válassza a „Rögzítés a tálcán” lehetőséget. Az ikonra kattintva a mappa tartalma előugró ablakban jelenik meg.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Mappa hozzáadása</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Frissítések keresése</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Frissítések automatikus letöltése és telepítése</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>A FolderDock naponta keres frissítéseket. Ha bekapcsolja ezt a beállítást, a FolderDock a háttérben letölti és telepíti a frissítéseket, majd automatikusan újraindul. A Windows rendszergazdai jóváhagyást kérhet.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Parancsikon megjelenítése</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>A parancsikon létrejött</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Kattintson a jobb gombbal a mappára a listában, majd válassza a „Rögzítés a tálcán” lehetőséget.&#10;&#10;A rögzítés után az ikonra kattintva előugró ablakban nyithatja meg a mappát.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Hiba</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Fordítás ideje: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Vissza</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Előugró ablak rögzítése</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Előugró ablak rögzítésének feloldása</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Előugró ablak bezárása (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Rács / lista</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Rendezés</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Név</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Hozzáadás dátuma</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Módosítás dátuma</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Mappák előre</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Megnyitás a Fájlkezelőben</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Keresés a mappában és az almappákban (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Keresés</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Keresés…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Néhány mappában nem sikerült keresni</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Az első 500 találat látható</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Nincs megfelelő fájl vagy mappa</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>A mappa üres</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>A mappa nem érhető el</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>{0} meghajtó</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Nem sikerült meghatározni a futtatható fájl elérési útját</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Frissítések keresése…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>A legújabb verziót használja (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>A verzió naprakész — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Frissítések keresése</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Új verzió érhető el (v{0})</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Frissítés érhető el</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Megjelent az új verzió (v{0}). Jelenlegi verziója: v{1}.&#10;&#10;Letölti és telepíti a frissítést? Az alkalmazás újraindul.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Frissítés</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Később</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Letöltés (v{0})…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Telepítés…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Nem sikerült telepíteni a frissítést</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Frissítési hiba</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Ismeretlen kiadási címke: „{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Nem sikerült felismerni a jelenlegi verziót: „{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>A(z) {0} kiadáshoz nincs telepítő a következő architektúrára: {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Nem sikerült frissítéseket keresni: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Kijelölve</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Mappa betöltése…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Indítás a háttérben bejelentkezéskor</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Előkészíti a mappa előugró ablakát az első kattintásra. A háttérben való indítást a Windows automatikusan induló alkalmazásainak beállításainál is letilthatja.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Indítás a háttérben</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Nem sikerült módosítani a háttérben való indítás beállítását: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Nem sikerült beállítani a háttérben való indítást.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Alapértelmezett mappanézet</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>A mentett nézettel rendelkező mappák nézete nem változik.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Rács</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Lista</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Gyorsnézet a szóközbillentyűvel</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Kikapcsolva</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Telepített alkalmazás kiválasztása…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Válasszon beépített bővítményt vagy telepített alkalmazást. Mutasson egy fájlra, vagy jelölje ki a nyílbillentyűkkel, majd az előnézethez nyomja meg a szóközbillentyűt.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Kipróbálás fájllal…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Gyorsnézet</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Nem sikerült kapcsolatot létesíteni a következő alkalmazással: {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Részletek: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Az előnézethez kiválasztott fájl nem található.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Válasszon előnézeti alkalmazást a FolderDock beállításaiban.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Ez a beállítás a jelenlegi munkamenetre érvényes. Nem sikerült menteni a következő indításhoz. {0}</value></data>
+</root>

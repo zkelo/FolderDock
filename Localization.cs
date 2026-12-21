@@ -4,7 +4,7 @@ using Microsoft.Windows.ApplicationModel.Resources;
 
 namespace FolderDock;
 
-/// Loads localized strings from Strings/&lt;language&gt;/Resources.resw.
+/// Loads localized strings from Strings/language-&lt;tag&gt;/Resources.resw.
 /// Windows uses the user's preferred languages. If a translation is missing,
 /// the resource index falls back to DefaultLanguage (en-US).
 public static class Loc

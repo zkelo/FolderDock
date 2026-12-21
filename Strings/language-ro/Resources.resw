@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Adăugați un folder pentru a crea o comandă rapidă. Faceți clic dreapta pe folderul din listă și alegeți „Fixați în bara de activități”. Un clic pe pictogramă afișează conținutul folderului într-o fereastră pop-up.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Adăugați un folder</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Căutați actualizări</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Descărcați și instalați automat actualizările</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock caută zilnic actualizări. Activați această opțiune pentru a descărca și instala actualizările în fundal și a reporni automat FolderDock. Windows poate solicita aprobarea administratorului.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Afișați comanda rapidă</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>S-a creat comanda rapidă</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Faceți clic dreapta pe folderul din listă și alegeți „Fixați în bara de activități”.&#10;&#10;După fixare, faceți clic pe pictogramă pentru a deschide folderul într-o fereastră pop-up.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Eroare</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Data compilării: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Înapoi</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Fixați fereastra</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Anulați fixarea ferestrei</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Închideți fereastra (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Grilă / listă</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Sortare după</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Nume</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Data adăugării</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Data modificării</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Mai întâi folderele</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Deschideți în Explorer de fișiere</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Căutați în acest folder și în subfoldere (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Căutare</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Se caută…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Căutarea nu a fost posibilă în unele foldere</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Se afișează primele 500 de rezultate</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Nu s-au găsit fișiere sau foldere corespunzătoare</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Folderul este gol</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Folderul nu este accesibil</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Unitatea {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Nu s-a putut determina calea fișierului executabil</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Se caută actualizări…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Aveți cea mai recentă versiune (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Versiunea este la zi — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Căutare actualizări</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Este disponibilă versiunea v{0}</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Actualizare disponibilă</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>A apărut versiunea v{0} (aveți v{1}).&#10;&#10;Doriți să o descărcați și să o instalați? Aplicația va reporni.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Actualizați</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Mai târziu</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Se descarcă versiunea v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>Se instalează…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Actualizarea nu s-a putut instala</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Eroare de actualizare</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>API GitHub: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Etichetă de lansare nerecunoscută: „{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Versiunea curentă nu a fost recunoscută: „{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Versiunea {0} nu include un program de instalare pentru {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Nu s-au putut căuta actualizări: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Selectat</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Se încarcă folderul…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Porniți în fundal la conectare</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Pregătește fereastra folderului pentru primul clic. Puteți dezactiva pornirea în fundal și din setările Windows pentru aplicațiile de pornire.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Pornire în fundal</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Nu s-a putut modifica setarea de pornire în fundal: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Nu s-a putut configura pornirea în fundal.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Vizualizare implicită pentru foldere</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Folderele cu o vizualizare salvată o păstrează.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Grilă</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Listă</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Previzualizare rapidă cu tasta Spațiu</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Dezactivată</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Alegeți o aplicație instalată…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Alegeți un modul încorporat sau o aplicație instalată. Indicați un fișier cu mouse-ul sau selectați-l cu tastele săgeată, apoi apăsați tasta Spațiu pentru a-l previzualiza.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Testați cu un fișier…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Previzualizare rapidă</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Nu s-a putut stabili comunicarea cu {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Detalii: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Nu s-a găsit fișierul de previzualizat.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Alegeți o aplicație de previzualizare în setările FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Această alegere se aplică sesiunii curente. Nu s-a putut salva pentru următoarea pornire. {0}</value></data>
+</root>

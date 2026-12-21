@@ -2,19 +2,6 @@
     Wait-VisualCondition "manager control $Id" { Find-VisualElement $Window -Id $Id }
 }
 
-function Get-AddFolderControl($Window) {
-    # This button has localized text inside a StackPanel with an icon.
-    $condition = [System.Windows.Automation.PropertyCondition]::new(
-        [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
-        [System.Windows.Automation.ControlType]::Button)
-    foreach ($button in $Window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)) {
-        if ($button.Current.Name -match 'Add folder|Добавить папку|Додати папку') { return $button }
-        foreach ($label in @('Add folder', 'Добавить папку', 'Додати папку')) {
-            if (Find-VisualElement $button -Name $label) { return $button }
-        }
-    }
-}
-
 function Get-CheckboxState($Checkbox) {
     $pattern = $Checkbox.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
     return $pattern.Current.ToggleState
@@ -292,7 +279,7 @@ function Get-VisualPickerHandles($Picker) {
 }
 
 function Select-VisualFolder($Window, [string]$FolderPath, [bool]$Elevated) {
-    $add = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $Window }
+    $add = Wait-ManagerControl $Window 'AddFolderButton'
     Click-VisualElement $add
     $picker = Wait-VisualCondition 'Windows folder picker' {
         $candidate = Get-VisualForegroundElement
@@ -351,7 +338,7 @@ function Invoke-ManagerInteractions([string]$AppPath, [string]$FixturePath, [str
         $null = Wait-ManagerControl $window 'StartAtLoginCheck'
         $null = Wait-ManagerControl $window 'AutoInstallCheck'
         $null = Wait-ManagerControl $window 'CheckUpdatesButton'
-        $null = Wait-VisualCondition 'Add folder button' { Get-AddFolderControl $window }
+        $null = Wait-ManagerControl $window 'AddFolderButton'
         if ($env:FOLDERDOCK_PR_NUMBER) {
             $marker = "(PR #$env:FOLDERDOCK_PR_NUMBER)"
             $version = Wait-ManagerControl $window 'VersionText'

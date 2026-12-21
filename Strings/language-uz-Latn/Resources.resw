@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>OK</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Yorliq yaratish uchun jild qo‘shing. Ro‘yxatdagi jildni sichqonchaning o‘ng tugmasi bilan bosing va “Vazifalar paneliga qadash” bandini tanlang. Belgini bossangiz, jild tarkibi qalqib chiquvchi oynada ko‘rinadi.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Jild qo‘shish</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Yangilanishlarni tekshirish</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Yangilanishlarni avtomatik yuklab olish va o‘rnatish</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock har kuni yangilanishlarni tekshiradi. Bu sozlamani yoqsangiz, yangilanishlar fonda yuklab olinadi va o‘rnatiladi, so‘ng FolderDock avtomatik qayta ishga tushadi. Windows administrator roziligini so‘rashi mumkin.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Yorliqni ko‘rsatish</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>Yorliq yaratildi</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Ro‘yxatdagi jildni sichqonchaning o‘ng tugmasi bilan bosing va “Vazifalar paneliga qadash” bandini tanlang.&#10;&#10;Qadalgandan keyin belgini bossangiz, jild qalqib chiquvchi oynada ochiladi.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Xato</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Yigʻilgan sana: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Orqaga</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Qalqib chiquvchi oynani qadash</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Oynani qadashdan chiqarish</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Qalqib chiquvchi oynani yopish (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Kataklar / ro‘yxat</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Saralash mezoni</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Nomi</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Qo‘shilgan sana</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>O‘zgartirilgan sana</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Avval jildlar</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Fayl menejerida ochish</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Bu jild va ichki jildlardan qidirish (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Qidirish</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>Qidirilmoqda…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Ayrim jildlarda qidirib bo‘lmadi</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>Dastlabki 500 ta natija ko‘rsatilmoqda</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Mos fayl yoki jild topilmadi</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Jild bo‘sh</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Jildga kirib bo‘lmaydi</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>{0} diski</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Bajariluvchi fayl manzilini aniqlab bo‘lmadi</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>Yangilanishlar tekshirilmoqda…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Sizda eng yangi versiya o‘rnatilgan (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Siz eng yangi versiyadan foydalanyapsiz — v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Yangilanishlarni tekshirish</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>v{0} versiyasi mavjud</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Yangilanish mavjud</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>v{0} versiyasi chiqdi. Sizda v{1} versiyasi o‘rnatilgan.&#10;&#10;Yangilanish yuklab olinsin va o‘rnatilsinmi? Ilova qayta ishga tushadi.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Yangilash</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>Keyinroq</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>v{0} yuklab olinmoqda…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>O‘rnatilmoqda…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Yangilanishni o‘rnatib bo‘lmadi</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Yangilashda xato</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>GitHub API xatosi: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Reliz tegi aniqlanmadi: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Joriy versiya aniqlanmadi: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>{0} relizida {1} uchun o‘rnatish dasturi yo‘q</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Yangilanishlarni tekshirib bo‘lmadi: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Tanlangan</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>Jild yuklanmoqda…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Tizimga kirganda fonda ishga tushirish</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Belgini birinchi marta bosganingizda jild darhol ochilishi uchun oynani oldindan tayyorlaydi. Fonda ishga tushirishni Windows sozlamalaridagi avtomatik ishga tushadigan ilovalar bo‘limida ham o‘chirib qo‘yish mumkin.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Fonda ishga tushirish</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Fonda ishga tushirish sozlamasini o‘zgartirib bo‘lmadi: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Fonda ishga tushirishni sozlab bo‘lmadi.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Jildlarning standart ko‘rinishi</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Ko‘rinishi saqlangan jildlar o‘sha ko‘rinishda ochiladi.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Kataklar</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Ro‘yxat</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Bo‘sh joy tugmasi bilan tezkor ko‘rish</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>O‘chiq</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>O‘rnatilgan ilovani tanlash…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Ichki plagin yoki o‘rnatilgan ilovani tanlang. Kursorni fayl ustiga olib boring yoki strelka tugmalari bilan faylni tanlang, so‘ng uni ko‘rish uchun bo‘sh joy tugmasini bosing.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Fayl bilan sinash…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Tezkor ko‘rish</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>{0} bilan aloqa o‘rnatib bo‘lmadi.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Tafsilotlar: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Ko‘riladigan fayl topilmadi.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>FolderDock sozlamalarida fayllarni ko‘rish uchun ilova tanlang.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Tanlovingiz joriy seansga tatbiq etildi. Uni keyingi ishga tushirish uchun saqlab bo‘lmadi. {0}</value></data>
+</root>

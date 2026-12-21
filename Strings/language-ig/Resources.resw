@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="WindowContent.FlowDirection" xml:space="preserve"><value>LeftToRight</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Ọ dị mma</value></data>
+
+  <!-- Manager window -->
+  <data name="ManagerIntro.Text" xml:space="preserve"><value>Tinye folda iji mepụta ụzọ mkpirisi. Jiri bọtịnụ aka nri nke òké pịa folda ahụ na ndetu, họrọ “Tụnye na ogwe ọrụ”. Pịa akara ahụ ka ị hụ ihe dị na folda ahụ na mpio na-apụta.</value></data>
+  <data name="AddFolderLabel.Text" xml:space="preserve"><value>Tinye folda</value></data>
+  <data name="CheckUpdatesLabel.Text" xml:space="preserve"><value>Lelee ma mmelite dị</value></data>
+  <data name="AutoInstallLabel.Text" xml:space="preserve"><value>Budata ma wụnye mmelite na-akpaghị aka</value></data>
+  <data name="AutoInstall_Help" xml:space="preserve"><value>FolderDock na-elele ma mmelite dị kwa ụbọchị. Gbanwuo nhọrọ a ka FolderDock budata ma wụnye mmelite n’azụ, wee malitegharịa na-akpaghị aka. Windows nwere ike ịrịọ ikike n’aka onye nchịkwa.</value></data>
+  <data name="RevealShortcutButton.Content" xml:space="preserve"><value>Gosi ụzọ mkpirisi</value></data>
+  <data name="Dialog_ShortcutCreatedTitle" xml:space="preserve"><value>E mepụtala ụzọ mkpirisi</value></data>
+  <data name="Dialog_ShortcutCreatedBody" xml:space="preserve"><value>Jiri bọtịnụ aka nri nke òké pịa folda ahụ na ndetu, họrọ “Tụnye na ogwe ọrụ”.&#10;&#10;Mgbe ị tụnyesịrị ya, pịa akara ahụ iji mepee folda ahụ na mpio na-apụta.</value></data>
+  <data name="Dialog_ErrorTitle" xml:space="preserve"><value>Mperi</value></data>
+  <data name="Build_Label" xml:space="preserve"><value>Oge e mepụtara ya: {0}</value></data>
+
+  <!-- Popup window -->
+  <data name="Tooltip_Back" xml:space="preserve"><value>Laghachi</value></data>
+  <data name="Tooltip_PinPopup" xml:space="preserve"><value>Tụnye mpio na-apụta</value></data>
+  <data name="Tooltip_UnpinPopup" xml:space="preserve"><value>Tọpụ mpio na-apụta</value></data>
+  <data name="Tooltip_ClosePopup" xml:space="preserve"><value>Mechie mpio na-apụta (Esc)</value></data>
+  <data name="Tooltip_ViewToggle" xml:space="preserve"><value>Grid / ndetu</value></data>
+  <data name="Tooltip_SortBy" xml:space="preserve"><value>Hazie site na</value></data>
+  <data name="SortByName.Text" xml:space="preserve"><value>Aha</value></data>
+  <data name="SortByDateAdded.Text" xml:space="preserve"><value>Ụbọchị etinyere ya</value></data>
+  <data name="SortByDateModified.Text" xml:space="preserve"><value>Ụbọchị agbanwere ya</value></data>
+  <data name="FoldersFirst.Text" xml:space="preserve"><value>Buru ụzọ gosi folda</value></data>
+  <data name="Tooltip_OpenInExplorer" xml:space="preserve"><value>Mepee na File Explorer</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Chọọ na folda a na folda ndị dị n’ime ya (Ctrl+F)</value></data>
+  <data name="Search_CompactPlaceholder" xml:space="preserve"><value>Chọọ</value></data>
+  <data name="Search_InProgress" xml:space="preserve"><value>A na-achọ…</value></data>
+  <data name="Search_PartialResults" xml:space="preserve"><value>Enweghị ike ịchọ n’ụfọdụ folda</value></data>
+  <data name="Search_ResultLimit" xml:space="preserve"><value>A na-egosi nsonaazụ 500 mbụ</value></data>
+  <data name="Search_NoResults" xml:space="preserve"><value>Ọ dịghị faịlụ ma ọ bụ folda dabara n’ihe ị na-achọ</value></data>
+  <data name="Folder_Empty" xml:space="preserve"><value>Folda a tọgbọrọ chakoo</value></data>
+  <data name="Folder_AccessDenied" xml:space="preserve"><value>Enweghị ike ịbanye na folda a</value></data>
+
+  <!-- Shortcuts -->
+  <data name="Drive_Name" xml:space="preserve"><value>Draịvụ {0}</value></data>
+  <data name="Exe_PathError" xml:space="preserve"><value>Enweghị ike ịchọpụta ụzọ faịlụ na-eme ka mmemme ahụ rụọ ọrụ</value></data>
+
+  <!-- Updates -->
+  <data name="Update_Checking" xml:space="preserve"><value>A na-elele ma mmelite dị…</value></data>
+  <data name="Update_UpToDateStatus" xml:space="preserve"><value>Ị nwere ụdị kacha ọhụrụ (v{0})</value></data>
+  <data name="Update_UpToDateDialog" xml:space="preserve"><value>Ị na-eji ụdị kacha ọhụrụ, v{0}.</value></data>
+  <data name="Update_CheckTitle" xml:space="preserve"><value>Nlele mmelite</value></data>
+  <data name="Update_AvailableStatus" xml:space="preserve"><value>Ụdị v{0} dị</value></data>
+  <data name="Update_DialogTitle" xml:space="preserve"><value>Mmelite dị</value></data>
+  <data name="Update_DialogBody" xml:space="preserve"><value>Ụdị v{0} apụtala. Ị na-eji v{1}.&#10;&#10;Ị chọrọ ibudata ma wụnye mmelite ahụ? Ngwa ahụ ga-amalitegharị.</value></data>
+  <data name="Update_Now" xml:space="preserve"><value>Melite</value></data>
+  <data name="Update_Later" xml:space="preserve"><value>E mesịa</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>A na-ebudata v{0}…</value></data>
+  <data name="Update_Installing" xml:space="preserve"><value>A na-awụnye…</value></data>
+  <data name="Update_InstallFailed" xml:space="preserve"><value>Enweghị ike ịwụnye mmelite ahụ</value></data>
+  <data name="Update_ErrorTitle" xml:space="preserve"><value>Mperi mmelite</value></data>
+  <data name="UpdateErr_Http" xml:space="preserve"><value>API nke GitHub: HTTP {0}</value></data>
+  <data name="UpdateErr_BadTag" xml:space="preserve"><value>Amaghị mkpado nke ụdị ewepụtara: “{0}”</value></data>
+  <data name="UpdateErr_BadCurrent" xml:space="preserve"><value>Amaghị ụdị a na-eji ugbu a: “{0}”</value></data>
+  <data name="UpdateErr_NoInstaller" xml:space="preserve"><value>Ụdị {0} enweghị ihe nrụnye maka {1}</value></data>
+  <data name="UpdateErr_Network" xml:space="preserve"><value>Enweghị ike ịlele ma mmelite dị: {0}</value></data>
+
+  <!-- Background startup and asynchronous folder loading -->
+  <data name="Folder_Selected" xml:space="preserve"><value>Ahọpụtara</value></data>
+  <data name="Folder_Loading" xml:space="preserve"><value>A na-ebunye folda…</value></data>
+  <data name="StartAtLoginLabel.Text" xml:space="preserve"><value>Malite ịrụ ọrụ n’azụ mgbe m banyere</value></data>
+  <data name="Startup_Help" xml:space="preserve"><value>Na-akwadebe mpio folda ka ọ meghee ozugbo ị pịrị ya nke mbụ. Ị nwekwara ike gbanyụọ ịmalite n’azụ na ntọala ngwa ndị na-amalite na Windows.</value></data>
+  <data name="Startup_ErrorTitle" xml:space="preserve"><value>Ịmalite n’azụ</value></data>
+  <data name="Startup_ErrorBody" xml:space="preserve"><value>Enweghị ike ịgbanwe ntọala ịmalite n’azụ: {0}</value></data>
+  <data name="Startup_StatusFailed" xml:space="preserve"><value>Enweghị ike ịhazi ịmalite n’azụ.</value></data>
+  <data name="DefaultViewHeading.Text" xml:space="preserve"><value>Nlele ndabara maka folda</value></data>
+  <data name="DefaultViewHint.Text" xml:space="preserve"><value>Folda ndị echekwara nlele ha ga-edobe ya.</value></data>
+  <data name="DefaultGridView.Content" xml:space="preserve"><value>Grid</value></data>
+  <data name="DefaultListView.Content" xml:space="preserve"><value>Ndetu</value></data>
+  <!-- Quick preview -->
+  <data name="PreviewHeading.Text" xml:space="preserve"><value>Nhụchalụ ọsọ ọsọ site na bọtịnụ oghere</value></data>
+  <data name="PreviewOff.Text" xml:space="preserve"><value>Agbanyụrụ</value></data>
+  <data name="PreviewExecutable.Text" xml:space="preserve"><value>Họrọ ngwa arụnyere…</value></data>
+  <data name="Preview_Help" xml:space="preserve"><value>Họrọ mgbakwunye e tinyere na mmemme a ma ọ bụ ngwa arụnyere. Tụọ faịlụ aka ma ọ bụ jiri bọtịnụ akụ họrọ ya, wee pịa bọtịnụ oghere iji hụchalụ ya.</value></data>
+  <data name="TestPreview.Content" xml:space="preserve"><value>Jiri faịlụ nwalee…</value></data>
+  <data name="Preview_ErrorTitle" xml:space="preserve"><value>Nhụchalụ ọsọ ọsọ</value></data>
+  <data name="Preview_ViewerUnavailable" xml:space="preserve"><value>Enweghị ike ịkpọtụrụ {0}.&#10;&#10;{1}</value></data>
+  <data name="Preview_FailureDetails" xml:space="preserve"><value>Nkọwa: {0}</value></data>
+  <data name="Preview_FileMissing" xml:space="preserve"><value>Ahụghị faịlụ ị chọrọ ịhụchalụ.</value></data>
+  <data name="Preview_ConfigMissing" xml:space="preserve"><value>Họrọ ngwa ịhụchalụ na ntọala FolderDock.</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Nhọrọ a ga-arụ ọrụ ugbu a. Enweghị ike ichekwa ya maka oge ọzọ ị ga-emepe ngwa a. {0}</value></data>
+</root>
