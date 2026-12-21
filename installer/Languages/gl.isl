@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Instalando %1.
 ShutdownBlockReasonUninstallingApp=Desinstalando %1.
 
 [CustomMessages]
+NameAndVersion=%1, versión %2
+AdditionalIcons=Atallos adicionais:
+CreateDesktopIcon=Crear un atallo no &escritorio
+CreateQuickLaunchIcon=Crear un atallo na barra de inicio &rápido
+ProgramOnTheWeb=%1 na web
 UninstallProgram=Desinstalar %1
 LaunchProgram=Executar %1
+AssocFileExtension=&Asociar %1 coa extensión de ficheiro %2
+AssocingFileExtension=Asociando %1 coa extensión de ficheiro %2...
+AutoStartProgramGroupDescription=Inicio:
+AutoStartProgram=Iniciar %1 automaticamente
+AddonHostProgramNotFound=Non se atopou %1 no cartafol seleccionado.%n%nDesexa continuar de todos os xeitos?
 ShortcutComment=FolderDock — cartafoles na barra de tarefas
 UpgradeWithoutElevation=Execute o instalador sen privilexios de administrador para actualizar a instalación do usuario actual.
 UninstallerMissing=Non se atopou o desinstalador de FolderDock rexistrado en Windows.

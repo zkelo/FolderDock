@@ -369,8 +369,18 @@ ShutdownBlockReasonInstallingApp=%1 इंस्टॉल हो रहा ह�
 ShutdownBlockReasonUninstallingApp=%1 अनइंस्टॉल हो रहा है।
 
 [CustomMessages]
+NameAndVersion=%1 संस्करण %2
+AdditionalIcons=अतिरिक्त शॉर्टकट:
+CreateDesktopIcon=डेस्कटॉप पर शॉर्टकट बनाएँ (&D)
+CreateQuickLaunchIcon=क्विक लॉन्च में शॉर्टकट बनाएँ (&Q)
+ProgramOnTheWeb=वेब पर %1
 UninstallProgram=%1 अनइंस्टॉल करें
 LaunchProgram=%1 शुरू करें
+AssocFileExtension=%1 को %2 फ़ाइल एक्सटेंशन से जोड़ें (&A)
+AssocingFileExtension=%1 को %2 फ़ाइल एक्सटेंशन से जोड़ा जा रहा है...
+AutoStartProgramGroupDescription=स्टार्टअप:
+AutoStartProgram=%1 अपने आप शुरू करें
+AddonHostProgramNotFound=आपके चुने हुए फ़ोल्डर में %1 नहीं मिला।%n%nक्या आप फिर भी जारी रखना चाहते हैं?
 ShortcutComment=FolderDock — टास्कबार पर फ़ोल्डर
 UpgradeWithoutElevation=मौजूदा उपयोगकर्ता के लिए इंस्टॉल किए गए संस्करण को अपग्रेड करने के लिए सेटअप को व्यवस्थापक अधिकारों के बिना चलाएँ।
 UninstallerMissing=FolderDock का पंजीकृत अनइंस्टॉलर नहीं मिला।

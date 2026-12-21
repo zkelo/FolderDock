@@ -365,8 +365,18 @@ ShutdownBlockReasonInstallingApp=Ifaka i-%1.
 ShutdownBlockReasonUninstallingApp=Ikhipha i-%1.
 
 [CustomMessages]
+NameAndVersion=%1 inguqulo %2
+AdditionalIcons=Izinqamuleli ezengeziwe:
+CreateDesktopIcon=Dala isinqamuleli ku&deskithophu
+CreateQuickLaunchIcon=Dala isinqamuleli kubha yokuqalisa &ngokushesha
+ProgramOnTheWeb=I-%1 kuwebhu
 UninstallProgram=Khipha i-%1
 LaunchProgram=Qalisa i-%1
+AssocFileExtension=&Xhumanisa i-%1 nesandiso sefayela esithi %2
+AssocingFileExtension=Ixhumanisa i-%1 nesandiso sefayela esithi %2...
+AutoStartProgramGroupDescription=Lapho kuqalwa:
+AutoStartProgram=Qalisa i-%1 ngokuzenzakalelayo
+AddonHostProgramNotFound=I-%1 ayitholakalanga kufolda oyikhethile.%n%nUsafuna ukuqhubeka?
 ShortcutComment=FolderDock — amafolda kubha yomsebenzi
 UpgradeWithoutElevation=Qalisa isifaki ngaphandle kwamalungelo omlawuli ukuze uthuthukise uhlelo olufakelwe umsebenzisi wamanje.
 UninstallerMissing=Isikhiphi se-FolderDock esibhalisiwe asitholakalanga.

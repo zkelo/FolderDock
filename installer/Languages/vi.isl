@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Đang trong quá trình cài đặt %1.
 ShutdownBlockReasonUninstallingApp=Đang trong quá trình gỡ cài đặt %1.
 
 [CustomMessages]
+NameAndVersion=%1 phiên bản %2
+AdditionalIcons=Lối tắt bổ sung:
+CreateDesktopIcon=Tạo lối tắt trên &màn hình nền
+CreateQuickLaunchIcon=Tạo lối tắt trên thanh &Khởi động nhanh
+ProgramOnTheWeb=Trang web của %1
 UninstallProgram=Gỡ cài đặt %1
 LaunchProgram=Mở %1
+AssocFileExtension=&Liên kết %1 với phần mở rộng tệp %2
+AssocingFileExtension=Đang liên kết %1 với phần mở rộng tệp %2...
+AutoStartProgramGroupDescription=Khởi động:
+AutoStartProgram=Tự động khởi động %1
+AddonHostProgramNotFound=Không tìm thấy %1 trong thư mục bạn đã chọn.%n%nBạn vẫn muốn tiếp tục chứ?
 ShortcutComment=FolderDock — các thư mục trên thanh tác vụ
 UpgradeWithoutElevation=Hãy chạy trình cài đặt mà không dùng quyền quản trị viên để nâng cấp bản cài đặt dành riêng cho người dùng hiện tại.
 UninstallerMissing=Không tìm thấy trình gỡ cài đặt FolderDock đã đăng ký.

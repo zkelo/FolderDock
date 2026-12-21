@@ -365,8 +365,18 @@ ShutdownBlockReasonInstallingApp=Wrthi’n gosod %1.
 ShutdownBlockReasonUninstallingApp=Wrthi’n dadosod %1.
 
 [CustomMessages]
+NameAndVersion=%1 fersiwn %2
+AdditionalIcons=Llwybrau byr ychwanegol:
+CreateDesktopIcon=Creu llwybr byr ar y &bwrdd gwaith
+CreateQuickLaunchIcon=Creu llwybr byr ar y bar Lansio &Cyflym
+ProgramOnTheWeb=%1 ar y we
 UninstallProgram=Dadosod %1
 LaunchProgram=Agor %1
+AssocFileExtension=&Cysylltu %1 â’r estyniad ffeil %2
+AssocingFileExtension=Wrthi’n cysylltu %1 â’r estyniad ffeil %2...
+AutoStartProgramGroupDescription=Cychwyn:
+AutoStartProgram=Cychwyn %1 yn awtomatig
+AddonHostProgramNotFound=Doedd dim modd dod o hyd i %1 yn y ffolder a ddewisoch.%n%nHoffech chi fwrw ymlaen beth bynnag?
 ShortcutComment=FolderDock — ffolderi ar y bar tasgau
 UpgradeWithoutElevation=I uwchraddio’r gosodiad ar gyfer y defnyddiwr presennol, rhedwch y gosodwr heb freintiau gweinyddwr.
 UninstallerMissing=Doedd dim modd dod o hyd i’r dadosodwr cofrestredig ar gyfer FolderDock.

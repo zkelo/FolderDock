@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=%1 word geïnstalleer.
 ShutdownBlockReasonUninstallingApp=%1 word verwyder.
 
 [CustomMessages]
+NameAndVersion=%1 weergawe %2
+AdditionalIcons=Bykomende kortpaaie:
+CreateDesktopIcon=Skep ’n kortpad op die &werkskerm
+CreateQuickLaunchIcon=Skep ’n kortpad op die &Kitsbeginbalk
+ProgramOnTheWeb=%1 op die web
 UninstallProgram=Verwyder %1
 LaunchProgram=Begin %1
+AssocFileExtension=&Koppel %1 aan die lêeruitbreiding %2
+AssocingFileExtension=Koppel %1 aan die lêeruitbreiding %2...
+AutoStartProgramGroupDescription=Opstart:
+AutoStartProgram=Begin %1 outomaties
+AddonHostProgramNotFound=Kon nie %1 in die gekose vouer vind nie.%n%nWil jy tog voortgaan?
 ShortcutComment=FolderDock — vouers op die taakbalk
 UpgradeWithoutElevation=Begin die installeerder sonder administrateurregte om die installasie vir die huidige gebruiker op te gradeer.
 UninstallerMissing=Kon nie die geregistreerde verwyderingsprogram vir FolderDock vind nie.

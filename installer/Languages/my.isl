@@ -367,6 +367,16 @@ ShutdownBlockReasonInstallingApp=%1 ကို ထည့်သွင်းနေ�
 ShutdownBlockReasonUninstallingApp=%1 ကို ဖယ်ရှားနေသည်။
 
 [CustomMessages]
+NameAndVersion=%1 ဗားရှင်း %2
+AdditionalIcons=နောက်ထပ် ဖြတ်လမ်းများ:
+CreateDesktopIcon=ဒက်စ်တော့တွင် ဖြတ်လမ်းတစ်ခု ဖန်တီးရန် (&D)
+CreateQuickLaunchIcon=အမြန်ဖွင့်ဘားတွင် ဖြတ်လမ်းတစ်ခု ဖန်တီးရန် (&Q)
+ProgramOnTheWeb=ဝဘ်ပေါ်ရှိ %1
+AssocFileExtension=%2 ဖိုင်အဆက်ပါ ဖိုင်များကို %1 နှင့် ချိတ်ဆက်ရန် (&A)
+AssocingFileExtension=%2 ဖိုင်အဆက်ပါ ဖိုင်များကို %1 နှင့် ချိတ်ဆက်နေသည်...
+AutoStartProgramGroupDescription=စက်ဖွင့်ချိန်:
+AutoStartProgram=%1 ကို အလိုအလျောက် ဖွင့်ရန်
+AddonHostProgramNotFound=သင်ရွေးထားသော ဖိုင်တွဲတွင် %1 ကို ရှာမတွေ့ပါ။%n%nဆက်လုပ်လိုပါသေးသလား။
 UninstallProgram=%1 ကို ဖယ်ရှားရန်
 LaunchProgram=%1 ကို ဖွင့်ရန်
 ShortcutComment=FolderDock — အလုပ်ဘားပေါ်ရှိ ဖိုင်တွဲများ

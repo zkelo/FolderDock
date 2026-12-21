@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=%1 quraşdırılır.
 ShutdownBlockReasonUninstallingApp=%1 silinir.
 
 [CustomMessages]
+NameAndVersion=%1, versiya %2
+AdditionalIcons=Əlavə qısayollar:
+CreateDesktopIcon=&İş masasında qısayol yarat
+CreateQuickLaunchIcon=&Sürətli başlatma panelində qısayol yarat
+ProgramOnTheWeb=%1 veb-saytı
 UninstallProgram=%1 tətbiqini sil
 LaunchProgram=%1 tətbiqini işə sal
+AssocFileExtension=%2 uzantılı faylları %1 tətbiqi ilə &əlaqələndir
+AssocingFileExtension=%2 uzantılı fayllar %1 tətbiqi ilə əlaqələndirilir...
+AutoStartProgramGroupDescription=Avtomatik başlatma:
+AutoStartProgram=%1 tətbiqini avtomatik işə sal
+AddonHostProgramNotFound=Seçdiyiniz qovluqda %1 tapılmadı.%n%nYenə də davam etmək istəyirsiniz?
 ShortcutComment=FolderDock — tapşırıq panelində qovluqlar
 UpgradeWithoutElevation=Cari istifadəçi üçün quraşdırılmış versiyanı yeniləmək üçün quraşdırma proqramını inzibatçı hüquqları olmadan işə salın.
 UninstallerMissing=Sistemdə qeydiyyatdan keçmiş FolderDock silmə proqramı tapılmadı.

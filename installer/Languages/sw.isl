@@ -365,8 +365,18 @@ ShutdownBlockReasonInstallingApp=Inasakinisha %1.
 ShutdownBlockReasonUninstallingApp=Inasanidua %1.
 
 [CustomMessages]
+NameAndVersion=%1 toleo la %2
+AdditionalIcons=Njia za mkato za ziada:
+CreateDesktopIcon=Unda njia ya mkato kwenye &eneo-kazi
+CreateQuickLaunchIcon=Unda njia ya mkato kwenye upau wa uzinduzi wa &haraka
+ProgramOnTheWeb=%1 kwenye wavuti
 UninstallProgram=Sanidua %1
 LaunchProgram=Anzisha %1
+AssocFileExtension=&Husisha %1 na kiendelezi cha faili %2
+AssocingFileExtension=Inahusisha %1 na kiendelezi cha faili %2...
+AutoStartProgramGroupDescription=Wakati wa kuanza:
+AutoStartProgram=Anzisha %1 kiotomatiki
+AddonHostProgramNotFound=%1 haikupatikana kwenye folda uliyochagua.%n%nUngependa kuendelea hata hivyo?
 ShortcutComment=FolderDock — folda kwenye upau wa kazi
 UpgradeWithoutElevation=Endesha kisakinishi bila haki za msimamizi ili kusasisha toleo lililosakinishwa kwa mtumiaji wa sasa.
 UninstallerMissing=Kisaniduaji cha FolderDock kilichosajiliwa hakikupatikana.

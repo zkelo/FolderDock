@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Notiek programmas %1 instalēšana.
 ShutdownBlockReasonUninstallingApp=Notiek programmas %1 atinstalēšana.
 
 [CustomMessages]
+NameAndVersion=%1, versija %2
+AdditionalIcons=Papildu saīsnes:
+CreateDesktopIcon=Izveidot saīsni &darbvirsmā
+CreateQuickLaunchIcon=Izveidot saīsni ātrās &palaišanas joslā
+ProgramOnTheWeb=Programmas %1 tīmekļa vietne
 UninstallProgram=Atinstalēt %1
 LaunchProgram=Palaist %1
+AssocFileExtension=&Saistīt programmu %1 ar faila paplašinājumu %2
+AssocingFileExtension=Programma %1 tiek saistīta ar faila paplašinājumu %2...
+AutoStartProgramGroupDescription=Automātiskā palaišana:
+AutoStartProgram=Automātiski palaist programmu %1
+AddonHostProgramNotFound=Atlasītajā mapē neizdevās atrast programmu %1.%n%nVai tomēr vēlaties turpināt?
 ShortcutComment=FolderDock — mapes uzdevumjoslā
 UpgradeWithoutElevation=Lai jauninātu pašreizējam lietotājam instalēto programmu, palaidiet instalēšanas programmu bez administratora tiesībām.
 UninstallerMissing=Neizdevās atrast reģistrēto FolderDock atinstalēšanas programmu.

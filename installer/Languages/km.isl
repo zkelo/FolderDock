@@ -367,8 +367,18 @@ ShutdownBlockReasonInstallingApp=កំពុងដំឡើង %1។
 ShutdownBlockReasonUninstallingApp=កំពុងលុប %1។
 
 [CustomMessages]
+NameAndVersion=%1 កំណែ %2
+AdditionalIcons=ផ្លូវកាត់បន្ថែម៖
+CreateDesktopIcon=បង្កើតផ្លូវកាត់លើផ្ទៃតុ (&D)
+CreateQuickLaunchIcon=បង្កើតផ្លូវកាត់នៅលើរបារបើកដំណើរការរហ័ស (&Q)
+ProgramOnTheWeb=គេហទំព័ររបស់ %1
 UninstallProgram=លុប %1
 LaunchProgram=បើក %1
+AssocFileExtension=ភ្ជាប់ %1 ជាមួយកន្ទុយឯកសារ %2 (&A)
+AssocingFileExtension=កំពុងភ្ជាប់ %1 ជាមួយកន្ទុយឯកសារ %2...
+AutoStartProgramGroupDescription=ការចាប់ផ្ដើម៖
+AutoStartProgram=បើក %1 ដោយស្វ័យប្រវត្តិ
+AddonHostProgramNotFound=រកមិនឃើញ %1 ក្នុងថតដែលអ្នកបានជ្រើសរើសទេ។%n%nតើអ្នកនៅតែចង់បន្តមែនទេ?
 ShortcutComment=FolderDock — ថតនៅលើរបារភារកិច្ច
 UpgradeWithoutElevation=ដើម្បីដំឡើងកំណែថ្មីសម្រាប់អ្នកប្រើបច្ចុប្បន្ន សូមដំណើរការកម្មវិធីដំឡើងដោយមិនប្រើសិទ្ធិអ្នកគ្រប់គ្រង។
 UninstallerMissing=រកមិនឃើញកម្មវិធីលុប FolderDock ដែលបានចុះបញ្ជីទេ។

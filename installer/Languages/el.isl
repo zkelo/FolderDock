@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Εγκατάσταση του %1.
 ShutdownBlockReasonUninstallingApp=Απεγκατάσταση του %1.
 
 [CustomMessages]
+NameAndVersion=%1 έκδοση %2
+AdditionalIcons=Πρόσθετες συντομεύσεις:
+CreateDesktopIcon=Δημιουργία συντόμευσης στην &επιφάνεια εργασίας
+CreateQuickLaunchIcon=Δημιουργία συντόμευσης στη γραμμή &γρήγορης εκκίνησης
+ProgramOnTheWeb=Το %1 στο διαδίκτυο
 UninstallProgram=Απεγκατάσταση του %1
 LaunchProgram=Εκκίνηση του %1
+AssocFileExtension=&Συσχέτιση του %1 με την επέκταση αρχείου %2
+AssocingFileExtension=Γίνεται συσχέτιση του %1 με την επέκταση αρχείου %2...
+AutoStartProgramGroupDescription=Εκκίνηση:
+AutoStartProgram=Αυτόματη εκκίνηση του %1
+AddonHostProgramNotFound=Το %1 δεν βρέθηκε στον φάκελο που επιλέξατε.%n%nΘέλετε να συνεχίσετε παρ’ όλα αυτά;
 ShortcutComment=FolderDock — φάκελοι στη γραμμή εργασιών
 UpgradeWithoutElevation=Για να αναβαθμίσετε την εγκατάσταση του τρέχοντος χρήστη, εκτελέστε το πρόγραμμα εγκατάστασης χωρίς δικαιώματα διαχειριστή.
 UninstallerMissing=Δεν βρέθηκε το καταχωρισμένο πρόγραμμα απεγκατάστασης του FolderDock.

@@ -369,8 +369,18 @@ ShutdownBlockReasonInstallingApp=%1 ইনস্টল হচ্ছে।
 ShutdownBlockReasonUninstallingApp=%1 আনইনস্টল হচ্ছে।
 
 [CustomMessages]
+NameAndVersion=%1 সংস্করণ %2
+AdditionalIcons=অতিরিক্ত শর্টকাট:
+CreateDesktopIcon=ডেস্কটপে একটি শর্টকাট তৈরি করুন (&D)
+CreateQuickLaunchIcon=কুইক লঞ্চে একটি শর্টকাট তৈরি করুন (&Q)
+ProgramOnTheWeb=ওয়েবে %1
 UninstallProgram=%1 আনইনস্টল করুন
 LaunchProgram=%1 চালু করুন
+AssocFileExtension=%1-কে %2 ফাইল এক্সটেনশনের সঙ্গে যুক্ত করুন (&A)
+AssocingFileExtension=%1-কে %2 ফাইল এক্সটেনশনের সঙ্গে যুক্ত করা হচ্ছে...
+AutoStartProgramGroupDescription=স্টার্টআপ:
+AutoStartProgram=স্বয়ংক্রিয়ভাবে %1 চালু করুন
+AddonHostProgramNotFound=আপনার বেছে নেওয়া ফোল্ডারে %1 পাওয়া যায়নি।%n%nতারপরও কি এগিয়ে যেতে চান?
 ShortcutComment=FolderDock — টাস্কবারে ফোল্ডার
 UpgradeWithoutElevation=বর্তমান ব্যবহারকারীর জন্য ইনস্টল করা সংস্করণ আপগ্রেড করতে প্রশাসকের অধিকার ছাড়া সেটআপ চালান।
 UninstallerMissing=FolderDock-এর নিবন্ধিত আনইনস্টলারটি খুঁজে পাওয়া যায়নি।

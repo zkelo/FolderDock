@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=%1 o‘rnatilmoqda.
 ShutdownBlockReasonUninstallingApp=%1 o‘chirilmoqda.
 
 [CustomMessages]
+NameAndVersion=%1, %2-versiya
+AdditionalIcons=Qo‘shimcha yorliqlar:
+CreateDesktopIcon=&Ish stolida yorliq yaratish
+CreateQuickLaunchIcon=&Tez ishga tushirish panelida yorliq yaratish
+ProgramOnTheWeb=%1 veb-sayti
 UninstallProgram=%1 dasturini o‘chirish
 LaunchProgram=%1 dasturini ishga tushirish
+AssocFileExtension=%2 kengaytmali fayllarni %1 dasturi bilan &bog‘lash
+AssocingFileExtension=%2 kengaytmali fayllar %1 dasturi bilan bog‘lanmoqda...
+AutoStartProgramGroupDescription=Avtomatik ishga tushirish:
+AutoStartProgram=%1 dasturini avtomatik ishga tushirish
+AddonHostProgramNotFound=Tanlangan jilddan %1 topilmadi.%n%nBaribir davom ettirmoqchimisiz?
 ShortcutComment=FolderDock — vazifalar panelidagi jildlar
 UpgradeWithoutElevation=Joriy foydalanuvchi uchun o‘rnatilgan versiyani yangilash uchun o‘rnatish dasturini administrator huquqlarisiz ishga tushiring.
 UninstallerMissing=Tizimda ro‘yxatdan o‘tgan FolderDock dasturini o‘chirish vositasi topilmadi.

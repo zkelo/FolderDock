@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Se instalează %1.
 ShutdownBlockReasonUninstallingApp=Se dezinstalează %1.
 
 [CustomMessages]
+NameAndVersion=%1, versiunea %2
+AdditionalIcons=Comenzi rapide suplimentare:
+CreateDesktopIcon=Creați o comandă rapidă pe &desktop
+CreateQuickLaunchIcon=Creați o comandă rapidă în bara de &lansare rapidă
+ProgramOnTheWeb=Site-ul web al programului %1
 UninstallProgram=Dezinstalați %1
 LaunchProgram=Porniți %1
+AssocFileExtension=&Asociați programul %1 cu extensia de fișier %2
+AssocingFileExtension=Se asociază programul %1 cu extensia de fișier %2...
+AutoStartProgramGroupDescription=Pornire automată:
+AutoStartProgram=Porniți automat programul %1
+AddonHostProgramNotFound=Programul %1 nu a fost găsit în folderul selectat.%n%nDoriți totuși să continuați?
 ShortcutComment=FolderDock — foldere în bara de activități
 UpgradeWithoutElevation=Pentru a actualiza versiunea instalată doar pentru utilizatorul curent, porniți programul de instalare fără drepturi de administrator.
 UninstallerMissing=Nu s-a găsit programul de dezinstalare înregistrat în sistem pentru FolderDock.

@@ -368,8 +368,18 @@ ShutdownBlockReasonInstallingApp=%1 ਨੂੰ ਇੰਸਟਾਲ ਕੀਤਾ �
 ShutdownBlockReasonUninstallingApp=%1 ਨੂੰ ਅਣਇੰਸਟਾਲ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ।
 
 [CustomMessages]
+NameAndVersion=%1 ਸੰਸਕਰਨ %2
+AdditionalIcons=ਵਧੀਕ ਸ਼ਾਰਟਕੱਟ:
+CreateDesktopIcon=ਡੈਸਕਟਾਪ ਉੱਤੇ ਸ਼ਾਰਟਕੱਟ ਬਣਾਓ (&D)
+CreateQuickLaunchIcon=ਕੁਇੱਕ ਲਾਂਚ ਵਿੱਚ ਸ਼ਾਰਟਕੱਟ ਬਣਾਓ (&Q)
+ProgramOnTheWeb=ਵੈੱਬ ਉੱਤੇ %1
 UninstallProgram=%1 ਨੂੰ ਅਣਇੰਸਟਾਲ ਕਰੋ
 LaunchProgram=%1 ਖੋਲ੍ਹੋ
+AssocFileExtension=%1 ਨੂੰ %2 ਫ਼ਾਈਲ ਐਕਸਟੈਂਸ਼ਨ ਨਾਲ ਜੋੜੋ (&A)
+AssocingFileExtension=%1 ਨੂੰ %2 ਫ਼ਾਈਲ ਐਕਸਟੈਂਸ਼ਨ ਨਾਲ ਜੋੜਿਆ ਜਾ ਰਿਹਾ ਹੈ...
+AutoStartProgramGroupDescription=ਸਟਾਰਟਅੱਪ:
+AutoStartProgram=%1 ਨੂੰ ਆਪਣੇ-ਆਪ ਸ਼ੁਰੂ ਕਰੋ
+AddonHostProgramNotFound=ਤੁਹਾਡੇ ਚੁਣੇ ਫੋਲਡਰ ਵਿੱਚ %1 ਨਹੀਂ ਮਿਲਿਆ।%n%nਕੀ ਤੁਸੀਂ ਫਿਰ ਵੀ ਜਾਰੀ ਰੱਖਣਾ ਚਾਹੁੰਦੇ ਹੋ?
 ShortcutComment=FolderDock — ਟਾਸਕਬਾਰ ਉੱਤੇ ਫੋਲਡਰ
 UpgradeWithoutElevation=ਮੌਜੂਦਾ ਵਰਤੋਂਕਾਰ ਲਈ ਇੰਸਟਾਲ ਕੀਤਾ ਸੰਸਕਰਨ ਅੱਪਗ੍ਰੇਡ ਕਰਨ ਵਾਸਤੇ ਸੈੱਟਅੱਪ ਨੂੰ ਪ੍ਰਬੰਧਕ ਦੇ ਅਧਿਕਾਰਾਂ ਤੋਂ ਬਿਨਾਂ ਚਲਾਓ।
 UninstallerMissing=ਰਜਿਸਟਰ ਕੀਤਾ FolderDock ਅਣਇੰਸਟਾਲਰ ਨਹੀਂ ਮਿਲਿਆ।

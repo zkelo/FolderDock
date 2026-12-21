@@ -365,8 +365,18 @@ ShutdownBlockReasonInstallingApp=Ini-install ang %1.
 ShutdownBlockReasonUninstallingApp=Ina-uninstall ang %1.
 
 [CustomMessages]
+NameAndVersion=%1 bersyon %2
+AdditionalIcons=Mga karagdagang shortcut:
+CreateDesktopIcon=Gumawa ng shortcut sa &desktop
+CreateQuickLaunchIcon=Gumawa ng shortcut sa &Quick Launch
+ProgramOnTheWeb=Website ng %1
 UninstallProgram=I-uninstall ang %1
 LaunchProgram=Buksan ang %1
+AssocFileExtension=&Iugnay ang %1 sa extension ng file na %2
+AssocingFileExtension=Iniuugnay ang %1 sa extension ng file na %2...
+AutoStartProgramGroupDescription=Pagsisimula:
+AutoStartProgram=Awtomatikong simulan ang %1
+AddonHostProgramNotFound=Hindi makita ang %1 sa pinili mong folder.%n%nGusto mo pa rin bang magpatuloy?
 ShortcutComment=FolderDock — mga folder sa taskbar
 UpgradeWithoutElevation=Para i-upgrade ang bersyong naka-install para lang sa kasalukuyang user, patakbuhin ang installer nang walang mga pahintulot ng administrator.
 UninstallerMissing=Hindi makita ang nakarehistrong uninstaller ng FolderDock.

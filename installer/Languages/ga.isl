@@ -365,8 +365,18 @@ ShutdownBlockReasonInstallingApp=%1 á shuiteáil.
 ShutdownBlockReasonUninstallingApp=%1 á dhíshuiteáil.
 
 [CustomMessages]
+NameAndVersion=%1 leagan %2
+AdditionalIcons=Aicearraí breise:
+CreateDesktopIcon=Cruthaigh aicearra ar an &deasc
+CreateQuickLaunchIcon=Cruthaigh aicearra ar an mbarra &mearsheolta
+ProgramOnTheWeb=%1 ar an ngréasán
 UninstallProgram=Díshuiteáil %1
 LaunchProgram=Oscail %1
+AssocFileExtension=&Ceangail %1 leis an iarmhír comhaid %2
+AssocingFileExtension=%1 á cheangal leis an iarmhír comhaid %2...
+AutoStartProgramGroupDescription=Tosú:
+AutoStartProgram=Tosaigh %1 go huathoibríoch
+AddonHostProgramNotFound=Níor aimsíodh %1 san fhillteán a roghnaigh tú.%n%nAr mhaith leat leanúint ar aghaidh mar sin féin?
 ShortcutComment=FolderDock — fillteáin ar an tascbharra
 UpgradeWithoutElevation=Chun an tsuiteáil don úsáideoir reatha a uasghrádú, rith an suiteálaí gan pribhléidí riarthóra.
 UninstallerMissing=Níor aimsíodh an díshuiteálaí cláraithe le haghaidh FolderDock.

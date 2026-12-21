@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=ინსტალდება %1.
 ShutdownBlockReasonUninstallingApp=იშლება %1.
 
 [CustomMessages]
+NameAndVersion=%1, ვერსია %2
+AdditionalIcons=დამატებითი მალსახმობები:
+CreateDesktopIcon=მალსახმობის შექმნა &სამუშაო მაგიდაზე
+CreateQuickLaunchIcon=მალსახმობის შექმნა სწრაფი &გაშვების ზოლზე
+ProgramOnTheWeb=%1 ინტერნეტში
 UninstallProgram=წაიშალოს %1
 LaunchProgram=გაეშვას %1
+AssocFileExtension=%2 გაფართოების მქონე ფაილების &დაკავშირება პროგრამასთან %1
+AssocingFileExtension=მიმდინარეობს %2 გაფართოების მქონე ფაილების დაკავშირება პროგრამასთან %1...
+AutoStartProgramGroupDescription=ავტომატური გაშვება:
+AutoStartProgram=%1-ის ავტომატური გაშვება
+AddonHostProgramNotFound=არჩეულ საქაღალდეში %1 ვერ მოიძებნა.%n%nმაინც გსურთ გაგრძელება?
 ShortcutComment=FolderDock — საქაღალდეები ამოცანათა ზოლზე
 UpgradeWithoutElevation=მიმდინარე მომხმარებლისთვის დაინსტალირებული ვერსიის განსაახლებლად გაუშვით საინსტალაციო პროგრამა ადმინისტრატორის უფლებების გარეშე.
 UninstallerMissing=სისტემაში რეგისტრირებული FolderDock-ის წაშლის პროგრამა ვერ მოიძებნა.

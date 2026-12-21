@@ -367,8 +367,18 @@ ShutdownBlockReasonInstallingApp=%1ን በመጫን ላይ።
 ShutdownBlockReasonUninstallingApp=%1ን በማራገፍ ላይ።
 
 [CustomMessages]
+NameAndVersion=%1 ስሪት %2
+AdditionalIcons=ተጨማሪ አቋራጮች፦
+CreateDesktopIcon=በዴስክቶፕ ላይ አቋራጭ ፍጠር (&D)
+CreateQuickLaunchIcon=በፈጣን ማስጀመሪያ አሞሌ ላይ አቋራጭ ፍጠር (&Q)
+ProgramOnTheWeb=%1 በድር ላይ
 UninstallProgram=%1ን አራግፍ
 LaunchProgram=%1ን አስጀምር
+AssocFileExtension=%1ን ከ%2 የፋይል ቅጥያ ጋር አገናኝ (&A)
+AssocingFileExtension=%1ን ከ%2 የፋይል ቅጥያ ጋር በማገናኘት ላይ...
+AutoStartProgramGroupDescription=ሲጀመር፦
+AutoStartProgram=%1ን በራስ ሰር አስጀምር
+AddonHostProgramNotFound=በመረጡት አቃፊ ውስጥ %1 አልተገኘም።%n%nይህም ሆኖ መቀጠል ይፈልጋሉ?
 ShortcutComment=FolderDock — አቃፊዎች በተግባር አሞሌው ላይ
 UpgradeWithoutElevation=ለአሁኑ ተጠቃሚ የተጫነውን ስሪት ለማሻሻል መጫኛውን ያለ አስተዳዳሪ መብቶች ያስኪዱ።
 UninstallerMissing=በስርዓቱ የተመዘገበው የFolderDock ማራገፊያ አልተገኘም።

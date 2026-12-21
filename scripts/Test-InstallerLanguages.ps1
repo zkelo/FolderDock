@@ -50,8 +50,8 @@ function Get-WizardMessages {
     $values = @{}
     $inMessages = $false
     foreach ($line in [IO.File]::ReadAllLines((Find-DefaultMessages))) {
-        if ($line -match '^\[(\w+)\]') { $inMessages = $Matches[1] -eq 'Messages' }
-        if ($line -match '^(\w+)=(.+)$' -and ($inMessages -or $Matches[1] -in 'LaunchProgram', 'UninstallProgram')) {
+        if ($line -match '^\[(\w+)\]') { $inMessages = $Matches[1] -in 'Messages', 'CustomMessages' }
+        if ($inMessages -and $line -match '^(\w+)=(.+)$') {
             $values.Add($Matches[1], $Matches[2])
         }
     }

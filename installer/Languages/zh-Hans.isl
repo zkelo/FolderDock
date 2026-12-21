@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=正在安装 %1。
 ShutdownBlockReasonUninstallingApp=正在卸载 %1。
 
 [CustomMessages]
+NameAndVersion=%1 版本 %2
+AdditionalIcons=其他快捷方式：
+CreateDesktopIcon=创建桌面快捷方式(&D)
+CreateQuickLaunchIcon=在“快速启动”栏中创建快捷方式(&Q)
+ProgramOnTheWeb=%1 网站
 UninstallProgram=卸载 %1
 LaunchProgram=运行 %1
+AssocFileExtension=将 %1 与文件扩展名 %2 关联(&A)
+AssocingFileExtension=正在将 %1 与文件扩展名 %2 关联...
+AutoStartProgramGroupDescription=启动：
+AutoStartProgram=自动启动 %1
+AddonHostProgramNotFound=在所选文件夹中找不到 %1。%n%n仍要继续吗？
 ShortcutComment=FolderDock — 任务栏上的文件夹
 UpgradeWithoutElevation=要升级仅为当前用户安装的版本，请以普通用户身份运行安装程序。
 UninstallerMissing=找不到已注册的 FolderDock 卸载程序。

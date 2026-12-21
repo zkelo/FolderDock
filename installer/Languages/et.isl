@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Programmi %1 paigaldamine.
 ShutdownBlockReasonUninstallingApp=Programmi %1 eemaldamine.
 
 [CustomMessages]
+NameAndVersion=%1, versioon %2
+AdditionalIcons=Lisaotseteed:
+CreateDesktopIcon=Loo otsetee &töölauale
+CreateQuickLaunchIcon=Loo otsetee &kiirkäivitusribale
+ProgramOnTheWeb=Programmi %1 veebisait
 UninstallProgram=Eemalda %1
 LaunchProgram=Käivita %1
+AssocFileExtension=&Seosta programm %1 faililaiendiga %2
+AssocingFileExtension=Programmi %1 seostamine faililaiendiga %2...
+AutoStartProgramGroupDescription=Automaatne käivitamine:
+AutoStartProgram=Käivita %1 automaatselt
+AddonHostProgramNotFound=Valitud kaustast ei leitud programmi %1.%n%nKas soovid siiski jätkata?
 ShortcutComment=FolderDock — kaustad tegumiribal
 UpgradeWithoutElevation=Praegusele kasutajale paigaldatud programmi uuendamiseks käivita paigaldusprogramm ilma administraatoriõigusteta.
 UninstallerMissing=FolderDocki registreeritud eemaldamisprogrammi ei leitud.

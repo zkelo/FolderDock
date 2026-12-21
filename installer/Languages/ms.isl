@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Sedang memasang %1.
 ShutdownBlockReasonUninstallingApp=Sedang menyahpasang %1.
 
 [CustomMessages]
+NameAndVersion=%1 versi %2
+AdditionalIcons=Pintasan tambahan:
+CreateDesktopIcon=Cipta pintasan pada &desktop
+CreateQuickLaunchIcon=Cipta pintasan pada &Quick Launch
+ProgramOnTheWeb=Laman web %1
 UninstallProgram=Nyahpasang %1
 LaunchProgram=Jalankan %1
+AssocFileExtension=&Kaitkan %1 dengan sambungan fail %2
+AssocingFileExtension=Sedang mengaitkan %1 dengan sambungan fail %2...
+AutoStartProgramGroupDescription=Permulaan:
+AutoStartProgram=Mulakan %1 secara automatik
+AddonHostProgramNotFound=%1 tidak ditemui dalam folder yang anda pilih.%n%nAdakah anda masih mahu meneruskan?
 ShortcutComment=FolderDock — folder pada bar tugas
 UpgradeWithoutElevation=Jalankan pemasang tanpa hak pentadbir untuk menaik taraf pemasangan bagi pengguna semasa sahaja.
 UninstallerMissing=Penyahpasang FolderDock yang berdaftar tidak ditemui.

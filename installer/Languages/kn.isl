@@ -368,6 +368,16 @@ ShutdownBlockReasonInstallingApp=%1 ಅನ್ನು ಸ್ಥಾಪಿಸಲಾ�
 ShutdownBlockReasonUninstallingApp=%1 ಅನ್ನು ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲಾಗುತ್ತಿದೆ.
 
 [CustomMessages]
+NameAndVersion=%1 ಆವೃತ್ತಿ %2
+AdditionalIcons=ಹೆಚ್ಚುವರಿ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು:
+CreateDesktopIcon=ಡೆಸ್ಕ್‌ಟಾಪ್‌ನಲ್ಲಿ ಶಾರ್ಟ್‌ಕಟ್ ರಚಿಸಿ (&D)
+CreateQuickLaunchIcon=ಕ್ವಿಕ್ ಲಾಂಚ್ ಪಟ್ಟಿಯಲ್ಲಿ ಶಾರ್ಟ್‌ಕಟ್ ರಚಿಸಿ (&Q)
+ProgramOnTheWeb=ವೆಬ್‌ನಲ್ಲಿ %1
+AssocFileExtension=%2 ವಿಸ್ತರಣೆಯ ಫೈಲ್‌ಗಳನ್ನು %1 ಗೆ ಸಂಯೋಜಿಸಿ (&A)
+AssocingFileExtension=%2 ವಿಸ್ತರಣೆಯ ಫೈಲ್‌ಗಳನ್ನು %1 ಗೆ ಸಂಯೋಜಿಸಲಾಗುತ್ತಿದೆ...
+AutoStartProgramGroupDescription=ಆರಂಭದಲ್ಲಿ:
+AutoStartProgram=%1 ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪ್ರಾರಂಭಿಸಿ
+AddonHostProgramNotFound=ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ %1 ಕಂಡುಬಂದಿಲ್ಲ.%n%nಆದರೂ ಮುಂದುವರಿಸಲು ಬಯಸುವಿರಾ?
 UninstallProgram=%1 ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ
 LaunchProgram=%1 ಪ್ರಾರಂಭಿಸಿ
 ShortcutComment=FolderDock — ಕಾರ್ಯಪಟ್ಟಿಯಲ್ಲಿ ಫೋಲ್ಡರ್‌ಗಳು

@@ -368,6 +368,16 @@ ShutdownBlockReasonInstallingApp=%1ను ఇన్‌స్టాల్ చే�
 ShutdownBlockReasonUninstallingApp=%1ను అన్‌ఇన్‌స్టాల్ చేస్తోంది.
 
 [CustomMessages]
+NameAndVersion=%1 వెర్షన్ %2
+AdditionalIcons=అదనపు సత్వరమార్గాలు:
+CreateDesktopIcon=డెస్క్‌టాప్‌పై సత్వరమార్గాన్ని సృష్టించు (&D)
+CreateQuickLaunchIcon=క్విక్ లాంచ్ బార్‌లో సత్వరమార్గాన్ని సృష్టించు (&Q)
+ProgramOnTheWeb=వెబ్‌లో %1
+AssocFileExtension=%2 పొడిగింపు ఉన్న ఫైల్‌లను %1తో అనుబంధించు (&A)
+AssocingFileExtension=%2 పొడిగింపు ఉన్న ఫైల్‌లను %1తో అనుబంధిస్తున్నాము...
+AutoStartProgramGroupDescription=ప్రారంభంలో:
+AutoStartProgram=%1ను స్వయంచాలకంగా ప్రారంభించు
+AddonHostProgramNotFound=మీరు ఎంచుకున్న ఫోల్డర్‌లో %1 కనబడలేదు.%n%nఅయినా కొనసాగించాలనుకుంటున్నారా?
 UninstallProgram=%1ను అన్‌ఇన్‌స్టాల్ చేయి
 LaunchProgram=%1ను ప్రారంభించు
 ShortcutComment=FolderDock — టాస్క్‌బార్‌పై ఫోల్డర్‌లు

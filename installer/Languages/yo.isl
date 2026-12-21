@@ -365,8 +365,18 @@ ShutdownBlockReasonInstallingApp=À ń fi %1 sórí ẹ̀rọ.
 ShutdownBlockReasonUninstallingApp=À ń yọ %1 kúrò.
 
 [CustomMessages]
+NameAndVersion=%1 ẹ̀yà %2
+AdditionalIcons=Àwọn ọ̀nà kúkúrú àfikún:
+CreateDesktopIcon=Dá ọ̀nà kúkúrú sí orí &tábìlì iṣẹ́
+CreateQuickLaunchIcon=Dá ọ̀nà kúkúrú sí orí ọ̀pá ìbẹ̀rẹ̀ &kíákíá
+ProgramOnTheWeb=%1 lórí ayélujára
 UninstallProgram=Yọ %1 kúrò
 LaunchProgram=Ṣí %1
+AssocFileExtension=&So %1 pọ̀ mọ́ ìfikún orúkọ fáìlì %2
+AssocingFileExtension=À ń so %1 pọ̀ mọ́ ìfikún orúkọ fáìlì %2...
+AutoStartProgramGroupDescription=Nígbà tí ẹ̀rọ bá bẹ̀rẹ̀ iṣẹ́:
+AutoStartProgram=Ṣí %1 láìfọwọ́yí
+AddonHostProgramNotFound=A kò rí %1 nínú fódà tí o yàn.%n%nṢé o ṣì fẹ́ tẹ̀ síwájú?
 ShortcutComment=FolderDock — àwọn fódà lórí ọ̀pá iṣẹ́
 UpgradeWithoutElevation=Ṣí ètò ìfisórí ẹ̀rọ láìlo àṣẹ alábòójútó láti ṣe ìmúdójúìwọ̀n ètò tí a fi sórí ẹ̀rọ fún aṣàmúlò lọ́wọ́lọ́wọ́.
 UninstallerMissing=A kò rí ètò ìyọkúrò FolderDock tí a forúkọ rẹ̀ sílẹ̀.

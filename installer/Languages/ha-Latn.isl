@@ -365,8 +365,18 @@ ShutdownBlockReasonInstallingApp=Ana girka %1.
 ShutdownBlockReasonUninstallingApp=Ana cire %1.
 
 [CustomMessages]
+NameAndVersion=%1 siga %2
+AdditionalIcons=Ƙarin gajerun hanyoyi:
+CreateDesktopIcon=Ƙirƙiri gajeriyar hanya a kan &teburin aiki
+CreateQuickLaunchIcon=Ƙirƙiri gajeriyar hanya a sandar ƙaddamarwa cikin &sauri
+ProgramOnTheWeb=%1 a yanar gizo
 UninstallProgram=Cire %1
 LaunchProgram=Kunna %1
+AssocFileExtension=&Haɗa %1 da ƙarin %2 na sunan fayil
+AssocingFileExtension=Ana haɗa %1 da ƙarin %2 na sunan fayil...
+AutoStartProgramGroupDescription=Lokacin farawa:
+AutoStartProgram=Kunna %1 ta atomatik
+AddonHostProgramNotFound=Ba a sami %1 a cikin babban fayil ɗin da ka zaɓa ba.%n%nDuk da haka a ci gaba?
 ShortcutComment=FolderDock — manyan fayiloli a sandar ɗawainiya
 UpgradeWithoutElevation=Kunna shirin girkawa ba tare da izinin mai gudanarwa ba don sabunta shirin da aka girka ga mai amfani na yanzu.
 UninstallerMissing=Ba a sami shirin cire FolderDock da aka yi wa rajista ba.

@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=%1 instalatzen.
 ShutdownBlockReasonUninstallingApp=%1 desinstalatzen.
 
 [CustomMessages]
+NameAndVersion=%1, %2 bertsioa
+AdditionalIcons=Lasterbide gehigarriak:
+CreateDesktopIcon=Sortu lasterbidea &mahaigainean
+CreateQuickLaunchIcon=Sortu lasterbidea abiarazte a&zkarreko barran
+ProgramOnTheWeb=%1 sarean
 UninstallProgram=Desinstalatu %1
 LaunchProgram=Abiarazi %1
+AssocFileExtension=&Lotu %1 eta %2 fitxategi-luzapena
+AssocingFileExtension=%1 eta %2 fitxategi-luzapena lotzen...
+AutoStartProgramGroupDescription=Abioa:
+AutoStartProgram=Abiarazi %1 automatikoki
+AddonHostProgramNotFound=Ezin izan da aurkitu %1 hautatutako karpetan.%n%nHala ere, jarraitu nahi duzu?
 ShortcutComment=FolderDock — karpetak ataza-barran
 UpgradeWithoutElevation=Uneko erabiltzailearentzat instalatutako bertsioa eguneratzeko, abiarazi instalatzailea administratzaile-baimenik gabe.
 UninstallerMissing=Ezin izan da aurkitu Windows-en erregistratutako FolderDock-en desinstalatzailea.

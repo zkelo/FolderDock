@@ -365,8 +365,18 @@ ShutdownBlockReasonInstallingApp=A na-arụnye %1.
 ShutdownBlockReasonUninstallingApp=A na-ewepụ %1.
 
 [CustomMessages]
+NameAndVersion=%1 ụdị %2
+AdditionalIcons=Ụzọ mkpirisi ndị ọzọ:
+CreateDesktopIcon=Mepụta ụzọ mkpirisi na &desktọpụ
+CreateQuickLaunchIcon=Mepụta ụzọ mkpirisi n’ogwe mbido &ngwa ngwa
+ProgramOnTheWeb=%1 na weebụ
 UninstallProgram=Wepụ %1
 LaunchProgram=Mepee %1
+AssocFileExtension=&Jikọọ %1 na mgbatị aha faịlụ %2
+AssocingFileExtension=A na-ejikọ %1 na mgbatị aha faịlụ %2...
+AutoStartProgramGroupDescription=Mgbe kọmputa na-amalite:
+AutoStartProgram=Mepee %1 na-akpaghị aka
+AddonHostProgramNotFound=Achọtaghị %1 na folda ị họọrọ.%n%nỊ ka chọrọ ịga n’ihu?
 ShortcutComment=FolderDock — folda na ogwe ọrụ
 UpgradeWithoutElevation=Malite ihe nrụnye n’enweghị ikike onye nchịkwa iji kwalite mmemme arụnyere maka onye ọrụ ugbu a.
 UninstallerMissing=Ahụghị ihe mwepụ FolderDock e debanyere aha ya.

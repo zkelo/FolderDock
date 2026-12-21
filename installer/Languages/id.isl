@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Menginstal %1.
 ShutdownBlockReasonUninstallingApp=Menghapus instalan %1.
 
 [CustomMessages]
+NameAndVersion=%1 versi %2
+AdditionalIcons=Pintasan tambahan:
+CreateDesktopIcon=Buat pintasan di &desktop
+CreateQuickLaunchIcon=Buat pintasan di &Quick Launch
+ProgramOnTheWeb=Situs web %1
 UninstallProgram=Hapus instalan %1
 LaunchProgram=Jalankan %1
+AssocFileExtension=&Kaitkan %1 dengan ekstensi file %2
+AssocingFileExtension=Mengaitkan %1 dengan ekstensi file %2...
+AutoStartProgramGroupDescription=Saat memulai:
+AutoStartProgram=Jalankan %1 secara otomatis
+AddonHostProgramNotFound=%1 tidak ditemukan di folder yang Anda pilih.%n%nTetap lanjutkan?
 ShortcutComment=FolderDock — folder di taskbar
 UpgradeWithoutElevation=Jalankan penginstal tanpa hak administrator untuk memperbarui instalasi khusus pengguna saat ini.
 UninstallerMissing=Penghapus instalan FolderDock yang terdaftar tidak ditemukan.

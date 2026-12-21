@@ -367,8 +367,18 @@ ShutdownBlockReasonInstallingApp=در حال نصب %1.
 ShutdownBlockReasonUninstallingApp=در حال حذف %1.
 
 [CustomMessages]
+NameAndVersion=%1 نسخهٔ %2
+AdditionalIcons=میان‌برهای اضافی:
+CreateDesktopIcon=ایجاد میان‌بر روی &میز کار
+CreateQuickLaunchIcon=ایجاد میان‌بر در نوار اجرای &سریع
+ProgramOnTheWeb=وب‌سایت %1
 UninstallProgram=حذف %1
 LaunchProgram=اجرای %1
+AssocFileExtension=&باز کردن فایل‌های با پسوند %2 با برنامهٔ %1
+AssocingFileExtension=در حال مرتبط کردن فایل‌های با پسوند %2 با برنامهٔ %1...
+AutoStartProgramGroupDescription=راه‌اندازی:
+AutoStartProgram=اجرای خودکار %1
+AddonHostProgramNotFound=%1 در پوشه‌ای که انتخاب کردید پیدا نشد.%n%nآیا همچنان می‌خواهید ادامه دهید؟
 ShortcutComment=FolderDock — پوشه‌ها در نوار وظیفه
 UpgradeWithoutElevation=برای ارتقای نسخه‌ای که فقط برای کاربر فعلی نصب شده است، نصب‌کننده را بدون دسترسی سرپرست اجرا کنید.
 UninstallerMissing=حذف‌کننده FolderDock که در سیستم ثبت شده است پیدا نشد.

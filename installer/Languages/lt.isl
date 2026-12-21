@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Diegiama „%1“.
 ShutdownBlockReasonUninstallingApp=Šalinama „%1“.
 
 [CustomMessages]
+NameAndVersion=„%1“ versija %2
+AdditionalIcons=Papildomos nuorodos:
+CreateDesktopIcon=Sukurti nuorodą &darbalaukyje
+CreateQuickLaunchIcon=Sukurti nuorodą &greitosios paleisties juostoje
+ProgramOnTheWeb=„%1“ svetainė
 UninstallProgram=Pašalinti „%1“
 LaunchProgram=Paleisti „%1“
+AssocFileExtension=&Susieti programą „%1“ su failo plėtiniu %2
+AssocingFileExtension=Programa „%1“ siejama su failo plėtiniu %2...
+AutoStartProgramGroupDescription=Automatinis paleidimas:
+AutoStartProgram=Automatiškai paleisti „%1“
+AddonHostProgramNotFound=Pasirinktame aplanke nepavyko rasti programos „%1“.%n%nAr vis tiek norite tęsti?
 ShortcutComment=FolderDock — aplankai užduočių juostoje
 UpgradeWithoutElevation=Norėdami atnaujinti dabartiniam naudotojui įdiegtą programą, paleiskite diegimo programą be administratoriaus teisių.
 UninstallerMissing=Nepavyko rasti užregistruotos „FolderDock“ šalinimo programos.

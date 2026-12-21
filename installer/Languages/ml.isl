@@ -368,6 +368,16 @@ ShutdownBlockReasonInstallingApp=%1 ഇൻസ്റ്റാൾ ചെയ്യ�
 ShutdownBlockReasonUninstallingApp=%1 അൺഇൻസ്റ്റാൾ ചെയ്യുന്നു.
 
 [CustomMessages]
+NameAndVersion=%1 പതിപ്പ് %2
+AdditionalIcons=അധിക കുറുക്കുവഴികൾ:
+CreateDesktopIcon=ഡെസ്‌ക്‌ടോപ്പിൽ ഒരു കുറുക്കുവഴി സൃഷ്‌ടിക്കുക (&D)
+CreateQuickLaunchIcon=ക്വിക്ക് ലോഞ്ച് ബാറിൽ ഒരു കുറുക്കുവഴി സൃഷ്‌ടിക്കുക (&Q)
+ProgramOnTheWeb=വെബിൽ %1
+AssocFileExtension=%2 എക്‌സ്‌റ്റൻഷനുള്ള ഫയലുകളെ %1 എന്ന പ്രോഗ്രാമുമായി ബന്ധിപ്പിക്കുക (&A)
+AssocingFileExtension=%2 എക്‌സ്‌റ്റൻഷനുള്ള ഫയലുകളെ %1 എന്ന പ്രോഗ്രാമുമായി ബന്ധിപ്പിക്കുന്നു...
+AutoStartProgramGroupDescription=സ്റ്റാർട്ടപ്പ്:
+AutoStartProgram=%1 സ്വയമേവ ആരംഭിക്കുക
+AddonHostProgramNotFound=നിങ്ങൾ തിരഞ്ഞെടുത്ത ഫോൾഡറിൽ %1 കണ്ടെത്താനായില്ല.%n%nഎന്നിരുന്നാലും തുടരണോ?
 UninstallProgram=%1 അൺഇൻസ്റ്റാൾ ചെയ്യുക
 LaunchProgram=%1 ആരംഭിക്കുക
 ShortcutComment=FolderDock — ടാസ്‌ക്‌ബാറിൽ ഫോൾഡറുകൾ

@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=%1 نصبېږي.
 ShutdownBlockReasonUninstallingApp=%1 لرې کېږي.
 
 [CustomMessages]
+NameAndVersion=د %1 %2 نسخه
+AdditionalIcons=نورې لنډلارې:
+CreateDesktopIcon=پر &ډېسکټاپ لنډلار جوړول
+CreateQuickLaunchIcon=د &چټک پیل په پټه کې لنډلار جوړول
+ProgramOnTheWeb=د %1 وېبپاڼه
 UninstallProgram=د %1 لرې کول
 LaunchProgram=د %1 پیلول
+AssocFileExtension=د %2 پسوند لرونکي فایلونه له %1 سره &تړل
+AssocingFileExtension=د %2 پسوند لرونکي فایلونه له %1 سره تړل کېږي...
+AutoStartProgramGroupDescription=د سیسټم پیل:
+AutoStartProgram=د %1 په اوتومات ډول پیلول
+AddonHostProgramNotFound=په ټاکل شوې پوښۍ کې %1 ونه موندل شو.%n%nبیا هم دوام ورکوئ؟
 ShortcutComment=FolderDock — په کاري پټه کې پوښۍ
 UpgradeWithoutElevation=د اوسني کاروونکي لپاره د نصب شوې نسخې د اوسمهالولو لپاره د نصب پروګرام د پازوال له واکونو پرته وچلوئ.
 UninstallerMissing=په سیسټم کې د FolderDock د لرې کولو ثبت شوی پروګرام ونه موندل شو.

@@ -369,6 +369,16 @@ ShutdownBlockReasonInstallingApp=%1 ස්ථාපනය කරමින්.
 ShutdownBlockReasonUninstallingApp=%1 අස්ථාපනය කරමින්.
 
 [CustomMessages]
+NameAndVersion=%1 අනුවාදය %2
+AdditionalIcons=අමතර කෙටිමං:
+CreateDesktopIcon=ඩෙස්ක්ටොප් එකේ කෙටිමඟක් සාදන්න (&D)
+CreateQuickLaunchIcon=ඉක්මන් දියත් කිරීමේ තීරුවේ කෙටිමඟක් සාදන්න (&Q)
+ProgramOnTheWeb=වෙබ් අඩවියේ %1
+AssocFileExtension=%2 දිගුව සහිත ගොනු %1 සමඟ සම්බන්ධ කරන්න (&A)
+AssocingFileExtension=%2 දිගුව සහිත ගොනු %1 සමඟ සම්බන්ධ කරමින්...
+AutoStartProgramGroupDescription=ආරම්භයේදී:
+AutoStartProgram=%1 ස්වයංක්‍රීයව ආරම්භ කරන්න
+AddonHostProgramNotFound=ඔබ තෝරාගත් ෆෝල්ඩරයේ %1 සොයාගත නොහැකි විය.%n%nඑසේ වුවත් ඉදිරියට යාමට අවශ්‍යද?
 UninstallProgram=%1 අස්ථාපනය කරන්න
 LaunchProgram=%1 ආරම්භ කරන්න
 ShortcutComment=FolderDock — කාර්ය තීරුවේ ෆෝල්ඩර

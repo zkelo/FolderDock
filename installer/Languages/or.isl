@@ -368,8 +368,18 @@ ShutdownBlockReasonInstallingApp=%1 ଇନଷ୍ଟଲ୍ ହେଉଛି।
 ShutdownBlockReasonUninstallingApp=%1 ଅନଇନଷ୍ଟଲ୍ ହେଉଛି।
 
 [CustomMessages]
+NameAndVersion=%1 ସଂସ୍କରଣ %2
+AdditionalIcons=ଅତିରିକ୍ତ ସର୍ଟକଟ୍:
+CreateDesktopIcon=ଡେସ୍କଟପ୍‌ରେ ଏକ ସର୍ଟକଟ୍ ତିଆରି କରନ୍ତୁ (&D)
+CreateQuickLaunchIcon=କ୍ୱିକ୍ ଲଞ୍ଚ୍‌ରେ ଏକ ସର୍ଟକଟ୍ ତିଆରି କରନ୍ତୁ (&Q)
+ProgramOnTheWeb=ୱେବ୍‌ରେ %1
 UninstallProgram=%1 ଅନଇନଷ୍ଟଲ୍ କରନ୍ତୁ
 LaunchProgram=%1 ଚାଲୁ କରନ୍ତୁ
+AssocFileExtension=%1କୁ %2 ଫାଇଲ୍ ଏକ୍ସଟେନ୍ସନ୍ ସହ ଯୋଡ଼ନ୍ତୁ (&A)
+AssocingFileExtension=%1କୁ %2 ଫାଇଲ୍ ଏକ୍ସଟେନ୍ସନ୍ ସହ ଯୋଡ଼ାଯାଉଛି...
+AutoStartProgramGroupDescription=ଷ୍ଟାର୍ଟଅପ୍:
+AutoStartProgram=%1 ସ୍ୱୟଂଚାଳିତ ଭାବେ ଚାଲୁ କରନ୍ତୁ
+AddonHostProgramNotFound=ଆପଣ ବାଛିଥିବା ଫୋଲ୍ଡରରେ %1 ମିଳିଲା ନାହିଁ।%n%nତଥାପି ଆଗକୁ ବଢ଼ିବାକୁ ଚାହୁଁଛନ୍ତି କି?
 ShortcutComment=FolderDock — ଟାସ୍କବାର୍‌ରେ ଫୋଲ୍ଡର
 UpgradeWithoutElevation=ବର୍ତ୍ତମାନର ଉପଯୋଗକର୍ତ୍ତାଙ୍କ ପାଇଁ ଇନଷ୍ଟଲ୍ ହୋଇଥିବା ସଂସ୍କରଣ ଅପଗ୍ରେଡ୍ କରିବାକୁ ପ୍ରଶାସକଙ୍କ ଅଧିକାର ବିନା ସେଟଅପ୍ ଚଲାନ୍ତୁ।
 UninstallerMissing=FolderDockର ପଞ୍ଜୀକୃତ ଅନଇନଷ୍ଟଲର୍ ମିଳିଲା ନାହିଁ।

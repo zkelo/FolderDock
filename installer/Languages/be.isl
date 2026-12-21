@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Усталяванне %1.
 ShutdownBlockReasonUninstallingApp=Выдаленне %1.
 
 [CustomMessages]
+NameAndVersion=%1, версія %2
+AdditionalIcons=Дадатковыя ярлыкі:
+CreateDesktopIcon=Стварыць ярлык на &працоўным стале
+CreateQuickLaunchIcon=Стварыць ярлык на панэлі &хуткага запуску
+ProgramOnTheWeb=Вэб-сайт праграмы %1
 UninstallProgram=Выдаленне %1
 LaunchProgram=Запусціць %1
+AssocFileExtension=&Звязаць праграму %1 з файламі з пашырэннем %2
+AssocingFileExtension=Стварэнне сувязі паміж праграмай %1 і файламі з пашырэннем %2...
+AutoStartProgramGroupDescription=Аўтазапуск:
+AutoStartProgram=Аўтаматычна запускаць %1
+AddonHostProgramNotFound=У выбранай папцы не знойдзена праграмы %1.%n%nУсё роўна працягнуць?
 ShortcutComment=FolderDock — папкі на панэлі задач
 UpgradeWithoutElevation=Каб абнавіць праграму для бягучага карыстальніка, запусціце ўсталёўшчык без правоў адміністратара.
 UninstallerMissing=Не ўдалося знайсці зарэгістраваную праграму выдалення FolderDock.

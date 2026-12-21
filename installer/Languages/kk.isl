@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=%1 бағдарламасы орнатылуд�
 ShutdownBlockReasonUninstallingApp=%1 бағдарламасы жойылуда.
 
 [CustomMessages]
+NameAndVersion=%1, %2 нұсқасы
+AdditionalIcons=Қосымша төте жолдар:
+CreateDesktopIcon=&Жұмыс үстелінде төте жол жасау
+CreateQuickLaunchIcon=Жылдам іске қосу &тақтасында төте жол жасау
+ProgramOnTheWeb=%1 веб-сайты
 UninstallProgram=%1 бағдарламасын жою
 LaunchProgram=%1 бағдарламасын іске қосу
+AssocFileExtension=%2 кеңейтімі бар файлдарды %1 бағдарламасымен &байланыстыру
+AssocingFileExtension=%2 кеңейтімі бар файлдар %1 бағдарламасымен байланыстырылуда...
+AutoStartProgramGroupDescription=Автоматты іске қосу:
+AutoStartProgram=%1 бағдарламасын автоматты түрде іске қосу
+AddonHostProgramNotFound=Таңдалған қалтадан %1 табылмады.%n%nСонда да жалғастырасыз ба?
 ShortcutComment=FolderDock — тапсырмалар тақтасындағы қалталар
 UpgradeWithoutElevation=Ағымдағы пайдаланушыға орнатылған нұсқаны жаңарту үшін орнату бағдарламасын әкімші құқықтарынсыз іске қосыңыз.
 UninstallerMissing=Жүйеде тіркелген FolderDock жою бағдарламасы табылмады.

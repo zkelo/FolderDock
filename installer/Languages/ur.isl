@@ -367,8 +367,18 @@ ShutdownBlockReasonInstallingApp=%1 انسٹال ہو رہا ہے۔
 ShutdownBlockReasonUninstallingApp=%1 ہٹایا جا رہا ہے۔
 
 [CustomMessages]
+NameAndVersion=%1 ورژن %2
+AdditionalIcons=اضافی شارٹ کٹس:
+CreateDesktopIcon=ڈیسک ٹاپ پر شارٹ کٹ بنائیں (&D)
+CreateQuickLaunchIcon=کوئیک لانچ میں شارٹ کٹ بنائیں (&Q)
+ProgramOnTheWeb=ویب پر %1
 UninstallProgram=%1 کو ہٹائیں
 LaunchProgram=%1 شروع کریں
+AssocFileExtension=%1 کو %2 فائل ایکسٹینشن سے منسلک کریں (&A)
+AssocingFileExtension=%1 کو %2 فائل ایکسٹینشن سے منسلک کیا جا رہا ہے...
+AutoStartProgramGroupDescription=اسٹارٹ اپ:
+AutoStartProgram=%1 خود بخود شروع کریں
+AddonHostProgramNotFound=آپ کے منتخب کردہ فولڈر میں %1 نہیں ملا۔%n%nکیا آپ پھر بھی جاری رکھنا چاہتے ہیں؟
 ShortcutComment=FolderDock — ٹاسک بار پر فولڈرز
 UpgradeWithoutElevation=موجودہ صارف کے لیے انسٹال کیے گئے ورژن کو اپ گریڈ کرنے کے لیے سیٹ اپ منتظم کے اختیارات کے بغیر چلائیں۔
 UninstallerMissing=سسٹم میں رجسٹر شدہ FolderDock کا اَن انسٹالر نہیں ملا۔

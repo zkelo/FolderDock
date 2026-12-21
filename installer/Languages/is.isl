@@ -366,8 +366,18 @@ ShutdownBlockReasonInstallingApp=Setjandi upp %1.
 ShutdownBlockReasonUninstallingApp=Takandi niður %1.
 
 [CustomMessages]
+NameAndVersion=%1, útgáfa %2
+AdditionalIcons=Fleiri flýtivísar:
+CreateDesktopIcon=Búa til flýtivísi á &skjáborðinu
+CreateQuickLaunchIcon=Búa til flýtivísi á &flýtiræsingarstikunni
+ProgramOnTheWeb=%1 á vefnum
 UninstallProgram=Niðurtaka %1
 LaunchProgram=Ræsa %1
+AssocFileExtension=&Tengja %1 við skráarendinguna %2
+AssocingFileExtension=Tengi %1 við skráarendinguna %2...
+AutoStartProgramGroupDescription=Ræsing:
+AutoStartProgram=Ræsa %1 sjálfkrafa
+AddonHostProgramNotFound=%1 fannst ekki í möppunni sem þú valdir.%n%nViltu halda áfram samt?
 ShortcutComment=FolderDock — möppur á verkstikunni
 UpgradeWithoutElevation=Ræstu uppsetningarforritið án stjórnandaréttinda til að uppfæra uppsetningu núverandi notanda.
 UninstallerMissing=Forritið sem er skráð í Windows til að fjarlægja FolderDock fannst ekki.

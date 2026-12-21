@@ -365,8 +365,18 @@ ShutdownBlockReasonInstallingApp=Lagi masang %1.
 ShutdownBlockReasonUninstallingApp=Lagi mbusak %1.
 
 [CustomMessages]
+NameAndVersion=%1 versi %2
+AdditionalIcons=Trabasan tambahan:
+CreateDesktopIcon=Gawe trabasan ing &desktop
+CreateQuickLaunchIcon=Gawe trabasan ing &Quick Launch
+ProgramOnTheWeb=Situs web %1
 UninstallProgram=Busak %1
 LaunchProgram=Bukak %1
+AssocFileExtension=&Sambungake %1 karo ekstensi file %2
+AssocingFileExtension=Nyambungake %1 karo ekstensi file %2...
+AutoStartProgramGroupDescription=Nalika miwiti:
+AutoStartProgram=Bukak %1 kanthi otomatis
+AddonHostProgramNotFound=%1 ora ditemokake ing folder sing sampeyan pilih.%n%nApa sampeyan tetep arep nerusake?
 ShortcutComment=FolderDock — folder ing taskbar
 UpgradeWithoutElevation=Bukak pamasang tanpa hak administrator kanggo nganyari program sing dipasang mung kanggo pangguna saiki.
 UninstallerMissing=Program pambusak FolderDock sing wis kadhaptar ora ditemokake.
