@@ -12,6 +12,8 @@
 
 Give each folder its own button on the Windows 11 taskbar. One click opens its contents beside the taskbar on that monitor.
 
+[Code signing policy](developer/README.md#code-signing-policy)
+
 ## Getting started
 
 1. Download the **x64** or **ARM64** installer for your PC from [Releases](https://github.com/zkelo/FolderDock/releases).

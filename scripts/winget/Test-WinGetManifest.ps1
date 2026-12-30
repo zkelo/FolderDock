@@ -5,6 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/../InstallerTestSupport.ps1"
+. "$PSScriptRoot/../signing/ReleaseSigning.ps1"
 Assert-InstallerTestEnvironment
 
 $PSNativeCommandUseErrorActionPreference = $true
@@ -19,6 +20,7 @@ New-Item -ItemType Directory -Path $download | Out-Null
 winget download --manifest $Manifest --scope machine --download-directory $download --disable-interactivity --accept-package-agreements --accept-source-agreements
 $installers = @(Get-ChildItem -LiteralPath $download -Recurse -File -Filter '*.exe')
 if ($installers.Count -ne 1) { throw 'Expected one native FolderDock installer.' }
+Assert-ReleaseSignature $installers[0].FullName $Version
 try {
     $null = Invoke-InstallerProcess $installers[0].FullName @('/SP-', '/ALLUSERS')
     $installed = Get-ItemProperty -LiteralPath "HKLM:\$folderDockUninstallKey"
@@ -27,6 +29,8 @@ try {
         $installed.Publisher -ne 'zkelo' -or -not (Test-Path -LiteralPath $exe)) {
         throw "Expected FolderDock $Version in the machine uninstall registry and Program Files."
     }
+
+    Assert-ReleaseSignature $exe $Version
 
     # Let WinGet choose the installer, then check the PE machine field of the installed app host.
     $stream = [IO.BinaryReader]::new([IO.File]::OpenRead($exe))

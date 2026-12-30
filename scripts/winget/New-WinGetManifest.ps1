@@ -4,6 +4,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/../signing/ReleaseSigning.ps1"
 $repository = 'zkelo/FolderDock'
 $package = 'zkelo.FolderDock'
 $project = "https://github.com/$repository"
@@ -36,7 +37,7 @@ function Get-Installer([string] $Architecture) {
     $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
     if ("sha256:$hash" -ne $assets[0].digest) { throw "SHA256 mismatch for $name" }
     Write-Host "$name SHA256 $hash"
-    return @{ Url = $url; Hash = $hash }
+    return @{ Url = $url; Hash = $hash; File = $file }
 }
 
 function Write-Manifest([string] $Type, [string] $Suffix, [string] $Body) {
@@ -56,8 +57,21 @@ $locales = & "$PSScriptRoot/../Test-LanguageCoverage.ps1" -PassThru
 $release = Get-StableRelease
 $version = $release.tag_name.Substring(1)
 $schemaPrefix = '$schema=https://aka.ms/winget-manifest'
-$installers = foreach ($architecture in 'x64', 'arm64') {
+# Collect both failures before stopping. Never write a partial manifest.
+$assetsByArch = [ordered]@{}
+$failures = foreach ($architecture in 'x64', 'arm64') {
     $asset = Get-Installer $architecture
+    try {
+        Assert-ReleaseSignature $asset.File $version
+        $assetsByArch[$architecture] = $asset
+    } catch {
+        $_.Exception.Message
+    }
+}
+if ($failures) { throw ($failures -join [Environment]::NewLine) }
+
+$installers = foreach ($architecture in $assetsByArch.Keys) {
+    $asset = $assetsByArch[$architecture]
     foreach ($scope in 'machine', 'user') {
         $mode = if ($scope -eq 'machine') { '/ALLUSERS' } else { '/CURRENTUSER' }
         @"

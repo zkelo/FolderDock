@@ -21,6 +21,8 @@ on:
     paths:
       - .github/workflows/winget.yml
       - .github/workflows/release.yml
+      - scripts/signing/**
+      - .signpath/**
       - scripts/winget/**
       - Strings/language-*/Resources.resw
       - installer/Languages/*.isl
@@ -44,13 +46,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Exercise the signing policy without signing credentials
+        run: ./scripts/signing/Test-ReleaseSigning.ps1
       - name: Verify the two published installers and write manifests
         id: manifest
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
-        run: ./scripts/winget/New-WinGetManifest.ps1 -Tag "$env:RELEASE_TAG" -Destination "$env:RUNNER_TEMP/FolderDock-manifests"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        run: |
+          $destination = "$env:RUNNER_TEMP/FolderDock-manifests"
+          try {
+              ./scripts/winget/New-WinGetManifest.ps1 -Tag "$env:RELEASE_TAG" -Destination $destination
+          } catch {
+              # While 1.2.0 is latest, PR and workflow maintenance checks must reject both historical installers.
+              # Release calls always have a tag. Manual submissions always fail on unsigned assets.
+              if ($env:RELEASE_TAG -or $env:GITHUB_EVENT_NAME -notin 'pull_request', 'push' -or
+                  (Test-Path -LiteralPath $destination)) { throw }
+              $expected = foreach ($arch in 'x64', 'arm64') {
+                  "Invalid Authenticode signature on FolderDock-Setup-1.2.0-$arch.exe (NotSigned)."
+              }
+              if ($_.Exception.Message -cne ($expected -join [Environment]::NewLine)) { throw }
+              Write-Host $_.Exception.Message
+              Write-Host 'Confirmed rejection of unsigned 1.2.0. No manifests were created.'
+          }
+      - if: steps.manifest.outputs.version != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: winget-${{ steps.manifest.outputs.version }}
           path: ${{ runner.temp }}/FolderDock-manifests/*.yaml
@@ -61,6 +81,7 @@ jobs:
   verify:
     name: Check WinGet selection and installation (${{ matrix.os }})
     needs: prepare
+    if: needs.prepare.outputs.version != ''
     strategy:
       fail-fast: false
       matrix:
@@ -86,7 +107,7 @@ jobs:
   submit:
     name: Submit to microsoft/winget-pkgs
     needs: [prepare, verify]
-    if: github.repository == 'zkelo/FolderDock' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: needs.prepare.outputs.version != '' && github.repository == 'zkelo/FolderDock' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: windows-2025
     timeout-minutes: 10
     concurrency:

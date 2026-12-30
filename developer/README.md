@@ -140,13 +140,13 @@ A rerun skips an already published release with both installers. If a previous a
 
 ### WinGet
 
-The [WinGet workflow](../.github/workflows/winget.yml) runs after the GitHub release is published. It uses that exact tag, downloads both final installers, verifies their SHA256 digests and creates manifests for `zkelo.FolderDock` for every app and installer locale. [Localized tags](../scripts/winget/locales.json) support searches by purpose as well as by name. Windows x64 and ARM64 runners validate the same manifests and use `winget download` to select and verify the native installer. They run that installer silently with the Inno Setup switches WinGet uses, then check the installed version and architecture. The steps are separate because `winget install --manifest` can wait for a desktop dialog on hosted runners. Pull requests changing this automation run the same checks against the latest release without submitting anything.
+After publication, the [WinGet workflow](../.github/workflows/winget.yml) downloads both installers for that exact tag. It verifies GitHub SHA256 digests and signatures before writing manifests. WinGet uses these already signed files without modifying them. [Localized tags](../scripts/winget/locales.json) cover every app and installer locale for `zkelo.FolderDock`. Separate x64 and ARM64 Windows runners use `winget download` to select and hash-check the native installer. Both verify the installer signature before silent installation, then the signature, version and architecture of the installed `FolderDock.exe`. Submission requires both runners to pass. While 1.2.0 is latest, PR and maintenance checks expect both unsigned files to be rejected before manifest generation or installation.
 
 The required **Core tests** check and manifest generation both run [the language coverage check](../scripts/Test-LanguageCoverage.ps1). When adding or removing a locale, update `Strings/language-*/Resources.resw`, the installer language files and registrations, and `scripts/winget/locales.json` together. Use the same language, region and script codes in each. Each WinGet locale needs a short description and 1–16 distinct search tags.
 
 For submission, create a [classic GitHub token](https://github.com/microsoft/winget-create/blob/main/doc/token.md) with only `public_repo` and store it as the `WINGET_TOKEN` Actions secret. Rotate it before expiration. WinGetCreate uses a fork of `microsoft/winget-pkgs` and creates one if needed. Check the [submission](https://github.com/microsoft/winget-pkgs/pulls?q=is%3Apr+zkelo.FolderDock) for validation results or a contributor agreement request. Catalog availability depends on Microsoft accepting the PR.
 
-Changes to the WinGet workflow or its scripts on `main` also submit the latest stable version if missing. To retry, run **Actions → WinGet → Run workflow** on `main` with a tag such as `v1.2.0` or leave the tag blank for the latest release. Existing versions and open submissions are skipped. When the installer changes, keep the product code, scopes and registry checks in [the packaging scripts](../scripts/winget/) in sync with [Inno Setup](../installer/FolderDock.iss).
+Changes to the WinGet workflow or its scripts on `main` also submit the latest stable version if missing. To retry, run **Actions → WinGet → Run workflow** on `main` with a signed release tag or leave the tag blank for the latest release. Existing versions and open submissions are skipped. When the installer changes, keep the product code, scopes and registry checks in [the packaging scripts](../scripts/winget/) in sync with [Inno Setup](../installer/FolderDock.iss).
 
 ## Built-in plugins
 
@@ -279,9 +279,12 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 
 ## Code signing policy
 
-When signing is enabled, free code signing is provided by [SignPath.io](https://about.signpath.io), with a certificate from [SignPath Foundation](https://signpath.org). Signing steps in the [release workflow](../.github/workflows/release.yml) run only when the SignPath organization secret is configured; otherwise the workflow publishes unsigned artifacts.
+New releases require code signing. Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Earlier releases through 1.2.0 carry no such guarantee.
 
-Release binaries (`FolderDock.exe` and the installers) are built from this repository by GitHub Actions; the signing steps submit those CI artifacts to SignPath and wait for completion. Signing uses repository secrets for service access; no signing private key is stored in this repository.
+1. After [project approval](https://signpath.org/apply), set up [GitHub build origin verification](https://docs.signpath.io/trusted-build-systems/github) for `zkelo/FolderDock` on `main`. In project `folderdock`, configure policy `release-signing` and import [zipped-exes](../.signpath/artifact-configurations/zipped-exes.xml) and [zipped-installers](../.signpath/artifact-configurations/zipped-installers.xml) under those slugs. Assign the CI user as submitter and the maintainer as approver.
+2. Set the GitHub Actions secrets `SIGNPATH_ORG_ID` and `SIGNPATH_API_TOKEN` to the organization ID and CI token. The private key stays with SignPath. The [release workflow](../.github/workflows/release.yml) stops before tagging if either secret is missing.
+3. [Foundation terms](https://signpath.org/terms) require manual approval. Approve one request for both `FolderDock.exe` files and then a second for both installers. Each request waits up to one hour. After a rejection or timeout, correct the cause and rerun the failed job.
+4. [Signature checks](../scripts/signing/ReleaseSigning.ps1) require a valid embedded Authenticode signature from SignPath Foundation, a timestamp and matching product and version. Checks run before packaging and publication, including any installer retained from a partial upload. Run `./scripts/signing/Test-ReleaseSigning.ps1` in PowerShell on Windows to exercise the policy without credentials.
 
 Repository and signing authority:
 
@@ -291,7 +294,7 @@ Repository and signing authority:
 
 ### Privacy policy
 
-The app has no telemetry. Every 24 hours the resident process asks `api.github.com` for release metadata and sends the application version in the User-Agent header. `%LOCALAPPDATA%\FolderDock\update-check.json` records the UTC time of the last attempt. With `autoInstallUpdates` enabled in `settings.json`, the app downloads a matching installer automatically. Otherwise it waits for confirmation. The old `autoCheckUpdates` preference is ignored and removed on the next save. Opening the repository link launches the default browser. Access to a selected network folder uses normal Windows filesystem operations. On a preview request, FolderDock passes the selected file path to the configured viewer on the PC. That viewer handles the contents.
+The app has no telemetry. Every 24 hours the resident process asks `api.github.com` for release metadata and sends the application version in the User-Agent header. `%LOCALAPPDATA%\FolderDock\update-check.json` records the UTC time of the last attempt. With `autoInstallUpdates` enabled in `settings.json`, the app downloads a matching installer automatically. Otherwise it waits for confirmation. The old `autoCheckUpdates` preference is ignored and removed on the next save. Opening the repository link launches the default browser. Access to a selected network folder uses normal Windows filesystem operations. On a preview request, FolderDock passes the selected file path to the configured viewer on the PC. That viewer handles the contents. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## License
 
