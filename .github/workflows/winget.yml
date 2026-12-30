@@ -15,26 +15,37 @@ on:
         description: Stable release tag (blank uses the latest release)
         type: string
         required: false
-  # Check the latest stable installers on PRs. On merge, submit the current
-  # version if it is missing, including the first time this workflow lands.
   pull_request:
     paths:
       - .github/workflows/winget.yml
       - .github/workflows/release.yml
+      - scripts/signing/**
+      - .signpath/**
       - scripts/winget/**
       - Strings/language-*/Resources.resw
       - installer/Languages/*.isl
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/winget.yml
-      - scripts/winget/**
 
 permissions:
   contents: read
 
 jobs:
+  schema:
+    name: Validate WinGet manifests with fixture data
+    if: github.event_name == 'pull_request'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ensure the runner supports the manifest schema
+        shell: powershell
+        run: ./scripts/winget/Install-WinGet.ps1
+      - name: Validate all locales without downloading or signing a release
+        run: ./scripts/winget/Test-WinGetSchema.ps1
+
   prepare:
+    if: github.repository == 'zkelo/FolderDock' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     name: Verify both installers and generate WinGet manifests
     runs-on: windows-2025
     timeout-minutes: 15
@@ -50,7 +61,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
         run: ./scripts/winget/New-WinGetManifest.ps1 -Tag "$env:RELEASE_TAG" -Destination "$env:RUNNER_TEMP/FolderDock-manifests"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.manifest.outputs.version != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: winget-${{ steps.manifest.outputs.version }}
           path: ${{ runner.temp }}/FolderDock-manifests/*.yaml
@@ -61,6 +73,7 @@ jobs:
   verify:
     name: Check WinGet selection and installation (${{ matrix.os }})
     needs: prepare
+    if: needs.prepare.outputs.version != ''
     strategy:
       fail-fast: false
       matrix:
@@ -86,7 +99,7 @@ jobs:
   submit:
     name: Submit to microsoft/winget-pkgs
     needs: [prepare, verify]
-    if: github.repository == 'zkelo/FolderDock' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: needs.prepare.outputs.version != '' && github.repository == 'zkelo/FolderDock' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: windows-2025
     timeout-minutes: 10
     concurrency:

@@ -18,6 +18,8 @@ Give each folder its own button on the Windows 11 taskbar. One click opens its c
 2. Open FolderDock, choose **Add folder**, and pick a folder.
 3. Right-click the folder and choose **Pin to taskbar** if Windows offers it. Otherwise, click **Show shortcut** and use the shortcut’s context menu in File Explorer. Click the pinned icon to see the folder’s contents.
 
+Future releases require signing through [SignPath.io](https://about.signpath.io) with a certificate from [SignPath Foundation](https://signpath.org). [Code signing policy](developer/README.md#code-signing-policy)
+
 ## What you can do
 
 - **Browse folders.** Scroll through every visible item, even in folders with thousands of files. FolderDock loads nearby thumbnails as you scroll. Switch between thumbnails and a compact list, enter subfolders, go back, or open the current folder in File Explorer. Files open in their default apps, and supported viewers can browse neighboring files.
