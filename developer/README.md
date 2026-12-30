@@ -138,6 +138,14 @@ The [release workflow](../.github/workflows/release.yml) uses the Angular preset
 
 A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) runs Inno Setup for both architectures and stops on the first failure.
 
+### WinGet
+
+The [WinGet workflow](../.github/workflows/winget.yml) runs after the GitHub release is published. It uses that exact tag, downloads both final installers, verifies their SHA256 digests and creates manifests for `zkelo.FolderDock` in English and Russian. On a Windows runner, it validates the manifests and checks a silent x64 machine installation. Pull requests changing this automation run the same checks against the latest release without submitting anything.
+
+For submission, create a [classic GitHub token](https://github.com/microsoft/winget-create/blob/main/doc/token.md) with only `public_repo` and store it as the `WINGET_TOKEN` Actions secret. Rotate it before expiration. WinGetCreate uses a fork of `microsoft/winget-pkgs` and creates one if needed. Check the [submission](https://github.com/microsoft/winget-pkgs/pulls?q=is%3Apr+zkelo.FolderDock) for validation results or a contributor agreement request. Catalog availability depends on Microsoft accepting the PR.
+
+Changes to the WinGet workflow or its scripts on `main` also submit the latest stable version if missing. To retry, run **Actions → WinGet → Run workflow** on `main` with a tag such as `v1.2.0` or leave the tag blank for the latest release. Existing versions and open submissions are skipped. When the installer changes, keep the product code, scopes and registry checks in [the packaging scripts](../scripts/winget/) in sync with [Inno Setup](../installer/FolderDock.iss).
+
 ## Built-in plugins
 
 A preview plugin connects an installed viewer to FolderDock. Place its C# source under `BuiltInPlugins/`, give it a stable ID, and register it in [BuiltInPreviewCatalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs). Users can select the viewer in the manager and open a preview with **Space**. [Plugin interface, registration and tests](preview-plugins.md)

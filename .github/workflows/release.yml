@@ -29,6 +29,8 @@ jobs:
   release:
     name: Build & Release (Windows)
     needs: changes
+    outputs:
+      tag: ${{ steps.semver.outputs.tag }}
     if: needs.changes.outputs.changed == 'true'
     concurrency:
       group: release
@@ -236,3 +238,12 @@ jobs:
           name: FolderDock ${{ steps.semver.outputs.tag }}
           fail_on_unmatched_files: true
           files: ${{ steps.semver.outputs.files }}
+
+  winget:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    uses: ./.github/workflows/winget.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
