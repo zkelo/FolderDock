@@ -52,6 +52,7 @@ ManifestVersion: $schemaVersion
 "@ | Set-Content -LiteralPath (Join-Path $Destination "$package$Suffix.yaml") -Encoding utf8NoBOM
 }
 
+$locales = & "$PSScriptRoot/../Test-LanguageCoverage.ps1" -PassThru
 $release = Get-StableRelease
 $version = $release.tag_name.Substring(1)
 $schemaPrefix = '$schema=https://aka.ms/winget-manifest'
@@ -79,8 +80,24 @@ ProductCode: '{7B7C2A4E-6F1D-4A0B-9E64-3C55D1A9F0DC}_is1'
 Installers:
 $($installers -join [Environment]::NewLine)
 "@
-Write-Manifest 'defaultLocale' '.locale.en-US' @"
-PackageLocale: en-US
+
+# WinGet indexes tags from all locales. Quote the strings to preserve literal YAML values.
+foreach ($locale in $locales.Keys) {
+    $metadata = $locales[$locale]
+    $tags = $metadata.tags | ForEach-Object { "- $(ConvertTo-Json -InputObject $_ -Compress)" }
+    $body = @"
+PackageLocale: $locale
+ShortDescription: $(ConvertTo-Json -InputObject $metadata.summary -Compress)
+Tags:
+$($tags -join [Environment]::NewLine)
+"@
+    if ($locale -ne 'en-US') {
+        Write-Manifest 'locale' ".locale.$locale" $body
+        continue
+    }
+
+    Write-Manifest 'defaultLocale' '.locale.en-US' @"
+$body
 Publisher: zkelo
 PublisherUrl: https://github.com/zkelo
 PublisherSupportUrl: $project/issues
@@ -88,38 +105,11 @@ PackageName: FolderDock
 PackageUrl: $project
 License: MIT
 LicenseUrl: $project/blob/v$version/LICENSE
-ShortDescription: Pin folders to the Windows 11 taskbar and browse files in a popup with one click.
 Description: |-
   Give each folder its own taskbar button. Open a grid of thumbnails or a compact list,
   search subfolders, preview files with Space and drag items to other applications.
 Moniker: folderdock
-Tags:
-- dock
-- file-browser
-- file-manager
-- file-preview
-- folder dock
-- folder-dock
-- folder-launcher
-- folders
-- pin-to-taskbar
-- quick-access
-- shortcuts
-- taskbar
-- taskbar-folders
 ReleaseNotesUrl: $project/releases/tag/v$version
-"@
-
-# WinGet indexes tags from all locales. Keep natural phrases intact for quoted searches.
-$locales = Get-Content -Raw -LiteralPath "$PSScriptRoot/locales.json" | ConvertFrom-Json -AsHashtable
-foreach ($locale in $locales.Keys) {
-    $metadata = $locales[$locale]
-    $tags = $metadata.tags | ForEach-Object { "- $_" }
-    Write-Manifest 'locale' ".locale.$locale" @"
-PackageLocale: $locale
-ShortDescription: $($metadata.summary)
-Tags:
-$($tags -join [Environment]::NewLine)
 "@
 }
 "version=$version" >> $env:GITHUB_OUTPUT

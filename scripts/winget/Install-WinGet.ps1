@@ -19,5 +19,5 @@ $archive = Get-VerifiedFile 'DesktopAppInstaller_Dependencies.zip' '30201a7a84d2
 $directory = Join-Path $env:RUNNER_TEMP 'WinGetDependencies'
 Expand-Archive -LiteralPath $archive -DestinationPath $directory
 $dependencies = Get-ChildItem "$directory\$env:RUNNER_ARCH\*" -Include *.appx, *.msix -File
-Add-AppxPackage -Path $bundle -DependencyPath $dependencies.FullName
+Add-AppxPackage -Path $bundle -DependencyPath $dependencies.FullName -ForceApplicationShutdown
 (Get-AppxPackage Microsoft.DesktopAppInstaller).InstallLocation | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append

@@ -22,6 +22,8 @@ on:
       - .github/workflows/winget.yml
       - .github/workflows/release.yml
       - scripts/winget/**
+      - Strings/language-*/Resources.resw
+      - installer/Languages/*.isl
   push:
     branches: [main]
     paths:
