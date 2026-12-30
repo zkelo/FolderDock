@@ -18,6 +18,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Test release signing policy on main
+        run: ./scripts/signing/Test-ReleaseSigning.ps1
       - name: Compare release inputs before and after the push
         id: diff
         shell: pwsh
@@ -31,7 +33,7 @@ jobs:
     needs: changes
     outputs:
       tag: ${{ steps.semver.outputs.tag }}
-    if: github.repository == 'zkelo/FolderDock' && needs.changes.outputs.changed == 'true'
+    if: github.repository == 'zkelo/FolderDock' && github.ref == 'refs/heads/main' && needs.changes.outputs.changed == 'true'
     concurrency:
       group: release
       cancel-in-progress: false

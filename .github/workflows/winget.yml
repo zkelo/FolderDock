@@ -15,8 +15,6 @@ on:
         description: Stable release tag (blank uses the latest release)
         type: string
         required: false
-  # Check the latest stable installers on PRs. On merge, submit the current
-  # version if it is missing, including the first time this workflow lands.
   pull_request:
     paths:
       - .github/workflows/winget.yml
@@ -26,17 +24,28 @@ on:
       - scripts/winget/**
       - Strings/language-*/Resources.resw
       - installer/Languages/*.isl
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/winget.yml
-      - scripts/winget/**
 
 permissions:
   contents: read
 
 jobs:
+  schema:
+    name: Validate WinGet manifests with fixture data
+    if: github.event_name == 'pull_request'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ensure the runner supports the manifest schema
+        shell: powershell
+        run: ./scripts/winget/Install-WinGet.ps1
+      - name: Validate all locales without downloading or signing a release
+        run: ./scripts/winget/Test-WinGetSchema.ps1
+
   prepare:
+    if: github.repository == 'zkelo/FolderDock' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     name: Verify both installers and generate WinGet manifests
     runs-on: windows-2025
     timeout-minutes: 15
@@ -46,29 +55,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Exercise the signing policy without signing credentials
-        run: ./scripts/signing/Test-ReleaseSigning.ps1
       - name: Verify the two published installers and write manifests
         id: manifest
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
-        run: |
-          $destination = "$env:RUNNER_TEMP/FolderDock-manifests"
-          try {
-              ./scripts/winget/New-WinGetManifest.ps1 -Tag "$env:RELEASE_TAG" -Destination $destination
-          } catch {
-              # While 1.2.0 is latest, PR and workflow maintenance checks must reject both historical installers.
-              # Release calls always have a tag. Manual submissions always fail on unsigned assets.
-              if ($env:RELEASE_TAG -or $env:GITHUB_EVENT_NAME -notin 'pull_request', 'push' -or
-                  (Test-Path -LiteralPath $destination)) { throw }
-              $expected = foreach ($arch in 'x64', 'arm64') {
-                  "Invalid Authenticode signature on FolderDock-Setup-1.2.0-$arch.exe (NotSigned)."
-              }
-              if ($_.Exception.Message -cne ($expected -join [Environment]::NewLine)) { throw }
-              Write-Host $_.Exception.Message
-              Write-Host 'Confirmed rejection of unsigned 1.2.0. No manifests were created.'
-          }
+        run: ./scripts/winget/New-WinGetManifest.ps1 -Tag "$env:RELEASE_TAG" -Destination "$env:RUNNER_TEMP/FolderDock-manifests"
       - if: steps.manifest.outputs.version != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
