@@ -1,314 +1,314 @@
 {
   "af": {
     "summary": "Speld vouers aan die Windows 11-taakbalk vas en maak hulle met een klik oop.",
-    "tags": ["vouers", taakbalk", vinnige toegang", kortpaaie"]
+    "tags": ["vouers", "taakbalk", "vinnige toegang", "kortpaaie"]
   },
   "am": {
     "summary": "አቃፊዎችን ከWindows 11 የተግባር አሞሌ ጋር ያያይዙና በአንድ ጠቅታ ይክፈቷቸው።",
-    "tags": ["አቃፊዎች", የተግባር አሞሌ", ፈጣን መዳረሻ", አቋራጮች"]
+    "tags": ["አቃፊዎች", "የተግባር አሞሌ", "ፈጣን መዳረሻ", "አቋራጮች"]
   },
   "ar": {
     "summary": "ثبّت المجلدات على شريط مهام Windows 11 واعرض محتوياتها بنقرة واحدة.",
-    "tags": ["مجلدات", شريط المهام", الوصول السريع", اختصارات"]
+    "tags": ["مجلدات", "شريط المهام", "الوصول السريع", "اختصارات"]
   },
   "az-Latn": {
     "summary": "Qovluqları Windows 11-in tapşırıq panelinə bərkidin və bir kliklə açın.",
-    "tags": ["qovluqlar", tapşırıq paneli", sürətli giriş", qısayollar"]
+    "tags": ["qovluqlar", "tapşırıq paneli", "sürətli giriş", "qısayollar"]
   },
   "be": {
     "summary": "Замацоўвайце папкі на панэлі задач Windows 11 і адкрывайце іх адной пстрычкай мышы.",
-    "tags": ["папкі", панэль задач", хуткі доступ", ярлыкі"]
+    "tags": ["папкі", "панэль задач", "хуткі доступ", "ярлыкі"]
   },
   "bg": {
     "summary": "Закачете папки към лентата на задачите в Windows 11 и ги отваряйте с едно щракване.",
-    "tags": ["папки", лента на задачите", бърз достъп", преки пътища"]
+    "tags": ["папки", "лента на задачите", "бърз достъп", "преки пътища"]
   },
   "bn": {
     "summary": "Windows 11-এর টাস্কবারে ফোল্ডার পিন করুন আর এক ক্লিকেই সেগুলো খুলুন।",
-    "tags": ["ফোল্ডার", টাস্কবার", দ্রুত অ্যাক্সেস", শর্টকাট"]
+    "tags": ["ফোল্ডার", "টাস্কবার", "দ্রুত অ্যাক্সেস", "শর্টকাট"]
   },
   "ca": {
     "summary": "Ancoreu carpetes a la barra de tasques del Windows 11 i obriu-les amb un sol clic.",
-    "tags": ["carpetes", barra de tasques", accés ràpid", dreceres"]
+    "tags": ["carpetes", "barra de tasques", "accés ràpid", "dreceres"]
   },
   "co": {
     "summary": "Fissate i cartulari à a barra di i compiti di Windows 11 è apriteli cù un solu cliccu.",
-    "tags": ["cartulari", barra di i compiti", accessu rapidu", accurtatoghji"]
+    "tags": ["cartulari", "barra di i compiti", "accessu rapidu", "accurtatoghji"]
   },
   "cs": {
     "summary": "Připněte složky na hlavní panel Windows 11 a otevírejte je jedním kliknutím.",
-    "tags": ["složky", hlavní panel", rychlý přístup", zástupci"]
+    "tags": ["složky", "hlavní panel", "rychlý přístup", "zástupci"]
   },
   "cy": {
     "summary": "Piniwch ffolderi i far tasgau Windows 11 a’u hagor ag un clic.",
-    "tags": ["ffolderi", bar tasgau", mynediad cyflym", llwybrau byr"]
+    "tags": ["ffolderi", "bar tasgau", "mynediad cyflym", "llwybrau byr"]
   },
   "da": {
     "summary": "Fastgør mapper til proceslinjen i Windows 11, og åbn dem med ét klik.",
-    "tags": ["mapper", proceslinje", hurtig adgang", genveje"]
+    "tags": ["mapper", "proceslinje", "hurtig adgang", "genveje"]
   },
   "de": {
     "summary": "Ordner an die Taskleiste von Windows 11 anheften und ihren Inhalt mit einem Klick anzeigen.",
-    "tags": ["ordner", taskleiste", schnellzugriff", verknüpfungen"]
+    "tags": ["ordner", "taskleiste", "schnellzugriff", "verknüpfungen"]
   },
   "el": {
     "summary": "Καρφιτσώστε φακέλους στη γραμμή εργασιών των Windows 11 και ανοίξτε τους με ένα κλικ.",
-    "tags": ["φάκελοι", γραμμή εργασιών", γρήγορη πρόσβαση", συντομεύσεις"]
+    "tags": ["φάκελοι", "γραμμή εργασιών", "γρήγορη πρόσβαση", "συντομεύσεις"]
   },
   "en-US": {
     "summary": "Pin folders to the Windows 11 taskbar and browse files in a popup with one click.",
-    "tags": ["dock", file-browser", file-manager", file-preview", folder dock", folder-dock", folder-launcher", folders", pin-to-taskbar", quick-access", shortcuts", taskbar", taskbar-folders"]
+    "tags": ["dock", "file-browser", "file-manager", "file-preview", "folder dock", "folder-dock", "folder-launcher", "folders", "pin-to-taskbar", "quick-access", "shortcuts", "taskbar", "taskbar-folders"]
   },
   "es": {
     "summary": "Ancla carpetas a la barra de tareas de Windows 11 y consulta su contenido con un clic.",
-    "tags": ["carpetas", barra de tareas", acceso rápido", accesos directos"]
+    "tags": ["carpetas", "barra de tareas", "acceso rápido", "accesos directos"]
   },
   "et": {
     "summary": "Kinnita kaustad Windows 11 tegumiribale ja ava need ühe klõpsuga.",
-    "tags": ["kaustad", tegumiriba", kiirpääs", otseteed"]
+    "tags": ["kaustad", "tegumiriba", "kiirpääs", "otseteed"]
   },
   "eu": {
     "summary": "Ainguratu karpetak Windows 11ko ataza-barran eta ireki klik bakarrarekin.",
-    "tags": ["karpetak", ataza-barra", sarbide azkarra", lasterbideak"]
+    "tags": ["karpetak", "ataza-barra", "sarbide azkarra", "lasterbideak"]
   },
   "fa": {
     "summary": "پوشه‌ها را به نوار وظیفهٔ ویندوز ۱۱ سنجاق کنید و با یک کلیک آن‌ها را باز کنید.",
-    "tags": ["پوشه‌ها", نوار وظیفه", دسترسی سریع", میان‌برها"]
+    "tags": ["پوشه‌ها", "نوار وظیفه", "دسترسی سریع", "میان‌برها"]
   },
   "fi": {
     "summary": "Kiinnitä kansioita Windows 11:n tehtäväpalkkiin ja avaa ne yhdellä napsautuksella.",
-    "tags": ["kansiot", tehtäväpalkki", pikakäyttö", pikakuvakkeet"]
+    "tags": ["kansiot", "tehtäväpalkki", "pikakäyttö", "pikakuvakkeet"]
   },
   "fil": {
     "summary": "I-pin ang mga folder sa taskbar ng Windows 11 at buksan ang mga ito sa isang click lang.",
-    "tags": ["mga folder", taskbar", mabilis na pag-access", mga shortcut"]
+    "tags": ["mga folder", "taskbar", "mabilis na pag-access", "mga shortcut"]
   },
   "fr": {
     "summary": "Épinglez des dossiers à la barre des tâches de Windows 11 et affichez leur contenu en un clic.",
-    "tags": ["dossiers", barre des tâches", accès rapide", raccourcis"]
+    "tags": ["dossiers", "barre des tâches", "accès rapide", "raccourcis"]
   },
   "ga": {
     "summary": "Pionnáil fillteáin le tascbharra Windows 11 agus oscail iad le cliceáil amháin.",
-    "tags": ["fillteáin", tascbharra", mearrochtain", aicearraí"]
+    "tags": ["fillteáin", "tascbharra", "mearrochtain", "aicearraí"]
   },
   "gl": {
     "summary": "Fixa cartafoles na barra de tarefas de Windows 11 e ábreos cun só clic.",
-    "tags": ["cartafoles", barra de tarefas", acceso rápido", atallos"]
+    "tags": ["cartafoles", "barra de tarefas", "acceso rápido", "atallos"]
   },
   "gu": {
     "summary": "Windows 11ના ટાસ્કબાર પર ફોલ્ડર પિન કરો અને એક જ ક્લિકથી તેને ખોલો.",
-    "tags": ["ફોલ્ડર", ટાસ્કબાર", ઝડપી ઍક્સેસ", શૉર્ટકટ"]
+    "tags": ["ફોલ્ડર", "ટાસ્કબાર", "ઝડપી ઍક્સેસ", "શૉર્ટકટ"]
   },
   "ha-Latn": {
     "summary": "Maƙala manyan fayiloli a sandar ɗawainiya ta Windows 11, sannan ka buɗe su da dannawa ɗaya.",
-    "tags": ["manyan fayiloli", sandar ɗawainiya", saurin shiga", gajerun hanyoyi"]
+    "tags": ["manyan fayiloli", "sandar ɗawainiya", "saurin shiga", "gajerun hanyoyi"]
   },
   "he": {
     "summary": "הצמידו תיקיות לשורת המשימות של Windows 11 ופתחו אותן בלחיצה אחת.",
-    "tags": ["תיקיות", שורת המשימות", גישה מהירה", קיצורי דרך"]
+    "tags": ["תיקיות", "שורת המשימות", "גישה מהירה", "קיצורי דרך"]
   },
   "hi": {
     "summary": "फ़ोल्डर को Windows 11 के टास्कबार पर पिन करें और उन्हें एक क्लिक में खोलें।",
-    "tags": ["फ़ोल्डर", टास्कबार", त्वरित पहुँच", शॉर्टकट"]
+    "tags": ["फ़ोल्डर", "टास्कबार", "त्वरित पहुँच", "शॉर्टकट"]
   },
   "hr": {
     "summary": "Prikvačite mape na programsku traku sustava Windows 11 i otvorite ih jednim klikom.",
-    "tags": ["mape", programska traka", brzi pristup", prečaci"]
+    "tags": ["mape", "programska traka", "brzi pristup", "prečaci"]
   },
   "hu": {
     "summary": "Rögzítsen mappákat a Windows 11 tálcáján, és nyissa meg őket egyetlen kattintással.",
-    "tags": ["mappák", tálca", gyors elérés", parancsikonok"]
+    "tags": ["mappák", "tálca", "gyors elérés", "parancsikonok"]
   },
   "hy": {
     "summary": "Ամրացրեք պանակները Windows 11-ի առաջադրանքների տողին և բացեք դրանք մեկ սեղմումով։",
-    "tags": ["պանակներ", առաջադրանքների տող", արագ մուտք", դյուրանցումներ"]
+    "tags": ["պանակներ", "առաջադրանքների տող", "արագ մուտք", "դյուրանցումներ"]
   },
   "id": {
     "summary": "Sematkan folder ke taskbar Windows 11 dan buka dengan sekali klik.",
-    "tags": ["folder", taskbar", akses cepat", pintasan"]
+    "tags": ["folder", "taskbar", "akses cepat", "pintasan"]
   },
   "ig": {
     "summary": "Tụnye folda na ogwe ọrụ Windows 11 ma jiri otu ọpịpị mepee ha.",
-    "tags": ["folda", ogwe ọrụ", nnweta ngwa ngwa", ụzọ mkpirisi"]
+    "tags": ["folda", "ogwe ọrụ", "nnweta ngwa ngwa", "ụzọ mkpirisi"]
   },
   "is": {
     "summary": "Festu möppur á verkstikuna í Windows 11 og opnaðu þær með einum smelli.",
-    "tags": ["möppur", verkstika", flýtiaðgangur", flýtivísar"]
+    "tags": ["möppur", "verkstika", "flýtiaðgangur", "flýtivísar"]
   },
   "it": {
     "summary": "Aggiungi cartelle alla barra delle applicazioni di Windows 11 e visualizzane il contenuto con un clic.",
-    "tags": ["cartelle", barra delle applicazioni", accesso rapido", collegamenti"]
+    "tags": ["cartelle", "barra delle applicazioni", "accesso rapido", "collegamenti"]
   },
   "ja": {
     "summary": "Windows 11 のタスクバーにフォルダーをピン留めし、ワンクリックで中身を表示できます。",
-    "tags": ["フォルダー", タスクバー", ピン留め", クイックアクセス", ショートカット"]
+    "tags": ["フォルダー", "タスクバー", "ピン留め", "クイックアクセス", "ショートカット"]
   },
   "jv-Latn": {
     "summary": "Sematake folder ing taskbar Windows 11 lan bukak kanthi sepisan klik.",
-    "tags": ["folder", taskbar", akses cepet", trabasan"]
+    "tags": ["folder", "taskbar", "akses cepet", "trabasan"]
   },
   "ka": {
     "summary": "ჩაამაგრეთ საქაღალდეები Windows 11-ის ამოცანათა ზოლზე და გახსენით ისინი ერთი დაწკაპუნებით.",
-    "tags": ["საქაღალდეები", ამოცანათა ზოლი", სწრაფი წვდომა", მალსახმობები"]
+    "tags": ["საქაღალდეები", "ამოცანათა ზოლი", "სწრაფი წვდომა", "მალსახმობები"]
   },
   "kk": {
     "summary": "Қалталарды Windows 11 тапсырмалар тақтасына бекітіп, бір рет басу арқылы ашыңыз.",
-    "tags": ["қалталар", тапсырмалар тақтасы", жылдам қол жеткізу", төте жолдар"]
+    "tags": ["қалталар", "тапсырмалар тақтасы", "жылдам қол жеткізу", "төте жолдар"]
   },
   "km": {
     "summary": "ខ្ទាស់ថតទៅរបារភារកិច្ចរបស់ Windows 11 ហើយបើកថតទាំងនោះដោយចុចតែម្ដង។",
-    "tags": ["ថត", របារភារកិច្ច", ការចូលប្រើរហ័ស", ផ្លូវកាត់"]
+    "tags": ["ថត", "របារភារកិច្ច", "ការចូលប្រើរហ័ស", "ផ្លូវកាត់"]
   },
   "kn": {
     "summary": "Windows 11 ಕಾರ್ಯಪಟ್ಟಿಗೆ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಪಿನ್ ಮಾಡಿ ಮತ್ತು ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಅವುಗಳನ್ನು ತೆರೆಯಿರಿ.",
-    "tags": ["ಫೋಲ್ಡರ್‌ಗಳು", ಕಾರ್ಯಪಟ್ಟಿ", ತ್ವರಿತ ಪ್ರವೇಶ", ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು"]
+    "tags": ["ಫೋಲ್ಡರ್‌ಗಳು", "ಕಾರ್ಯಪಟ್ಟಿ", "ತ್ವರಿತ ಪ್ರವೇಶ", "ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು"]
   },
   "ko": {
     "summary": "Windows 11 작업 표시줄에 폴더를 고정하고 한 번의 클릭으로 내용을 확인하세요.",
-    "tags": ["폴더", 작업 표시줄", 고정", 바로 가기"]
+    "tags": ["폴더", "작업 표시줄", "고정", "바로 가기"]
   },
   "lt": {
     "summary": "Prisekite aplankus prie „Windows 11“ užduočių juostos ir atidarykite juos vienu spustelėjimu.",
-    "tags": ["aplankai", užduočių juosta", sparčioji prieiga", nuorodos"]
+    "tags": ["aplankai", "užduočių juosta", "sparčioji prieiga", "nuorodos"]
   },
   "lv": {
     "summary": "Piespraudiet mapes Windows 11 uzdevumjoslai un atveriet tās ar vienu klikšķi.",
-    "tags": ["mapes", uzdevumjosla", ātrā piekļuve", saīsnes"]
+    "tags": ["mapes", "uzdevumjosla", "ātrā piekļuve", "saīsnes"]
   },
   "ml": {
     "summary": "Windows 11 ടാസ്‌ക്‌ബാറിൽ ഫോൾഡറുകൾ പിൻ ചെയ്‌ത് ഒറ്റ ക്ലിക്കിൽ തുറക്കൂ.",
-    "tags": ["ഫോൾഡറുകൾ", ടാസ്‌ക്‌ബാർ", ദ്രുത പ്രവേശനം", കുറുക്കുവഴികൾ"]
+    "tags": ["ഫോൾഡറുകൾ", "ടാസ്‌ക്‌ബാർ", "ദ്രുത പ്രവേശനം", "കുറുക്കുവഴികൾ"]
   },
   "mr": {
     "summary": "Windows 11 च्या टास्कबारवर फोल्डर पिन करा आणि एका क्लिकने उघडा.",
-    "tags": ["फोल्डर", टास्कबार", जलद प्रवेश", शॉर्टकट"]
+    "tags": ["फोल्डर", "टास्कबार", "जलद प्रवेश", "शॉर्टकट"]
   },
   "ms": {
     "summary": "Sematkan folder pada bar tugas Windows 11 dan buka folder tersebut dengan satu klik.",
-    "tags": ["folder", bar tugas", capaian pantas", pintasan"]
+    "tags": ["folder", "bar tugas", "capaian pantas", "pintasan"]
   },
   "my": {
     "summary": "ဖိုင်တွဲများကို Windows 11 အလုပ်ဘားတွင် ပင်ထိုးပြီး တစ်ချက်နှိပ်ရုံဖြင့် ဖွင့်ပါ။",
-    "tags": ["ဖိုင်တွဲများ", အလုပ်ဘား", အမြန်ဝင်ရောက်ခွင့်", ဖြတ်လမ်းများ"]
+    "tags": ["ဖိုင်တွဲများ", "အလုပ်ဘား", "အမြန်ဝင်ရောက်ခွင့်", "ဖြတ်လမ်းများ"]
   },
   "nb": {
     "summary": "Fest mapper til oppgavelinjen i Windows 11 og åpne dem med ett klikk.",
-    "tags": ["mapper", oppgavelinje", hurtigtilgang", snarveier"]
+    "tags": ["mapper", "oppgavelinje", "hurtigtilgang", "snarveier"]
   },
   "ne": {
     "summary": "Windows 11 को टास्कबारमा फोल्डरहरू पिन गर्नुहोस् र एकै क्लिकमा खोल्नुहोस्।",
-    "tags": ["फोल्डरहरू", टास्कबार", द्रुत पहुँच", सर्टकटहरू"]
+    "tags": ["फोल्डरहरू", "टास्कबार", "द्रुत पहुँच", "सर्टकटहरू"]
   },
   "nl": {
     "summary": "Maak mappen vast aan de taakbalk van Windows 11 en open ze met één klik.",
-    "tags": ["mappen", taakbalk", snelle toegang", snelkoppelingen"]
+    "tags": ["mappen", "taakbalk", "snelle toegang", "snelkoppelingen"]
   },
   "or": {
     "summary": "Windows 11 ର ଟାସ୍କବାର୍‌ରେ ଫୋଲ୍ଡରଗୁଡ଼ିକୁ ପିନ୍ କରନ୍ତୁ ଏବଂ ଗୋଟିଏ କ୍ଲିକ୍‌ରେ ସେଗୁଡ଼ିକୁ ଖୋଲନ୍ତୁ।",
-    "tags": ["ଫୋଲ୍ଡର", ଟାସ୍କବାର୍", ଦ୍ରୁତ ପ୍ରବେଶ", ସର୍ଟକଟ୍"]
+    "tags": ["ଫୋଲ୍ଡର", "ଟାସ୍କବାର୍", "ଦ୍ରୁତ ପ୍ରବେଶ", "ସର୍ଟକଟ୍"]
   },
   "pa-IN": {
     "summary": "Windows 11 ਦੀ ਟਾਸਕਬਾਰ 'ਤੇ ਫੋਲਡਰ ਪਿੰਨ ਕਰੋ ਅਤੇ ਇੱਕ ਕਲਿੱਕ ਨਾਲ ਉਹਨਾਂ ਨੂੰ ਖੋਲ੍ਹੋ।",
-    "tags": ["ਫੋਲਡਰ", ਟਾਸਕਬਾਰ", ਤੁਰੰਤ ਪਹੁੰਚ", ਸ਼ਾਰਟਕੱਟ"]
+    "tags": ["ਫੋਲਡਰ", "ਟਾਸਕਬਾਰ", "ਤੁਰੰਤ ਪਹੁੰਚ", "ਸ਼ਾਰਟਕੱਟ"]
   },
   "pl": {
     "summary": "Przypnij foldery do paska zadań systemu Windows 11 i wyświetlaj ich zawartość jednym kliknięciem.",
-    "tags": ["foldery", pasek zadań", szybki dostęp", skróty"]
+    "tags": ["foldery", "pasek zadań", "szybki dostęp", "skróty"]
   },
   "ps": {
     "summary": "پوښۍ د Windows 11 له کاري پټې سره ونښلوئ او په یوه کلیک یې پرانیزئ.",
-    "tags": ["پوښۍ", کاري پټه", چټک لاسرسی", لنډلارې"]
+    "tags": ["پوښۍ", "کاري پټه", "چټک لاسرسی", "لنډلارې"]
   },
   "pt-BR": {
     "summary": "Fixe pastas na barra de tarefas do Windows 11 e veja o conteúdo com um clique.",
-    "tags": ["pastas", barra de tarefas", acesso rápido", atalhos"]
+    "tags": ["pastas", "barra de tarefas", "acesso rápido", "atalhos"]
   },
   "pt-PT": {
     "summary": "Afixe pastas na barra de tarefas do Windows 11 e abra-as com um só clique.",
-    "tags": ["pastas", barra de tarefas", acesso rápido", atalhos"]
+    "tags": ["pastas", "barra de tarefas", "acesso rápido", "atalhos"]
   },
   "ro": {
     "summary": "Fixați foldere în bara de activități din Windows 11 și deschideți-le cu un singur clic.",
-    "tags": ["foldere", bara de activități", acces rapid", comenzi rapide"]
+    "tags": ["foldere", "bara de activități", "acces rapid", "comenzi rapide"]
   },
   "ru": {
     "summary": "Закрепляйте папки на панели задач Windows 11 и открывайте их содержимое одним щелчком.",
-    "tags": ["фолдердок", фолдер док", папка", папки", панель задач", закрепить папку", быстрый доступ", ярлыки", предпросмотр", панель-задач"]
+    "tags": ["фолдердок", "фолдер док", "папка", "папки", "панель задач", "закрепить папку", "быстрый доступ", "ярлыки", "предпросмотр", "панель-задач"]
   },
   "si": {
     "summary": "Windows 11 කාර්ය තීරුවට ෆෝල්ඩර අමුණා එක් ක්ලික් කිරීමකින් ඒවා විවෘත කරන්න.",
-    "tags": ["ෆෝල්ඩර", කාර්ය තීරුව", ඉක්මන් ප්‍රවේශය", කෙටිමං"]
+    "tags": ["ෆෝල්ඩර", "කාර්ය තීරුව", "ඉක්මන් ප්‍රවේශය", "කෙටිමං"]
   },
   "sk": {
     "summary": "Pripnite priečinky na panel úloh v systéme Windows 11 a otvárajte ich jediným kliknutím.",
-    "tags": ["priečinky", panel úloh", rýchly prístup", odkazy"]
+    "tags": ["priečinky", "panel úloh", "rýchly prístup", "odkazy"]
   },
   "sl": {
     "summary": "Pripnite mape v opravilno vrstico sistema Windows 11 in jih odpirajte z enim klikom.",
-    "tags": ["mape", opravilna vrstica", hitri dostop", bližnjice"]
+    "tags": ["mape", "opravilna vrstica", "hitri dostop", "bližnjice"]
   },
   "sr-Cyrl": {
     "summary": "Закачите фасцикле на траку задатака у систему Windows 11 и отварајте их једним кликом.",
-    "tags": ["фасцикле", трака задатака", брзи приступ", пречице"]
+    "tags": ["фасцикле", "трака задатака", "брзи приступ", "пречице"]
   },
   "sr-Latn": {
     "summary": "Zakačite fascikle na traku zadataka u sistemu Windows 11 i otvarajte ih jednim klikom.",
-    "tags": ["fascikle", traka zadataka", brzi pristup", prečice"]
+    "tags": ["fascikle", "traka zadataka", "brzi pristup", "prečice"]
   },
   "sv": {
     "summary": "Fäst mappar i aktivitetsfältet i Windows 11 och öppna dem med ett enda klick.",
-    "tags": ["mappar", aktivitetsfältet", snabbåtkomst", genvägar"]
+    "tags": ["mappar", "aktivitetsfältet", "snabbåtkomst", "genvägar"]
   },
   "sw": {
     "summary": "Bandika folda kwenye upau wa kazi wa Windows 11 na uzifungue kwa kubofya mara moja.",
-    "tags": ["folda", upau wa kazi", ufikiaji wa haraka", njia za mkato"]
+    "tags": ["folda", "upau wa kazi", "ufikiaji wa haraka", "njia za mkato"]
   },
   "ta": {
     "summary": "Windows 11 பணிப்பட்டியில் கோப்புறைகளைப் பின் செய்து ஒரே கிளிக்கில் அவற்றைத் திறக்கவும்.",
-    "tags": ["கோப்புறைகள்", பணிப்பட்டி", விரைவு அணுகல்", குறுக்குவழிகள்"]
+    "tags": ["கோப்புறைகள்", "பணிப்பட்டி", "விரைவு அணுகல்", "குறுக்குவழிகள்"]
   },
   "te": {
     "summary": "Windows 11 టాస్క్‌బార్‌కు ఫోల్డర్‌లను పిన్ చేసి, ఒకే క్లిక్‌తో వాటిని తెరవండి.",
-    "tags": ["ఫోల్డర్‌లు", టాస్క్‌బార్", త్వరిత ప్రాప్యత", షార్ట్‌కట్‌లు"]
+    "tags": ["ఫోల్డర్‌లు", "టాస్క్‌బార్", "త్వరిత ప్రాప్యత", "షార్ట్‌కట్‌లు"]
   },
   "th": {
     "summary": "ปักหมุดโฟลเดอร์ไว้ที่แถบงานของ Windows 11 แล้วเปิดได้ด้วยคลิกเดียว",
-    "tags": ["โฟลเดอร์", แถบงาน", การเข้าถึงด่วน", ทางลัด"]
+    "tags": ["โฟลเดอร์", "แถบงาน", "การเข้าถึงด่วน", "ทางลัด"]
   },
   "tr": {
     "summary": "Klasörleri Windows 11 görev çubuğuna sabitleyin ve içeriklerini tek tıklamayla görüntüleyin.",
-    "tags": ["klasör", görev çubuğu", hızlı erişim", kısayollar"]
+    "tags": ["klasör", "görev çubuğu", "hızlı erişim", "kısayollar"]
   },
   "uk": {
     "summary": "Закріплюйте папки на панелі завдань Windows 11 і переглядайте їхній вміст одним клацанням.",
-    "tags": ["папки", теки", панель завдань", швидкий доступ", ярлики"]
+    "tags": ["папки", "теки", "панель завдань", "швидкий доступ", "ярлики"]
   },
   "ur": {
     "summary": "Windows 11 کی ٹاسک بار پر فولڈرز پن کریں اور انہیں ایک کلک سے کھولیں۔",
-    "tags": ["فولڈرز", ٹاسک بار", فوری رسائی", شارٹ کٹس"]
+    "tags": ["فولڈرز", "ٹاسک بار", "فوری رسائی", "شارٹ کٹس"]
   },
   "uz-Latn": {
     "summary": "Jildlarni Windows 11 vazifalar paneliga qadang va ularni bir marta bosish bilan oching.",
-    "tags": ["jildlar", vazifalar paneli", tezkor kirish", yorliqlar"]
+    "tags": ["jildlar", "vazifalar paneli", "tezkor kirish", "yorliqlar"]
   },
   "vi": {
     "summary": "Ghim thư mục vào thanh tác vụ của Windows 11 và mở chúng chỉ bằng một cú nhấp chuột.",
-    "tags": ["thư mục", thanh tác vụ", truy nhập nhanh", lối tắt"]
+    "tags": ["thư mục", "thanh tác vụ", "truy nhập nhanh", "lối tắt"]
   },
   "yo": {
     "summary": "So àwọn fódà mọ́ ọ̀pá iṣẹ́ Windows 11, kí o sì ṣí wọn pẹ̀lú ìtẹ̀ kan ṣoṣo.",
-    "tags": ["àwọn fódà", ọ̀pá iṣẹ́", ìráyè sí ní kíákíá", àwọn ọ̀nà kúkúrú"]
+    "tags": ["àwọn fódà", "ọ̀pá iṣẹ́", "ìráyè sí ní kíákíá", "àwọn ọ̀nà kúkúrú"]
   },
   "zh-Hans": {
     "summary": "将文件夹固定到 Windows 11 任务栏，单击即可查看文件夹内容。",
-    "tags": ["文件夹", 任务栏", 固定", 快速访问", 快捷方式"]
+    "tags": ["文件夹", "任务栏", "固定", "快速访问", "快捷方式"]
   },
   "zh-Hant": {
     "summary": "將資料夾釘選到 Windows 11 工作列，按一下即可查看資料夾內容。",
-    "tags": ["資料夾", 工作列", 釘選", 快速存取", 捷徑"]
+    "tags": ["資料夾", "工作列", "釘選", "快速存取", "捷徑"]
   },
   "zu": {
     "summary": "Phina amafolda kubha yomsebenzi ye-Windows 11 bese uwavula ngokuchofoza kanye.",
-    "tags": ["amafolda", ibha yomsebenzi", ukufinyelela ngokushesha", izinqamuleli"]
+    "tags": ["amafolda", "ibha yomsebenzi", "ukufinyelela ngokushesha", "izinqamuleli"]
   }
 }
