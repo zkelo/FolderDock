@@ -138,6 +138,16 @@ The [release workflow](../.github/workflows/release.yml) uses the Angular preset
 
 A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) runs Inno Setup for both architectures and stops on the first failure.
 
+### WinGet
+
+The [WinGet workflow](../.github/workflows/winget.yml) runs after the GitHub release is published. It uses that exact tag, downloads both final installers, verifies their SHA256 digests and creates manifests for `zkelo.FolderDock` for every app and installer locale. [Localized tags](../scripts/winget/locales.json) support searches by purpose as well as by name. Windows x64 and ARM64 runners validate the same manifests and use `winget download` to select and verify the native installer. They run that installer silently with the Inno Setup switches WinGet uses, then check the installed version and architecture. The steps are separate because `winget install --manifest` can wait for a desktop dialog on hosted runners. Pull requests changing this automation run the same checks against the latest release without submitting anything.
+
+The required **Core tests** check and manifest generation both run [the language coverage check](../scripts/Test-LanguageCoverage.ps1). When adding or removing a locale, update `Strings/language-*/Resources.resw`, the installer language files and registrations, and `scripts/winget/locales.json` together. Use the same language, region and script codes in each. Each WinGet locale needs a short description and 1–16 distinct search tags.
+
+For submission, create a [classic GitHub token](https://github.com/microsoft/winget-create/blob/main/doc/token.md) with only `public_repo` and store it as the `WINGET_TOKEN` Actions secret. Rotate it before expiration. WinGetCreate uses a fork of `microsoft/winget-pkgs` and creates one if needed. Check the [submission](https://github.com/microsoft/winget-pkgs/pulls?q=is%3Apr+zkelo.FolderDock) for validation results or a contributor agreement request. Catalog availability depends on Microsoft accepting the PR.
+
+Changes to the WinGet workflow or its scripts on `main` also submit the latest stable version if missing. To retry, run **Actions → WinGet → Run workflow** on `main` with a tag such as `v1.2.0` or leave the tag blank for the latest release. Existing versions and open submissions are skipped. When the installer changes, keep the product code, scopes and registry checks in [the packaging scripts](../scripts/winget/) in sync with [Inno Setup](../installer/FolderDock.iss).
+
 ## Built-in plugins
 
 A preview plugin connects an installed viewer to FolderDock. Place its C# source under `BuiltInPlugins/`, give it a stable ID, and register it in [BuiltInPreviewCatalog](../BuiltInPlugins/BuiltInPreviewCatalog.cs). Users can select the viewer in the manager and open a preview with **Space**. [Plugin interface, registration and tests](preview-plugins.md)

@@ -1,0 +1,123 @@
+name: WinGet
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      WINGET_TOKEN:
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable release tag (blank uses the latest release)
+        type: string
+        required: false
+  # Check the latest stable installers on PRs. On merge, submit the current
+  # version if it is missing, including the first time this workflow lands.
+  pull_request:
+    paths:
+      - .github/workflows/winget.yml
+      - .github/workflows/release.yml
+      - scripts/winget/**
+      - Strings/language-*/Resources.resw
+      - installer/Languages/*.isl
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/winget.yml
+      - scripts/winget/**
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Verify both installers and generate WinGet manifests
+    runs-on: windows-2025
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.manifest.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the two published installers and write manifests
+        id: manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: ./scripts/winget/New-WinGetManifest.ps1 -Tag "$env:RELEASE_TAG" -Destination "$env:RUNNER_TEMP/FolderDock-manifests"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: winget-${{ steps.manifest.outputs.version }}
+          path: ${{ runner.temp }}/FolderDock-manifests/*.yaml
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  verify:
+    name: Check WinGet selection and installation (${{ matrix.os }})
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: winget-${{ needs.prepare.outputs.version }}
+          path: manifests
+      - name: Ensure the runner supports the manifest schema
+        shell: powershell
+        run: ./scripts/winget/Install-WinGet.ps1
+      - name: Validate manifests and check the installed application
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: ./scripts/winget/Test-WinGetManifest.ps1 -Manifest "./manifests" -Version $env:VERSION
+
+  submit:
+    name: Submit to microsoft/winget-pkgs
+    needs: [prepare, verify]
+    if: github.repository == 'zkelo/FolderDock' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: windows-2025
+    timeout-minutes: 10
+    concurrency:
+      group: winget-${{ needs.prepare.outputs.version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the catalog and pending submissions
+        id: plan
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        with:
+          script: |
+            const plan = require('./scripts/winget/Get-SubmissionTitle.js')
+            await plan(github, core, process.env.VERSION)
+      - name: Download the validated manifests
+        if: steps.plan.outputs.title != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: winget-${{ needs.prepare.outputs.version }}
+          path: manifests
+      - name: Verify Microsoft WinGetCreate
+        if: steps.plan.outputs.title != ''
+        run: ./scripts/winget/Get-WinGetCreate.ps1
+      - name: Submit the manifest pull request
+        if: steps.plan.outputs.title != ''
+        env:
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          PR_TITLE: ${{ steps.plan.outputs.title }}
+          DOTNET_ROLL_FORWARD: Major
+        run: ./scripts/winget/Submit-WinGetManifest.ps1
