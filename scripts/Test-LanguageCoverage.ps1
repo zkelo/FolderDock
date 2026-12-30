@@ -15,7 +15,7 @@ $files = @(Get-ChildItem "$root/installer/Languages/*.isl" -File | ForEach-Objec
 
 function Compare-LocaleCoverage([string] $Label, [string[]] $Codes) {
     $count = @($Codes | ForEach-Object { $_.Split('-')[0] } | Sort-Object -Unique).Count
-    Write-Host "$Label has $count languages and $($Codes.Count) locales."
+    Write-Host "$Label - $count languages, $($Codes.Count) locales."
     if ($Label -eq 'App') { return }
     $changes = Compare-Object -ReferenceObject $app -DifferenceObject $Codes -CaseSensitive
     foreach ($change in $changes) {

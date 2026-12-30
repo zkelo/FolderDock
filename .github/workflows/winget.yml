@@ -59,7 +59,7 @@ jobs:
           retention-days: 14
 
   verify:
-    name: Install via WinGet (${{ matrix.os }})
+    name: Check WinGet selection and installation (${{ matrix.os }})
     needs: prepare
     strategy:
       fail-fast: false
