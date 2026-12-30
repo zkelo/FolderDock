@@ -109,9 +109,7 @@ jobs:
         env:
           HAS_SIGNPATH_ORG: ${{ secrets.SIGNPATH_ORG_ID != '' }}
           HAS_SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
-        run: |
-          . ./scripts/signing/ReleaseSigning.ps1
-          Assert-SigningConfiguration
+        run: ./scripts/signing/Confirm-ReleaseSigning.ps1 -Stage Configuration
 
       - name: Verify any installers retained from a partial upload
         if: steps.semver.outputs.new_version != '' && steps.semver.outputs.retained != ''
@@ -120,13 +118,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
           RETAINED: ${{ steps.semver.outputs.retained }}
-        run: |
-          . ./scripts/signing/ReleaseSigning.ps1
-          foreach ($name in $env:RETAINED -split '\r?\n') {
-              gh release download "v$env:RELEASE_VERSION" --pattern $name --dir "$env:RUNNER_TEMP"
-              if ($LASTEXITCODE) { throw "Could not download $name." }
-              Assert-ReleaseSignature (Join-Path $env:RUNNER_TEMP $name) $env:RELEASE_VERSION
-          }
+        run: ./scripts/signing/Confirm-ReleaseSigning.ps1 -Stage Retained
 
       - name: Setup .NET 8 SDK
         if: steps.semver.outputs.new_version != ''
@@ -201,13 +193,7 @@ jobs:
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
-        run: |
-          . ./scripts/signing/ReleaseSigning.ps1
-          foreach ($arch in 'x64', 'arm64') {
-              $app = "bin/$arch/Release/$env:TFM/win-$arch/publish/FolderDock.exe"
-              Copy-Item -LiteralPath "signed-exe/$arch/FolderDock.exe" -Destination $app -Force
-              Assert-ReleaseSignature $app $env:RELEASE_VERSION
-          }
+        run: ./scripts/signing/Confirm-ReleaseSigning.ps1 -Stage Application
 
       # The windows-latest image includes Inno Setup with ISCC on PATH.
       - name: Build installers (Inno Setup)
@@ -258,13 +244,7 @@ jobs:
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
-        run: |
-          . ./scripts/signing/ReleaseSigning.ps1
-          foreach ($arch in 'x64', 'arm64') {
-              $name = "FolderDock-Setup-$env:RELEASE_VERSION-$arch.exe"
-              Copy-Item -LiteralPath "signed-setup/$name" -Destination $name -Force
-              Assert-ReleaseSignature $name $env:RELEASE_VERSION
-          }
+        run: ./scripts/signing/Confirm-ReleaseSigning.ps1 -Stage Installer
 
       - name: Tag the commit with the built version
         if: steps.semver.outputs.tag != '' && steps.semver.outputs.resume_tag == ''

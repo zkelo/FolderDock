@@ -12,13 +12,13 @@
 
 Give each folder its own button on the Windows 11 taskbar. One click opens its contents beside the taskbar on that monitor.
 
-[Code signing policy](developer/README.md#code-signing-policy)
-
 ## Getting started
 
 1. Download the **x64** or **ARM64** installer for your PC from [Releases](https://github.com/zkelo/FolderDock/releases).
 2. Open FolderDock, choose **Add folder**, and pick a folder.
 3. Right-click the folder and choose **Pin to taskbar** if Windows offers it. Otherwise, click **Show shortcut** and use the shortcut’s context menu in File Explorer. Click the pinned icon to see the folder’s contents.
+
+Future releases require signing through [SignPath.io](https://about.signpath.io) with a certificate from [SignPath Foundation](https://signpath.org). [Code signing policy](developer/README.md#code-signing-policy)
 
 ## What you can do
 
