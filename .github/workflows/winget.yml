@@ -48,6 +48,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
         run: ./scripts/winget/New-WinGetManifest.ps1 -Tag "$env:RELEASE_TAG" -Destination "$env:RUNNER_TEMP/FolderDock-manifests"
+      - name: Ensure the runner supports the manifest schema
+        shell: powershell
+        run: ./scripts/winget/Install-WinGet.ps1
       - name: Validate manifests and check the installed application
         env:
           VERSION: ${{ steps.manifest.outputs.version }}
@@ -90,18 +93,11 @@ jobs:
           path: manifests
       - name: Verify Microsoft WinGetCreate
         if: steps.plan.outputs.title != ''
-        run: |
-          $uri = 'https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe'
-          Invoke-WebRequest -Uri $uri -OutFile wingetcreate.exe -MaximumRetryCount 3
-          if ((Get-FileHash wingetcreate.exe).Hash -ne '63d980ba79e97042395bd6eb5992c2db9e01e9e7a8a22958a95c288f27310413') {
-              throw 'WinGetCreate SHA256 mismatch.'
-          }
+        run: ./scripts/winget/Get-WinGetCreate.ps1
       - name: Submit the manifest pull request
         if: steps.plan.outputs.title != ''
         env:
           WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
           PR_TITLE: ${{ steps.plan.outputs.title }}
           DOTNET_ROLL_FORWARD: Major
-        run: |
-          if (!$env:WINGET_CREATE_GITHUB_TOKEN) { throw 'Set the WINGET_TOKEN repository secret and rerun this job.' }
-          ./wingetcreate.exe submit --no-open --prtitle "$env:PR_TITLE" ./manifests
+        run: ./scripts/winget/Submit-WinGetManifest.ps1

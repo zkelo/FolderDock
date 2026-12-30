@@ -4,11 +4,6 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue) -or
-    [version]((winget --version).TrimStart('v')) -lt [version]'1.28.0') {
-    Install-Module Microsoft.WinGet.Client -Repository PSGallery -Scope CurrentUser -Force
-    Repair-WinGetPackageManager -AllUsers -Latest
-}
 $PSNativeCommandUseErrorActionPreference = $true
 winget --version
 winget validate --manifest $Manifest
