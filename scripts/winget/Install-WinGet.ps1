@@ -18,6 +18,6 @@ $bundle = Get-VerifiedFile 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbund
 $archive = Get-VerifiedFile 'DesktopAppInstaller_Dependencies.zip' '30201a7a84d2204ec2f22729794f86f726cde5c6f33437d1e54a2bc113b500a0'
 $directory = Join-Path $env:RUNNER_TEMP 'WinGetDependencies'
 Expand-Archive -LiteralPath $archive -DestinationPath $directory
-$dependencies = Get-ChildItem "$directory\x64\*" -Include *.appx, *.msix -File
+$dependencies = Get-ChildItem "$directory\$env:RUNNER_ARCH\*" -Include *.appx, *.msix -File
 Add-AppxPackage -Path $bundle -DependencyPath $dependencies.FullName
 (Get-AppxPackage Microsoft.DesktopAppInstaller).InstallLocation | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append

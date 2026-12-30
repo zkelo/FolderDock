@@ -32,8 +32,8 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Validate WinGet manifests and install x64
+  prepare:
+    name: Verify both installers and generate WinGet manifests
     runs-on: windows-2025
     timeout-minutes: 15
     outputs:
@@ -48,13 +48,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
         run: ./scripts/winget/New-WinGetManifest.ps1 -Tag "$env:RELEASE_TAG" -Destination "$env:RUNNER_TEMP/FolderDock-manifests"
-      - name: Ensure the runner supports the manifest schema
-        shell: powershell
-        run: ./scripts/winget/Install-WinGet.ps1
-      - name: Validate manifests and check the installed application
-        env:
-          VERSION: ${{ steps.manifest.outputs.version }}
-        run: ./scripts/winget/Test-WinGetManifest.ps1 -Manifest "$env:RUNNER_TEMP/FolderDock-manifests" -Version $env:VERSION
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: winget-${{ steps.manifest.outputs.version }}
@@ -63,14 +56,39 @@ jobs:
           overwrite: true
           retention-days: 14
 
+  verify:
+    name: Install via WinGet (${{ matrix.os }})
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: winget-${{ needs.prepare.outputs.version }}
+          path: manifests
+      - name: Ensure the runner supports the manifest schema
+        shell: powershell
+        run: ./scripts/winget/Install-WinGet.ps1
+      - name: Validate manifests and check the installed application
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: ./scripts/winget/Test-WinGetManifest.ps1 -Manifest "./manifests" -Version $env:VERSION
+
   submit:
     name: Submit to microsoft/winget-pkgs
-    needs: verify
+    needs: [prepare, verify]
     if: github.repository == 'zkelo/FolderDock' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: windows-2025
     timeout-minutes: 10
     concurrency:
-      group: winget-${{ needs.verify.outputs.version }}
+      group: winget-${{ needs.prepare.outputs.version }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,7 +98,7 @@ jobs:
         id: plan
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          VERSION: ${{ needs.verify.outputs.version }}
+          VERSION: ${{ needs.prepare.outputs.version }}
         with:
           script: |
             const plan = require('./scripts/winget/Get-SubmissionTitle.js')
@@ -89,7 +107,7 @@ jobs:
         if: steps.plan.outputs.title != ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: winget-${{ needs.verify.outputs.version }}
+          name: winget-${{ needs.prepare.outputs.version }}
           path: manifests
       - name: Verify Microsoft WinGetCreate
         if: steps.plan.outputs.title != ''

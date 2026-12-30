@@ -88,17 +88,38 @@ PackageName: FolderDock
 PackageUrl: $project
 License: MIT
 LicenseUrl: $project/blob/v$version/LICENSE
-ShortDescription: Pin folders to the Windows 11 taskbar and browse their contents in a popup.
+ShortDescription: Pin folders to the Windows 11 taskbar and browse files in a popup with one click.
+Description: |-
+  Give each folder its own taskbar button. Open a grid of thumbnails or a compact list,
+  search subfolders, preview files with Space and drag items to other applications.
 Moniker: folderdock
 Tags:
+- dock
+- file-browser
 - file-manager
+- file-preview
+- folder dock
+- folder-dock
+- folder-launcher
 - folders
-- launcher
+- pin-to-taskbar
+- quick-access
+- shortcuts
 - taskbar
+- taskbar-folders
 ReleaseNotesUrl: $project/releases/tag/v$version
 "@
-Write-Manifest 'locale' '.locale.ru-RU' @"
-PackageLocale: ru-RU
-ShortDescription: Закрепляйте папки на панели задач Windows 11 и открывайте их содержимое во всплывающем окне.
+
+# WinGet indexes tags from all locales. Keep natural phrases intact for quoted searches.
+$locales = Get-Content -Raw -LiteralPath "$PSScriptRoot/locales.json" | ConvertFrom-Json -AsHashtable
+foreach ($locale in $locales.Keys) {
+    $metadata = $locales[$locale]
+    $tags = $metadata.tags | ForEach-Object { "- $_" }
+    Write-Manifest 'locale' ".locale.$locale" @"
+PackageLocale: $locale
+ShortDescription: $($metadata.summary)
+Tags:
+$($tags -join [Environment]::NewLine)
 "@
+}
 "version=$version" >> $env:GITHUB_OUTPUT

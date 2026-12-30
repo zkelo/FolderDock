@@ -140,7 +140,7 @@ A rerun skips an already published release with both installers. If a previous a
 
 ### WinGet
 
-The [WinGet workflow](../.github/workflows/winget.yml) runs after the GitHub release is published. It uses that exact tag, downloads both final installers, verifies their SHA256 digests and creates manifests for `zkelo.FolderDock` in English and Russian. On a Windows runner, it validates the manifests and checks a silent x64 machine installation. Pull requests changing this automation run the same checks against the latest release without submitting anything.
+The [WinGet workflow](../.github/workflows/winget.yml) runs after the GitHub release is published. It uses that exact tag, downloads both final installers, verifies their SHA256 digests and creates manifests for `zkelo.FolderDock` in 15 languages. [Localized tags](../scripts/winget/locales.json) support searches by purpose as well as by name. Windows x64 and ARM64 runners validate the same manifests, perform a silent installation and verify that WinGet chose the native executable. Pull requests changing this automation run the same checks against the latest release without submitting anything.
 
 For submission, create a [classic GitHub token](https://github.com/microsoft/winget-create/blob/main/doc/token.md) with only `public_repo` and store it as the `WINGET_TOKEN` Actions secret. Rotate it before expiration. WinGetCreate uses a fork of `microsoft/winget-pkgs` and creates one if needed. Check the [submission](https://github.com/microsoft/winget-pkgs/pulls?q=is%3Apr+zkelo.FolderDock) for validation results or a contributor agreement request. Catalog availability depends on Microsoft accepting the PR.
 

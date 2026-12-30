@@ -1,0 +1,58 @@
+{
+  "ru-RU": {
+    "summary": "Закрепляйте папки на панели задач Windows 11 и открывайте их содержимое одним щелчком.",
+    "tags": ["фолдердок", "фолдер док", "папка", "папки", "панель задач", "закрепить папку", "быстрый доступ", "ярлыки", "предпросмотр", "панель-задач"]
+  },
+  "uk-UA": {
+    "summary": "Закріплюйте папки на панелі завдань Windows 11 і переглядайте їхній вміст одним клацанням.",
+    "tags": ["папки", "теки", "панель завдань", "швидкий доступ", "ярлики"]
+  },
+  "de-DE": {
+    "summary": "Ordner an die Taskleiste von Windows 11 anheften und ihren Inhalt mit einem Klick anzeigen.",
+    "tags": ["ordner", "taskleiste", "schnellzugriff", "verknüpfungen"]
+  },
+  "fr-FR": {
+    "summary": "Épinglez des dossiers à la barre des tâches de Windows 11 et affichez leur contenu en un clic.",
+    "tags": ["dossiers", "barre des tâches", "accès rapide", "raccourcis"]
+  },
+  "es-ES": {
+    "summary": "Ancla carpetas a la barra de tareas de Windows 11 y consulta su contenido con un clic.",
+    "tags": ["carpetas", "barra de tareas", "acceso rápido", "accesos directos"]
+  },
+  "pt-BR": {
+    "summary": "Fixe pastas na barra de tarefas do Windows 11 e veja o conteúdo com um clique.",
+    "tags": ["pastas", "barra de tarefas", "acesso rápido", "atalhos"]
+  },
+  "it-IT": {
+    "summary": "Aggiungi cartelle alla barra delle applicazioni di Windows 11 e visualizzane il contenuto con un clic.",
+    "tags": ["cartelle", "barra delle applicazioni", "accesso rapido", "collegamenti"]
+  },
+  "pl-PL": {
+    "summary": "Przypnij foldery do paska zadań systemu Windows 11 i wyświetlaj ich zawartość jednym kliknięciem.",
+    "tags": ["foldery", "pasek zadań", "szybki dostęp", "skróty"]
+  },
+  "tr-TR": {
+    "summary": "Klasörleri Windows 11 görev çubuğuna sabitleyin ve içeriklerini tek tıklamayla görüntüleyin.",
+    "tags": ["klasör", "görev çubuğu", "hızlı erişim", "kısayollar"]
+  },
+  "ja-JP": {
+    "summary": "Windows 11 のタスクバーにフォルダーをピン留めし、ワンクリックで中身を表示できます。",
+    "tags": ["フォルダー", "タスクバー", "ピン留め", "クイックアクセス", "ショートカット"]
+  },
+  "ko-KR": {
+    "summary": "Windows 11 작업 표시줄에 폴더를 고정하고 한 번의 클릭으로 내용을 확인하세요.",
+    "tags": ["폴더", "작업 표시줄", "고정", "바로 가기"]
+  },
+  "zh-CN": {
+    "summary": "将文件夹固定到 Windows 11 任务栏，单击即可查看文件夹内容。",
+    "tags": ["文件夹", "任务栏", "固定", "快速访问", "快捷方式"]
+  },
+  "zh-TW": {
+    "summary": "將資料夾釘選到 Windows 11 工作列，按一下即可查看資料夾內容。",
+    "tags": ["資料夾", "工作列", "釘選", "快速存取", "捷徑"]
+  },
+  "ar-SA": {
+    "summary": "ثبّت المجلدات على شريط مهام Windows 11 واعرض محتوياتها بنقرة واحدة.",
+    "tags": ["مجلدات", "شريط المهام", "الوصول السريع", "اختصارات"]
+  }
+}
