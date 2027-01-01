@@ -107,13 +107,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
           RETAINED: ${{ steps.semver.outputs.retained }}
-        run: |
-          . ./scripts/ProductVersion.ps1
-          foreach ($name in $env:RETAINED -split '\r?\n') {
-            gh release download "v$env:RELEASE_VERSION" --pattern $name --dir "$env:RUNNER_TEMP"
-            if ($LASTEXITCODE) { throw "Could not download $name." }
-            Assert-ProductVersion (Join-Path $env:RUNNER_TEMP $name) $env:RELEASE_VERSION
-          }
+        run: ./scripts/Release.ps1 -Action CheckRetained
 
       - name: Setup .NET 8 SDK
         if: steps.semver.outputs.new_version != ''
