@@ -1,4 +1,4 @@
-param([ValidateSet('CheckInputs', 'SelectVersion')] [string] $Action)
+param([ValidateSet('CheckInputs', 'SelectVersion', 'CheckRetained')] [string] $Action)
 
 # The installer uses the ICO. The PNG is only used in the READMEs.
 $releaseInputs = @(
@@ -46,5 +46,14 @@ switch ($Action) {
         $version = Get-BuildVersion $env:PROPOSED_VERSION
         Write-Host "FolderDock build version: $version"
         "version=$version" >> $env:GITHUB_OUTPUT
+    }
+    'CheckRetained' {
+        $ErrorActionPreference = 'Stop'
+        . "$PSScriptRoot/ProductVersion.ps1"
+        foreach ($name in $env:RETAINED -split '\r?\n') {
+            gh release download "v$env:RELEASE_VERSION" --pattern $name --dir "$env:RUNNER_TEMP"
+            if ($LASTEXITCODE) { throw "Could not download $name." }
+            Assert-ProductVersion (Join-Path $env:RUNNER_TEMP $name) $env:RELEASE_VERSION
+        }
     }
 }

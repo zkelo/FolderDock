@@ -50,11 +50,11 @@ Each successful PR build publishes two Windows installers, one for **x64** and o
 
 PR builds show the pull request number in the manager title, footer and update dialogs. Both folder views display **Test build · PR #31** (with the actual PR number) below the contents, including empty folders and search results. The window reserves the measured label height only for PR builds. For example, PR #31 produces `FolderDock-Setup-1.0.0-PR-31-arm64.exe`. The installer and Windows display `1.0.0 (PR #31)`. The installed application reports `1.0.0+PR.31` in its file properties. The numeric version used for updates stays unchanged.
 
-[Build-TestInstaller.ps1](../scripts/Build-TestInstaller.ps1) checks the app and installer versions for both architectures. The x64 upgrade test also checks the registered version. Both PR workflows pass `FolderDockPullRequest` to MSBuild. Release builds omit it and retain their normal names and signing metadata.
+[Build-TestInstaller.ps1](../scripts/Build-TestInstaller.ps1) checks the app and installer versions for both architectures. The x64 upgrade test also checks the registered version. Both PR workflows pass `FolderDockPullRequest` to MSBuild. Release builds omit it and use the standard file names and version numbers.
 
-[FolderDock.csproj](../FolderDock.csproj) excludes [the label code](../PullRequestBuild/) and `Strings/*/PullRequest.resw` when the PR number is absent. Both variants use the Release configuration. For each architecture, [CI](../.github/workflows/tests.yml) also publishes an unmarked build on a separate runner without uploading it. [Test-BuildLabelIsolation.ps1](../scripts/Test-BuildLabelIsolation.ps1) reads the method table in `FolderDock.dll` and the localized strings in `FolderDock.pri`. It checks that only PR builds contain the label methods and translations. The release workflow repeats this check before signing.
+[FolderDock.csproj](../FolderDock.csproj) excludes [the label code](../PullRequestBuild/) and `Strings/*/PullRequest.resw` when the PR number is absent. Both variants use the Release configuration. For each architecture, [CI](../.github/workflows/tests.yml) also publishes an unmarked build on a separate runner without uploading it. [Test-BuildLabelIsolation.ps1](../scripts/Test-BuildLabelIsolation.ps1) reads the method table in `FolderDock.dll` and the localized strings in `FolderDock.pri`. It checks that only PR builds contain the label methods and translations. The release workflow repeats this check before building the installers.
 
-These are unsigned test builds. Extract the downloaded ZIP and run the installer. It replaces the previous installation in the same scope. Test-build downloads are published only for PR events.
+Extract the downloaded ZIP and run the installer. It replaces the previous installation in the same scope. Test-build downloads are published only for PR events.
 
 Closing a PR from a branch in this repository triggers cleanup of its builds. A push to `main` also cleans up builds for closed PRs, including merged forks. A sweep scheduled every 15 minutes catches fork PRs closed without merging and any builds uploaded after closure. Cleanup checks the current PR state and also recognizes older portable archives.
 
@@ -134,19 +134,21 @@ Both test viewers show the file name first in the title so it stays readable in 
 
 ## Releases
 
-The [release workflow](../.github/workflows/release.yml) uses the Angular preset to calculate the next version. For a new release, it takes the higher of that value and `VersionPrefix` in [FolderDock.csproj](../FolderDock.csproj). This moves `0.15.15` to the first stable release, `1.0.0`. Subsequent releases keep automatic versioning. The app, installers, signing requests and tag share the selected version. Local builds and PR packages use `VersionPrefix`.
+The [release workflow](../.github/workflows/release.yml) uses the Angular preset to calculate the next version. For a new release, it takes the higher of that value and `VersionPrefix` in [FolderDock.csproj](../FolderDock.csproj). This moves `0.15.15` to the first stable release, `1.0.0`. Subsequent releases keep automatic versioning. The app, installers and tag share the selected version. Local builds and PR packages use `VersionPrefix`.
 
-A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) runs Inno Setup for both architectures and stops on the first failure.
+For changes that do not affect the binaries, such as editing a comment in the project file, include `[skip release]` in the commit message on `main` to skip publication. Tests and security scans still run.
+
+A rerun skips an already published release with both installers. If a previous attempt created a tag on this exact commit but failed during publication, the rerun reuses the tag and uploads any missing installers. [Build-Installers.ps1](../scripts/Build-Installers.ps1) checks the product name and version of each app before running Inno Setup and verifies the resulting installers. The same [metadata check](../scripts/ProductVersion.ps1) applies to installers retained from a partial upload.
 
 ### WinGet
 
-After publication, the [WinGet workflow](../.github/workflows/winget.yml) downloads both installers for that exact tag. It verifies GitHub SHA256 digests and signatures before writing manifests. WinGet uses these already signed files without modifying them. [Localized tags](../scripts/winget/locales.json) cover every app and installer locale for `zkelo.FolderDock`. Separate x64 and ARM64 Windows runners use `winget download` to select and hash-check the native installer. Both verify the installer signature before silent installation, then the signature, version and architecture of the installed `FolderDock.exe`. Submission requires both runners to pass. Pull requests use fixture data for `winget validate` across all locales. PR builds need no signing credentials and never contact SignPath.
+After publication, the [WinGet workflow](../.github/workflows/winget.yml) downloads both installers for that exact tag. Before writing manifests, it checks each file’s SHA-256 against the GitHub release digest and verifies the product name and version. [Localized tags](../scripts/winget/locales.json) cover every app and installer locale for `zkelo.FolderDock`. Separate x64 and ARM64 Windows runners use `winget download` to select and hash-check the native installer. Each runner checks the installer’s product name and version, installs it silently and verifies the registry entry, product name, version and architecture of the installed `FolderDock.exe`. Submission requires both runners to pass. Pull requests use fixture data for `winget validate` across all locales.
 
 The required **Core tests** check and manifest generation both run [the language coverage check](../scripts/Test-LanguageCoverage.ps1). When adding or removing a locale, update `Strings/language-*/Resources.resw`, the installer language files and registrations, and `scripts/winget/locales.json` together. Use the same language, region and script codes in each. Each WinGet locale needs a short description and 1–16 distinct search tags.
 
 For submission, create a [classic GitHub token](https://github.com/microsoft/winget-create/blob/main/doc/token.md) with only `public_repo` and store it as the `WINGET_TOKEN` Actions secret. Rotate it before expiration. WinGetCreate uses a fork of `microsoft/winget-pkgs` and creates one if needed. Check the [submission](https://github.com/microsoft/winget-pkgs/pulls?q=is%3Apr+zkelo.FolderDock) for validation results or a contributor agreement request. Catalog availability depends on Microsoft accepting the PR.
 
-Only `main` can submit a signed release. To retry, run **Actions → WinGet → Run workflow** on `main` with a signed release tag or leave the tag blank for the latest release. Existing versions and open submissions are skipped. When the installer changes, keep the product code, scopes and registry checks in [the packaging scripts](../scripts/winget/) in sync with [Inno Setup](../installer/FolderDock.iss).
+Only `main` can submit a release. To retry, run **Actions → WinGet → Run workflow** on `main` with a stable release tag or leave the tag blank for the latest release. Existing versions and open submissions are skipped. When the installer changes, keep the product code, scopes and registry checks in [the packaging scripts](../scripts/winget/) in sync with [Inno Setup](../installer/FolderDock.iss).
 
 ## Built-in plugins
 
@@ -277,22 +279,7 @@ The dependency direction is **WinUI app → Core**, **WinUI app → Infrastructu
 - Recursive search stops at 500 matches. Ordinary browsing has no fixed item limit. Search matches names, not file contents or the full relative path.
 - A new taskbar shortcut uses the standard folder icon from imageres; you can change it in the shortcut properties.
 
-## Code signing policy
-
-New releases require code signing. Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Earlier releases through 1.2.0 carry no such guarantee.
-
-1. After [project approval](https://signpath.org/apply), set up [GitHub build origin verification](https://docs.signpath.io/trusted-build-systems/github) for `zkelo/FolderDock` on `main`. In project `folderdock`, configure policy `release-signing` and import [zipped-exes](../.signpath/artifact-configurations/zipped-exes.xml) and [zipped-installers](../.signpath/artifact-configurations/zipped-installers.xml) under those slugs. Assign the CI user as submitter and the maintainer as approver.
-2. Set the GitHub Actions secrets `SIGNPATH_ORG_ID` and `SIGNPATH_API_TOKEN` to the organization ID and CI token. The private key stays with SignPath. The [release workflow](../.github/workflows/release.yml) stops before tagging if either secret is missing.
-3. [Foundation terms](https://signpath.org/terms) require manual approval. Approve one request for both `FolderDock.exe` files and then a second for both installers. Each request waits up to one hour. After a rejection or timeout, correct the cause and rerun the failed job.
-4. [Signature checks](../scripts/signing/ReleaseSigning.ps1) require a valid embedded Authenticode signature from SignPath Foundation, a timestamp and matching product and version. Checks run before packaging and publication, including any installer retained from a partial upload. Run `./scripts/signing/Test-ReleaseSigning.ps1` in PowerShell on Windows to exercise the policy without credentials.
-
-Repository and signing authority:
-
-- Authors (commit access): [zkelo](https://github.com/zkelo)
-- Reviewers: [zkelo](https://github.com/zkelo) — all external pull requests are reviewed by the maintainer before merge.
-- Approvers: [zkelo](https://github.com/zkelo) — each signing request requires explicit approval by the maintainer.
-
-### Privacy policy
+## Privacy policy
 
 The app has no telemetry. Every 24 hours the resident process asks `api.github.com` for release metadata and sends the application version in the User-Agent header. `%LOCALAPPDATA%\FolderDock\update-check.json` records the UTC time of the last attempt. With `autoInstallUpdates` enabled in `settings.json`, the app downloads a matching installer automatically. Otherwise it waits for confirmation. The old `autoCheckUpdates` preference is ignored and removed on the next save. Opening the repository link launches the default browser. Access to a selected network folder uses normal Windows filesystem operations. On a preview request, FolderDock passes the selected file path to the configured viewer on the PC. That viewer handles the contents. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 

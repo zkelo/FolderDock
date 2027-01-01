@@ -161,7 +161,7 @@ jobs:
 
           Built from PR merge commit: $env:BUILD_SHA
 
-          Sign in to GitHub and extract the ZIP before running the unsigned installer.
+          Sign in to GitHub and extract the ZIP before running the test installer.
           It replaces an existing FolderDock installation.
           The download expires after 3 days or when this PR closes or merges.
           "@ | Add-Content -Path $env:GITHUB_STEP_SUMMARY
