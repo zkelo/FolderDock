@@ -19,8 +19,7 @@ on:
     paths:
       - .github/workflows/winget.yml
       - .github/workflows/release.yml
-      - scripts/signing/**
-      - .signpath/**
+      - scripts/ProductVersion.ps1
       - scripts/winget/**
       - Strings/language-*/Resources.resw
       - installer/Languages/*.isl
@@ -41,7 +40,7 @@ jobs:
       - name: Ensure the runner supports the manifest schema
         shell: powershell
         run: ./scripts/winget/Install-WinGet.ps1
-      - name: Validate all locales without downloading or signing a release
+      - name: Validate all locales with fixture manifests
         run: ./scripts/winget/Test-WinGetSchema.ps1
 
   prepare:

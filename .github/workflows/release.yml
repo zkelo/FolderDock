@@ -10,7 +10,7 @@ permissions:
 jobs:
   changes:
     name: Check release inputs
-    if: ${{ !github.event.deleted }}
+    if: ${{ !github.event.deleted && !contains(github.event.head_commit.message, '[skip release]') }}
     runs-on: windows-latest
     outputs:
       changed: ${{ steps.diff.outputs.changed }}
@@ -18,8 +18,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Test release signing policy on main
-        run: ./scripts/signing/Test-ReleaseSigning.ps1
       - name: Compare release inputs before and after the push
         id: diff
         shell: pwsh
@@ -40,7 +38,6 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write # Create the tag and release.
-      actions: read # Let SignPath read the build artifacts.
     env:
       TFM: net8.0-windows10.0.19041.0
     steps:
@@ -103,14 +100,6 @@ jobs:
             core.setOutput('tag', `v${version}`)
             core.setOutput('files', files.join('\n'))
 
-      - name: Require SignPath before building a release
-        if: steps.semver.outputs.new_version != ''
-        shell: pwsh
-        env:
-          HAS_SIGNPATH_ORG: ${{ secrets.SIGNPATH_ORG_ID != '' }}
-          HAS_SIGNPATH_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
-        run: ./scripts/signing/Confirm-ReleaseSigning.ps1 -Stage Configuration
-
       - name: Verify any installers retained from a partial upload
         if: steps.semver.outputs.new_version != '' && steps.semver.outputs.retained != ''
         shell: pwsh
@@ -118,7 +107,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
           RETAINED: ${{ steps.semver.outputs.retained }}
-        run: ./scripts/signing/Confirm-ReleaseSigning.ps1 -Stage Retained
+        run: |
+          . ./scripts/ProductVersion.ps1
+          foreach ($name in $env:RETAINED -split '\r?\n') {
+            gh release download "v$env:RELEASE_VERSION" --pattern $name --dir "$env:RUNNER_TEMP"
+            if ($LASTEXITCODE) { throw "Could not download $name." }
+            Assert-ProductVersion (Join-Path $env:RUNNER_TEMP $name) $env:RELEASE_VERSION
+          }
 
       - name: Setup .NET 8 SDK
         if: steps.semver.outputs.new_version != ''
@@ -151,50 +146,6 @@ jobs:
           ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "bin/x64/Release/$env:TFM/win-x64/publish"
           ./scripts/Test-BuildLabelIsolation.ps1 -SourceDir "bin/ARM64/Release/$env:TFM/win-arm64/publish"
 
-      # Code signing with SignPath Foundation
-      # Submit both executables (x64 and ARM64) together so one approval covers both.
-      - name: Stage unsigned executables
-        if: steps.semver.outputs.new_version != ''
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path unsigned\x64, unsigned\arm64 | Out-Null
-          Copy-Item "bin/x64/Release/$env:TFM/win-x64/publish/FolderDock.exe" unsigned/x64/
-          Copy-Item "bin/ARM64/Release/$env:TFM/win-arm64/publish/FolderDock.exe" unsigned/arm64/
-
-      - name: Upload unsigned executables
-        if: steps.semver.outputs.new_version != ''
-        id: upload-unsigned-exe
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unsigned-exe
-          path: unsigned/
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 1
-
-      - name: Sign executables (SignPath)
-        if: steps.semver.outputs.new_version != ''
-        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3.0
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
-          project-slug: folderdock
-          signing-policy-slug: release-signing
-          artifact-configuration-slug: zipped-exes
-          github-artifact-id: ${{ steps.upload-unsigned-exe.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600 # Allow one hour for manual approval.
-          output-artifact-directory: signed-exe
-          parameters: |
-            version: "${{ steps.semver.outputs.new_version }}"
-
-      - name: Verify signed app hosts before packaging
-        if: steps.semver.outputs.new_version != ''
-        shell: pwsh
-        env:
-          RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
-        run: ./scripts/signing/Confirm-ReleaseSigning.ps1 -Stage Application
-
       # The windows-latest image includes Inno Setup with ISCC on PATH.
       - name: Build installers (Inno Setup)
         if: steps.semver.outputs.new_version != ''
@@ -202,49 +153,6 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
         run: ./scripts/Build-Installers.ps1 -Version $env:RELEASE_VERSION -TargetFramework $env:TFM
-
-      - name: Stage unsigned installers
-        if: steps.semver.outputs.new_version != ''
-        shell: pwsh
-        env:
-          RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
-        run: |
-          New-Item -ItemType Directory -Force -Path unsigned-setup | Out-Null
-          Copy-Item "FolderDock-Setup-$env:RELEASE_VERSION-x64.exe", "FolderDock-Setup-$env:RELEASE_VERSION-arm64.exe" unsigned-setup/
-
-      - name: Upload unsigned installers
-        if: steps.semver.outputs.new_version != ''
-        id: upload-unsigned-setup
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unsigned-setup
-          path: unsigned-setup/
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 1
-
-      - name: Sign installers (SignPath)
-        if: steps.semver.outputs.new_version != ''
-        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3.0
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
-          project-slug: folderdock
-          signing-policy-slug: release-signing
-          artifact-configuration-slug: zipped-installers
-          github-artifact-id: ${{ steps.upload-unsigned-setup.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed-setup
-          parameters: |
-            version: "${{ steps.semver.outputs.new_version }}"
-
-      - name: Verify both signed installers before tagging
-        if: steps.semver.outputs.new_version != ''
-        shell: pwsh
-        env:
-          RELEASE_VERSION: ${{ steps.semver.outputs.new_version }}
-        run: ./scripts/signing/Confirm-ReleaseSigning.ps1 -Stage Installer
 
       - name: Tag the commit with the built version
         if: steps.semver.outputs.tag != '' && steps.semver.outputs.resume_tag == ''
@@ -263,7 +171,6 @@ jobs:
         with:
           tag_name: ${{ steps.semver.outputs.tag }}
           name: FolderDock ${{ steps.semver.outputs.tag }}
-          body: '[Code signing policy](https://github.com/zkelo/FolderDock/blob/${{ steps.semver.outputs.tag }}/developer/README.md#code-signing-policy)'
           fail_on_unmatched_files: true
           files: ${{ steps.semver.outputs.files }}
 

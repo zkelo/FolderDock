@@ -54,7 +54,6 @@ PrivilegesRequiredOverridesAllowed=dialog
 UninstallDisplayIcon={app}\{#MyAppExe}
 UninstallDisplayName={#MyAppName}
 
-; SignPath checks product-name and product-version in the installer's version resources.
 VersionInfoProductName={#MyAppName}
 VersionInfoVersion={#Version}
 VersionInfoProductVersion={#Version}

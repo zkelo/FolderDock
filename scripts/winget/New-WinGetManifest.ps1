@@ -4,7 +4,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot/../signing/ReleaseSigning.ps1"
+. "$PSScriptRoot/../ProductVersion.ps1"
 $repository = 'zkelo/FolderDock'
 $project = "https://github.com/$repository"
 
@@ -43,7 +43,7 @@ $version = $release.tag_name.Substring(1)
 $assetsByArch = [ordered]@{}
 foreach ($architecture in 'x64', 'arm64') {
     $asset = Get-Installer $architecture
-    Assert-ReleaseSignature $asset.File $version
+    Assert-ProductVersion $asset.File $version
     $assetsByArch[$architecture] = $asset
 }
 

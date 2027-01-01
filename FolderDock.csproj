@@ -22,7 +22,6 @@
     <ApplicationIcon>Assets\FolderDock.ico</ApplicationIcon>
     <!-- Use Strings\language-en-US as the fallback language for PRI resources. -->
     <DefaultLanguage>en-US</DefaultLanguage>
-    <!-- SignPath requires the ProductName and ProductVersion fields in the PE metadata. -->
     <Product>FolderDock</Product>
     <Company>zkelo</Company>
     <Authors>zkelo</Authors>
